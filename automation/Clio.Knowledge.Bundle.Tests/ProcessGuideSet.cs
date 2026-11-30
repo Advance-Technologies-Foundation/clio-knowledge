@@ -122,6 +122,23 @@ internal static class ProcessGuideSet
             .ToHashSet(StringComparer.Ordinal);
     }
 
+    /// <summary>The routing article, read on every run.</summary>
+    internal const string RoutingPath = "guidance/mcp/guides/routing.md";
+
+    /// <summary>
+    /// The process rows of the routing map, split out of <see cref="RoutingPath"/> under the inline reply budget;
+    /// routing's business-process row points here.
+    /// </summary>
+    internal const string ProcessRoutingPath = "guidance/mcp/guides/routing-processes.md";
+
+    /// <summary>
+    /// The whole routing MAP: routing followed by the process rows it points to. A test that pins which article a
+    /// process row routes to reads this, so the row may live in either piece; that routing reaches the process
+    /// rows at all is pinned by <c>Routing_ShouldNameEveryProcessArticle_AndTheEntryArticleShouldIndexThem</c>.
+    /// </summary>
+    internal static string ReadRoutingMap(string repositoryRoot) =>
+        Read(repositoryRoot, RoutingPath) + "\n" + Read(repositoryRoot, ProcessRoutingPath);
+
     internal static string Read(string repositoryRoot, string sourcePath) =>
         File.ReadAllText(Path.Combine(repositoryRoot, sourcePath.Replace('/', Path.DirectorySeparatorChar)));
 

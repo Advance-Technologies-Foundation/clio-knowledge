@@ -21,7 +21,7 @@ public sealed class ProcessTracingGuidanceTests
         JsonElement resource = source.RootElement.GetProperty("resources")
             .EnumerateArray()
             .Single(item => item.GetProperty("itemId").GetString() == "process-tracing");
-        string routing = File.ReadAllText(Path.Combine(repositoryRoot, "guidance/mcp/guides/routing.md"));
+        string routing = ProcessGuideSet.ReadRoutingMap(repositoryRoot);
 
         // Assert
         resource.GetProperty("sourcePath").GetString().Should().Be(ArticlePath,

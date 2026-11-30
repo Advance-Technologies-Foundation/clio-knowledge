@@ -152,7 +152,7 @@ public sealed class MigrationGuidanceCorrectionsTests
                 because: "the operand list cites the stepper section")
             .And.Contain("A. Conditional field/element STATE",
                 because: "the operand list cites decision tree A for system values and system settings");
-        conditionSection.Should().Contain("`page-schema-handlers` (\"Context read/write patterns\")",
+        conditionSection.Should().Contain("`page-schema-handlers-context` (\"Context read/write patterns\")",
             because: "the handler guide owns the handler pattern and business-rules only routes to it");
     }
 
@@ -213,10 +213,15 @@ public sealed class MigrationGuidanceCorrectionsTests
     public void HandlersGuidance_ShouldOwnExperimentalReadOnlyPattern_WithItsLimits()
     {
         // Arrange
-        string guidance = ReadGuide("page-schema/handlers.md");
+        // The context patterns moved to page-schema-handlers-context under the inline reply budget; the entry
+        // article must still send a handler author there.
+        string entry = ReadGuide("page-schema/handlers.md");
+        string guidance = ReadGuide("page-schema/handlers-context.md");
 
         // Act
         string section = Section(guidance, "Context read/write patterns");
+        entry.Should().Contain("`page-schema-handlers-context` - page state in a handler",
+            because: "the entry article indexes the article that owns the context patterns");
 
         // Assert
         section.Should().Contain("EXPERIMENTAL — read-only decided by page code",

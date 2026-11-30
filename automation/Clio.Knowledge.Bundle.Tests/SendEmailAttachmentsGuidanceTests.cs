@@ -34,7 +34,6 @@ public sealed class SendEmailAttachmentsGuidanceTests
 
     private const string ModelingPath = "guidance/mcp/guides/processes/process-modeling.md";
 
-    private const string RoutingPath = "guidance/mcp/guides/routing.md";
 
     /// <summary>The first CrtProcessBuilder that writes, describes and judges <c>email.attachments</c>.</summary>
     private static readonly Version Floor = new("1.6.6.127");
@@ -62,7 +61,7 @@ public sealed class SendEmailAttachmentsGuidanceTests
         string[] requiredItems = [.. requirements.GetProperty("itemIds").EnumerateArray().Select(item => item.GetString()!)];
         string[] requiredUris = [.. requirements.GetProperty("resourceUris").EnumerateArray().Select(uri => uri.GetString()!)];
         string guide = ProcessGuideSet.Read(repositoryRoot, ArticlePath);
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string entry = ReadCollapsed(EntryPath);
         string files = ReadCollapsed(FilesPath);
         string catalog = ReadCollapsed(CatalogPath);
@@ -115,7 +114,7 @@ public sealed class SendEmailAttachmentsGuidanceTests
         // Arrange
         string entry = ReadCollapsed(EntryPath);
         string catalog = ReadCollapsed(CatalogPath);
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string modeling = ReadCollapsed(ModelingPath);
 
         // Act
@@ -518,4 +517,7 @@ public sealed class SendEmailAttachmentsGuidanceTests
         Collapse(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), relativePath));
 
     private static string Collapse(string text) => Regex.Replace(text, @"\s+", " ");
+
+    private static string ReadCollapsedRoutingMap() =>
+        Regex.Replace(ProcessGuideSet.ReadRoutingMap(ProcessGuideSet.FindRepositoryRoot()), @"\s+", " ");
 }

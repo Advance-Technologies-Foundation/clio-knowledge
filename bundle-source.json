@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.279",
+  "libraryVersion": "1.15.281",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -111,9 +111,14 @@
       "page-modal-size",
       "page-schema-converters",
       "page-schema-creatio-devkit-common",
+      "page-schema-creatio-devkit-common-examples",
       "page-schema-handlers",
+      "page-schema-handlers-context",
+      "page-schema-handlers-dispatch",
+      "page-schema-handlers-requests",
       "page-schema-resources",
       "page-schema-validators",
+      "page-schema-validators-examples",
       "process-modeling",
       "process-modeling-details",
       "process-digest",
@@ -127,6 +132,7 @@
       "process-delete-data",
       "process-parameters",
       "process-parameters-details",
+      "process-parameters-reference",
       "process-formulas",
       "process-formulas-details",
       "process-branch-conditions",
@@ -142,6 +148,7 @@
       "process-access-rights-details",
       "process-send-email",
       "process-send-email-details",
+      "process-send-email-body",
       "process-send-email-template",
       "process-send-email-attachments",
       "process-web-service",
@@ -220,6 +227,7 @@
       "related-list",
       "related-page-binding",
       "routing",
+      "routing-processes",
       "run-process-button",
       "server-to-server-oauth",
       "support-mode",
@@ -338,9 +346,14 @@
       "docs://knowledge/com.creatio.clio/page-modal-size",
       "docs://knowledge/com.creatio.clio/page-schema-converters",
       "docs://knowledge/com.creatio.clio/page-schema-creatio-devkit-common",
+      "docs://knowledge/com.creatio.clio/page-schema-creatio-devkit-common-examples",
       "docs://knowledge/com.creatio.clio/page-schema-handlers",
+      "docs://knowledge/com.creatio.clio/page-schema-handlers-context",
+      "docs://knowledge/com.creatio.clio/page-schema-handlers-dispatch",
+      "docs://knowledge/com.creatio.clio/page-schema-handlers-requests",
       "docs://knowledge/com.creatio.clio/page-schema-resources",
       "docs://knowledge/com.creatio.clio/page-schema-validators",
+      "docs://knowledge/com.creatio.clio/page-schema-validators-examples",
       "docs://knowledge/com.creatio.clio/process-modeling",
       "docs://knowledge/com.creatio.clio/process-modeling-details",
       "docs://knowledge/com.creatio.clio/process-digest",
@@ -353,6 +366,7 @@
       "docs://knowledge/com.creatio.clio/process-data-source-filters",
       "docs://knowledge/com.creatio.clio/process-parameters",
       "docs://knowledge/com.creatio.clio/process-parameters-details",
+      "docs://knowledge/com.creatio.clio/process-parameters-reference",
       "docs://knowledge/com.creatio.clio/process-formulas",
       "docs://knowledge/com.creatio.clio/process-formulas-details",
       "docs://knowledge/com.creatio.clio/process-branch-conditions",
@@ -369,6 +383,7 @@
       "docs://knowledge/com.creatio.clio/process-access-rights-details",
       "docs://knowledge/com.creatio.clio/process-send-email",
       "docs://knowledge/com.creatio.clio/process-send-email-details",
+      "docs://knowledge/com.creatio.clio/process-send-email-body",
       "docs://knowledge/com.creatio.clio/process-send-email-template",
       "docs://knowledge/com.creatio.clio/process-send-email-attachments",
       "docs://knowledge/com.creatio.clio/process-web-service",
@@ -447,6 +462,7 @@
       "docs://knowledge/com.creatio.clio/related-list",
       "docs://knowledge/com.creatio.clio/related-page-binding",
       "docs://knowledge/com.creatio.clio/routing",
+      "docs://knowledge/com.creatio.clio/routing-processes",
       "docs://knowledge/com.creatio.clio/run-process-button",
       "docs://knowledge/com.creatio.clio/server-to-server-oauth",
       "docs://knowledge/com.creatio.clio/support-mode",
@@ -1536,7 +1552,7 @@
     {
       "itemId": "page-schema-creatio-devkit-common",
       "title": "Creatio DevKit common page APIs",
-      "description": "Guides supported uses of @creatio-devkit/common in deployed Freedom UI handlers, validators, converters, and related schema-body code.",
+      "description": "Guides supported uses of @creatio-devkit/common in deployed Freedom UI handlers, validators, converters, and related schema-body code: the dependency pattern, the public API catalog, the Model and Collection APIs, the dispatch and dialog rules, the anti-patterns and the save checklist. Complete examples (an async validator, collection listener lifecycles, ProcessEngineService, a ShowDialogRequest dispatch) moved to page-schema-creatio-devkit-common-examples.",
       "topicId": "creatio.page-schema-creatio-devkit-common",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-creatio-devkit-common",
@@ -1548,9 +1564,20 @@
       "mediaType": "text/plain"
     },
     {
+      "itemId": "page-schema-creatio-devkit-common-examples",
+      "title": "Page schema SDK examples",
+      "description": "Complete @creatio-devkit/common examples for deployed Freedom UI page bodies: an async validator that reads a system setting with SysSettingsService, the collection listener and item-attribute watcher lifecycles registered in the init handler and unregistered in the destroy handler, and ProcessEngineService with model query helpers. Split out of page-schema-creatio-devkit-common, which owns the rules; read that first.",
+      "topicId": "creatio.page-schema-creatio-devkit-common-examples",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-creatio-devkit-common-examples",
+      "sourcePath": "guidance/mcp/guides/page-schema/creatio-devkit-common-examples.md",
+      "bundlePath": "resources/page-schema-creatio-devkit-common-examples.md",
+      "mediaType": "text/plain"
+    },
+    {
       "itemId": "page-schema-handlers",
       "title": "Page schema handlers",
-      "description": "Guides creation and editing of Freedom UI request handlers in raw page schema bodies.",
+      "description": "Guides creation and editing of Freedom UI request handlers in raw page schema bodies: the business-rules-first triage, the decision tree, the non-negotiables (including the custom namespace rule for requests, converters and validators), the chain-control rules, safe editing, anti-patterns and the save checklist. Page state and templates moved to page-schema-handlers-context, dispatching requests and dialogs to page-schema-handlers-dispatch, request choice and the catalogs to page-schema-handlers-requests.",
       "topicId": "creatio.page-schema-handlers",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-handlers",
@@ -1559,6 +1586,39 @@
       ],
       "sourcePath": "guidance/mcp/guides/page-schema/handlers.md",
       "bundlePath": "resources/page-schema-handlers.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-schema-handlers-context",
+      "title": "Page schema handler context",
+      "description": "Owns reading and writing page state from a deployed Freedom UI page-body handler: request.value and oldValue, await request.$context[attr] and $context.set, the forbidden legacy APIs, binding the control to the same attribute a handler writes (local merge for an inherited control), the EXPERIMENTAL code-decided read-only through setAttributePropertyValue, and the canonical handler templates (init, attribute change, value sync, save, button orchestration, several handlers in one array). Split out of page-schema-handlers; read it before writing any handler body.",
+      "topicId": "creatio.page-schema-handlers-context",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-handlers-context",
+      "sourcePath": "guidance/mcp/guides/page-schema/handlers-context.md",
+      "bundlePath": "resources/page-schema-handlers-context.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-schema-handlers-dispatch",
+      "title": "Page schema handler dispatch",
+      "description": "Owns how Freedom UI handler code dispatches a request: the declarative request+params shape versus the imperative type+payload shape, the API choice rules (sdk.HandlerChainService.instance.process with scopes for new code, a working executeRequest kept), why every process call passes scopes, the AST lint findings handler-uses-context-execute-request and handler-process-without-scopes, orchestration through SDK services, and crt.ShowDialogRequest (dialogConfig.data) for any user-facing message instead of alert or confirm. Split out of page-schema-handlers; read that first.",
+      "topicId": "creatio.page-schema-handlers-dispatch",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-handlers-dispatch",
+      "sourcePath": "guidance/mcp/guides/page-schema/handlers-dispatch.md",
+      "bundlePath": "resources/page-schema-handlers-dispatch.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-schema-handlers-requests",
+      "title": "Page schema handler requests",
+      "description": "Owns which request a Freedom UI page action uses: the direct request decision table (built-in crt.*Request wiring from page config instead of a custom handler), the crt.CreateRecordRequest page-resolution note (entityPageName, the no-registered-page toast, the typed-page menu and how defaultValues suppresses it), the request selection hints, the built-in request catalog and the handler parameter catalog (the fallback index behind get-request-info). Split out of page-schema-handlers; read that first.",
+      "topicId": "creatio.page-schema-handlers-requests",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-handlers-requests",
+      "sourcePath": "guidance/mcp/guides/page-schema/handlers-requests.md",
+      "bundlePath": "resources/page-schema-handlers-requests.md",
       "mediaType": "text/plain"
     },
     {
@@ -1578,7 +1638,7 @@
     {
       "itemId": "page-schema-validators",
       "title": "Page schema validators",
-      "description": "Guides creation and editing of Freedom UI validators in raw page schema bodies.",
+      "description": "Guides creation and editing of Freedom UI validators in raw page schema bodies: the decision tree, the standard crt.* validator table, the non-negotiables, the CRITICAL binding-location, control-binding, resource-string, async and error-return rules, the minimal canonical template and the save checklist. The worked examples (async, dynamic message, regex, static viewModelConfig, frontend source) moved to page-schema-validators-examples.",
       "topicId": "creatio.page-schema-validators",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-validators",
@@ -1587,6 +1647,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/page-schema/validators.md",
       "bundlePath": "resources/page-schema-validators.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-schema-validators-examples",
+      "title": "Page schema validator examples",
+      "description": "Worked examples for Freedom UI page-body validators: a complete page-body example (an uppercase validator), the static viewModelConfig variant, a regex validator, the async validator template (SysSettingsService with the devkit AMD dependency), a message formatted at run time from a sys-setting (capture the template, assign the formatted text back to config.message) with its lab evidence, and the frontend-source @CrtValidator pattern. Split out of page-schema-validators; read that first.",
+      "topicId": "creatio.page-schema-validators-examples",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-validators-examples",
+      "sourcePath": "guidance/mcp/guides/page-schema/validators-examples.md",
+      "bundlePath": "resources/page-schema-validators-examples.md",
       "mediaType": "text/plain"
     },
     {
@@ -1728,7 +1799,7 @@
     {
       "itemId": "process-parameters",
       "title": "Process parameters and mappings",
-      "description": "Owns Creatio process-level parameters (supported types, direction, typeFromElement, setParameter and removeParameter), the mapping vocabulary that binds a target parameter to exactly one source (a binding evaluated on read, one per parameter, not a flow-time assignment; a formulaTask per branch SETS one in the flow), the target-driven type-compatibility matrix the server enforces, how to identify a mappable output, and the Date/Date-time/Time default-value macros, which must be a formula rather than a constant because those types have no literal form. The SUB-PROCESS element's parameters at RUN TIME (the caller re-sync rule, the re-sync notices, values crossing by NAME, inSync, the designer card) moved to process-parameters-details. Formulas themselves are owned by process-formulas.",
+      "description": "Owns Creatio process-level parameters (supported types, direction, typeFromElement, setParameter and removeParameter), the mapping vocabulary that binds a target parameter to exactly one source (a binding evaluated on read, one per parameter, not a flow-time assignment; a formulaTask per branch SETS one in the flow), the target-driven type-compatibility matrix the server enforces, how to identify a mappable output, and the Date/Date-time/Time default-value macros, which must be a formula rather than a constant because those types have no literal form. The SUB-PROCESS element's parameters at RUN TIME (the caller re-sync rule, the re-sync notices, values crossing by NAME, inSync, the designer card) moved to process-parameters-details. A collection parameter's shape, the [#Lookup…#] macro round-trip on a mapping and the removeParameter scan's history moved to process-parameters-reference. Formulas themselves are owned by process-formulas.",
       "topicId": "creatio.process-parameters",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-parameters",
@@ -1748,6 +1819,17 @@
       "uri": "docs://knowledge/com.creatio.clio/process-parameters-details",
       "sourcePath": "guidance/mcp/guides/processes/parameters-details.md",
       "bundlePath": "resources/process-parameters-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-parameters-reference",
+      "title": "Process parameters reference",
+      "description": "Owns the shape of a COLLECTION process parameter: mirroring a collection output with typeFromElement (the per-column itemProperties, the tag, the binding it creates, and the refusals for a shapeless or untagged source), declaring the shape with itemProperties (the types an item takes, what is refused), refreshing a mirrored shape with setParameter (the designer's Regenerate, which needs the parameter's own tag and binding), and re-sending a described collection by its tag. Also the [#Lookup…#] macro accepted on a mapping's value from CrtProcessBuilder 1.4.0.40 and describe's valueDisplay, and why the removeParameter scan is broader than the designer's, with the pre-save validation gate's history. Split out of process-parameters; read that first.",
+      "topicId": "creatio.process-parameters-reference",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-parameters-reference",
+      "sourcePath": "guidance/mcp/guides/processes/parameters-reference.md",
+      "bundlePath": "resources/process-parameters-reference.md",
       "mediaType": "text/plain"
     },
     {
@@ -1954,6 +2036,17 @@
       "uri": "docs://knowledge/com.creatio.clio/process-send-email-details",
       "sourcePath": "guidance/mcp/guides/processes/send-email-details.md",
       "bundlePath": "resources/process-send-email-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-send-email-body",
+      "title": "Send email body macros",
+      "description": "Owns the body macros of a Send email CUSTOM message: the [[param:…]] and [[element:…]] forms (a whole parameter, a whole element output, one direct column) that the server resolves into the platform's image tokens; a lookup column that mails the record Id (and an empty lookup that mails an empty Guid); a value inserted as is, NOT HTML-escaped, and how to encode text that must show literally; a parameter inserted only whole; name discovery and the case-sensitive match; the raw-token escape hatch; what an EMPTY value becomes in auto mode (a blank) and manual mode (the macro's caption); and that {{…}} fields are not process macros. Split out of process-send-email; read that first.",
+      "topicId": "creatio.process-send-email-body",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-send-email-body",
+      "sourcePath": "guidance/mcp/guides/processes/send-email-body.md",
+      "bundlePath": "resources/process-send-email-body.md",
       "mediaType": "text/plain"
     },
     {
@@ -2988,7 +3081,7 @@
     {
       "itemId": "routing",
       "title": "Routing",
-      "description": "The canonical clio MCP routing map: a two-level, names-only table that maps a task (pages, entities, data, applications) to the get-guidance article(s) to read before acting. The server instructions mandate reading this first on any operation.",
+      "description": "The canonical clio MCP routing map: a two-level, names-only table that maps a task (pages, entities, data, applications) to the get-guidance article(s) to read before acting. The server instructions mandate reading this first on any operation. The per-element process rows are in routing-processes, which it points to.",
       "topicId": "creatio.routing",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/routing",
@@ -2997,6 +3090,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/routing.md",
       "bundlePath": "resources/routing.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "routing-processes",
+      "title": "Process routing",
+      "description": "The process rows of the clio MCP routing map, split out of routing so the map read on every run stays small: after process-digest, which get-guidance article to read per process element or need (reading and writing data, parameters and files, formulas and branch conditions, tasks and performers, pages, access rights, Send email, Approval, web services, chat messages, sub-processes, versions and version writes, connections, ScriptTask, tracing) and which -details article holds the evidence behind a rule. Reached from the routing row for business processes; owns no rule.",
+      "topicId": "creatio.routing-processes",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/routing-processes",
+      "sourcePath": "guidance/mcp/guides/routing-processes.md",
+      "bundlePath": "resources/routing-processes.md",
       "mediaType": "text/plain"
     },
     {

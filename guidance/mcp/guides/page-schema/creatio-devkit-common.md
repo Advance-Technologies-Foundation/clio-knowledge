@@ -82,30 +82,8 @@ Page-body templates
     };
   });
 
-- Async validator with SysSettingsService:
-  define("UsrSome_FormPage", /**SCHEMA_DEPS*/["@creatio-devkit/common"]/**SCHEMA_DEPS*/, function/**SCHEMA_ARGS*/(sdk)/**SCHEMA_ARGS*/ {
-    return {
-      validators: /**SCHEMA_VALIDATORS*/{
-        "usr.MaxLengthFromSysSettingValidator": {
-          "validator": function(config) {
-            return async function(control) {
-              const value = control.value;
-              if (!value) {
-                return null;
-              }
-              const sysSettingsService = new sdk.SysSettingsService();
-              const maxLength = await sysSettingsService.getByCode(config.settingCode);
-              return value.length > Number(maxLength.value)
-                ? { "usr.MaxLengthFromSysSettingValidator": { message: config.message } }
-                : null;
-            };
-          },
-          "params": [{ "name": "settingCode" }, { "name": "message" }],
-          "async": true
-        }
-      }/**SCHEMA_VALIDATORS*/
-    };
-  });
+- Async validator with SysSettingsService: the full page-body example is in `page-schema-creatio-devkit-common-examples`
+  (await the `getByCode` read inside the inner async function, declare `"async": true` and a `message` param).
 
 - Model API in schema body:
   - Prefer built-in `crt.*` requests for standard page actions such as open/save/create/delete when one request already solves the task.
@@ -134,81 +112,13 @@ Page-body templates
     | stop listening | `collection.unregisterOnCollectionChangeCallback(onAdd, sdk.ViewModelCollectionActionType.Add);` |
   - Collection change callbacks receive a change object with fields such as `collection`, `affectedElements`, `action`, and optional `index`.
   - Keep the same callback reference when unregistering collection listeners.
-  - Collection listener lifecycle in a handler:
-    define("UsrSome_FormPage", /**SCHEMA_DEPS*/["@creatio-devkit/common"]/**SCHEMA_DEPS*/, function/**SCHEMA_ARGS*/(sdk)/**SCHEMA_ARGS*/ {
-      return {
-        handlers: /**SCHEMA_HANDLERS*/[
-          {
-            request: "crt.HandleViewModelInitRequest",
-            handler: async (request, next) => {
-              const result = await next?.handle(request);
-              const collection = await request.$context["Items"];
-              request.$context.onAdd = async changes => { // transient runtime callback reference, not a page attribute
-                await request.$context.set("UsrLastAddedCount", changes.affectedElements.length);
-              };
-              collection.registerOnCollectionChangeCallback(request.$context.onAdd, sdk.ViewModelCollectionActionType.Add);
-              return result;
-            }
-          },
-          {
-            request: "crt.HandleViewModelDestroyRequest",
-            handler: async (request, next) => {
-              const collection = await request.$context["Items"];
-              if (request.$context.onAdd) {
-                collection.unregisterOnCollectionChangeCallback(request.$context.onAdd, sdk.ViewModelCollectionActionType.Add);
-                request.$context.onAdd = null; // clear transient runtime callback reference
-              }
-              return next?.handle(request);
-            }
-          }
-        ]/**SCHEMA_HANDLERS*/
-      };
-    });
-  - Collection item-attribute watcher in a handler:
-    define("UsrSome_FormPage", /**SCHEMA_DEPS*/["@creatio-devkit/common"]/**SCHEMA_DEPS*/, function/**SCHEMA_ARGS*/(sdk)/**SCHEMA_ARGS*/ {
-      return {
-        handlers: /**SCHEMA_HANDLERS*/[
-          {
-            request: "crt.HandleViewModelInitRequest",
-            handler: async (request, next) => {
-              const result = await next?.handle(request);
-              const collection = await request.$context["Items"];
-              request.$context.onCollectionItemChanged = async item => { // transient runtime callback reference, not a page attribute
-                const name = await item["Name"];
-                await request.$context.set("UsrLastChangedItemName", name);
-              };
-              collection.registerOnItemAttributesChangesCallback(request.$context.onCollectionItemChanged);
-              return result;
-            }
-          },
-          {
-            request: "crt.HandleViewModelDestroyRequest",
-            handler: async (request, next) => {
-              const collection = await request.$context["Items"];
-              if (request.$context.onCollectionItemChanged) {
-                collection.unregisterOnItemAttributesChangesCallback(request.$context.onCollectionItemChanged);
-                request.$context.onCollectionItemChanged = null; // clear transient runtime callback reference
-              }
-              return next?.handle(request);
-            }
-          }
-        ]/**SCHEMA_HANDLERS*/
-      };
-    });
+  - Register a listener in `crt.HandleViewModelInitRequest` AFTER `await next?.handle(request)`, keep its reference on
+    `request.$context` (a transient runtime reference, not a page attribute), and unregister it with the same reference in
+    `crt.HandleViewModelDestroyRequest`. The two complete templates (collection change, item-attribute change):
+    `page-schema-creatio-devkit-common-examples`.
 
-- Inner handler/body snippet only: ProcessEngineService with model query helpers:
-  const processService = new sdk.ProcessEngineService();
-  const processResult = await processService.executeProcessByName("UsrDemoProcess", { RunMode: 1 }); // result metadata may include fields such as `processId`
-  const processLogModel = await sdk.Model.create("SysProcessElementLog");
-  const filters = new sdk.FilterGroup();
-  await filters.addSchemaColumnFilterWithParameter(sdk.ComparisonType.Equal, "SysProcess", processResult.processId);
-  const rows = await processLogModel.load({
-    attributes: ["Id"], // project only the model attributes you actually need from the query result
-    parameters: [{
-      type: sdk.ModelParameterType.Filter,
-      value: filters
-    }]
-  });
+- ProcessEngineService (`new sdk.ProcessEngineService()`, `executeProcessByName(...)`) with model query helpers: the snippet is
+  in `page-schema-creatio-devkit-common-examples`.
 
 - Inner handler/body snippet only: DialogService from SDK code:
   const dialogService = new sdk.DialogService();
@@ -226,26 +136,8 @@ Page-body templates
   });
 - Rule: if a handler is already dispatching requests, do NOT use `DialogService`; use `crt.ShowDialogRequest`. Use `DialogService` only when the task explicitly matches existing SDK-style schema code.
 
-- Inner handler/body snippet: canonical `crt.ShowDialogRequest` dispatch from a handler (e.g. a button or `crt.MenuItem` `clicked` request that shows a short confirmation). The payload is a `MessageDialogConfig`: `message` and `actions` MUST be nested under `dialogConfig.data`, NOT at the top level. `actions` is optional - omit it for the default single OK button:
-  return await sdk.HandlerChainService.instance.process({
-    type: "crt.ShowDialogRequest",
-    dialogConfig: {
-      data: {
-        message: "Approved.",
-        actions: [
-          {
-            key: "ok",
-            config: {
-              color: "primary",
-              caption: "OK"
-            }
-          }
-        ]
-      }
-    },
-    $context: request.$context,
-    scopes: [...request.scopes]
-  });
+- Inner handler/body snippet: canonical `crt.ShowDialogRequest` dispatch from a handler (e.g. a button or `crt.MenuItem` `clicked` request that shows a short confirmation). The payload is a `MessageDialogConfig`: `message` and `actions` MUST be nested under `dialogConfig.data`, NOT at the top level. `actions` is optional - omit it for the default single OK button;
+  the complete snippet is in `page-schema-creatio-devkit-common-examples`.
 - Rule: `crt.ShowDialogRequest.dialogConfig` is a `MessageDialogConfig`; the platform injects `dialogConfig.data` into the dialog component and renders `data.message` / `data.actions`. Note the contrast with `DialogService.open(...)` above, which takes the FLAT `{ message, actions }` config directly - `crt.ShowDialogRequest` wraps that same config one level deeper under `dialogConfig.data`. Putting `message`/`actions` straight on `dialogConfig` leaves `data` undefined, so the dialog opens with an empty body and only the default OK button.
 
 - Inner handler/body snippet: canonical HandlerChainService dispatch from page-body handler code (per Creatio Academy SCHEMA_HANDLERS examples):
@@ -254,7 +146,7 @@ Page-body templates
     $context: request.$context,
     scopes: [...request.scopes]
   });
-- Rule: in new deployed page-body handler code, use `await sdk.HandlerChainService.instance.process({ type, $context, scopes })` for imperative request dispatch, and pass `scopes: [...request.scopes]` unless the target request intentionally changes scope. This is the documented `@creatio-devkit/common` API and the form used uniformly by Creatio Academy SCHEMA_HANDLERS examples. `page-schema-handlers` (API choice rules) owns why `scopes` is required and when an existing `request.$context.executeRequest(...)` call is kept.
+- Rule: in new deployed page-body handler code, use `await sdk.HandlerChainService.instance.process({ type, $context, scopes })` for imperative request dispatch, and pass `scopes: [...request.scopes]` unless the target request intentionally changes scope. This is the documented `@creatio-devkit/common` API and the form used uniformly by Creatio Academy SCHEMA_HANDLERS examples. `page-schema-handlers-dispatch` (API choice rules) owns why `scopes` is required and when an existing `request.$context.executeRequest(...)` call is kept.
 
 Anti-patterns
 - Do NOT add `@creatio-devkit/common` when no SDK symbol is used after the edit.
@@ -266,10 +158,10 @@ Anti-patterns
 - Do NOT use `import { ... } from "@creatio-devkit/common"` inside deployed page schema body code.
 - Do NOT use decorator/class-based frontend-source APIs inside deployed page schema body code.
 - Do NOT invent services such as `sdk.SettingsService` or `sdk.ProcessService`; use the public names from this guide.
-- Do NOT invent collection helper APIs beyond `createItem(...)`, `registerOnCollectionChangeCallback(...)`, `registerOnItemAttributesChangesCallback(...)`, and their matching unregister methods shown here.
+- Do NOT invent collection helper APIs beyond `createItem(...)`, `registerOnCollectionChangeCallback(...)`, `registerOnItemAttributesChangesCallback(...)`, and their matching unregister methods shown here and in `page-schema-creatio-devkit-common-examples`.
 - Do NOT fire-and-forget SDK promises with `void somePromise`, `.then()` without error handling, or any other pattern that drops failures silently in schema-body code.
 - Do NOT use internal `ɵ*` exports from the package.
-- Do NOT call `sdk.HandlerChainService.instance.process(...)` without `scopes` by accident: it skips the page's own handlers silently (see `page-schema-handlers`, API choice rules). Do NOT write new dispatch code with `request.$context.executeRequest(...)` — it is not declared in the typed `@creatio-devkit/common` surface.
+- Do NOT call `sdk.HandlerChainService.instance.process(...)` without `scopes` by accident: it skips the page's own handlers silently (see `page-schema-handlers-dispatch`, API choice rules). Do NOT write new dispatch code with `request.$context.executeRequest(...)` — it is not declared in the typed `@creatio-devkit/common` surface.
 - Existing product code may still use `request.$context.attributes[...]` or direct property assignment. Do not prefer those forms in newly generated schema-body code unless the local schema already follows that pattern.
 
 BEFORE SAVE CHECKLIST
