@@ -91,8 +91,6 @@ public sealed class GuidanceInlineReplyBudgetTests
         "page-schema-resources",
         "page-modification-components",
         "custom-mcp-tools",
-        "process-parameters-details",
-        "process-activity-connections",
         "process-script-task"
     ];
 
