@@ -26,8 +26,8 @@ Name the OUTCOME, never the condition. `Approved`, `User Not Found`, `no record 
 because it is already one click away on the flow itself. `process-naming` N10 owns the wording rule in
 full. EDITING one is destructive and `process-branch-conditions` owns that: an EMPTY `label` CLEARS a
 designer's caption, so read the three-state contract under **ON THE MODIFY PATH** in
-`process-branch-conditions` before any edit, and `describe-business-process element=<name>` of the element the flows leave first — it reports each
-flow's `label`, which is the only way to learn a human's label is there to be erased.
+`process-branch-conditions` before any edit, and `describe-business-process element=<name>` of the element the flows leave first — its reply lists the
+element's outgoing flows (`flowsOut`) with `label`, the only way to learn a human's label is there to be erased.
 
 Both need `CrtProcessBuilder` **1.6.0.3** or newer; below it the build path takes a system setting
 only. State the version that SHIPS the behaviour, not the one it first appeared under: the gateway

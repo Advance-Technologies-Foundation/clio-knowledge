@@ -38,8 +38,9 @@ A branch is a flow with a CONDITION, and you DECLARE it where you declare the fl
 Name the OUTCOME, never the condition. `process-naming` N10 owns the wording rule
 (summarised in `process-digest`). EDITING one is destructive and this article owns that: an EMPTY `label` CLEARS a designer's
 caption, so read the three-state contract under **ON THE MODIFY PATH** below before any edit, and
-`describe-business-process element=<name>` of the element the flows leave first — it reports each flow's `label`, which is the only way to learn a
-human's label is there to be erased.
+`describe-business-process element=<name>` of the element the flows leave first — its reply lists the element's
+outgoing flows (`flowsOut`) with `label` and `condition`, and `label` is the only way to learn a human's label is
+there to be erased.
 
 **ON THE BUILD PATH, WRITE THE NAME.** It exists because it has to: on `create-business-process` the UIds do
 not exist yet — the parameters and elements are made by that same call — so `flows[].condition` takes a name
