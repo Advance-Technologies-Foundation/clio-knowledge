@@ -189,7 +189,8 @@ public sealed class WordPrintableGuidanceTests
             "Turn the feature off again afterwards.",
             "an 8.2.3 boundary from another source was not verified: an empty or missing file there proves nothing",
             "MUST NOT widen object, column or record rights to make a printable fill",
-            "A cause read only from the data (a record count, a flag, a column) is a hypothesis until the reproduction and its log lines confirm it"
+            "A cause read only from the data (a record count, a flag, a column) is a hypothesis until a reproduction run in this task, and its log lines, confirm it; log lines of earlier runs do not confirm a cause.",
+            "Reproduce without that user's password:"
         ];
 
         // Assert
