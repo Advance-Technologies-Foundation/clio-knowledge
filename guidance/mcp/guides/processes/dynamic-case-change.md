@@ -45,8 +45,14 @@ removing a stage that records hold is not refused: count them with the data tool
    an item leaves out keep their values; `group: null` ungroups; `color` (`#RRGGBB`) recolours the stage; an item's
    `caption` renames the stage AND its lookup value, as the case designer does (the bar shows the value's name): the
    lookup's value is renamed WHEREVER it is used (every record, list and filter of every object that shows it), in
-   the user's language; ask for the yes in those words. A name another value already has, or two items given the same
-   name: `stage-value-ambiguous`; no right to edit the lookup: `rights-missing`. `filter` and `remove-filter`:
+   the user's language; ask for the yes in those words. From CrtProcessBuilder 1.6.6.232 (clio 8.1.0.161) the value is
+   also bound into the case's package, so installing it elsewhere brings the new name unless the answer says otherwise:
+   relay its notes and warnings as written; in file design mode the binding is database-only: follow `data-bindings`
+   before committing and any `pkg-to-db`. An earlier rename is not bound: rename it away and back, or on the other
+   environment. A later designer rename of a value of that lookup in that package rebinds it unforced and drops the
+   other values: rename each again. `dependencies-missing`: add them only after the user's yes, or keep the caption. A
+   name another value already has, or two items given the same name: `stage-value-ambiguous`; no right to edit the
+   lookup: `rights-missing`. `filter` and `remove-filter`:
    MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column for good (no tool
    removes it), and every case of the object then needs a filter; say so before the yes. First `dry-run: true`: show
    the user `diff` and the notes, write only after their yes. `unchanged` means nothing to do.

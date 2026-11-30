@@ -262,6 +262,15 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "an item is keyed by value, and one example shows the shape the tool takes");
             guide.Should().Contain("an item's `caption` renames the stage AND its lookup value, as the case designer does (the bar shows the value's name): the lookup's value is renamed WHEREVER it is used",
                 because: "the bar and the designer show the value's name, so a stage renamed alone is shown nowhere (dev testing A6)");
+            guide.Should().MatchRegex(
+                $@"From CrtProcessBuilder 1\.6\.6\.232 \(clio {ClioVersion}\) the value is also bound into the case's package, so installing it elsewhere brings the new name unless the answer says otherwise: relay its notes and warnings as written; in file design mode the binding is database-only: follow `data-bindings` before committing and any `pkg-to-db`\.",
+                because: "CrtProcessBuilder 1.6.6.232 binds a renamed value into the saved case's package forcing the display column (StageValueBinder); a kept install type, another package's forced binding or a failed bind come as notes or warnings, and in file design mode the binding is in the database only, lost to a pkg-to-db before the export (CaseNotes.FileDesignModeBinding)");
+            guide.Should().Contain("An earlier rename is not bound: rename it away and back, or on the other environment.",
+                because: "a retry with the same caption answers unchanged, so an earlier rename is never bound by the toolkit (no backfill); a designer save binds only changed rows and forces no column, so it is no workaround");
+            guide.Should().Contain("A later designer rename of a value of that lookup in that package rebinds it unforced and drops the other values: rename each again.",
+                because: "the case designer's next save of a changed row of the same lookup in the same package replaces the rows and resets the force-update flags to none (ADR 0011, Consequences)");
+            guide.Should().Contain("`dependencies-missing`: add them only after the user's yes, or keep the caption.",
+                because: "a rename in a case whose package does not reach the lookup's package is refused before any write, since its binding could not install there");
             guide.Should().Contain("`value-rename-confirmation-required` (a caption renames the lookup's value wherever it is used) -> `confirm-value-rename: true`",
                 because: "a value rename shows on every record of the object, so the user agrees first");
             guide.Should().Contain("`stage-records-confirmation-required` (records hold a removed stage's value: all keep their data; those without a running case show no current stage while the case is enabled, and no bar of it while it is disabled (another enabled case they fit shows its own); one whose case runs keeps its version while it runs",
@@ -685,6 +694,9 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "a run presented a new version as irreversible, while new records keep starting the active case until a switch (only those its filter fits, and only while the family is enabled) and a member that is not active is changed in place; a confirmed value rename is written before the save, so the version is not free of effect");
             guide.Should().Contain("say so before the yes; activating then changes no stage name on the bar or in the designer",
                 because: "a run gave the rename as a reason to activate, while the bar and the designer show the value's name, renamed at the write (dev testing A6); other surfaces were not measured");
+            guide.Should().MatchRegex(
+                $@"From CrtProcessBuilder 1\.6\.6\.232 \(clio {ClioVersion}\) its binding is written at once too, into the version's package, as `process-dynamic-case-change` step 2 says \(notes, warnings, file design mode\); `failed-leftover` and `unknown` bind nothing\.",
+                because: "after the version's read-back the renamed values are bound into the version's package; a leftover or a lost reply binds nothing");
             guide.Should().Contain("A stage value rename (`confirm-value-rename`) acts AT ONCE, not at activation: it renames the value for the active case and every record too - say so before the yes",
                 because: "a lookup value rename is written at once, not at activation");
             guide.Should().Contain("so it is refused `not-in-version` (set the filter on the active case with `modify-dynamic-case` first, or leave the version without one)",
