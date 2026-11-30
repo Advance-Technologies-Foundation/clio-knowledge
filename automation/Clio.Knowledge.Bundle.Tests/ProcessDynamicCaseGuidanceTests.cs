@@ -669,8 +669,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "a draft is edited in place, and new records do not see the edit until the draft is active");
             guide.Should().Contain("on a member that is not active it is refused `invalid-request`; send it for the active one",
                 because: "enabled belongs to the whole family, so the package refuses it on a member that is not active");
-            guide.Should().Contain("`modify-dynamic-case-as-new-version { environment-name, case-name | case-uid | entity-schema-name, package-name?, stages?, caption?, filter?, remove-filter?, confirm-stage-records?, confirm-value-rename?, dry-run? }`",
-                because: "an agent builds its call from the signature, and the tool takes neither enabled nor confirm-running-instances");
+            guide.Should().Contain("`modify-dynamic-case-as-new-version { environment-name, case-name | case-uid | entity-schema-name, package-name?, stages?, caption?, filter?, remove-filter?, confirm-stage-records?, confirm-value-rename?, confirm-all-records?, dry-run? }`",
+                because: "an agent builds its call from the signature, and the tool takes neither enabled nor confirm-running-instances; confirm-all-records is the yes to an access-rights step a version takes");
             guide.Should().Contain("copies the family's ACTIVE member (another member is refused, naming the active one) into a new version that is NOT active",
                 because: "only the active member is copied, and creating never activates");
             guide.Should().Contain("otherwise refused `package-name-required`: ask the user which editable package",
@@ -723,8 +723,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "activation runs the case library's coexistence checks before it writes");
             guide.Should().Contain("First `dry-run: true`; do not describe that member to prepare the switch (step 2's check aside)",
                 because: "a run described the target before a dry run that answered the question, and step 2's check still describes a new version");
-            guide.Should().Contain("the message says what conflicts and, except for `settings-conflict` (the case designer settles it), how to fix it; relay it without describing again",
-                because: "a run re-described the target after a filter-overlap refusal that named the case and the value, and settings-conflict names no case");
+            guide.Should().Contain("the message says what conflicts and, except for `settings-conflict` (the object has settings rows the family cannot be matched to one of; the case designer settles it), how to fix it; relay it without describing again",
+                because: "a run re-described the target after a filter-overlap refusal that named the case and the value; a version and its activation use the row the family is linked to, so settings-conflict means that row cannot be told");
             guide.Should().NotContain("names the conflicting case",
                 because: "settings-conflict and the first filter-required branch name no other case");
             guide.Should().Contain("a running case keeps its version while it runs, and Change case on the record's page cancels it and starts the enabled case the record fits, if any (with this family enabled and the record fitting it: the new version, from its first stage, written into the record); open pages need F5",
@@ -806,8 +806,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "this is the only refusal of a stage removal that the steps cause, and its remedy is the package's in-place one for every type that takes conditions (review of #365)");
             guide.Should().Contain("with `hasSteps` too, no version can be made (a case with steps gets one only in its own package): the case designer makes that change, say so before offering a version",
                 because: "a read-only package is answered by a version, which a case with steps cannot get outside its own package");
-            versions.Should().Contain("keep the stage in the version, then change the version in place with `modify-dynamic-case` by its `case-name`: for a Perform task or approval, send that step's `conditions` without that stage together with the stages without it; for another step, remove the step or change its conditions in the case designer on the version, then remove the stage",
-                because: "on a new version the package answers a removed stage a step condition targets with the in-place change of the version");
+            versions.Should().Contain("`stage-is-condition-target` (a step condition moves records to a stage the version removes): as on `modify-dynamic-case`: for a Perform task or approval, send that step's `conditions` without that stage in the same call; for another step, remove the step or keep the stage",
+                because: "a version takes steps, so the package answers a removed stage a step condition targets with the same in-place remedy as modify-dynamic-case");
+            versions.Should().NotContain("then change the version in place with `modify-dynamic-case` by its `case-name`: for a Perform task",
+                because: "the conditions go with the version call; a second call is no longer needed");
             versions.Should().Contain("Never for a case with steps (`hasSteps`) in a package that is not editable",
                 because: "a case with steps gets a version only in its own package, so offering one there is a dead end");
             versions.Should().Contain("`filter` or `remove-filter`: MUST read `process-dynamic-case-filters` first",
@@ -818,8 +820,24 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the package that takes step conditions no longer refuses a step or a stage removal for them");
             guide.Should().NotContain("stage-has-steps",
                 because: "the package no longer refuses a stage only because it has steps");
-            versions.Should().Contain("a version copies the source's steps as they are, so steps or `transitionType` sent with it are refused: change them on the version afterwards (`modify-dynamic-case` by its `case-name`, or the case designer)",
-                because: "steps-not-supported on a version is answered by changing the version in place once it exists");
+            versions.Should().Contain("Steps go with the same call: a stage's `steps` (its WHOLE step list) and `transitionType` work as on `modify-dynamic-case` (\"Steps inside a stage\" in `process-dynamic-case-change`: the same shapes, refusals and `confirm-all-records`), and act once the version is active; a stage sent without `steps` keeps the source's steps as they are, with their conditions",
+                because: "the version tool takes steps as modify-dynamic-case does, and steps not sent are copied");
+            versions.Should().Contain("`steps-not-supported`: `package-name` names another package while the case has steps or the call sends a non-empty `steps` list: a case with steps gets a version only in its own package (or in the case designer); otherwise send the version without the steps",
+                because: "a version in another package is the one cause of steps-not-supported left, and a case without steps is not stuck in its read-only package");
+            versions.Should().Contain("With an older CrtProcessBuilder, steps sent with a version are refused `steps-not-supported` in the case's own package too: save the version without them, then change them on it in place (`modify-dynamic-case` by its `case-name`)",
+                because: "an older package still refuses steps on a version, and the in-place change is the way around it");
+            versions.Should().Contain("An older clio refuses `confirm-all-records` here as an unknown argument: tell the user to update clio, or give the step a filter",
+                because: "the released clio forwards steps but has no confirm-all-records on the version tool");
+            versions.Should().Contain("Tell the user with the yes that the steps start running when the version is made active",
+                because: "the yes is given when the version is written, but its steps act only at the later switch");
+            versions.Should().Contain("If the version carries steps the active case lacks, name them in the question: they start running at the switch",
+                because: "the activation is where a version's new steps, an access-rights one included, start acting");
+            ReadCollapsed(ArticlePath).Should().Contain("or there are several rows (a new case needs at most one row)",
+                because: "BuildCase creates a missing row and refuses several, which on a product object such as Lead are permanent, so a retry does not help");
+            guide.Should().Contain("or the object has several settings rows and the case's family is linked to none of them or to more than one (the message names the rows and the cases linked to each); relay it as written",
+                because: "re-enabling uses the row the family is linked to, so several rows are refused only when that row cannot be told");
+            versions.Should().NotContain("so steps or `transitionType` sent with it are refused",
+                because: "a version takes steps and transitionType");
             versions.Should().Contain("a case with steps gets a version only in its own package",
                 because: "a version in another package would miss the steps' own schemas, so the package refuses it");
         }
