@@ -2,12 +2,12 @@ clio MCP process-activity-connections-details guide — the R1-R20 connection ru
 
 A details article of the process guide set, reached through `process-activity-connections`, which points here; a build starts at `process-digest`.
 This article is the authoritative owner of the R1-R20 connection rules (the ids `validate-process-graph`
-reports), the four stored connection shapes that read back from `describe-business-process mode=full` but refuse
-on re-apply together with what else a `connections[]` entry carries, and the mechanism that lets a
-connection write when the registration step is skipped. Split out of `process-activity-connections`,
-which keeps the "Connected to" links themselves — `setConnections` and `clearConnections`, the sources,
-the current-user macros, the refusals and warnings, and the three-step recipe for a custom entity; read
-that first.
+reports), the four stored connection shapes that read back from `describe-business-process mode=full` but
+refuse on re-apply together with what else a `connections[]` entry carries, the mechanism that lets a
+connection write when the registration step is skipped, and the measurements behind the custom-entity recipe.
+Split out of `process-activity-connections`, which keeps the "Connected to" links themselves —
+`setConnections` and `clearConnections`, the sources, the current-user macros, the refusals and warnings, and
+the three-step recipe for a custom entity; read that first.
 
 == Reading connections back: the four exceptions that refuse on re-apply ==
   (1) a fixed-record connection whose stored macro names a different entity than its column. TWO remedies,
@@ -43,6 +43,17 @@ that first.
   EVERY element rather than only to a task that happens to declare that parameter, plus visibility to the
   surfaces that read the registry. After step 2 the designer may keep showing the old set until its caches
   refresh; the run-time write is unaffected.
+
+== Evidence for the custom-entity recipe ==
+  The three-step recipe in `process-activity-connections` rests on these measurements:
+  - WHY THE OPERATION, NOT THE OBJECT, IS THE CHECK. For ONE lookup column on one environment the physical
+    `Activity` table carried it, `get-entity-schema-properties` listed it, the object designer did not show it,
+    and a process wrote its value successfully. In the other direction, several connection columns existed
+    physically while being ABSENT from the schema. Any list of them would be wrong on some environment.
+  - WHY STEP 1 AVOIDS `Custom`. `Custom` depends on the platform core, the app package and a product package,
+    and no edge points back. The environment's existing custom sections show the recommended shape: each
+    carries its own replacing `Activity` layer.
+  - Step 1 itself: the column lands and the schema republishes in about 13 s.
 
 == Connection rules R1–R20 (validate-process-graph enforces the structural subset: R1–R3, R7–R15,
    R17–R20; R4–R6 are semantic, verify yourself; R16 fires at build time, see its line below.
