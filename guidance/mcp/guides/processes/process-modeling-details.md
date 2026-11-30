@@ -27,9 +27,14 @@ modify safety rule; read that first. Nothing here relaxes a rule stated there.
   established" - not false, and not permission - which is why `setConnections` is refused on `null` as
   on `false`.
 
+- `describe-business-process` on a large process (clio 8.1.0.141 and later) answers a SUMMARY with no
+  uids, labels, blocks or layout, which is why an edit reads it with `mode=full` or `element=<name>`.
+
 == Descriptor (create-business-process) — why ==
 - Creatio identifies an element by its Name plus a UId GUID. The platform reserves "Id" for that GUID,
   so the descriptor's local element handle is `name`, not `id`.
+- `packageName` is never guessed from `list-packages` because that list does not say which packages
+  accept changes; `get-target-package` does.
 - The examples across the process guides are N1-N10 compliant on purpose (`process-naming` owns the
   rules) because an example is what a model copies first: a generated `Start1` / `task1` / `End1` is
   the failure those rules exist to prevent.
@@ -69,6 +74,11 @@ modify safety rule; read that first. Nothing here relaxes a rule stated there.
 - `removeFlow` with `kind` or `condition`: the refusal is version-dependent, so it is not a backstop. It
   ships from `CrtProcessBuilder` 1.6.0.10; below it the extra fields are accepted and silently dropped
   rather than refused, and clio does no client-side check either way.
+- "The graph AS IT WILL BE" before removals means the `describe` output with your planned operations
+  applied to it; that is what `validate-process-graph` should see.
+- Removing the last conditional flow off an approval or threshold gate leaves `kind: "sequence"` on BOTH
+  outgoing flows, which reads exactly like "condition cleared, as asked" - the read-back does not show
+  that the gate became a parallel split.
 - Gateway ELEMENTS, DEFAULT flows and the Formula element used to be on the list of constructs the
   builder cannot create. All three are buildable now; `process-branch-conditions` and
   `process-element-catalog` own them.
