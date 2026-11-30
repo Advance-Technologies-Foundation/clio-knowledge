@@ -115,7 +115,7 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
     R rule, a described connection is refused on re-apply, or the designer does not show a connection you
     registered -> name=process-activity-connections-details
   - includes "create a task/activity attached to THIS record": that is a connection, and for a custom entity it
-    needs a data-model step first — name=process-activity-connections carries the three-step recipe
+    needs a data-model step first - name=process-activity-connections carries the three-step recipe
   - which VERSION of a process you are reading or which one runs (not a DCM: first row), or editing or launching ANY existing process -> name=process-versions first (a handed code is usually the family root, which does not
     run); to edit, add name=process-modeling. NOT existing: a family YOU created in THIS task. Fix,
     re-save or run it from name=process-digest, with no isActiveVersion confirmation, unless you activate
