@@ -21,6 +21,9 @@ public sealed class SendEmailGuidanceTests
     /// <summary>ENG-100156 moved the evidence behind the Send email rules into this article.</summary>
     private const string DetailsArticle = "guidance/mcp/guides/processes/send-email-details.md";
 
+    /// <summary>The custom-body macros, split out of the entry article under the inline reply budget.</summary>
+    private const string BodyArticle = "guidance/mcp/guides/processes/send-email-body.md";
+
     /// <summary>The owner of the performer contact forms the Send email manual mode shares.</summary>
     private const string PerformerArticle = "guidance/mcp/guides/processes/task-performer.md";
 
@@ -236,6 +239,8 @@ public sealed class SendEmailGuidanceTests
 	{
 		// Arrange
 		string guide = Regex.Replace(ReadGuide(), @"\s+", " ");
+		string details = Regex.Replace(
+			ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), DetailsArticle), @"\s+", " ");
 
 		// Act
 		const string ignoreErrors = "`ignoreErrors:true` does NOT prevent that failure: with no usable sender (none set, or one naming no mailbox) the run still fails (measured 2026-11-04).";
@@ -274,14 +279,16 @@ public sealed class SendEmailGuidanceTests
 			because: "a plain mapping onto a recipient keeps its type, so a source of another kind is read the wrong way at run time");
 		guide.Should().NotContain("The parameter keeps its type",
 			because: "from 1.6.6.140 a record macro or a bare id mapped onto a recipient types it Lookup, so a blanket keeps-its-type rule is wrong");
-		guide.Should().Contain(fixedContact,
+		details.Should().Contain(fixedContact,
 			because: "a stand run after a designer save sent the bare contact id as a literal address, while the Lookup expression survived the save and resolved; from 1.6.6.140 either form retypes the recipient Lookup");
-		guide.Should().Contain(recordTypesLookup,
+		details.Should().Contain(recordTypesLookup,
 			because: "the package types a recipient Lookup to the record's object on both routes and checks the record, and leaves a recipient it already holds that way untouched");
-		guide.Should().Contain(refusals,
+		details.Should().Contain(refusals,
 			because: "a record id stored as text is mailed as the id itself, and a macro of another object is looked up in the wrong one, so the package refuses both");
-		guide.Should().Contain(warning,
+		details.Should().Contain(warning,
 			because: "the end-of-request check reports a recipient that will mail a record id as literal text, and only for elements the request reached");
+		guide.Should().Contain("For a FIXED contact map `expression: \"[#Lookup.<Contact UId>.<id>#]\"`: a contact id kept as a constant is retyped to text by the next designer save and mailed as an address. How a record macro or a bare id types a recipient Lookup (from 1.6.6.140), what is refused, and the end-of-request repair warning: `process-send-email-details`.",
+			because: "the entry keeps the fixed-contact form and points at the article that owns the 1.6.6.140 typing rules, their refusals and the repair warning");
 		guide.Should().Contain(noRemoval,
 			because: "only the designer removes a recipient; an agent must route a removal request there instead of inventing a tool path");
 	}
@@ -322,7 +329,9 @@ public sealed class SendEmailGuidanceTests
 	public void Guide_ShouldSayABodyMacroValueIsInsertedUnescaped()
 	{
 		// Arrange
-		string guide = Regex.Replace(ReadGuide(), @"\s+", " ");
+		string entry = Regex.Replace(ReadGuide(), @"\s+", " ");
+		string guide = Regex.Replace(
+			ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), BodyArticle), @"\s+", " ");
 		string details = Regex.Replace(
 			ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), DetailsArticle), @"\s+", " ");
 
@@ -334,6 +343,8 @@ public sealed class SendEmailGuidanceTests
 		const string noTextTypeEncodes = "only the Date and Time types override it, so no text type encodes its value, Rich text included";
 
 		// Assert
+		entry.Should().Contain("read `process-send-email-body` FIRST: a lookup column mails a record Id, a value goes in NOT HTML-escaped",
+			because: "the entry article sends a body author to the article that owns the macros, naming the rules it holds");
 		guide.Should().Contain(rule,
 			because: "the article said only that the body is HTML and a parameter is inserted whole, so agents guessed whether <br> in a Text value renders and switched to a Rich text parameter to be safe");
 		guide.Should().Contain(evidence,
@@ -351,7 +362,9 @@ public sealed class SendEmailGuidanceTests
 	public void Guide_ShouldSayWhatAnEmptyBodyMacroValueBecomesInEachSendMode()
 	{
 		// Arrange
-		string guide = Regex.Replace(ReadGuide(), @"\s+", " ");
+		string entry = Regex.Replace(ReadGuide(), @"\s+", " ");
+		string guide = Regex.Replace(
+			ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), BodyArticle), @"\s+", " ");
 		string details = Regex.Replace(
 			ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), DetailsArticle), @"\s+", " ");
 
@@ -363,6 +376,8 @@ public sealed class SendEmailGuidanceTests
 		const string standRun = "auto stored `Links=;` and `Notes=;`";
 
 		// Assert
+		entry.Should().Contain("an empty value mails a blank (auto) or the macro's caption (manual)",
+			because: "the entry article names the empty-value rule where it points at its owner");
 		guide.Should().Contain(rule,
 			because: "the article was silent on empty values, so an agent assumed a blank in every mode and read a manual email's leftover [#Links#] as a hand-typed macro");
 		guide.Should().Contain(evidence,
@@ -373,7 +388,9 @@ public sealed class SendEmailGuidanceTests
 			because: "the worker's per-mode default is the mechanism behind the rule (CrtProcessDesigner 7.8.0)");
 		details.Should().Contain(standRun,
 			because: "the auto-mode blank is a measured result, not only a reading of the source");
-		ShouldNotClaim(guide, @"as in template mode[^.]{0,120}literal", "process-send-email",
+		ShouldNotClaim(guide, @"as in template mode[^.]{0,120}literal", "process-send-email-body",
+			"the template-mode literal comes from another code path, and an auto email with a custom body mails a blank instead");
+		ShouldNotClaim(entry, @"as in template mode[^.]{0,120}literal", "process-send-email",
 			"the template-mode literal comes from another code path, and an auto email with a custom body mails a blank instead");
 	}
 

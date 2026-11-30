@@ -7,7 +7,10 @@ runs as a template, the subject-only element, why the mailbox record survives an
 sender-discipline observation, the `bodyFormat` stand run, why a lookup column cannot be drilled deeper, the
 source path behind the as-is macro value, the tests that make the subject write order a stated contract, the
 designer-removal exceptions, the recipient idempotence run, the source path and stand run behind the
-empty-value rule, and the describe decode's fallback. Split out of `process-send-email`, which keeps the
+empty-value rule, and the describe decode's fallback; and, moved under the reply budget, why the sender is a
+decision and how the rung is stated, the designer menus behind "not through this tool yet", how a record macro or id
+types a recipient Lookup with its refusals and repair warning, and which subject write wins when both are sent.
+Split out of `process-send-email`, which keeps the
 `email` block, sender and recipients with their ranked sources, the auto-mode checklist, the custom body and
 its macros, and every rule these facts back; read that first.
 
@@ -42,7 +45,7 @@ its macros, and every rule these facts back; read that first.
   both FAIL the build with `Send email element '<name>': 'bodyFormat' must be 'html' (only HTML custom-message
   bodies are supported). Got '<value>'.` — and the `markdown` case carried NO `body` at all, which is the half
   that proves the format is checked on its own rather than only alongside a body.
-- The lookup-Id rendering of a body macro in `process-send-email` is a PLATFORM limit, not a contract one, and
+- The lookup-Id rendering of a body macro in `process-send-email-body` is a PLATFORM limit, not a contract one, and
   it cannot be worked around by drilling deeper — the token is one column deep by construction and BOTH deeper
   routes are refused by core, verified 2026-08-21: a chained `[EntityColumn:{…}].[EntityColumn:{…}]` is read
   only to its LAST segment and resolved against the ROOT schema, and a chained meta path in a `readData`
@@ -50,7 +53,7 @@ its macros, and every rule these facts back; read that first.
   entity schema "<root>"`).
   Reviewing this needs a SENT message: the schema validates, the process runs green, and no macro is left
   unresolved, so every check short of reading the delivered email passes.
-- The as-is macro value in `process-send-email`, from the platform sources (read 2026-11-25): a custom message
+- The as-is macro value in `process-send-email-body`, from the platform sources (read 2026-11-25): a custom message
   sends its stored `Body` with `IsHtmlBody = true` (`EmailProcessTemplateUserTaskMessageProvider.GetEmailBody`),
   `ProcessEmailUserTaskMacrosWorker.Proceed` turns each macro into `DataValueType.GetDisplayValue(value)` (the
   `Feature-EmailMacrosParametersEvaluation` path, on by default) or `value.ToString()`, and
@@ -75,7 +78,7 @@ its macros, and every rule these facts back; read that first.
   limitation of the operation set (there is no removeRecipient op), not a platform limit — the designer
   behaviour in `process-send-email` is read from `EmailTemplateUserTaskPropertiesPage.js` in `CrtProcessDesigner` 7.8.0
   (`saveRecipients` :645, `removeRecipient` :1410, `removeParameter` :1390).
-- The empty-value rule in `process-send-email`, from the platform sources (read 2026-11-25):
+- The empty-value rule in `process-send-email-body`, from the platform sources (read 2026-11-25):
   `ProcessEmailUserTaskMacrosWorker.Proceed` starts each macro from `GetDefaultMacrosValue`, which is an empty
   string in auto mode and, in manual mode, the token's `alt` text in a yellow inline `<div>`. It keeps that
   default when the value is null or when its display string passes `EqualsDefaultValue<DateTime>`, which an
@@ -92,3 +95,39 @@ its macros, and every rule these facts back; read that first.
   content designer, send mode not recorded) received `[#Links#]` for an empty parameter, which matches the
   manual-mode output.
 - A macro whose UIds no longer resolve to names is left as the raw `<img>` token (best-effort decode).
+
+== Moved from process-send-email under the reply budget ==
+- The sender is a decision, not a lookup: the build resolving a literal to a record is a platform side-effect,
+  not a decision — the decision is WHICH record, and it has to be reasoned about out loud, exactly as for a
+  recipient. A second `MailboxSyncSettings` record for an address a first one already serves is the sender-side
+  twin of a hard-coded recipient — two places to update later. The rung, stated in the reply, reads like
+  "reusing mailbox X, it already carries this address" or "no mailbox carries this address; creating one because
+  the user confirmed it is a separate identity" — the same one-line justification the cc/bcc pushback gives.
+- A malformed sender fails the build in `SendEmailApplier.ApplySender` (CrtProcessBuilder sources, read
+  2026-09-01). "Not through this tool yet" rather than "Creatio cannot" for a system-setting sender or a column
+  recipient, because the designer's own sender menu offers Process parameter / Lookup / System setting /
+  Formula, and its recipient menu offers Contact/Account lookups, the current-user contact, a system setting
+  and a formula (designer specimen capture).
+- Typing a recipient Lookup (owner of the rule: `process-send-email`, which points here). A contact id
+  kept as a constant is retyped to text by the next designer save, and the run then takes the id as an address
+  (measured 2026-11-04). So for a fixed contact map `expression: "[#Lookup.<Contact UId>.<id>#]"` or, onto a
+  recipient that references Contact, the bare id: from 1.6.6.140 either repairs a designer-retyped recipient.
+  From 1.6.6.140, on to, cc and bcc alike, exactly one `[#Lookup.<object>.<record>#]` macro (mapped with
+  `addMapping`, or sent as an `email.to`/`cc`/`bcc` `expression`, no `referenceSchema` needed) or a bare record id
+  mapped onto a recipient that references an object ends as a Lookup recipient of that object, the record checked
+  to exist; one the line already holds that way is left as it is. REFUSED, naming the route to use: a record id as
+  an `email.to`/`cc`/`bcc` `value` (unless the line holds it) or mapped onto a recipient with no reference object.
+  Refused too: a macro of another object than the recipient's reference or `referenceSchema`. A recipient holding
+  a constant id, or a record formula while not Lookup, gets an end-of-request warning naming the repair (only for
+  elements the request touched).
+- Which subject write wins when a formula `Subject` mapping and `email.subject` are both sent: sending BOTH is accepted and does NOT merge — they write the
+  same parameter, so the LAST write wins, and which one that is depends on the PATH: in a BUILD the
+  descriptor's `mappings` are applied BEFORE the elements' `email` blocks, so `email.subject` overwrites the
+  mapped formula whatever order you wrote them in; in a MODIFY the operations run strictly in the order you
+  list them, so the LATER of `addMapping` / `setElement`(`email.subject`) wins. Deterministic on each path but
+  opposite by default, so send exactly ONE of the two rather than relying on it.
+- The designer's card validates `Sender` only while auto mode is selected (any filled formula satisfies it), and
+  the field whose absence blocks saving a Send email element is `BodyTemplateType`, not `Sender` (the acceptance
+  tests above). The `importance` caption "Medium" for `normal` is asserted by the product's acceptance tests
+  (`EN=Medium`). The designer saving an auto element with unfilled required
+  fields after a warning dialog is from a designer specimen capture.

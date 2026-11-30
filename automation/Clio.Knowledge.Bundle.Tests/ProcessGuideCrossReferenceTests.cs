@@ -474,6 +474,11 @@ public sealed class ProcessGuideCrossReferenceTests
     {
         string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
         string routing = ReadRouting(repositoryRoot);
+        // The process rows live in routing-processes; routing itself must point there, or the rows read below
+        // are a map no agent is sent to.
+        ProcessGuideSet.Read(repositoryRoot, ProcessGuideSet.RoutingPath).Should().Contain("name=routing-processes",
+            because: "routing is the only guidance pointer clio's MCP instructions carry, and the process rows were "
+                + "split out of it into routing-processes");
         ProcessGuideSet.Article[] articles = ProcessGuideSet.Declared(repositoryRoot);
         string entryItemId = ProcessGuideSet.EntryItemId;
         string entry = ProcessGuideSet.Read(repositoryRoot,
@@ -559,7 +564,7 @@ public sealed class ProcessGuideCrossReferenceTests
         [.. RoutingName.Matches(routing).Select(match => match.Groups[1].Value.TrimEnd('.', '-'))];
 
     private static string ReadRouting(string repositoryRoot) =>
-        ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/routing.md");
+        ProcessGuideSet.ReadRoutingMap(repositoryRoot);
 
     /// <summary>Dash variants folded to ASCII hyphen, one character for one, so indices survive.</summary>
     private static string FoldDashes(string text) =>

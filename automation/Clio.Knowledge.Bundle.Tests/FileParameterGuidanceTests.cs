@@ -60,7 +60,7 @@ public sealed class FileParameterGuidanceTests
             .Single(item => item.GetProperty("itemId").GetString() == ItemId);
         string[] requiredItems = [.. requirements.GetProperty("itemIds").EnumerateArray().Select(item => item.GetString()!)];
         string[] requiredUris = [.. requirements.GetProperty("resourceUris").EnumerateArray().Select(uri => uri.GetString()!)];
-        string routing = Collapse(ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/routing.md"));
+        string routing = Collapse(ProcessGuideSet.ReadRoutingMap(repositoryRoot));
         string guide = ProcessGuideSet.Read(repositoryRoot, ArticlePath);
 
         // Assert

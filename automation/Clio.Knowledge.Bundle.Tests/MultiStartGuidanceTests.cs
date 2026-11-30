@@ -30,7 +30,7 @@ public sealed class MultiStartGuidanceTests
             .GetProperty("description").GetString()!;
         string[] requiredItems = [.. requirements.GetProperty("itemIds").EnumerateArray().Select(item => item.GetString()!)];
         string[] requiredUris = [.. requirements.GetProperty("resourceUris").EnumerateArray().Select(uri => uri.GetString()!)];
-        string routing = File.ReadAllText(Path.Combine(repositoryRoot, "guidance/mcp/guides/routing.md"));
+        string routing = ProcessGuideSet.ReadRoutingMap(repositoryRoot);
         string digest = File.ReadAllText(Path.Combine(repositoryRoot, "guidance/mcp/guides/processes/digest.md"));
 
         // Assert

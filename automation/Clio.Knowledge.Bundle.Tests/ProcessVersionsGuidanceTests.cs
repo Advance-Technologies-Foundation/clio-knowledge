@@ -30,7 +30,6 @@ public sealed class ProcessVersionsGuidanceTests
     private const string GuidePath = "guidance/mcp/guides/processes/versions.md";
     private const string WritesGuidePath = "guidance/mcp/guides/processes/version-writes.md";
     private const string EntryArticlePath = "guidance/mcp/guides/processes/process-modeling.md";
-    private const string RoutingPath = "guidance/mcp/guides/routing.md";
 
     /// <summary>
     /// The shape a version boundary takes while the number is still unknowable here, and the pattern
@@ -290,7 +289,7 @@ public sealed class ProcessVersionsGuidanceTests
         JsonElement resource = source.RootElement.GetProperty("resources")
             .EnumerateArray()
             .Single(item => item.GetProperty("itemId").GetString() == "process-versions");
-        string routing = Collapsed(repositoryRoot, RoutingPath);
+        string routing = Collapse(ProcessGuideSet.ReadRoutingMap(repositoryRoot));
         string entryArticle = Collapsed(repositoryRoot, EntryArticlePath);
         string entryDescription = source.RootElement.GetProperty("resources")
             .EnumerateArray()

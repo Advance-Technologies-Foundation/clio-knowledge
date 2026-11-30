@@ -95,7 +95,7 @@ public sealed class WebServiceRegistrationGuidanceTests
     {
         // Arrange
         string guide = ReadCollapsed(ArticlePath);
-        string routing = ReadCollapsed("guidance/mcp/guides/routing.md");
+        string routing = ReadCollapsedRoutingMap();
 
         // Assert
         guide.Should().Contain("They are NOT in `tools/list`",
@@ -111,7 +111,7 @@ public sealed class WebServiceRegistrationGuidanceTests
         // Arrange
         string soap = ReadCollapsed("guidance/mcp/guides/integration/web-service-soap.md");
         string guide = ReadCollapsed(ArticlePath);
-        string routing = ReadCollapsed("guidance/mcp/guides/routing.md");
+        string routing = ReadCollapsedRoutingMap();
 
         // Act
         string[] clauses =
@@ -278,7 +278,7 @@ public sealed class WebServiceRegistrationGuidanceTests
         // Arrange
         string guide = ReadCollapsed(ArticlePath);
         string maintenance = ReadCollapsed(MaintenancePath);
-        string routing = ReadCollapsed("guidance/mcp/guides/routing.md");
+        string routing = ReadCollapsedRoutingMap();
 
         // Assert
         guide.Should().Contain("are owned by `get-guidance name=web-service-maintenance`: read it before either.",
@@ -310,4 +310,7 @@ public sealed class WebServiceRegistrationGuidanceTests
 
     private static string ReadCollapsed(string relativePath) =>
         Regex.Replace(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), relativePath), @"\s+", " ");
+
+    private static string ReadCollapsedRoutingMap() =>
+        Regex.Replace(ProcessGuideSet.ReadRoutingMap(ProcessGuideSet.FindRepositoryRoot()), @"\s+", " ");
 }

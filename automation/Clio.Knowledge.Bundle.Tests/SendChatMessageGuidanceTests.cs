@@ -40,7 +40,6 @@ public sealed class SendChatMessageGuidanceTests
 
     private const string ModelingPath = "guidance/mcp/guides/processes/process-modeling.md";
 
-    private const string RoutingPath = "guidance/mcp/guides/routing.md";
 
     /// <summary>
     /// This guide's design target, in the response characters of <see cref="ProcessGuideResponseSizeTests"/>. The guide
@@ -70,7 +69,7 @@ public sealed class SendChatMessageGuidanceTests
         string catalog = ReadCollapsed(CatalogPath);
         string details = ReadCollapsed(CatalogDetailsPath);
         string modeling = ReadCollapsed(ModelingPath);
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string description = resource.GetProperty("description").GetString()!;
         Match guideFloor = Regex.Match(guide, $@"Needs CrtProcessBuilder (?<floor>{FloorPattern}) or later on the environment\.");
         Match catalogFloor = Regex.Match(catalog, $@"- `sendChatMessage` \(Send chat message\), from CrtProcessBuilder \*\*(?<floor>{FloorPattern})\*\*; the default create contract lists `chatMessage \(sendChatMessage\)`, and a clio without it refuses the block:");
@@ -307,4 +306,7 @@ public sealed class SendChatMessageGuidanceTests
         Collapse(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), relativePath));
 
     private static string Collapse(string text) => Regex.Replace(text, @"\s+", " ");
+
+    private static string ReadCollapsedRoutingMap() =>
+        Regex.Replace(ProcessGuideSet.ReadRoutingMap(ProcessGuideSet.FindRepositoryRoot()), @"\s+", " ");
 }
