@@ -29,7 +29,6 @@ public sealed class ProcessDynamicCaseGuidanceTests
     private const string CaseVersionsItemId = "process-dynamic-case-versions";
     private const string CaseVersionsArticlePath = "guidance/mcp/guides/processes/dynamic-case-versions.md";
     private const string ModelingPath = "guidance/mcp/guides/processes/process-modeling.md";
-    private const string RoutingPath = "guidance/mcp/guides/routing.md";
     private const string VersionsPath = "guidance/mcp/guides/processes/versions.md";
 
     /// <summary>A clio version boundary: the release placeholder until the release, then the version it shipped in.</summary>
@@ -51,7 +50,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         JsonElement resource = source.RootElement.GetProperty("resources")
             .EnumerateArray()
             .Single(item => item.GetProperty("itemId").GetString() == ItemId);
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string[] requiredUris = [.. requirements.GetProperty("resourceUris").EnumerateArray().Select(uri => uri.GetString()!)];
         string guide = ProcessGuideSet.Read(repositoryRoot, ArticlePath);
 
@@ -337,7 +336,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         JsonElement[] resources = [.. source.RootElement.GetProperty("resources").EnumerateArray()];
         JsonElement resource = resources.Single(item => item.GetProperty("itemId").GetString() == ChangeItemId);
         JsonElement createResource = resources.Single(item => item.GetProperty("itemId").GetString() == ItemId);
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string createGuide = ReadCollapsed(ArticlePath);
 
         // Assert
@@ -390,7 +389,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
             .EnumerateArray()
             .Single(item => item.GetProperty("itemId").GetString() == FiltersItemId);
         string[] requiredUris = [.. requirements.GetProperty("resourceUris").EnumerateArray().Select(uri => uri.GetString()!)];
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string changeGuide = ReadCollapsed(ChangeArticlePath);
         string filters = ReadCollapsed(FiltersArticlePath);
         string guide = ProcessGuideSet.Read(repositoryRoot, FiltersArticlePath);
@@ -453,7 +452,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
             .EnumerateArray()
             .Single(item => item.GetProperty("itemId").GetString() == CaseVersionsItemId);
         string[] requiredUris = [.. requirements.GetProperty("resourceUris").EnumerateArray().Select(uri => uri.GetString()!)];
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string changeGuide = ReadCollapsed(ChangeArticlePath);
         string versions = ReadCollapsed(CaseVersionsArticlePath);
         string guide = ProcessGuideSet.Read(repositoryRoot, CaseVersionsArticlePath);
@@ -514,7 +513,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
     public void CaseVersionWording_ShouldNotRouteToProcessVersions()
     {
         // Arrange & Act
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string versions = ReadCollapsed(VersionsPath);
 
         // Assert
@@ -522,7 +521,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         {
             routing.Should().Contain("which one runs (not a DCM: first row), or editing or launching ANY existing process",
                 because: "the process version row matched \"switch orders to the new flow\" and sent the agent to the process version model");
-            ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), RoutingPath).Split('\n').Single(line => line.Contains("which VERSION of a process")).Should().NotContain(CaseVersionsItemId,
+            ProcessGuideSet.ReadRoutingMap(ProcessGuideSet.FindRepositoryRoot()).Split('\n').Single(line => line.Contains("which VERSION of a process")).Should().NotContain(CaseVersionsItemId,
                 because: "a run read process-versions after the exclusion in its row named process-dynamic-case-versions, a name that reads as a sub-guide of process-versions");
             versions.Should().Contain($"Versions of a dynamic case (an object's stages or status flow) are not here: `{CaseVersionsItemId}`.",
                 because: "an agent that reached the process version guide anyway is sent back at its first lines");
@@ -535,7 +534,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
     {
         // Arrange & Act
         string guide = ReadCollapsed(ArticlePath);
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
 
         // Assert
         using (new AssertionScope())
@@ -994,4 +993,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the user sees the step's activity on the record, as with a designer-made step");
         }
     }
+
+    private static string ReadCollapsedRoutingMap() =>
+        Regex.Replace(ProcessGuideSet.ReadRoutingMap(ProcessGuideSet.FindRepositoryRoot()), @"\s+", " ");
 }

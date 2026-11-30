@@ -63,7 +63,7 @@ Two levels of business rules
 
 Conditions a page rule cannot express (EXPERIMENTAL)
 - When field state depends on something no page-rule operand covers (an operation right, a feature toggle, a value computed in page code), there is no declarative rule for it. Do NOT bind the element's `readonly` to a page attribute instead: a Designer edit of the element's Read-only setting turns such a binding into a literal (`page-modification-overview`, "What survives an Interface Designer save").
-- EXPERIMENTAL: set the state from a handler, which the Designer keeps verbatim, with `request.$context.setAttributePropertyValue(...)`. `page-schema-handlers` ("Context read/write patterns") owns the pattern, its evidence and its limits. Tell the user the field state lives in page code and not to set the element's Read-only checkbox in the Designer: how that setting and the handler interact is not verified.
+- EXPERIMENTAL: set the state from a handler, which the Designer keeps verbatim, with `request.$context.setAttributePropertyValue(...)`. `page-schema-handlers-context` ("Context read/write patterns") owns the pattern, its evidence and its limits. Tell the user the field state lives in page code and not to set the element's Read-only checkbox in the Designer: how that setting and the handler interact is not verified.
 
 Rule lifecycle (read / update / delete)
 - Six maintenance tools complete the CRUD matrix: `read-entity-business-rules` / `read-page-business-rules`, `update-entity-business-rules` / `update-page-business-rules`, `delete-entity-business-rules` / `delete-page-business-rules`.

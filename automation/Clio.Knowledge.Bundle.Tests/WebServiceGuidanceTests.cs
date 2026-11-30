@@ -47,7 +47,6 @@ public sealed class WebServiceGuidanceTests
 
     private const string ModelingPath = "guidance/mcp/guides/processes/process-modeling.md";
 
-    private const string RoutingPath = "guidance/mcp/guides/routing.md";
 
     private const string VersionsPath = "guidance/mcp/guides/processes/versions.md";
 
@@ -80,7 +79,7 @@ public sealed class WebServiceGuidanceTests
         string guide = Collapse(raw);
         string catalog = ReadCollapsed(CatalogPath);
         string details = ReadCollapsed(CatalogDetailsPath);
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
         string versions = ReadCollapsed(VersionsPath);
 
         // Assert
@@ -349,7 +348,7 @@ public sealed class WebServiceGuidanceTests
     public void Routing_ShouldSeparateTheProcessElementFromConfigurationServices()
     {
         // Arrange
-        string routing = ReadCollapsed(RoutingPath);
+        string routing = ReadCollapsedRoutingMap();
 
         // Act
         string row = Regex.Match(routing, @"- CALL a REST or SOAP web service .+?name=portal-service-routing\)").Value;
@@ -490,4 +489,7 @@ public sealed class WebServiceGuidanceTests
         Collapse(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), relativePath));
 
     private static string Collapse(string text) => Regex.Replace(text, @"\s+", " ");
+
+    private static string ReadCollapsedRoutingMap() =>
+        Regex.Replace(ProcessGuideSet.ReadRoutingMap(ProcessGuideSet.FindRepositoryRoot()), @"\s+", " ");
 }

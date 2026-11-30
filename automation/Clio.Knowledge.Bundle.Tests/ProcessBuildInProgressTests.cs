@@ -112,7 +112,7 @@ public sealed class ProcessBuildInProgressTests
         [
             (OwnerItemId, Collapse(Article(OwnerItemId))),
             ("process-digest", Collapse(Article("process-digest"))),
-            (RoutingPath, Collapse(ProcessGuideSet.Read(repositoryRoot, RoutingPath)))
+            (RoutingPath, Collapse(ProcessGuideSet.ReadRoutingMap(repositoryRoot)))
         ];
 
         // Act
@@ -137,7 +137,7 @@ public sealed class ProcessBuildInProgressTests
         string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
         string card = Collapse(Article("process-digest"));
         string modeling = Collapse(Article("process-modeling"));
-        string routing = Collapse(ProcessGuideSet.Read(repositoryRoot, RoutingPath));
+        string routing = Collapse(ProcessGuideSet.ReadRoutingMap(repositoryRoot));
 
         // Act
         string[] otherDefiners = [.. ProcessGuideSet.Declared(repositoryRoot)
@@ -202,7 +202,7 @@ public sealed class ProcessBuildInProgressTests
         // Arrange
         string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
         string card = Collapse(Article("process-digest"));
-        string routing = Collapse(ProcessGuideSet.Read(repositoryRoot, RoutingPath));
+        string routing = Collapse(ProcessGuideSet.ReadRoutingMap(repositoryRoot));
 
         // Act
         string cardLimits = Regex.Match(card, @"- edit/run .*?\bunless (?<limits>.*?)\(`process-version-writes`\)")

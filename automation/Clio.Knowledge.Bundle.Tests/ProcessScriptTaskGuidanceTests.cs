@@ -19,7 +19,7 @@ public sealed class ProcessScriptTaskGuidanceTests
         JsonElement resource = source.RootElement.GetProperty("resources")
             .EnumerateArray()
             .Single(item => item.GetProperty("itemId").GetString() == "process-script-task");
-        string routing = File.ReadAllText(Path.Combine(repositoryRoot, "guidance/mcp/guides/routing.md"));
+        string routing = ProcessGuideSet.ReadRoutingMap(repositoryRoot);
         string runProcessButton = File.ReadAllText(Path.Combine(repositoryRoot,
             "guidance/mcp/guides/processes/run-process-button.md"));
 

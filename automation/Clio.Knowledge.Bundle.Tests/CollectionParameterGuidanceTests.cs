@@ -19,6 +19,9 @@ public sealed class CollectionParameterGuidanceTests
 {
     private const string Article = "guidance/mcp/guides/processes/parameters.md";
 
+    /// <summary>The collection shape moved here when process-parameters was split under the inline reply budget.</summary>
+    private const string CollectionArticle = "guidance/mcp/guides/processes/parameters-reference.md";
+
     [Test]
     [Description("The Collection type is listed with its Out default, and the mirror is taught as the way it gets a shape.")]
     public void Guide_ShouldTeachTheCollectionTypeAndItsMirror()
@@ -32,7 +35,9 @@ public sealed class CollectionParameterGuidanceTests
         guide.Should().Contain("whose direction defaults to `Out` unless you set one",
             because: "the Out default belongs to the TYPE, not to the mirror - a bare declared collection gets it too, "
                 + "and an agent that expects the Variable default writes a process parameter it did not mean to expose");
-        guide.Should().Contain("the per-column\n  `itemProperties` are copied",
+        guide.Should().Contain("How to mirror, declare, refresh and\n  re-send a collection, and every refusal on the way: `process-parameters-reference`",
+            because: "the core names the article that owns the collection shape, so the shape rules stay reachable");
+        ReadCollectionGuide().Should().Contain("the per-column\n  `itemProperties` are copied",
             because: "the shape is the contract a consumer binds to; a caller that thinks the mirror copies only the "
                 + "type ships a collection nothing can read");
     }
@@ -61,7 +66,7 @@ public sealed class CollectionParameterGuidanceTests
             because: "a file is supported now, so the not-supported list names binary, which stays refused for good");
         guide.Should().NotContain("entity / file /",
             because: "the old list told agents a file could not be a process parameter");
-        guide.Should().Contain("With a File-aware clio, a PROCESS parameter described as type `FileCollection` is "
+        Regex.Replace(ReadCollectionGuide(), @"\s+", " ").Should().Contain("With a File-aware clio, a PROCESS parameter described as type `FileCollection` is "
                 + "re-sent as that type, which rebuilds its shape (`process-files`).",
             because: "describe reports a process-level collection of the FileCollection shape by that alias, and the "
                 + "mirror refuses a file output, so re-sending the alias is how it is rebuilt");
@@ -75,7 +80,7 @@ public sealed class CollectionParameterGuidanceTests
     public void Guide_ShouldTeachTheDeclaredItemShapeAndHowToReplayIt()
     {
         // Arrange
-        string guide = Regex.Replace(ReadGuide(), @"\s+", " ");
+        string guide = Regex.Replace(ReadCollectionGuide(), @"\s+", " ");
 
         // Act
         // (nothing to act on - the guide text is the contract)
@@ -119,7 +124,7 @@ public sealed class CollectionParameterGuidanceTests
 
         guide.Should().Contain("`type: Lookup` without it is refused (older packages saved a lookup to no object); a bare record id is a Guid",
             because: "the package refuses the shape, and an agent replaying an older describe meets the refusal");
-        guide.Should().Contain("Lookup only with `referenceSchema`",
+        Regex.Replace(ReadCollectionGuide(), @"\s+", " ").Should().Contain("Lookup only with `referenceSchema`",
             because: "a collection item is refused the same way");
     }
 
@@ -127,7 +132,7 @@ public sealed class CollectionParameterGuidanceTests
     [Description("Both mirror-source refusals are stated: no item properties at all, and items without a column UId.")]
     public void Guide_ShouldNameBothMirrorSourceRefusals()
     {
-        string guide = ReadGuide();
+        string guide = ReadCollectionGuide();
 
         guide.Should().Contain("mirror of a collection output that carries NO `itemProperties`",
             because: "the refusal exists so a bound, tagged, unbindable empty shape is never created, and the guide "
@@ -144,7 +149,7 @@ public sealed class CollectionParameterGuidanceTests
     [Description("Re-mirror is scoped to the parameter's own source AND its live binding, with remove + add as the retarget path.")]
     public void Guide_ShouldScopeTheReMirrorToItsOwnSourceAndBinding()
     {
-        string guide = ReadGuide();
+        string guide = ReadCollectionGuide();
 
         guide.Should().Contain("refresh its `itemProperties` from the output it was CREATED",
             because: "a re-mirror is a shape refresh, not a retarget - the guide said 'from the named collection "
@@ -184,4 +189,7 @@ public sealed class CollectionParameterGuidanceTests
 
     private static string ReadGuide() =>
         ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), Article);
+
+    private static string ReadCollectionGuide() =>
+        ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), CollectionArticle);
 }
