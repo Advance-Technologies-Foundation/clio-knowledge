@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.284",
+  "libraryVersion": "1.15.287",
   "compatibility": {
     "clio": {
       "min": "8.1.0",

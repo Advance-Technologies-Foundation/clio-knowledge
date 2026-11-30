@@ -29,16 +29,14 @@ modify safety rule; read that first. Nothing here relaxes a rule stated there.
 
 - `describe-business-process` on a large process (clio 8.1.0.141 and later) answers a SUMMARY with no
   uids, labels, blocks or layout, which is why an edit reads it with `mode=full` or `element=<name>`.
-- From the clio whose `describe-business-process` takes `mode=process`, an explicit `mode=full` is held to the
-  same 18,000-byte line as the default: a larger graph answers with the summary flagged `fullOverBudget: true`,
-  whose `more` names `element=<name>`, `mode=process` (everything but the elements and flows) and `mode=versions`.
-  Why: Copilot CLI writes a reply over about 20 KB to a file that the agent pages back one model request per
-  slice; a 25 KB `mode=full` reply was measured on a CAADT release run in November 2026.
-- `get-tool-contract` from that clio fits every named lookup into one inline reply, `detail=full` included: a
-  contract too large even alone - create-, modify- and describe-business-process, about 33 KB each - comes back
-  short with the note `detail=full part=1..N has all` (N is 2 for those three), and its pages joined are the
-  contract. A gate on the FULL contract therefore reads every page: the short form cuts sentences, so its silence
-  proves nothing. Measured in the same November 2026 runs: one unpaged full create contract cost 24 paging requests.
+- From the clio that pages replies, no `describe-business-process` reply is over 18,000 bytes in any mode: a
+  larger one (`mode=full` included, always the whole graph) arrives as a marker message `PART k/N ... (checksum
+  ...)` and a slice; the slices appended in order are the unpaged reply. A `get-tool-contract detail=full` of one
+  contract too large alone (create-, modify- and describe-business-process, about 33 KB each) arrives the same way,
+  as `part: "1/N"` with a `notice` naming the next call. Why: Copilot CLI writes a reply over about 20 KB to a file
+  that the agent pages back one model request per slice; a 25 KB `mode=full` reply and a 33 KB contract were
+  measured on CAADT release runs in November 2026, the contract costing 24 such requests unpaged. An older clio
+  refuses an unknown `part`, so the guides send it only when a reply asks for it.
 
 == Descriptor (create-business-process) — why ==
 - Creatio identifies an element by its Name plus a UId GUID. The platform reserves "Id" for that GUID,

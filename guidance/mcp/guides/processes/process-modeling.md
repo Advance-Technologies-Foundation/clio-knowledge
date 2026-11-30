@@ -62,17 +62,16 @@ Each is read WHOLE through `get-guidance`; never infer another article's rule fr
   * describe-business-process - read a process back as a graph; from clio 8.1.0.141 a large one is a SUMMARY:
     pass `mode=full` (the whole graph) or `element=<name>` (one element).
     Every `mode=full` in these guides: on clio older than 8.1.0.141, omit `mode`. On that clio read
-    an `element=<name>` from the whole graph instead. A reply flagged `fullOverBudget: true` is the SUMMARY,
-    not the graph: read on with `element=<name>` per element, or `mode=process` (parameters, usings, methods)
-    where its `more` names it. Per element also
+    an `element=<name>` from the whole graph instead. A reply that starts `PART k/N` is one slice: make the
+    next call its marker names up to N, append the slices, then parse; a new checksum: restart at part=1.
+    Per element also
     `connections[]`, `deprecated` (retired user-task schema) and `writesConnectionsAtRuntime`. FALSE: the
     connections persist and compile but are never written - change the element kind or set `CreateActivity`
     true. `null` (not established) is NOT permission: `setConnections` is refused on `false` AND `null`.
   * validate-process-graph - pre-check a planned graph against the connection rules R1-R20
     (`process-activity-connections-details`).
-  * get-tool-contract - "the FULL contract" in these guides: where the reply's `notice` or note says
-    `detail=full part=1..N has all`, it comes in pages; read EVERY `part=1..N` (that one tool,
-    `detail=full`) before you decide it lacks a field.
+  * get-tool-contract - "the FULL contract" in these guides: a `detail=full` contract marked `part: "1/N"` is
+    part 1; read parts 2..N as its `notice` says before you decide it lacks a field.
 - If a tool refuses for a missing or older CrtProcessBuilder, STOP and ask the user before
   `install-process-builder`: it builds the configuration and restarts the site for every user
   (`core-rules`).
@@ -119,8 +118,8 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 3. `list-user-tasks` -> pick the exact `userTaskName`(s) for your activities.
 4. `create-business-process(descriptor)` -> builds + saves in one call. Pass the descriptor as the JSON
    object itself; an older clio answers "must be a string": pass the same JSON as a string.
-5. Verify with `describe-business-process mode=full`, or `element=<name>` if it answers a summary (element
-   types, user-task names, parameter sources + direction - an output you can map FROM has `isOutput:true`, not `isResult` - and the signal
+5. Verify with `describe-business-process mode=full` (element types, user-task names, parameter sources +
+   direction - an output you can map FROM has `isOutput:true`, not `isResult` - and the signal
    trigger), never with a raw `execute-esq`/`odata-read` of the process record. A runtime check is
    optional (the user's choice); use `run-process` or `trigger-smoke` (`core-rules-details`).
 6. Change it later with `modify-business-process`, same shapes as a build. Ops: addElement /
@@ -149,8 +148,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   and published.
 - Do NOT run `compile-creatio` to "make a process runnable" unless its save WARNED it cannot run until
   compiled (a `scriptTask`; then pass `process-name`), and do NOT read a raw system record
-  (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`
-  or `element=<name>`.
+  (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`.
   No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS exactly two
   things pull a compile in, both C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
   `userTask` with an after-activity-save script; all else, USING a compiled user task included, runs
@@ -165,8 +163,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   process built earlier in the session.
 
 == Modifying an existing process — safety rules (modify-business-process) ==
-- ALWAYS `describe-business-process mode=full` first, plus `element=<name>` for each element you change when it
-  answers with the summary, and re-describe after the edit.
+- ALWAYS `describe-business-process mode=full` first, and re-describe after the edit.
 - The modify path runs NO structural validation (only create validates the graph):
   `removeElement` / `removeFlow` can leave the process unreachable or with dangling paths, yet the save
   succeeds. `removeElement` also CASCADES - it deletes every flow touching the element and the

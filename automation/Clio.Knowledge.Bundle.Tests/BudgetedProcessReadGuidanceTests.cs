@@ -6,21 +6,21 @@ namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
 /// The process guides read two replies that clio holds to one inline reply: a <c>get-tool-contract</c> named lookup
-/// and <c>describe-business-process</c>. On a clio whose contract reply carries <c>part</c> and <c>notice</c>, a
-/// contract too large alone (create-, modify- and describe-business-process) answers <c>detail=full</c> with its short
-/// form and the note <c>detail=full part=1..N has all</c>, and an explicit <c>mode=full</c> over 18,000 bytes answers
-/// with the summary flagged <c>fullOverBudget</c>. A guide that gates a feature on the FULL contract without paging, or
-/// sends the agent to <c>mode=full</c> with no way past the summary, makes the agent decide on a reply that does not
-/// hold what it looks for.
+/// and <c>describe-business-process</c>. On a clio that pages them, a <c>detail=full</c> contract too large alone
+/// (create-, modify- and describe-business-process) arrives as part 1 of N (<c>part: "1/N"</c> and a notice naming the
+/// next call), and a describe reply over 18,000 bytes, <c>mode=full</c> included, arrives as a <c>PART k/N</c> marker
+/// message and a slice. A guide that gates a feature on the FULL contract without reading every part makes the agent
+/// decide on part 1 alone. An older clio refuses an unknown <c>part</c>, so the guides send it only when a reply asks.
 /// </summary>
 [TestFixture]
 public sealed class BudgetedProcessReadGuidanceTests
 {
     private const string ProcessGuidesFolder = "guidance/mcp/guides/processes";
     private const string ModelingPath = "guidance/mcp/guides/processes/process-modeling.md";
+    private const string DigestPath = "guidance/mcp/guides/processes/digest.md";
 
     /// <summary>
-    /// The guides that gate a feature on the full create-business-process contract and must say to read every page.
+    /// The guides that gate a feature on the full create-business-process contract and must say to read every part.
     /// Named here, outside the scan, so a gate that drops its call to the contract cannot leave the scan unnoticed.
     /// </summary>
     private static readonly string[] FullContractGates =
@@ -28,9 +28,7 @@ public sealed class BudgetedProcessReadGuidanceTests
         "multi-start.md", "files.md", "send-email-attachments.md", "web-service.md", "data-source-filters.md"
     ];
 
-    /// <summary>
-    /// Guides that ask for <c>detail=full</c> yet need not page, each with why. Matched by file name.
-    /// </summary>
+    /// <summary>Guides that ask for <c>detail=full</c> yet need not read parts, each with why. Matched by file name.</summary>
     private static readonly (string File, string Why)[] FullContractCallExemptions =
     [
         ("timer-start.md", "it reads detail=full only when the short reply's SHAPE line lacks timerStart, which every "
@@ -40,13 +38,12 @@ public sealed class BudgetedProcessReadGuidanceTests
     private static readonly Regex FullContractCall = new(
         @"detail(?:=|:\s*"")full", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    private static readonly Regex ModeFull = new(@"mode=full", RegexOptions.Compiled);
-
-    private static readonly string[] WaysPastTheSummary = ["element=", "mode=process", "fullOverBudget"];
+    /// <summary>The summary-degrade design clio replaced with paging; no guide may still describe it.</summary>
+    private static readonly string[] RetiredSummaryDesign = ["fullOverBudget", "mode=process", "past its summary"];
 
     [Test]
-    [Description("Every process guide that asks for the full contract says to read every page part=1..N, so a paged contract's short form is never taken for the whole one.")]
-    public void GuidesThatAskForTheFullContract_ShouldReadEveryPage()
+    [Description("Every process guide that asks for the full contract reads all its parts when the reply says part 1/N, so part 1 of a paged contract is never taken for the whole one.")]
+    public void GuidesThatAskForTheFullContract_ShouldReadEveryPart()
     {
         // Arrange
         (string File, string Text)[] guides = [.. ProcessGuides()];
@@ -55,7 +52,8 @@ public sealed class BudgetedProcessReadGuidanceTests
         string[] asking = [.. guides.Where(guide => FullContractCall.IsMatch(guide.Text)).Select(guide => guide.File)];
         string[] unpaged = [.. guides
             .Where(guide => FullContractCall.IsMatch(guide.Text))
-            .Where(guide => !guide.Text.Contains("part=1..N", StringComparison.Ordinal))
+            .Where(guide => !guide.Text.Contains("part 1/N", StringComparison.Ordinal)
+                && !guide.Text.Contains("part: \"1/N\"", StringComparison.Ordinal))
             .Where(guide => FullContractCallExemptions.All(exemption => exemption.File != guide.File))
             .Select(guide => guide.File)];
 
@@ -63,25 +61,26 @@ public sealed class BudgetedProcessReadGuidanceTests
         asking.Should().Contain(FullContractGates,
             because: "anti-vacuity: the scan must select every guide that gates a feature on the full contract");
         unpaged.Should().BeEmpty(
-            because: "from the clio that pages large contracts, detail=full of create-business-process returns the short "
-                + "form and a note naming part=1..N; an agent that does not page concludes the feature is unsupported");
+            because: "from the clio that pages large contracts, detail=full of create-business-process returns part 1 "
+                + "of N; an agent that stops there concludes the feature is unsupported");
         FullContractCallExemptions.Select(exemption => exemption.File).Should().BeSubsetOf(asking,
             because: "an exemption that matches no guide asking for the full contract could later hide a real one");
     }
 
     [Test]
-    [Description("Each full-contract gate names the field it looks for and reads every page of the full contract.")]
-    public void FullContractGates_ShouldNameTheFieldAndEveryPage()
+    [Description("Each full-contract gate names the field it looks for and reads all parts only when the reply says part 1/N, so an older clio is never sent a part argument it refuses.")]
+    public void FullContractGates_ShouldNameTheFieldAndReadAllParts()
     {
         // Arrange
         string root = ProcessGuideSet.FindRepositoryRoot();
+        const string Paged = "(`get-tool-contract`, `detail=full`; all parts if it says part 1/N)";
         (string File, string Clause)[] gates =
         [
-            ("multi-start.md", "(`get-tool-contract`, `detail=full`, every `part=1..N`) names `mergeFrom`"),
-            ("files.md", "(`get-tool-contract`, `detail=full`, every `part=1..N`) names type File in `parameters[]`"),
-            ("send-email-attachments.md", "(`get-tool-contract`, `detail=full`, every `part=1..N`) names `attachments` in the `email` block"),
-            ("web-service.md", "(`get-tool-contract`, `detail=full`, every `part=1..N`) names `webService`"),
-            ("data-source-filters.md", "so read the full form before you fall back (every `part=1..N`)")
+            ("multi-start.md", $"{Paged} names `mergeFrom`"),
+            ("files.md", $"{Paged} names type File in `parameters[]`"),
+            ("send-email-attachments.md", $"{Paged} names `attachments` in the `email` block"),
+            ("web-service.md", $"{Paged} names `webService`"),
+            ("data-source-filters.md", "so read the full form before you fall back (all parts if it says part 1/N)")
         ];
 
         // Act
@@ -98,44 +97,39 @@ public sealed class BudgetedProcessReadGuidanceTests
     }
 
     [Test]
-    [Description("No process guide sends the agent to describe-business-process mode=full without a way past the summary that an over-budget graph returns.")]
-    public void ModeFull_ShouldAlwaysCarryAWayPastTheSummary()
+    [Description("No process guide describes the retired summary-for-mode=full design: mode=full is always the whole graph, paged when large.")]
+    public void ProcessGuides_ShouldNotDescribeTheRetiredSummaryDesign()
     {
-        // Arrange
-        (string File, string Text)[] guides = [.. ProcessGuides()];
-
         // Act
-        string[] mentions = [.. guides.SelectMany(guide => ModeFull.Matches(guide.Text)
-            .Select(match => (guide.File, Context: Window(guide.Text, match.Index, 200))))
-            .Select(mention => $"{mention.File}: ...{mention.Context}...")];
-        string[] unconditional = [.. mentions
-            .Where(mention => !WaysPastTheSummary.Any(way => mention.Contains(way, StringComparison.Ordinal)))];
+        string[] retired = [.. ProcessGuides()
+            .SelectMany(guide => RetiredSummaryDesign
+                .Where(token => guide.Text.Contains(token, StringComparison.Ordinal))
+                .Select(token => $"{guide.File}: {token}"))];
 
         // Assert
-        mentions.Should().NotBeEmpty(because: "anti-vacuity: the process guides read processes back with mode=full");
-        unconditional.Should().BeEmpty(
-            because: "from the clio that budgets describe-business-process, mode=full of a graph over 18,000 bytes "
-                + "returns the summary flagged fullOverBudget; next to every mode=full the guide must name element=<name> "
-                + "or mode=process, which read that graph complete");
+        retired.Should().BeEmpty(
+            because: "clio answers an explicit mode=full with the whole graph, in parts when it is over the line; a guide "
+                + "that still sends the agent past a summary sends it to replies that no longer exist");
     }
 
     [Test]
-    [Description("process-modeling owns how to read past a budgeted reply: the fullOverBudget summary, element=<name> and mode=process, the pre-8.1.0.141 fallback, and paging the full contract.")]
-    public void ProcessModeling_ShouldOwnTheBudgetedReads()
+    [Description("process-modeling owns reading a paged reply - describe PART k/N and a part 1/N contract - and the digest's verify step reads every part.")]
+    public void ProcessModeling_ShouldOwnThePagedReads()
     {
         // Arrange
-        string modeling = Collapse(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), ModelingPath));
+        string root = ProcessGuideSet.FindRepositoryRoot();
+        string modeling = Collapse(ProcessGuideSet.Read(root, ModelingPath));
+        string digest = Collapse(ProcessGuideSet.Read(root, DigestPath));
 
         // Assert
-        modeling.Should().Contain("A reply flagged `fullOverBudget: true` is the SUMMARY, not the graph: read on with `element=<name>` per element, or `mode=process` (parameters, usings, methods) where its `more` names it.",
-            because: "the owner says what an over-budget mode=full returns and how to read the graph complete; mode=process "
-                + "exists only on the clio whose summary names it");
+        modeling.Should().Contain("A reply that starts `PART k/N` is one slice: make the next call its marker names up to N, append the slices, then parse; a new checksum: restart at part=1.",
+            because: "a sliced describe reply is not JSON alone; only the appended slices of one checksum are the graph");
+        modeling.Should().Contain("a `detail=full` contract marked `part: \"1/N\"` is part 1; read parts 2..N as its `notice` says before you decide it lacks a field.",
+            because: "the paging rule is conditioned on the reply itself, so an older clio is never sent a part it refuses");
         modeling.Should().Contain("On that clio read an `element=<name>` from the whole graph instead.",
-            because: "a clio older than 8.1.0.141 has no element argument, and the guides now name it in place of mode=full");
-        modeling.Should().Contain("where the reply's `notice` or note says `detail=full part=1..N has all`, it comes in pages; read EVERY `part=1..N` (that one tool, `detail=full`) before you decide it lacks a field.",
-            because: "the paging rule is conditioned on the reply itself, so it holds on a clio that does not page as well");
-        modeling.Should().Contain("ALWAYS `describe-business-process mode=full` first, plus `element=<name>` for each element you change when it answers with the summary",
-            because: "a modify reads the blocks it changes, which the summary does not carry");
+            because: "a clio older than 8.1.0.141 has no element argument, and the guides name it for one-element reads");
+        digest.Should().Contain("5. `describe-business-process mode=full` (`PART 1/N`: read all parts);",
+            because: "a build reads the card instead of process-modeling, so its verify step must read a large graph whole");
     }
 
     private static IEnumerable<(string File, string Text)> ProcessGuides()
@@ -149,9 +143,6 @@ public sealed class BudgetedProcessReadGuidanceTests
         yield return (Path.GetFileName(ProcessGuideSet.ProcessRoutingPath),
             Collapse(ProcessGuideSet.Read(root, ProcessGuideSet.ProcessRoutingPath)));
     }
-
-    private static string Window(string text, int index, int radius) =>
-        text[Math.Max(0, index - radius)..Math.Min(text.Length, index + radius)];
 
     private static string Collapse(string text) => Regex.Replace(text, @"\s+", " ");
 }

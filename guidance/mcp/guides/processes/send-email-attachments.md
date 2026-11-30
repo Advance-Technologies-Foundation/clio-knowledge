@@ -6,7 +6,7 @@ of the `email` block; `process-files`, the File types and the Process file eleme
 words clash: `email.attachments` are the files an email SENDS;
 `fileProcessing.attachments` is the Object attachments group of a Process file element, which READS a record's files.
 Needs CrtProcessBuilder 1.6.6.127 or later on the environment. Use it only when the FULL
-create-business-process contract (`get-tool-contract`, `detail=full`, every `part=1..N`) names `attachments` in the
+create-business-process contract (`get-tool-contract`, `detail=full`; all parts if it says part 1/N) names `attachments` in the
 `email` block. Always read the element back: an `email` block without the
 `attachments` you sent means the list did not land, so never report those files as attached.
 

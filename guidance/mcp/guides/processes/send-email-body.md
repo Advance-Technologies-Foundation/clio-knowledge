@@ -27,8 +27,7 @@ evidence behind these rules is in `process-send-email-details`.
   parameter (verified: zero specimens of `[Parameter].[EntityColumn]` without an `[Element]`; the designer
   offers column drill only on the Elements tab), so to email a record's column read it with a data element
   FIRST and drill THAT output. An unknown parameter/element/column is REJECTED naming what was missing, so
-  DISCOVER exact names with `describe-business-process mode=full` (past its summary, `element=<name>` or
-  `mode=process`; or define the parameter) first — do not guess; column
+  DISCOVER exact names with `describe-business-process mode=full` (or define the parameter) first — do not guess; column
   names are matched case-sensitively. A whole raw `<img data-value="[#…#]">` token (or a bare `[#…#]` formula)
   written by hand passes through unchanged (the escape hatch).
   Apart from the empty lookup above, an EMPTY value (null, or an empty string such as a Script task's join of

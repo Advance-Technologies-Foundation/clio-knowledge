@@ -4,7 +4,7 @@ Part of the process guide set. Owners win.
 2. `validate-process-graph`; fix all errors.
 3. `list-user-tasks` -> `userTaskName`; key on the schema NAME (retired: `CallUserTask`, `EmailUserTask`, `SendEmailUserTask`).
 4. ONE `get-target-package` (named/app `package`); on `success: false` ask. `create-business-process`: descriptor as the JSON object itself, {name,caption,packageName,elements[{name,type,caption,block}],flows[{source,target,kind,condition,label}],parameters,mappings}.
-5. `describe-business-process mode=full` (summary: `element=<name>`); `compile-creatio` only if save warns.
+5. `describe-business-process mode=full` (`PART 1/N`: read all parts); `compile-creatio` only if save warns.
 No/old CrtProcessBuilder: STOP and ask the user before `install-process-builder` (core-rules).
 Set only what was asked; ask only an unsaid approver/performer/recipient.
 Types (else `process-element-catalog`): startEvent signalStart endEvent exclusiveGateway parallelGateway formulaTask(1.6.3.16+) subProcess(1.6.3.26+) scriptTask(1.6.6.30+) sendChatMessage(1.6.6.186+); sendEmail approval openEditPage preconfiguredPage fileProcessing (never as a userTask); userTask+userTaskName or alias type readData changeData addData deleteData performTask changeAccessRights.

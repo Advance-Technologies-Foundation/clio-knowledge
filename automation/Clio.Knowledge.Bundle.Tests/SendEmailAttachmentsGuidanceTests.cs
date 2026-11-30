@@ -154,7 +154,7 @@ public sealed class SendEmailAttachmentsGuidanceTests
             because: "the block is gated on a four-part CrtProcessBuilder version (AGENTS.md compatibility rule)");
         new Version(floor.Groups[1].Value).Should().Be(Floor,
             because: "1.6.6.127 is the package clio requires for email.attachments; an older number would promise the block on a package that drops it");
-        guide.Should().Contain("Use it only when the FULL create-business-process contract (`get-tool-contract`, `detail=full`, every `part=1..N`) names `attachments` in the `email` block.",
+        guide.Should().Contain("Use it only when the FULL create-business-process contract (`get-tool-contract`, `detail=full`; all parts if it says part 1/N) names `attachments` in the `email` block.",
             because: "the default contract is shortened, so only the full one tells the agent its clio carries the member");
         guide.Should().Contain("an `email` block without the `attachments` you sent means the list did not land, so never report those files as attached.",
             because: "an older package drops the list while answering success, and the agent must not claim files it did not attach");

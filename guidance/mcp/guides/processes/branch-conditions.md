@@ -20,7 +20,7 @@ whole call. The RUNTIME only ever resolves a UId meta-path —
 the NAME — `[#Amount#]`, `[#Element.Parameter#]` — and the server expands it, because on create the UId
 does not exist yet. On `modify-business-process` you write the name too when its contract carries the
 gate under **ON THE MODIFY PATH**; otherwise the meta-path, from the UIds `describe-business-process mode=full`
-reports (past its summary: `mode=process`, `element=<name>`). Both are spelled out below; `process-formulas` ("REFERENCING A PARAMETER") owns the meta-path
+reports. Both are spelled out below; `process-formulas` ("REFERENCING A PARAMETER") owns the meta-path
 form itself.
 
 A branch is a flow with a CONDITION, and you DECLARE it where you declare the flow:
@@ -77,7 +77,7 @@ value error: Expression expected (at index 0)`, naming neither, and the entire c
 condition, an `expression` mapping or value and a Formula body, on create as well - as above; an echoed
 designer condition too, so one reading a column its Read data does not load is refused. With any other
 contract there is no expansion on modify: write the meta-path from the UIds `describe-business-process mode=full`
-reports (past its summary: `mode=process`, `element=<name>`; column UIds come from the `process-data-elements` recipe). The two-step route — build the flow
+reports (column UIds come from the `process-data-elements` recipe). The two-step route — build the flow
 plain, then `setFlowCondition` — is what you use on a flow that ALREADY exists, including a
 designer-authored one. To change an existing flow's kind in either direction, `setFlow` takes `source`,
 `target`, `kind`, (for a conditional one) `condition`, and an optional `label`.

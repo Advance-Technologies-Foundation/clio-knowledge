@@ -33,7 +33,7 @@ public sealed class WebServiceGuidanceTests
     /// anything is sent.
     /// </summary>
     private const string ClioGate =
-        "Use it only when the FULL create-business-process contract (`get-tool-contract`, `detail=full`, every `part=1..N`) names `webService`; a clio whose contract lacks it refuses the block before sending.";
+        "Use it only when the FULL create-business-process contract (`get-tool-contract`, `detail=full`; all parts if it says part 1/N) names `webService`; a clio whose contract lacks it refuses the block before sending.";
 
     private const string ItemId = "process-web-service";
 
