@@ -34,7 +34,7 @@ Discover the target app
 - Treat "add a tab/detail/grid that shows linked records" as a page-only/object-model reuse task by default. Create a new schema only when the inspect phase finds no suitable existing backing schema.
 
 Inspect pages before editing
-- Use `list-pages` to discover candidate Freedom UI page schemas in the target package or by installed `code`; each item carries `schema-name`, `uId`, `packageName` and `parentSchemaName`.
+- Use `list-pages` to discover candidate page schemas in the target package or by installed `code`; each item carries `schema-name`, `uId`, `packageName` and `parentSchemaName`. The items are the package's client-unit (JavaScript) schemas: Freedom UI web and mobile pages, and also Classic modules and details, with no type field. Confirm a Freedom UI page with `get-page` `page.schema-type` (`web` = schema type 9, `mobile` = 10); `unknown` or a failed read leaves the type unconfirmed. Inspect a Classic schema with `get-client-unit-schema`, passing the item's `uId` as `schema-uid`.
 - Use `get-page` to inspect the merged page bundle and retrieve the raw editable page body.
 - For a page's WHOLE replacing-schema chain (every ancestor's own body, e.g. Classic->Freedom migration discovery), call `get-page-hierarchy` via `clio-run` ONCE instead of `get-page` / `get-client-unit-schema` per schema (`metadata-only` for a light listing, `offset`/`limit` to page a very large chain).
 - For writes, send the full `raw.body` string back to `sync-pages` or `update-page`; do not send `bundle` or `bundle.viewConfig` as the body payload.
