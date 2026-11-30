@@ -4,6 +4,7 @@ Part of the process guide set. A build starts at `process-digest`; open `process
 the card or this article sends you there.
 This article is the authoritative owner of process parameters, the mappings that bind them, and the date/time/lookup default macros.
 Moved to `process-parameters-details`: a SUB-PROCESS element's parameters at RUN TIME — re-synchronizing callers, what crosses, `inSync`, the designer card. Read it when you change the parameters of a process that others call, or re-synchronize a Sub-process element. Also there: the evidence for the binding rule below and the Formula-per-branch shape with its wiring - how to SET a parameter on each branch where `mergeFrom` (`process-multi-start`) does not apply, or on a clio without it; and the default direction switch in full.
+Moved to `process-parameters-reference`: a COLLECTION parameter's shape (mirror, declare, refresh, re-send), the lookup default's package boundary and `[#Lookup…#]` round-trip, and the removal scan's and pre-save gate's history.
 
 == Parameters / mapping / formulas ==
 - Process parameters (`parameters[]`): { name, type (Text/Long text/Integer/Float/Money/Boolean/Date/Date-time/Time/Guid/Lookup/Collection/File/FileCollection),
@@ -12,17 +13,13 @@ Moved to `process-parameters-details`: a SUB-PROCESS element's parameters at RUN
   a bare record id is a Guid }, and an optional value (a constant default; NOT valid for Date / Date-time /
   Time — those defaults are formula macros, see the date macro rule below. A LOOKUP default takes a bare
   record Guid in `value` — stored as the ConstValue the runtime reads. The route ships from
-  CrtProcessBuilder 1.3.1.1, and a current clio additionally refuses any environment older than the version
-  it bundles (up front, via its package-convergence message), while an older clio surfaces the old package's
-  [#Lookup…#]-macro rejection — either refusal means the package is behind, not that the default is
-  unsettable). A user-task
+  CrtProcessBuilder 1.3.1.1; the refusals an older package or clio gives: `process-parameters-reference`). A user-task
   element's own parameters come from the task. The same shape is
   used by modify-business-process `addParameter`. Supported types: Text, Long text, Integer, Float, Money,
   Boolean, Date, Date-time, Time, Guid, Lookup, Collection (a record collection, `CompositeObjectList`,
   whose direction defaults to `Out` unless you set one), and, with a File-aware clio, File and FileCollection (one
   file and several, carried by reference: `process-files`) — other types (composite object / entity / binary /
-  ...) are not supported yet, and binary never will be: a process parameter carries a file by reference (File). Name a process parameter per N8 in `process-naming`
-  (summarised in `process-digest`).
+  ...) are not supported yet, and binary never will be: a process parameter carries a file by reference (File). Name a process parameter per N8 in `process-naming`.
 - CHOOSE THE DIRECTION BY WHO USES THE VALUE, and state it on every parameter you declare except a `mergeFrom` one,
   where you leave it out (`process-multi-start`). The direction is the process signature: a Sub-process element
   that calls the process maps its In and Variable parameters and reads its Out and Variable ones, and a Creatio AI
@@ -54,48 +51,16 @@ Moved to `process-parameters-details`: a SUB-PROCESS element's parameters at RUN
 - To create a process parameter that mirrors an element parameter's EXACT type (e.g. expose a user-task
   OUTPUT for mapping with NO conversion), set `typeFromElement` + `typeFromElementParameter` instead of
   `type`/`referenceSchema` — the data value type (and lookup reference object) is copied verbatim.
-  Mirroring a COLLECTION output (a `CompositeObjectList`, e.g. a Read data element's `ResultCompositeObjectList`)
-  reproduces the designer's "create parameter from element" artifact in ONE step: the per-column
-  `itemProperties` are copied (name, type, tag = the column UId — the DESIGN-TIME shape a consumer binds to;
-  a collection without it is an opaque list nothing can bind to), it is tagged `<element>.<parameter>`, and a mapping from that output into the new parameter is created (with
-  a File-aware clio, `process-files`, each copied item is bound to the source item of its name too), so the
-  parameter is never left unbound. `value` and `referenceSchema` are refused on a collection. So is a
-  mirror of a collection output that carries NO `itemProperties`: the result would be a bound, tagged,
-  unbindable empty shape, indistinguishable from a bare collection — the refusal names the source and the two
-  ways forward (shape the source first — a Read data element in `collection` mode with explicit `columns` —
-  or declare the shape yourself, `Collection` + `itemProperties`, below). The same refusal covers an output whose items carry no column UId in their `tag` — only a shape the platform stamped can be reproduced. A bare
-  `type: "Collection"` IS accepted (the designer's own type-menu entry) but carries NO shape. Where no output can
-  be mirrored (a sub-process input, a list of records a script fills), declare the shape, with a clio whose
-  create-business-process contract (`get-tool-contract`) shows `itemProperties?` in its `parameter {...}` shape or
-  says "declare the columns of a Collection": `itemProperties:
-  [{name, type, direction?, caption?, description?, referenceSchema?, itemProperties?}]` creates exactly those items, in order,
-  each Variable unless set, with no tag. An item takes a process parameter's types (Lookup only with `referenceSchema`,
-  File); an item of a top-level collection may be a Collection whose items are not collections. Binary, a type
-  outside the list (a described MaxSizeText or MediumText item: re-declare it as Long text) and anything
-  deeper are refused, naming the item; so is `itemProperties` beside `typeFromElement`, and
-  `setParameter` does not reshape (remove + add). `FileCollection` is this form with one item `File: File`. Mirror the shape-bearing `ResultCompositeObjectList`, not `ResultEntityCollection` (the raw list
-  with no item properties, which the mirror therefore refuses). `describe-business-process` reports a collection parameter's `tag` and
-  `itemProperties`; both are absent on a scalar and on a bare collection — feed a collection back by its OWN
-  `tag`: a tagged (MIRRORED) one through `typeFromElement` naming its source, without its `itemProperties`; re-send an untagged (DECLARED) one as
-  described, `type` + `itemProperties`, with the clio above (describe-only members are ignored; a bound one's
-  `value` is its binding: drop it and replay the binding as a mapping). With a File-aware clio, a
-  PROCESS parameter described as type `FileCollection` is re-sent as that type, which rebuilds its shape
-  (`process-files`). A `tag` rides on items that
-  are COLUMNS; where they are PARAMETERS of another process (a multi-instance Sub-process element's two
-  collections) there is none at all — 0 of 407 in the shipped corpus — so never require it. A collection
-  IS consumed now: such an element iterates one, bound onto `InputRecordCollection` by the ordinary
-  `addMapping` route — `process-sub-process`.
+  A COLLECTION parameter (`CompositeObjectList`) is usable only with a SHAPE (`itemProperties`): mirror a
+  collection output this way (one step: shape, tag and a binding from the output), or declare `type: "Collection"` +
+  `itemProperties`; a bare `type: "Collection"` is accepted but carries no shape. How to mirror, declare, refresh and
+  re-send a collection, and every refusal on the way: `process-parameters-reference` - read it before you add,
+  change or re-send a collection parameter.
 - Edit a parameter with `setParameter` (parameterName + parameterUpdate: any of caption/description/code/
   direction/referenceSchema/value, applied in place — the UId and its references are preserved). A
   data-type change is rejected, and referenceSchema can only RE-TARGET a parameter that is already a
-  Lookup (it cannot convert a scalar to a Lookup). On a COLLECTION parameter, `typeFromElement` +
-  `typeFromElementParameter` in `parameterUpdate` refresh its `itemProperties` from the output it was CREATED
-  from — the designer's Regenerate. The pair must equal the parameter's own `tag` AND the parameter must still be
-  bound to that output: a different source, a binding since moved elsewhere, or a bare (untagged) collection is
-  refused, and retargeting is `removeParameter` + `addParameter`. The `tag` and the binding are left untouched
-  (with a File-aware clio, `process-files`, the refreshed items are bound to the source's items), both sides must
-  be collections, and a shapeless source is refused here too. Nothing re-mirrors automatically when the source element's columns change, so re-issue it
-  after a `setElement` that changed the element's `columns`. Do NOT set a Date / Date-time / Time default
+  Lookup (it cannot convert a scalar to a Lookup). On a COLLECTION parameter, `typeFromElement` + `typeFromElementParameter` in `parameterUpdate` refresh its
+  `itemProperties` (the designer's Regenerate; nothing re-mirrors automatically): `process-parameters-reference`. Do NOT set a Date / Date-time / Time default
   through setParameter `value` — those defaults are formula macros, not plain constants; use the
   mapping + `expression` path below (addMapping overwrites, so it edits a default exactly as it
   creates one). A Lookup default IS settable through `value` as a bare record Guid
@@ -103,18 +68,11 @@ Moved to `process-parameters-details`: a SUB-PROCESS element's parameters at RUN
 - Remove a parameter with `removeParameter` (parameterName; blocked when another parameter's value, an
   element mapping, an execution-context parameter or a CONDITIONAL FLOW'S CONDITION still references it (or,
   with a File-aware clio, `process-files`, one of its items) —
-  sub-processes included. The refusal names each usage site. The scan is a SUPERSET of the designer's: it
-  matches a parameter UId case-insensitively where the designer matches case-sensitively, so it can refuse
-  a delete the designer would allow. Broader is the safe direction — the failure it prevents is a dangling
-  reference that surfaces at run time.). That refusal is CrtProcessBuilder's own scan, which is why it can
-  NAME each usage site. And the modify path is not unvalidated FOR A FORMULA: the whole schema goes through the platform's
-  own process validation before the save (which fails CLOSED — no verdict is treated as invalid, never as
-  valid), and that gate is what judges a formula — an `expression` mapping and a flow condition alike. From
-  CrtProcessBuilder 1.4.0.41 it is the ONLY thing that judges one: the package no longer checks a formula
-  before storing it, so a bad formula fails the whole call at the save rather than the operation that
-  carried it. See `process-formulas` for what that refusal says. (The gate's own dangling-reference message
-  used to be an unnamed serialised error carrying only a parameter UId; from 1.4.0.41 the package rewrites
-  that one message into a sentence naming the reference and the remedy.)
+  sub-processes included. The refusal names each usage site. The scan matches a parameter UId case-insensitively, so it can
+  refuse a delete the designer would allow.) The whole schema then goes through the platform's own process
+  validation before the save, which fails CLOSED and is what judges a formula (`process-formulas`; from
+  CrtProcessBuilder 1.4.0.41 the only judge, so a bad formula fails the whole call at the save); why the scan is
+  broader than the designer's and that gate's history: `process-parameters-reference`.
   What none of that judges is whether the removal is the one you MEANT, so on an EXISTING customer process the
   describe-first and confirm-the-removal rules (owner `process-modeling`) still apply.
 - Mappings (`mappings[]`): bind a TARGET parameter to a SOURCE.
@@ -176,27 +134,17 @@ Moved to `process-parameters-details`: a SUB-PROCESS element's parameters at RUN
   `[#Lookup.{referenceObjectSchemaUId}.{recordId}#]` expression form (both GUIDs: the referenced OBJECT's
   schema UId, NOT its name, then the RECORD's Id) still exists, but reach for it only on a pre-1.3.1.1
   package that rejects the bare Guid — and never for a parameter whose consumer reads ConstValue only, an
-  ActivityUserTask's category being that case. From 1.4.0.40 that same macro is ACCEPTED in a MAPPING's
-  `value` (`addMapping`, and `mappings[]` at create) on a Lookup target and decoded back to the bare record
-  id, so a value echoed from describe re-submits unchanged; that is a round-trip convenience, not a reason
-  to author the macro form. It is the MAPPING route only — `addParameter` / `setParameter` still take the
-  bare Guid and refuse the macro. 1.4.0.40 also resolves the referenced record's NAME into the parameter's
-  display value — the designer renders that, so a lookup constant shows a word instead of a Guid, and
-  describe reports it as the read-only `valueDisplay` beside the unchanged bare-Guid `value`.
-  It remains the route for a CONSTANT lookup on a `changeData` element's column, whose `value` is text-only
-  — but a column fed from elsewhere in the process is not a constant and does not use it:
-  `processParameter` or `sourceElement` carry a record id that exists only at run time, which a
-  `[#Lookup…#]` macro cannot — see `process-data-elements`.
-  EXCEPTION — an Activity CONNECTION: there you send a bare `recordId` to `setConnections` and the server
-  composes the token from the target column, so hand-writing it is both unnecessary and easy to get wrong.
+  ActivityUserTask's category being that case. `addParameter` / `setParameter` take the bare Guid and refuse the
+  macro; a MAPPING's `value` accepting it from CrtProcessBuilder 1.4.0.40 (a describe round-trip, not a reason to
+  author it) and describe's `valueDisplay`: `process-parameters-reference`.
+  It remains the route for a CONSTANT lookup on a `changeData` column only (the mapping SOURCE rule above;
+  a column fed from the process carries a run-time id the macro cannot — `process-data-elements`).
+  EXCEPTION — an Activity CONNECTION: send a bare `recordId` to `setConnections`; the server composes the token
+  from the target column, so never hand-write it there.
 - To read another element's output, PREFER the structured `sourceElement` + `sourceElementParameter` mapping
   (above), plus `sourceColumn` for ONE column of its record — the server builds the correct reference. Do NOT
   hand-write an element-output reference for a MAPPING: in the saved metadata it is a server-generated UId
-  meta-path (`[#...[Element:{uid}].[Parameter:{uid}]#]`, with a third `.[EntityColumn:{uid}]` segment for a
-  column), NOT a friendly `Element.Property` path. Formulas are strictly typed (convert with `.ToString()`
-  etc.).
-  This applies to MAPPINGS only. It does NOT mean a formula cannot reference a parameter: inside an
-  `expression` there is no structured alternative, and the UId meta-path is exactly what you write.
-  `process-formulas` owns that form — built from the `uid`s `describe-business-process mode=full` reports; the column
-  form (a third segment) is `process-data-elements`'. An email BODY macro reaches a column with its own
-  grammar, `[[element:<Element>.<OutputParameter>.<Column>]]` (see `process-send-email`).
+  meta-path (`[#...[Element:{uid}].[Parameter:{uid}]#]`), NOT a friendly `Element.Property` path. Formulas are
+  strictly typed (convert with `.ToString()` etc.). Inside an `expression` there is no structured alternative and
+  that UId meta-path is what you write: `process-formulas` owns it (the column form: `process-data-elements`; an
+  email BODY macro has its own grammar: `process-send-email-body`).

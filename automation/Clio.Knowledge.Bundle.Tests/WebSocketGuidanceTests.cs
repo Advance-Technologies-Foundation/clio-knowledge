@@ -18,8 +18,10 @@ public sealed class WebSocketGuidanceTests
             "guidance", "mcp", "guides", "routing.md"));
         string sdkCommon = File.ReadAllText(Path.Combine(repositoryRoot,
             "guidance", "mcp", "guides", "page-schema", "creatio-devkit-common.md"));
-        string handlers = File.ReadAllText(Path.Combine(repositoryRoot,
-            "guidance", "mcp", "guides", "page-schema", "handlers.md"));
+        // The handler guide is split under the inline reply budget; the routing and the absent template are checked
+        // across all of its pieces.
+        string handlers = string.Concat(new[] { "handlers.md", "handlers-context.md", "handlers-dispatch.md", "handlers-requests.md" }
+            .Select(file => File.ReadAllText(Path.Combine(repositoryRoot, "guidance", "mcp", "guides", "page-schema", file))));
         string catalog = File.ReadAllText(Path.Combine(repositoryRoot,
             "catalog", "reference-examples", "creatio-websocket.yaml"));
 

@@ -52,7 +52,7 @@ MANDATORY catalog discipline (get-request-info)
   value passes save and fails silently at runtime.
 - Catalog coverage is incremental: a `crt.*` request missing from the catalog is NOT proof
   it does not exist. When the catalog has no entry, fall back to the request-name table in
-  `page-schema-handlers`; when both surface a request, the catalog detail is authoritative
+  `page-schema-handlers-requests`; when both surface a request, the catalog detail is authoritative
   for parameters.
 
 Version scoping
@@ -73,7 +73,7 @@ Wiring shape (declarative page config)
   catalog lists parameters for the request.
 - The config shape is `request` + `params`; the imperative handler-dispatch shape is
   `type` + flat payload fields (+ `$context` / `scopes`). Never mix the two shapes — the
-  full rule and examples live in `page-schema-handlers`.
+  full rule and examples live in `page-schema-handlers-dispatch`.
 
 Anti-patterns
 - Inventing parameters. The runtime ignores unknown `params` keys silently; the button
@@ -89,7 +89,7 @@ Anti-patterns
 
 Quick checklist (before update-page)
 - [ ] `get-request-info` list consulted; the request comes from the catalog (or from the
-      `page-schema-handlers` table when the catalog has no entry yet)
+      `page-schema-handlers-requests` table when the catalog has no entry yet)
 - [ ] detail fetched; `params` authored strictly from `parameters` (empty map -> no
       `params` block at all)
 - [ ] no platform-injected fields (`$context` / `scopes` / `type`) inside `params`
