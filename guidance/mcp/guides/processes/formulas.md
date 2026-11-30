@@ -63,7 +63,7 @@ MACRO FAMILIES — the `[# … #]` tokens a formula may reference:
 
 | family | literal form |
 |---|---|
-| process / element parameter | a UId meta-path you BUILD from `describe-business-process mode=full` — see below |
+| process / element parameter | a UId meta-path you BUILD from the `uid` describe reports — see below |
 | system variable | `[#SysVariable.CurrentUserContact#]`, `[#SysVariable.CurrentDateTime#]` |
 | system setting | `[#SysSettings.Code#]`; a form carrying the value-type suffix also round-trips. a Lookup or date setting with NO value THROWS at run time, in a condition too (an all-zero id, an empty text or a zero does not) — guard one: Read data of SysSettingsValue filtered by SysSettings.Code (a personal setting: and SysAdminUnit), branch on GuidValue / DateTimeValue |
 | lookup record | `[#Lookup.{referenceObjectSchemaUId}.{recordId}#]` — both GUIDs |
@@ -98,7 +98,8 @@ way, which matters:
 The same is true of a typo in a real family: `[#SysSettingz.Foo#]` is an unrecognised family, not an
 unknown setting. Build the token yourself, in two steps:
 
-1. call `describe-business-process mode=full` and take the parameter's `uid` (describe reports `uid`; it does NOT
+1. call `describe-business-process mode=full` (past its summary: `mode=process` for a process parameter,
+   `element=<name>` for an element's) and take the parameter's `uid` (describe reports `uid`; it does NOT
    return a ready-made meta-path, so there is nothing to copy — you assemble it);
 2. write the token around that UId, braces included:
    * a PROCESS parameter -> `[#[IsOwnerSchema:false].[IsSchema:false].[Parameter:{uid}]#]`

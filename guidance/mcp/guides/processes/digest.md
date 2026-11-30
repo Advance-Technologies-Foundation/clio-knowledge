@@ -4,11 +4,11 @@ Part of the process guide set. Owners win.
 2. `validate-process-graph`; fix all errors.
 3. `list-user-tasks` -> `userTaskName`; key on the schema NAME (retired: `CallUserTask`, `EmailUserTask`, `SendEmailUserTask`).
 4. ONE `get-target-package` (named/app `package`); on `success: false` ask. `create-business-process`: descriptor as the JSON object itself, {name,caption,packageName,elements[{name,type,caption,block}],flows[{source,target,kind,condition,label}],parameters,mappings}.
-5. `describe-business-process mode=full`; `compile-creatio` only if save warns.
-No/old CrtProcessBuilder refusal: STOP and ask the user before `install-process-builder` (`core-rules`).
+5. `describe-business-process mode=full`/`element=`; `compile-creatio` only if save warns.
+No/old CrtProcessBuilder: STOP and ask the user before `install-process-builder` (core-rules).
 Set only what was asked; ask only an unsaid approver/performer/recipient.
 Types (else `process-element-catalog`): startEvent signalStart endEvent exclusiveGateway parallelGateway formulaTask(1.6.3.16+) subProcess(1.6.3.26+) scriptTask(1.6.6.30+) sendChatMessage(1.6.6.186+); sendEmail approval openEditPage preconfiguredPage fileProcessing (never as a userTask); userTask+userTaskName or alias type readData changeData addData deleteData performTask changeAccessRights.
-== Names (`process-naming`: relabel, clash) ==
+== Names (`process-naming`: relabel/clash) ==
 Process `<prefix><Object>_<Action>` (`get-schema-name-prefix`); a callee ends in `SubProcess`. Captions (process, EVERY element): sentence case; element <= 60 chars, activity verb-first, event noun phrase.
 Element `name` = caption in PascalCase minus only a/an/the/is/are/was/were/be/been/has/have/had; punctuation splits words; `<X>Start`, `<X>Signal`, `End<X>`; never against the type (no `EndNormal`), no `UserTask` postfix, counter or GUID.
 Parameter: PascalCase plus a `Parameter` suffix, caption without; never rename an element's own. LABEL EVERY CONDITIONAL AND DEFAULT ARM; leave an ordinary continuation bare.

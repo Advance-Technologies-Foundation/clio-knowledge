@@ -5,7 +5,7 @@ This guide owns the `webService` block of the Call web service element.
 `process-parameters` owns mappings and declared Collections; `process-files` owns rule P1 (an item mapping binds its
 collection). A C# web service that Creatio EXPOSES is not this element: `configuration-webservice`.
 Needs CrtProcessBuilder 1.6.6.150 or later on the environment. Use it only when the FULL
-contract (`get-tool-contract` with `tool-names: ["create-business-process"]`, `detail: "full"`) names `webService`;
+create-business-process contract (`get-tool-contract`, `detail=full`, every `part=1..N`) names `webService`;
 a clio whose contract lacks it refuses the block before sending. The default reply is shortened: its silence
 proves nothing. Always read the element back.
 

@@ -215,7 +215,7 @@ public sealed class FileParameterGuidanceTests
         string[] clioReleases = [.. Regex.Matches(guide, @"clio \d+\.\d+\.\d+\.\d+").Select(match => match.Value)];
 
         // Assert
-        guide.Should().Contain("Use only when the FULL create-business-process contract (`get-tool-contract` with `tool-names: [\"create-business-process\"]`, `detail: \"full\"`) names type File in `parameters[]`; the default reply is shortened and lists no types, so its silence proves nothing. Such a clio is called File-aware below and in the guides that cite this one.",
+        guide.Should().Contain("Use only when the FULL create-business-process contract (`get-tool-contract`, `detail=full`, every `part=1..N`) names type File in `parameters[]`; the default reply is shortened and lists no types, so its silence proves nothing. Such a clio is called File-aware below and in the guides that cite this one.",
             because: "the tool contract is the check an agent can make before it declares a type an older pair refuses, it holds on whichever release ships the types, and the other articles cite the term it defines");
         guide.Should().Contain("A File-aware clio refuses such an environment up front; the remedy it names is `install-process-builder`",
             because: "the agent must know the refusal of an outdated package comes from clio before any write, and what remedies it");

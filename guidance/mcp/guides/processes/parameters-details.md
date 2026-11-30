@@ -87,7 +87,7 @@ rule; read that first.
     while the caller's stored mapping is intact: the carry-over did not match, the data is not gone. Do not
     re-map on the strength of one, and DO NOT SAVE the caller from that card - re-deriving drops the unmatched
     parameter's mapping row in memory, and saving persists that. Close it and read `describe-business-process
-    mode=full`, which reports each sub-process element parameter with its `source` and `value`. (Observed once,
+    element=<name>`, which reports each sub-process element parameter with its `source` and `value`. (Observed once,
     2026-09-17, only with the caption renamed alongside the code; unexplained - assume EITHER rename can do it
     until re-measured.)
   `describe` reports the element's parameters as the instance it was handed carries them.

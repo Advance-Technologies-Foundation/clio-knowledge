@@ -90,7 +90,7 @@ Moved to `process-parameters-reference`: a COLLECTION parameter's shape (mirror,
   add `sourceColumn` for ONE column of the record it carries - `process-data-elements`) |
   processParameter (a process parameter by name; with a File-aware clio `Name.Item` names an item of a collection
   parameter, as does `targetProcessParameter` - `process-files`) | value (a constant) | expression (a raw formula).
-  Identifying an OUTPUT for `sourceElementParameter`: in `describe-business-process mode=full` output an element parameter
+  Identifying an OUTPUT for `sourceElementParameter`: in `describe-business-process element=<name>` output an element parameter
   is usable as a mapping source when `isOutput: true` — key on that, NOT on `isResult` or `direction`. Those are
   the stored facts it derives from, and a Read data element's non-`first` outputs carry neither
   (`process-read-data`); the same names sit in its `readData.outputs`.

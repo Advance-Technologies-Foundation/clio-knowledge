@@ -152,7 +152,7 @@ disputes one, or a pointer below sends you there.
   list REPLACES the element's attachments (`process-send-email-attachments`).
   The DESIGNER can remove one, so route a removal request there and never say Creatio cannot do it: clearing a
   recipient's value and saving DELETES the parameter (`process-send-email-details`).
-  `describe-business-process mode=full` reads the configuration back as the element's `email` block: `hasBody` is a
+  `describe-business-process element=<name>` reads the configuration back as the element's `email` block: `hasBody` is a
   presence flag, and `body` echoes the HTML with the process-macro tokens DECODED back into the same
   `[[param:…]]` / `[[element:…]]` author form — so on a MODIFY you can read the current body and edit it in
   place.

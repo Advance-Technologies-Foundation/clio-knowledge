@@ -4,11 +4,10 @@ Scope
 This guide owns the `File` and `FileCollection` process parameter types, the two-level rules (P1-P3, P2-MI, R-M1-R-M3) every structured mapping onto a collection or an item of one goes through, and the Process file
 element (`fileProcessing`, last section; its report group: `process-files-report`, its `files` group:
 `process-files-parameter`). Mappings in general: `process-parameters`.
-Use only when the FULL create-business-process contract (`get-tool-contract` with
-`tool-names: ["create-business-process"]`, `detail: "full"`) names type File in `parameters[]`; the default reply is
-shortened and lists no types, so its silence proves nothing. Such a clio is called File-aware below and in the guides
-that cite this one. An environment whose CrtProcessBuilder predates this support refuses `type: File` as not
-supported and saves nothing, but it does NOT apply the rules below either: it stores an outer-only mapping as sent,
+Use only when the FULL create-business-process contract (`get-tool-contract`, `detail=full`, every `part=1..N`)
+names type File in `parameters[]`; the default reply is shortened and lists no types, so its silence proves
+nothing. Such a clio is called File-aware below and in the guides that cite this one. An environment whose
+CrtProcessBuilder predates this support refuses `type: File` as not supported and saves nothing, but it does NOT apply the rules below either: it stores an outer-only mapping as sent,
 binds an item mapping to the item alone and reads a file collection back as `CompositeObjectList`.
 A File-aware clio refuses such an environment up front; the remedy it names is `install-process-builder`, which
 you run only after the user approves it (`core-rules`).

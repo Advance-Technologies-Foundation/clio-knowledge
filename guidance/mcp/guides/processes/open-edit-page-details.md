@@ -49,7 +49,7 @@ leave the required Column empty, and `describe` reports that faithfully as `enab
 a switched-on list that produces no results. Such a block cannot be fed straight back (the write path requires
 the column), so supply a column or `enabled: false` when re-applying.
 
-`describe-business-process mode=full` reads the configuration back as the element's `openEditPage` block, round-trippable
+`describe-business-process element=<name>` reads the configuration back as the element's `openEditPage` block, round-trippable
 into a build/modify block with ONE asymmetry — the read reports pre-filled values AND a record when the schema
 carries both (the write path refuses that pair), so drop the one that does not belong to the reported `editMode`
 before re-applying, and feed `pageTypeUId` back as `recordType`. A `performer` of `null` in the read-back means

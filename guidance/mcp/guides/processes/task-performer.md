@@ -39,7 +39,7 @@ create/addElement, or in place via setElement's
   to the platform's check, whose refusal (1.6.6.140+) lists the accepted forms.
 * `showPage` omitted defaults to false for manager/role (designer parity — a role activity has no single
   performer to open the page for) and stays untouched for user.
-* describe `mode=full` reads the block back top-level on the element (`performer`: type + the stored formula +
+* describe `element=<name>` reads the block back top-level on the element (`performer`: type + the stored formula +
   roleDisplay) and it is re-appliable verbatim. This ELEMENT-LEVEL block is REFUSED on any element other
   than performTask — the retired CallUserTask by name (its runtime IGNORES the assignment). A sendEmail
   element has its own `email.performer`, which is a different field and is not refused.

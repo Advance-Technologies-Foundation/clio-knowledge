@@ -192,7 +192,7 @@ public sealed class ProcessDigestTests
         ("process-modeling", "\"name\": \"UsrAccount_Onboard\", \"caption\": \"Account onboarding\""),
         ("process-modeling", "it is `name`, not `id`"),
         ("process-modeling", "Read it BEFORE editing or launching ANY existing process."),
-        ("process-modeling", "ALWAYS `describe-business-process mode=full` first, and re-describe after the edit"),
+        ("process-modeling", "ALWAYS `describe-business-process mode=full` first, plus `element=<name>` for each element you change when it answers with the summary, and re-describe after the edit"),
         ("process-modeling", "You MUST read `isActiveVersion` from the describe output before ANY modify"),
         ("process-modeling", "offer `modify-business-process-as-new-version`"),
         ("process-modeling", "re-describe by `activeVersionSchemaUId`"),

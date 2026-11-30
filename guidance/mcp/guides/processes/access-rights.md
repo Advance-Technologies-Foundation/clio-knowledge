@@ -203,11 +203,11 @@ showing the element and the object whose filter is being cleared, and still gett
   element, so one sent BEFORE the retarget is cleared by it (see `process-data-elements`).
 - A present-but-blank `object` is refused; omit it to keep the current target.
 
-== Read-back (describe-business-process mode=full) ==
+== Read-back (describe-business-process element=<name>) ==
 A stored-but-undecodable collection reports as an EMPTY
 array, but `addUnreadable`/`removeUnreadable` say how many entries could NOT be reported (-1 when the
 collection itself did not decode). So `[]` with a non-zero count means UNKNOWN, not empty; only `[]`
-with a zero count is proof there is nothing there.
+with a zero count proves there is nothing there.
 
 == What is refused at build ==
   - a record `filter` with no `object` (it names no root entity to filter on);

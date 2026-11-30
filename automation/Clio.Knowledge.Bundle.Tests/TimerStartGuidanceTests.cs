@@ -187,7 +187,7 @@ public sealed class TimerStartGuidanceTests
                 because: "the manifest description is published too");
             guide.Should().Contain("Read the element back from the write's own summary: a create or a modify answers with `startTimers` (schedule, stored cron, `start`, zone, scheduler state, next fire) read from the saved process, so do not run a describe after it for that.",
                 because: "the write's summary is a describe of the saved process, so a describe right after it only repeats the read");
-            guide.Should().Contain("When it is absent (a process that calls a sub-process, a failed read-back), for `end` and `repeatOnMisfire`, and after an enable, run `describe-business-process element=<name>` (`mode=full` before a replace).",
+            guide.Should().Contain("When it is absent (a process that calls a sub-process, a failed read-back), for `end` and `repeatOnMisfire`, and after an enable, run `describe-business-process element=<name>`.",
                 because: "clio returns no summary for a process that calls a sub-process or whose read-back failed, the summary omits the end and misfire, and an enable returns no timer summary of its own");
         }
     }
@@ -274,7 +274,7 @@ public sealed class TimerStartGuidanceTests
                 because: "a timer run carries no parameter and no record Id, and process-parameters owns how to set one on a start's branch");
             section.Should().Contain("REPLACE the Simple start only when the user asks for a timer-only process, in one request",
                 because: "replacing is never the agent's own idea");
-            section.Should().Contain("and only after a `describe-business-process mode=full`, the caller check below and the user's confirmation",
+            section.Should().Contain("and only after a `describe-business-process element=<name>` of it, the caller check below and the user's confirmation",
                 because: "a timer-only process loses every manual start and every caller, and the save does not say so");
             section.Should().Contain("The table holds process callers only: a case (DCM) step that runs the process, or code that starts it, is not in it - ask about those too",
                 because: "zero rows does not mean no case or code runs the process");

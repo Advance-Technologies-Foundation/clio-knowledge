@@ -14,8 +14,7 @@ this clio does not carry it: build no timer start, and tell the user that a clio
 Read the element back from the write's own summary: a create or a modify answers with `startTimers` (schedule,
 stored cron, `start`, zone, scheduler state, next fire) read from the saved process, so do not run a describe after
 it for that. When it is absent (a process that calls a sub-process, a failed read-back), for `end` and
-`repeatOnMisfire`, and after an enable, run `describe-business-process element=<name>` (`mode=full`
-before a replace).
+`repeatOnMisfire`, and after an enable, run `describe-business-process element=<name>`.
 
 == When to use it ==
 - A timer start runs the WHOLE process on a schedule, once or repeatedly. It is not a per-record delay or a wait inside a run (an intermediate timer: read-only, see
@@ -121,7 +120,7 @@ after 2099 (an `end` may). The kinds:
   callable as a sub-process; a signal-started process has none. First check what the steps read: a parameter or a
   start's record Id is empty on a timer run, so set it on the timer branch (`process-parameters`) or ask the user.
 - REPLACE the Simple start only when the user asks for a timer-only process, in one request (`removeElement` it,
-  which removes its flows too, `addElement`, `addFlow`), and only after a `describe-business-process mode=full`, the
+  which removes its flows too, `addElement`, `addFlow`), and only after a `describe-business-process element=<name>` of it, the
   caller check below and the user's confirmation: a timer-only process loses every manual start and every caller,
   and nothing in the save says so.
 - Caller check, read-only:
