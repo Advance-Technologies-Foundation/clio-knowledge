@@ -10,7 +10,8 @@ rows (table parts), its .docx template, where it is offered, and how it reaches 
 - A page button that prints: the `crt.PrintablesRequest` parameters come from `get-request-info`, and `templateId`
   only from `list-printables` (`get-guidance name=when-to-use-requests`). This guide does not restate them.
 - FastReport (`SysModuleReport.Type` `8def0f6d-…`) and DevExpress (`32f72c9c-…`) are different engines. Stop and say
-  so; nothing here applies to them.
+  so; nothing here applies to them. The Process file element generates MS Word printables only: for a process step,
+  offer a Word printable and MUST NOT suggest building a FastReport or DevExpress report for it.
 
 Applicability: read in the configuration source of Creatio 10.2.444 and 10.3.1152 (the generator, design service
 and report service are identical in both) and measured on a 10.3.1152 .NET Framework / MSSQL environment. Creatio 8.x
@@ -45,9 +46,11 @@ contract between the row and the .docx: renaming one breaks every field that spe
 Read before you change anything, and keep what you read as the baseline and the rollback.
 1. `list-printables` with `entity-name` (through `clio-run`): `templateId`, `printableCaption`, `convertInPDF`,
    `showInCard`, `showInSection`.
-2. The rows: `odata-read` on `SysModuleReport` (by `Id`) and on `SysModuleReportTable` (filter `SysModuleReport`).
-   Record the object, every column caption, every table part caption and its object.
-3. The field list the template may use: `clio call-service -e <env> --service-path
+2. The rows: `odata-read` on `SysModuleReport` (by `Id`) and on `SysModuleReportTable` (filter field
+   `SysModuleReport/Id`; `SysModuleReportId` is not a filterable name there, clio 8.1.0.160, measured). Record every
+   column caption, every table part caption and its object, and where the object comes from: `SysEntitySchema`, or
+   `SysModule` when `SysEntitySchema` is empty (the product Invoice, Contract and Quotation rows, measured on 10.3.1152). Say which.
+3. The field list the template may use, run in every read: `clio call-service -e <env> --service-path
    rest/WordReportingDesignService/GetWordReportSettings -b '{"reportId":"<templateId>"}'` (CLI) returns the object
    and table parts with their `MacrosCollection` (captions and paths). An unknown id answers HTTP 404 with an empty
    body, which `clio call-service` shows as no output at all with exit code 0 (clio 8.1.0.130, measured): empty output
@@ -120,7 +123,10 @@ silently: a field without a switch prints blank; binding is exact and case-sensi
 
 == 5. Ship it in a package ==
 The designer and the upload write the environment only; nothing is added to a package. Ship a printable as data
-bindings, the way the product ships its own (`SysModuleReport_Invoice` and others).
+bindings, the way the product ships its own (`SysModuleReport_Invoice` and others). Moving a printable to another
+environment IS shipping it: MUST NOT recreate the row on the target with `odata-create` and an upload (the
+shell-only route in section 2 builds a printable where no designer exists; it does not move one). If nobody can create
+the binding, give the user the column list below and stop.
 - clio cannot generate this binding today. `create-data-binding-db` with a full `SysModuleReport` row binds only
   part of it: on clio 8.1.0.130 `Type` and `SysEntitySchema` were left out of the binding and no column was marked
   force-update (measured). Such a package installs a row
