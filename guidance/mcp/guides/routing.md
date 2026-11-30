@@ -46,7 +46,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 - Business processes (BPMN): build or change a process - elements, flows, parameters, mappings, formulas,
   filters, record signals, and the "Connected to" links of the activity a task creates -> name=process-digest
   ALONE and FIRST: request it in a call of its own and read it before you request any other process
-  article, then the article of each element you use (the rows of name=routing-processes)
+  article, then the article of each element you use (process-digest's Articles list)
   - EVERY other process row - which article per element or need (parameters, files, formulas, branches,
     emails, sub-processes, versions, connections, tracing) and the evidence behind a rule -> name=routing-processes,
     after process-digest; read it before editing or running an EXISTING process (which version runs comes first)
