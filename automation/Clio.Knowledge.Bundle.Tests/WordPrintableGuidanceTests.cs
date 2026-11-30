@@ -68,9 +68,9 @@ public sealed class WordPrintableGuidanceTests
         }
 
         ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), "guidance/mcp/guides/routing.md").Replace("\r\n", "\n")
-            .Should().Contain("\n- MS Word printables (SysModuleReport): build, template, ship, fix -> name=word-printable\n",
+            .Should().Contain("\n- Printables (SysModuleReport: MS Word; FastReport, DevExpress) -> name=word-printable\n",
                 because: "a printable task that is not about a page button must still find the entry guide, so the row is a "
-                    + "top-level domain row and not nested under Pages");
+                    + "top-level domain row and not nested under Pages; a FastReport ask must reach the guide that refuses it");
         filesReport.Should().Contain(
             "Building or changing a printable (its columns, template, converter, package): `get-guidance name=word-printable`.",
             because: "the process element refuses a missing printable; the agent must learn where building one is owned");
@@ -94,7 +94,8 @@ public sealed class WordPrintableGuidanceTests
             "When a bare `Name` field comes EARLIER in the template, it is worse: the whole document fails with HTTP 400",
             "The argument is the second non-empty `|`-separated segment",
             "With an argument: <Caption>[#Token|arg#]. A chain: <Caption>[#A#][#B|x#]. The pipe is written as is.",
-            "BirthDate[#Date|yyyy-MM-dd#] printed 1986-01-20 (measured).",
+            "a bare `BirthDate` printed `1/20/1986`, `BirthDate[#Date#]` printed `20.01.1986` and `BirthDate[#Date|yyyy-MM-dd#]` printed `1986-01-20` (measured on 10.3.1152).",
+            "say what the bare field would print for them and which of these the template uses.",
             "MUST NOT add a converter before checking them: before writing one, tell the user which built-in token came closest and why it does not do the job."
         ];
 
@@ -122,7 +123,8 @@ public sealed class WordPrintableGuidanceTests
             "Namespace: MUST be `Terrasoft.Configuration`, the class top-level.",
             "fails the WHOLE document with HTTP 400 and a `NullReferenceException` in `ExpressionConverterHelper.CreateExpressionConverter` (measured)",
             "Output: MUST NOT return `null`.",
-            "`arguments` is `null` when there is no argument, never `\"\"` (measured)."
+            "`arguments` is `null` when there is no argument, never `\"\"` (measured).",
+            "Write the class and show it, with the field that uses it, before you ask for the compile"
         ];
 
         // Assert
@@ -149,7 +151,12 @@ public sealed class WordPrintableGuidanceTests
             "The package export carries the binding's copy as of its last save, not the current `File` (measured).",
             "MUST NOT download it with `clio call-service`",
             "FastReport (`SysModuleReport.Type` `8def0f6d-…`) and DevExpress (`32f72c9c-…`) are different engines. Stop and say so; nothing here applies to them.",
-            "run the login from a script that reads the settings at run time, never as a command line that carries the password."
+            "run the login from a script that reads the settings at run time, never as a command line that carries the password.",
+            "The Process file element generates MS Word printables only: for a process step, offer a Word printable and MUST NOT suggest building a FastReport or DevExpress report for it.",
+            "Moving a printable to another environment IS shipping it: MUST NOT recreate the row on the target with `odata-create` and an upload",
+            "`SysModule` when `SysEntitySchema` is empty (the product Invoice, Contract and Quotation rows, measured on 10.3.1152). Say which.",
+            "filter field `SysModuleReport/Id`; `SysModuleReportId` is not a filterable name there, clio 8.1.0.160, measured",
+            "The field list the template may use, run in every read:"
         ];
 
         // Assert
@@ -181,7 +188,8 @@ public sealed class WordPrintableGuidanceTests
             "Create feature `EnableMSWordLog` (it is not shipped) and turn it on",
             "Turn the feature off again afterwards.",
             "an 8.2.3 boundary from another source was not verified: an empty or missing file there proves nothing",
-            "MUST NOT widen object, column or record rights to make a printable fill"
+            "MUST NOT widen object, column or record rights to make a printable fill",
+            "A cause read only from the data (a record count, a flag, a column) is a hypothesis until the reproduction and its log lines confirm it"
         ];
 
         // Assert

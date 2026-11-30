@@ -11,7 +11,9 @@ Framework / MSSQL environment. Creatio 8.x is not verified.
 
 == Reproduce first ==
 MUST reproduce with one record, AS the user who reported it (the generator reads with that user's rights), before
-naming a cause, and keep the generated file. Do it without that user's password: ask the user to print the record and
+naming a cause, and keep the generated file. A cause read only from the data (a record count, a flag, a column) is a
+hypothesis until the reproduction and its log lines confirm it; with `EnableMSWordLog` on, the run writes the count.
+Do it without that user's password: ask the user to print the record and
 share the file, or use an existing test user with the same roles; creating a user or giving one roles needs the owner's explicit
 yes. MUST NOT ask for, reset or use another user's password. Unzip it and read `word/document.xml`: an empty `w:fldSimple` where a value was expected is a field
 the generator saw and could not fill; an untouched field with its placeholder is a field it never recognised.

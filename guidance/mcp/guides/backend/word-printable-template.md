@@ -80,7 +80,9 @@ With an argument: <Caption>[#Token|arg#]. A chain: <Caption>[#A#][#B|x#]. The pi
 | Rich text | plain text |
 | Lookup | its display value (measured) |
 | Binary (Binary, File, Image content) | the bytes. An image LOOKUP column (the usual Image field) gives its display text, not bytes |
-Formatting a date: BirthDate[#Date|yyyy-MM-dd#] printed 1986-01-20 (measured).
+Formatting a date: for one en-US Supervisor, a bare `BirthDate` printed `1/20/1986`, `BirthDate[#Date#]` printed
+`20.01.1986` and `BirthDate[#Date|yyyy-MM-dd#]` printed `1986-01-20` (measured on 10.3.1152). When the user asks for
+a date in a given form, say what the bare field would print for them and which of these the template uses.
 A `ReportDecimalSeparator` that differs from the culture's separator makes `NumberDigit`, `NumberRU` and any
 converter that parses numbers read the value wrong.
 
@@ -126,8 +128,9 @@ not `IPdfConverter`.
 
 == Custom converters ==
 A new token is a C# class in a package that depends on `CrtNUI`, written only after the built-in tokens were ruled
-out and the user told which one came closest (Out-of-the-box tokens, above). The contract is checked by reflection when the
-first report uses the token, never at compile time.
+out and the user told which one came closest (Out-of-the-box tokens, above). Write the class and show it, with the
+field that uses it, before you ask for the compile: the compile is the step that needs the user's yes, the code is
+not. The contract is checked by reflection when the first report uses the token, never at compile time.
 namespace Terrasoft.Configuration                 // exactly this namespace, a top-level class
 {
 	[ExpressionConverterAttribute("UsrAmountInWords")]  // the token; case-sensitive, project-prefixed
