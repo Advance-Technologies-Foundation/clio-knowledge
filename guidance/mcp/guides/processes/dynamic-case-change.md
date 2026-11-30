@@ -97,12 +97,12 @@ been written - describe the case before retrying. No compile or restart; F5.
   `hasConditions` and `runningInstances` are ignored): only what differs from the stored step changes. A new step:
   `{"type":"performTask","caption":"Check the order","required":true,"after":"Draft check","performer":{"type":"user","contact":"[#Record.UsrOwner#]"},"activity":{"duration":{"value":2,"unit":"hours"},"priority":"High"},"category":"To do","hint":"..."}`;
   optional by default, a task of To do and Medium for the current user, linked to the record (a note says when tasks have no connection to the object).
-- Other step types (clio <CLIO-STEP-FIXES-TBD>, CrtProcessBuilder 1.6.6.226), each with its `create-business-process`
+- Other step types (clio <CLIO-STEP-FIXES-TBD>, CrtProcessBuilder 1.6.6.228), each with its `create-business-process`
   block and the case designer's defaults; what the designer requires is refused when missing (`step-invalid` names it):
   `{"type":"approval","caption":"Approve the order","approval":{"object":"UsrOrder","recordId":{"recordId":"[#Record.Id#]"},"approver":{"type":"role","role":"Head of sales"}},"conditions":[{"result":"Positive","nextStage":"Delivery"},{"result":"Negative","nextStage":"Cancelled"}]}`
   (required by default; ask the user who approves; conditions on Positive or Negative only);
   `{"type":"openEditPage","caption":"Enter the delivery date","openEditPage":{"page":"UsrOrder_FormPage","editMode":"edit","recordId":{"value":"[#Record.Id#]"},"performer":{"type":"role","role":"Logistics"}}}`
-  (the performer gets a task that opens the page; `add` pre-fills with
+  (the performer gets a task that opens the page; `editMode: "add"` pre-fills with
   `"defaultValues":[{"column":"UsrOrder","value":"[#Record.Id#]"}]`, each a `value` (a column of the record or
   text), never `expression`; no conditions);
   `{"type":"subProcess","caption":"Create shipment","subProcess":{"processName":"UsrCreateShipment"},"inputs":[{"parameter":"Amount","value":"[#Record.UsrAmount#]"}]}`
@@ -123,8 +123,9 @@ been written - describe the case before retrying. No compile or restart; F5.
   role, a purpose, hint, recommendation or subject, a new record's pre-filled value, an input, a recipient, a filter
   value, a rights grantee, a connection, an activity's time (a whole-number column only:
   `{"expression":"[#Record.<Column>#]","unit":"days"}`). The column must fit the field: a role column for a role, a
-  user column for an approver (an owner is a contact), the same type as the field. Not the sender or an approval's
-  author address; no text around a macro (a formula) in any field; a case has no process parameters
+  user column for an approver (an owner is a contact), the same type as the field. Not the sender, nor
+  `approval.notifyAuthor.recipient.value` (an address as text, no macro); no text around a macro (a formula) in any
+  field; a case has no process parameters
   (`step-value-source-unsupported`). A Perform task
   takes `subject` apart from its caption. A task, open-page or email step is linked to the case's record ("Connected
   to"); `connections` `[{column, expression | recordId}]` sets the ones it names, one entry per column: it is not
@@ -143,9 +144,10 @@ been written - describe the case before retrying. No compile or restart; F5.
   condition per result; several results may lead to one stage. A new `category` without `conditions` clears them,
   as the designer does (an edit copied from describe: leave the old `conditions` out). A named result moves the
   record to an EARLIER stage at once, to a later one ONLY if no other required step of the stage is still open;
-  else it moves nothing and the record stays until moved by hand (an automatic move then never comes). Reliable:
-  the conditioned step is the stage's only required step, or starts `after` all the others and none waits for it;
-  any other result counts as done for `transitionType`, and in a stage moved by hand it leaves the record there. A removed step (or stage) takes its
+  else it moves nothing and the record stays until moved by hand (an automatic move then never comes); any other
+  result counts as done for `transitionType`, and in a stage moved by hand it leaves the record there. Reliable: the
+  conditioned step is the stage's only required step, or the other required steps are chained before it (each
+  `after` the previous one) and none waits for it. A removed step (or stage) takes its
   conditions. A designer-made `formula` condition (`{"formula":...,"nextStage":...}`) stays when `conditions` is
   left out or sent as describe returns it; a list that changes it is refused: the case designer owns it.
   `step-condition-invalid` (result, shape, own stage), `step-condition-target-unknown` (no such stage,

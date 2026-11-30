@@ -845,7 +845,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the whole-list rule makes the agent copy a stage's other steps from describe");
             guide.Should().Contain("A stage item's `steps` is the WHOLE ordered step list of that stage; leave it out to keep them",
                 because: "a stored step left out of the list is removed");
-            guide.Should().Contain("Not the sender or an approval's author address; no text around a macro (a formula) in any field; a case has no process parameters (`step-value-source-unsupported`)",
+            guide.Should().Contain("Not the sender, nor `approval.notifyAuthor.recipient.value` (an address as text, no macro); no text around a macro (a formula) in any field; a case has no process parameters (`step-value-source-unsupported`)",
                 because: "a case has no process parameters or earlier elements to read");
             guide.Should().Contain("Show the dry run's `diff.steps` and notes and write only after the user's yes",
                 because: "steps start on live records at stage entry");
@@ -887,9 +887,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("A named result moves the record to an EARLIER stage at once, to a later one ONLY if "
                 + "no other required step of the stage is still open",
                 because: "the runtime moves forward only with no required step running (dev testing of ENG-107647, F2)");
-            guide.Should().Contain("Reliable: the conditioned step is the stage's only required step, or starts `after` all "
-                + "the others and none waits for it", because: "a case built the other way gets records stuck in the stage "
-                + "(measured: a required step that waits for it blocks the move too)");
+            guide.Should().Contain("Reliable: the conditioned step is the stage's only required step, or the other required "
+                + "steps are chained before it (each `after` the previous one) and none waits for it", because: "a case built the other way gets records stuck in the stage (measured: a required step that waits for it blocks the move too); `after` names one step, so the others are chained (review of #369)");
             guide.Should().Contain("any other result counts as done for `transitionType`",
                 because: "the stage's automatic move joins a conditioned step's other results (measured)");
             guide.Should().Contain("`step-condition-invalid`").And.Contain("`step-condition-target-unknown`")
@@ -909,8 +908,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            guide.Should().MatchRegex($@"- Other step types \(clio {ClioVersion}, CrtProcessBuilder 1\.6\.6\.226\)",
-                because: "the step types ship with a clio release, and the guide describes the 1.6.6.226 cut: value-only pre-fills, the refusal carrying the diff, one stage-is-condition-target for every blocking step (review of #369)");
+            guide.Should().MatchRegex($@"- Other step types \(clio {ClioVersion}, CrtProcessBuilder 1\.6\.6\.228\)",
+                because: "the step types ship with a clio release, and the guide describes the 1.6.6.228 cut: value-only pre-fills, the refusal carrying the diff, one stage-is-condition-target for every blocking step (review of #369)");
             guide.Should().Contain("{\"type\":\"approval\"").And.Contain("{\"type\":\"openEditPage\"")
                 .And.Contain("{\"type\":\"subProcess\"").And.Contain("{\"type\":\"sendEmail\"")
                 .And.Contain("{\"type\":\"changeAccessRights\"",
@@ -941,7 +940,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "one confirm-all-records yes covers every unfiltered rights step of the change");
             guide.Should().Contain("Unlike those, `step-acts-on-all-records` (an access-rights step without a filter, \"Steps inside a stage\") comes as a refusal of its own, on the dry run too, and carries the `diff` -> `confirm-all-records: true`",
                 because: "the rights refusal is not among the confirmations one refusal names together, it stops the dry run too (review of #365), and like every refusal after the plan it carries the planned diff (dev testing of ENG-107648)");
-            guide.Should().Contain("`add` pre-fills with `\"defaultValues\":[{\"column\":\"UsrOrder\",\"value\":\"[#Record.Id#]\"}]`, each a `value` (a column of the record or text), never `expression`",
+            guide.Should().Contain("`editMode: \"add\"` pre-fills with `\"defaultValues\":[{\"column\":\"UsrOrder\",\"value\":\"[#Record.Id#]\"}]`, each a `value` (a column of the record or text), never `expression`",
                 because: "a case step takes a pre-filled value as 'value' only and refuses the process's 'expression' (dev testing of ENG-107648)");
             guide.Should().Contain("`after`, `useBackgroundMode`, `conditions`",
                 because: "describe returns useBackgroundMode for every step type, and a kept step is copied from it");
