@@ -130,10 +130,9 @@ another outcome (`request-failed` with `unknown`, `page-append-rejected` with `c
   `process-dynamic-case-change` says. A re-run, filtered creates included, is `already-present` only with the SAME
   object, column, stages in order, groups and filter (a call without a filter matches only a case without one); it
   writes nothing to the case (it still adds the bar when the page has none), so a failed call is safe to repeat.
-- `settings-conflict`: the object's case settings use another stage column, or there are several rows (a
-  concurrent call's: retry), or the cases are split by another
-  filter column: that one and the other filter refusals (`unfiltered-case-exists`, `filter-required`,
-  `filter-overlap`, ...) are in `process-dynamic-case-filters`.
+- `settings-conflict`: the object's case settings use another stage column, or there are several rows (a new case
+  needs at most one row), or the cases are split by another filter column: that one and the other filter refusals
+  (`unfiltered-case-exists`, `filter-required`, `filter-overlap`, ...) are in `process-dynamic-case-filters`.
 - Page refusals, all BEFORE anything is written: `record-page-not-found` (no record page could be found: pass
   `page-schema-name`), `record-page-ambiguous` (a typed page set such as Activity: pass `page-schema-name`),
   `record-page-not-freedom` (a Classic page: create a Freedom UI page and its related-page add-on first),

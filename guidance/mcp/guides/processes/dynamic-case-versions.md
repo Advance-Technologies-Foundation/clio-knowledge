@@ -33,20 +33,26 @@ the version it needs, and `install-process-builder`, once the user approves it (
   remove (`stage-in-use`). Never for a case with steps (`hasSteps`) in a package that is not editable: such a case
   gets a version only in its own package, so the case designer makes that change; say so instead.
 1. Make it: `modify-dynamic-case-as-new-version { environment-name, case-name | case-uid | entity-schema-name,
-   package-name?, stages?, caption?, filter?, remove-filter?, confirm-stage-records?, confirm-value-rename?, dry-run?
-   }` copies the family's ACTIVE member (another member is refused, naming the active one) into a new version that is
+   package-name?, stages?, caption?, filter?, remove-filter?, confirm-stage-records?, confirm-value-rename?,
+   confirm-all-records?, dry-run? }` copies the family's ACTIVE member (another member is refused, naming the active one) into a new version that is
    NOT active, and applies `stages`, `caption` and `filter` to it with the shapes and the confirmations of
    `modify-dynamic-case` (`process-dynamic-case-change`; `filter` or `remove-filter`: MUST read `process-dynamic-case-filters` first; no `enabled`; running cases are not asked about: they keep their version). `stages` is the WHOLE
    new list, as there: send every stage, a renamed one too; a stage left out is removed. `package-name`
    left out: the case's own package when it is editable, otherwise refused `package-name-required`: ask the user which
    editable package. `dependencies-missing`: the package must depend on the packages the message names; add them only
-   after the user's yes. `steps-not-supported`: a version copies the source's steps as they are, so steps or
-   `transitionType` sent with it are refused: change them on the version afterwards (`modify-dynamic-case` by its
-   `case-name`, or the case designer); and a case with steps gets a version only in its own package (or in the case
-   designer). `stage-is-condition-target` (a step condition moves records to a stage the version removes): keep the
-   stage in the version, then change the version in place with `modify-dynamic-case` by its `case-name`: for a Perform
-   task or approval, send that step's `conditions` without that stage together with the stages without it; for another step,
-   remove the step or change its conditions in the case designer on the version, then remove the stage. First `dry-run: true` (`planned`): show the user `diff`, the notes and the warnings, write only
+   after the user's yes. Steps go with the same call: a stage's `steps` (its WHOLE step list) and `transitionType`
+   work as on `modify-dynamic-case` ("Steps inside a stage" in `process-dynamic-case-change`: the same shapes,
+   refusals and `confirm-all-records`), and act once the version is active; a stage sent without `steps` keeps the
+   source's steps as they are, with their conditions. Tell the user with the yes that the steps start running when
+   the version is made active. `steps-not-supported`: `package-name` names another package while the case has steps
+   or the call sends a non-empty `steps` list: a case with steps gets a version only in its own package (or in the case designer);
+   otherwise send the version without the steps. With an older CrtProcessBuilder, steps sent with a version are
+   refused `steps-not-supported` in the case's own package too: save the version without them, then change them on it
+   in place (`modify-dynamic-case` by its `case-name`). An older clio refuses `confirm-all-records` here as an unknown
+   argument: tell the user to update clio, or give the step a filter. `stage-is-condition-target` (a step condition
+   moves records to a stage the version removes): as on `modify-dynamic-case`: for a Perform task or approval, send
+   that step's `conditions` without that stage in the same call; for another step, remove the step or keep the stage.
+   First `dry-run: true` (`planned`): show the user `diff`, the notes and the warnings, write only
    after their yes. NOT idempotent: every write makes one more version; no case tool or Case-library action deletes one (an inactive version goes as a case does, `process-dynamic-case` undo steps 1-2, after the user's yes; never the family root, every version's parent, or a member that runs cases); it is
    saved inactive, so until a switch the new records the active case's filter fits (every new record when it has
    none) keep starting the active case while the family is enabled (a confirmed value rename has acted already,
@@ -68,7 +74,8 @@ the version it needs, and `install-process-builder`, once the user approves it (
    another version.
 2. Check it: `describe-dynamic-case { case-name: version.name }` and give the user its `designerUrl` to open the
    version in the case designer.
-3. ASK the user whether to make it active: a decision of its own, never part of the yes to create it.
+3. ASK the user whether to make it active: a decision of its own, never part of the yes to create it. If the version
+   carries steps the active case lacks, name them in the question: they start running at the switch.
 4. Make it active: `set-active-dynamic-case-version { environment-name, version-name | version-uid,
    confirm-package-position?, dry-run? }`, destructive, any member of the family (the first one too: that is the way
    back). `version-not-found`: describe the case by its object (`entity-schema-name`) and name the family's `versions`
@@ -80,7 +87,8 @@ the version it needs, and `install-process-builder`, once the user approves it (
    note is for you: offer it as the user's next step in plain words); warnings - show them, wait for the yes. Not asked: step 3. `unchanged`: it is active
    already, nothing written. Refused before any write: `settings-conflict`, `case-exists`, `filter-overlap`,
    `unfiltered-case-exists`, `filter-required` (the family's own members do not count): the message says what
-   conflicts and, except for `settings-conflict` (the case designer settles it), how to fix it; relay it without
+   conflicts and, except for `settings-conflict` (the object has settings rows the family cannot be matched to one of;
+   the case designer settles it), how to fix it; relay it without
    describing again, and the user picks the fix; for one that changes a filter, read `process-dynamic-case-filters`
    before its dry run; run a fix (a filter change, or disabling another case) only after the user's yes.
    Tell the user what the switch does, for the records that fit the version's filter (if any): new ones start it once
