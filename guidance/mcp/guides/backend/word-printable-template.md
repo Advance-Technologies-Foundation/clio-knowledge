@@ -7,8 +7,8 @@ names, how values look, out-of-the-box tokens, detail tables, images, PDF, and t
 `get-guidance name=word-printable`: read it first. Failures: `get-guidance name=word-printable-troubleshooting`.
 
 Applicability: read in the configuration source of Creatio 10.2.444 and 10.3.1152 (identical generator code) and
-measured on a 10.3.1152 .NET Framework / MSSQL environment; "measured" below means a template was generated on that
-environment and the output `word/document.xml` was read. Creatio 8.x is not verified.
+measured on a 10.3.1152 .NET Framework / MSSQL environment, and where marked on 10.3.1200; "measured" below means a
+template was generated and the output `word/document.xml` was read. Creatio 8.x is not verified.
 
 `[#…#]` in a template is a converter token of the Word generator. It is NOT a process-formula or business-rule macro
 (`[#DateValue…#]`, `[#Lookup…#]`): different engine, different syntax. Never copy one into the other.
@@ -76,13 +76,19 @@ With an argument: <Caption>[#Token|arg#]. A chain: <Caption>[#A#][#B|x#]. The pi
 | Date | short date in the current culture (en-US: `1/20/1986`, measured) |
 | DateTime, Time | full date-time text in the current culture; format it with the `Date` token and a format argument (below) |
 | Decimal | the decimal as text, or with system setting `ReportDecimalSeparator` as the separator |
-| Money (two decimals) | rounded to system setting `MoneyFieldDisplayPrecision`, then as Decimal. Money0/1/3 are printed as plain decimals, not rounded |
+| Money (two decimals) | rounded to system setting `MoneyFieldDisplayPrecision`, then as Decimal, with no thousands separator (`250000.00`). Money0/1/3 are printed as plain decimals, not rounded. An EMPTY Money or Integer value prints `0` (measured on 10.3.1200) |
 | Rich text | plain text |
 | Lookup | its display value (measured) |
 | Binary (Binary, File, Image content) | the bytes. An image LOOKUP column (the usual Image field) gives its display text, not bytes |
 Formatting a date: for one en-US Supervisor, a bare `BirthDate` printed `1/20/1986`, `BirthDate[#Date#]` printed
 `20.01.1986` and `BirthDate[#Date|yyyy-MM-dd#]` printed `1986-01-20` (measured on 10.3.1152). When the user asks for
 a date in a given form, say what the bare field would print for them and which of these the template uses.
+DateTime values print the stored UTC value, not the user's local time: one saved as 12:00 local printed 11:00 on a
+UTC server, and one entered as local midnight printed as the previous day (measured on 10.3.1200). The host's zone
+is not applied either: on a UTC+2 host a value stored as 07:15 UTC printed 7:15 (measured on 10.3.1152, printed by a
+user whose profile zone is GMT; a user with another profile zone was not measured). A Date column
+(`BirthDate`) printed its date unchanged (measured on 10.3.1152). Check a DateTime field on a record near midnight
+before calling it right.
 A `ReportDecimalSeparator` that differs from the culture's separator makes `NumberDigit`, `NumberRU` and any
 converter that parses numbers read the value wrong.
 
@@ -96,7 +102,10 @@ converter that parses numbers read the value wrong.
 | `NumberDigit` | groups digits | the group separator, default a space |
 | `NumberRU` | the amount in Russian words | `Cent` or `Decimal` |
 These six are the only built-in tokens. MUST NOT add a converter before checking them: before writing one, tell
-the user which built-in token came closest and why it does not do the job.
+the user which built-in token came closest and why it does not do the job. Their limits (measured on 10.3.1200):
+`NumberDigit` drops trailing zeros (`11950.00` -> `11,950`, `48250.50` -> `48,250.5`), so money with two decimals
+needs a converter; `Date` and `NumberRU` have no culture argument, so a date in Spanish or an amount in words in any
+language but Russian needs a converter. Patterns that need no converter: `get-guidance name=word-printable-patterns`.
 
 == Detail tables ==
 - A table part binds to the Word table whose rows hold its `<TableCaption>.<Column>` fields. EVERY row of that table
@@ -104,20 +113,23 @@ the user which built-in token came closest and why it does not do the job.
   holding a static logo is cloned too: keep pictures out of field rows.
 - One table part per Word table. With two, the second part's fields repeat its arbitrary first record in every row
   the first part cloned (blank when pass 3 is off).
-- Sort is the column sort set in the designer; the table part's own filter applies. Table parts are read with the
-  generating user's rights.
+- Rows are unsorted unless a column of the table part carries a sort; the table part's own filter applies (both:
+  `word-printable-patterns`). A table part clones rows only, never columns. Table parts are read with the generating
+  user's rights.
 - No records: with `IsEmptyTableHide` the whole table is removed; otherwise the template row stays with empty fields.
 
 == Images ==
 - A picture binds by its name (Word's Selection Pane; `wp:docPr` `name` in the XML) equal to the caption of a
   BINARY column (Image content, or `Data` of a file object). The add-in sets the name when it inserts the picture.
   An image lookup column gives text, so the picture is left as it is.
-- Pictures are collected from the body only. Do not reuse a bound picture name in a header or footer: the header is
-  processed with the body values and the outcome is not defined.
+- Pictures are bound in the body only. A bound picture name only in a header or footer is left as its placeholder;
+  the same name in a header and in the body fails the WHOLE document with HTTP 400 (measured on 10.3.1200). Fields and
+  macros in headers and footers do work. Keep a header logo static.
 - The picture is resized to the image's own pixel size and DPI unless system setting `IgnorePictureAspectRatio` is on.
 - A bound picture whose value is empty is removed; feature `DisableUnusedFieldsRemoval` keeps the placeholder.
 - File `Data` for pictures is read with file rights disabled; the record query itself still applies rights.
-Images were read in source only, not measured.
+Binding by name, a picture per table row and the header behaviour were measured on 10.3.1200; resizing, removal and
+file rights were read in source only.
 
 == PDF ==
 A synchronous PDF needs a package that binds `IPdfConverter` under the name `PdfConverter`; without one a PDF request
@@ -162,10 +174,12 @@ namespace Terrasoft.Configuration                 // exactly this namespace, a t
   through `Terrasoft.Web.Http.Abstractions.HttpContext.Current`; a process run may have no HTTP context, so null-check
   it and fall back to the plain value. Inside `namespace Terrasoft.Configuration` the short name `SysSettings` is the
   entity class: alias the API as `using SysSettings = Terrasoft.Core.Configuration.SysSettings;`.
-- Activation: compile the package (`get-guidance name=core-rules`, including its warning before every compile). On
-  10.3.1152 .NET Framework a new converter was active in the next report right after the package compile (measured);
-  follow the core-rules activation cycle anyway, and if the token still has no effect, check that the compile finished
-  and that no other type claimed the token.
+- Activation: compile the package (`get-guidance name=core-rules`, including its warning before every compile). A
+  finished compile does NOT prove the token is active: until it is, the field prints empty with no error. On 10.3.1152
+  a new converter worked in the next report; on 10.3.1200 the first worked only after a site restart and later ones
+  about 8 minutes after the compile (both measured). The proof is a generated report that shows the token's output:
+  generate again after a minute or two, and if the token still has no effect, check that the compile finished and that
+  no other type claimed the token. Put several tokens in one class so one compile covers several printables.
 - Test it in two layers: `Format` with empty text, `True`, a short date, a lookup's display text, a Guid's text, and
   `argument` both null and set, asserting the result is never null; and the registration by reflection (namespace
   `Terrasoft.Configuration`, not nested, public parameterless constructor, token unique among the package's types).

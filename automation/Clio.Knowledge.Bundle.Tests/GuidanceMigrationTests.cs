@@ -86,6 +86,7 @@ public sealed class GuidanceMigrationTests
         "word-printable",
         "word-printable-template",
         "word-printable-troubleshooting",
+        "word-printable-patterns",
         "csharp-platform-checks"
     ];
 
