@@ -120,7 +120,7 @@ after 2099 (an `end` may). The kinds:
   callable as a sub-process; a signal-started process has none. First check what the steps read: a parameter or a
   start's record Id is empty on a timer run, so set it on the timer branch (`process-parameters`) or ask the user.
 - REPLACE the Simple start only when the user asks for a timer-only process, in one request (`removeElement` it,
-  which removes its flows too, `addElement`, `addFlow`), and only after a `describe-business-process element=<name>` of it, the
+  which removes its flows too, `addElement`, `addFlow`), and only after a `describe-business-process mode=full` (`PART 1/N`: read all parts), the
   caller check below and the user's confirmation: a timer-only process loses every manual start and every caller,
   and nothing in the save says so.
 - Caller check, read-only:

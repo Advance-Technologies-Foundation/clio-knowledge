@@ -38,8 +38,12 @@ public sealed class BudgetedProcessReadGuidanceTests
     private static readonly Regex FullContractCall = new(
         @"detail(?:=|:\s*"")full", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    /// <summary>The summary-degrade design clio replaced with paging; no guide may still describe it.</summary>
-    private static readonly string[] RetiredSummaryDesign = ["fullOverBudget", "mode=process", "past its summary"];
+    /// <summary>
+    /// The summary-degrade design clio replaced with paging; no guide may still describe it. <c>mode=process</c> is
+    /// not on the list: it is a live mode (the process-level part - parameters in full, version facts, no elements or
+    /// flows), paged like the others, so a guide may name it; only the "read past a summary" use of it is retired.
+    /// </summary>
+    private static readonly string[] RetiredSummaryDesign = ["fullOverBudget", "past its summary"];
 
     [Test]
     [Description("Every process guide that asks for the full contract reads all its parts when the reply says part 1/N, so part 1 of a paged contract is never taken for the whole one.")]
@@ -97,7 +101,7 @@ public sealed class BudgetedProcessReadGuidanceTests
     }
 
     [Test]
-    [Description("No process guide describes the retired summary-for-mode=full design: mode=full is always the whole graph, paged when large.")]
+    [Description("No process guide describes the retired summary-for-mode=full design (fullOverBudget, reading past a summary): mode=full is always the whole graph, paged when large.")]
     public void ProcessGuides_ShouldNotDescribeTheRetiredSummaryDesign()
     {
         // Act
@@ -108,8 +112,9 @@ public sealed class BudgetedProcessReadGuidanceTests
 
         // Assert
         retired.Should().BeEmpty(
-            because: "clio answers an explicit mode=full with the whole graph, in parts when it is over the line; a guide "
-                + "that still sends the agent past a summary sends it to replies that no longer exist");
+            because: "clio answers an explicit mode=full with the whole graph, in parts when it is over the line, and never "
+                + "flags a summary fullOverBudget; a guide that still sends the agent past a summary describes a reply "
+                + "that no longer exists");
     }
 
     [Test]

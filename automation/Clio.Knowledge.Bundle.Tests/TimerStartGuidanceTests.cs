@@ -274,7 +274,7 @@ public sealed class TimerStartGuidanceTests
                 because: "a timer run carries no parameter and no record Id, and process-parameters owns how to set one on a start's branch");
             section.Should().Contain("REPLACE the Simple start only when the user asks for a timer-only process, in one request",
                 because: "replacing is never the agent's own idea");
-            section.Should().Contain("and only after a `describe-business-process element=<name>` of it, the caller check below and the user's confirmation",
+            section.Should().Contain("and only after a `describe-business-process mode=full` (`PART 1/N`: read all parts), the caller check below and the user's confirmation",
                 because: "a timer-only process loses every manual start and every caller, and the save does not say so");
             section.Should().Contain("The table holds process callers only: a case (DCM) step that runs the process, or code that starts it, is not in it - ask about those too",
                 because: "zero rows does not mean no case or code runs the process");
