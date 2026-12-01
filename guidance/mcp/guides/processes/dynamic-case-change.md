@@ -45,7 +45,7 @@ removing a stage that records hold is not refused: count them with the data tool
    an item leaves out keep their values; `group: null` ungroups; `color` (`#RRGGBB`) recolours the stage; an item's
    `caption` renames the stage AND its lookup value, as the case designer does (the bar shows the value's name): the
    lookup's value is renamed WHEREVER it is used, in the user's language; ask for the yes in those words. From
-   CrtProcessBuilder 1.6.6.234 (clio 8.1.0.162) the value is also bound into the case's package, which carries the
+   CrtProcessBuilder 1.6.6.235 (clio 8.1.0.162) the value is also bound into the case's package, which carries the
    new name unless a note or warning says otherwise. Dry-run a rename first: relay as written its binding notes
    before the yes and the confirmed call's notes and warnings after, keeping binding names, value counts,
    install-type changes, other packages shipping it. File design mode: follow `data-bindings` before committing and

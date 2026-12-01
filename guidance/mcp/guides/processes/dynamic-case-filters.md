@@ -40,7 +40,7 @@ confirmation; read it first (versions: `process-dynamic-case-versions`). This ar
 - The first filter sets the filter column on the object's case settings (`settings.filterColumnSet`): from then on
   every case of the object needs one. A call with a filter needs the right to edit `SysDcmSettings` records too
   (`rights-missing` otherwise).
-- From CrtProcessBuilder 1.6.6.234 (clio 8.1.0.162) a call that sets the filter column also saves the settings row's
+- From CrtProcessBuilder 1.6.6.235 (clio 8.1.0.162) a call that sets the filter column also saves the settings row's
   package binding again with `Filters` updated on install: in every editable package that carries the row, or, when
   none does, as `SysDcmSettings_<id>` in the case's package. `settings.bindings` and the notes name it (a dry run:
   what it would save). Relay EVERY binding note and warning as written, the dry run's before the yes and the confirmed
