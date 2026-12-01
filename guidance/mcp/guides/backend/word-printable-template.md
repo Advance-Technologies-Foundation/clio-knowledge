@@ -83,8 +83,10 @@ With an argument: <Caption>[#Token|arg#]. A chain: <Caption>[#A#][#B|x#]. The pi
 Formatting a date: for one en-US Supervisor, a bare `BirthDate` printed `1/20/1986`, `BirthDate[#Date#]` printed
 `20.01.1986` and `BirthDate[#Date|yyyy-MM-dd#]` printed `1986-01-20` (measured on 10.3.1152). When the user asks for
 a date in a given form, say what the bare field would print for them and which of these the template uses.
-DateTime values print in the SERVER's time zone, not the user's: one saved as 12:00 local printed 11:00 on a UTC
-server, and one entered as local midnight printed as the previous day (measured on 10.3.1200). A Date column
+DateTime values print the stored UTC value, not the user's local time: one saved as 12:00 local printed 11:00 on a
+UTC server, and one entered as local midnight printed as the previous day (measured on 10.3.1200). The host's zone
+is not applied either: on a UTC+2 host a value stored as 07:15 UTC printed 7:15 (measured on 10.3.1152, printed by a
+user whose profile zone is GMT; a user with another profile zone was not measured). A Date column
 (`BirthDate`) printed its date unchanged (measured on 10.3.1152). Check a DateTime field on a record near midnight
 before calling it right.
 A `ReportDecimalSeparator` that differs from the culture's separator makes `NumberDigit`, `NumberRU` and any

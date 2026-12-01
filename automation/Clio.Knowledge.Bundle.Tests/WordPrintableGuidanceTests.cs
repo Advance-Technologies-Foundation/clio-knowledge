@@ -141,7 +141,7 @@ public sealed class WordPrintableGuidanceTests
     }
 
     [Test]
-    [Description("Values, tokens and pictures measured on 10.3.1200: server time zone, empty numbers, NumberDigit zeros, header pictures.")]
+    [Description("Values, tokens and pictures measured on 10.3.1200: stored UTC DateTime, empty numbers, NumberDigit zeros, header pictures.")]
     public void Template_ShouldStateTheMeasuredValueAndPictureLimits()
     {
         // Arrange
@@ -150,7 +150,8 @@ public sealed class WordPrintableGuidanceTests
         // Act
         string[] clauses =
         [
-            "DateTime values print in the SERVER's time zone, not the user's",
+            "DateTime values print the stored UTC value, not the user's local time",
+            "The host's zone is not applied either",
             "An EMPTY Money or Integer value prints `0` (measured on 10.3.1200)",
             "`NumberDigit` drops trailing zeros (`11950.00` -> `11,950`, `48250.50` -> `48,250.5`)",
             "the same name in a header and in the body fails the WHOLE document with HTTP 400 (measured on 10.3.1200)",
