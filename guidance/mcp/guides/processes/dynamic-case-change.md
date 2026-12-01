@@ -45,14 +45,14 @@ removing a stage that records hold is not refused: count them with the data tool
    an item leaves out keep their values; `group: null` ungroups; `color` (`#RRGGBB`) recolours the stage; an item's
    `caption` renames the stage AND its lookup value, as the case designer does (the bar shows the value's name): the
    lookup's value is renamed WHEREVER it is used, in the user's language; ask for the yes in those words. From
-   CrtProcessBuilder 1.6.6.235 (clio 8.1.0.162) the value is also bound into the case's package, which carries the
+   CrtProcessBuilder 1.6.6.236 (clio 8.1.0.162) the value is also bound into the case's package, which carries the
    new name unless a note or warning says otherwise. Dry-run a rename first: relay as written its binding notes
-   before the yes and the confirmed call's notes and warnings after, keeping binding names, value counts,
-   install-type changes, other packages shipping it. File design mode: follow `data-bindings` before committing and
-   any `pkg-to-db`. An earlier rename is not bound: rename it away and back. A later designer rename in that lookup
-   and package rebinds unforced and drops the other values: rename each again. `dependencies-missing`: add them only
-   after the user's yes, or keep the caption. A name another value has, or two items with one name:
-   `stage-value-ambiguous`; no right to edit the lookup: `rights-missing`. `filter` and `remove-filter`:
+   before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts,
+   install-type changes, every other package shipping it. File design mode: follow `data-bindings` before committing
+   and any `pkg-to-db`. An earlier rename is not bound: rename it away and back. A later designer rename in that
+   lookup and package rebinds unforced and drops the other values: rename each again. `dependencies-missing`: add
+   them after the user's yes, or keep the caption. A name another value or item already has: `stage-value-ambiguous`;
+   no right to edit the lookup: `rights-missing`. `filter` and `remove-filter`:
    MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column for good (no tool
    removes it), and every case of the object then needs a filter; say so before the yes. First `dry-run: true`: show
    the user `diff` and the notes, write only after their yes. `unchanged` means nothing to do.
