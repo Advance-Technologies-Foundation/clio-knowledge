@@ -40,6 +40,14 @@ confirmation; read it first (versions: `process-dynamic-case-versions`). This ar
 - The first filter sets the filter column on the object's case settings (`settings.filterColumnSet`): from then on
   every case of the object needs one. A call with a filter needs the right to edit `SysDcmSettings` records too
   (`rights-missing` otherwise).
+- From CrtProcessBuilder 1.6.6.232 (clio 8.1.0.161) a call that sets the filter column also saves the settings row's
+  package binding again with `Filters` updated on install: in every editable package that carries the row, or, when
+  none does, as `SysDcmSettings_<id>` in the case's package. `settings.bindings` and the notes name it (a dry run:
+  what it would save). Relay the notes and warnings as written, the dry run's before the yes (one may say that
+  installing the package sets this filter column for every case of the object there); a failed binding keeps the
+  change and is not retried by sending the call again: do what its warning says. In file design mode follow
+  `data-bindings` before committing and any `pkg-to-db`. On `modify-dynamic-case`, `dependencies-missing` (the case's
+  package does not reach `SysDcmSettings`): add it only after the user's yes.
 - A value no enabled case is for (a note names it): its records start no case, and one without a running case shows
   no stage bar. There is no catch-all case; a type that should have no stages gets no case: create nothing and say so.
 - A filter decides only which NEW records start a case: running cases continue, and an existing record without a
