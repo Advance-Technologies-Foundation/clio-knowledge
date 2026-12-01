@@ -6,6 +6,9 @@ rows (table parts), its .docx template, where it is offered, and how it reaches 
 - The template itself (merge fields, names, detail tables, images, PDF, out-of-the-box tokens, a custom
   `IExpressionConverter`): `get-guidance name=word-printable-template`.
 - A printable that fails, prints blank or wrong, or ignores PDF: `get-guidance name=word-printable-troubleshooting`.
+- A business requirement without a converter (totals, filtered or sorted lists, conditional blocks, images from an
+  image lookup) and the generator's limits (one record per report, no pivot, file name):
+  `get-guidance name=word-printable-patterns`.
 - Generating a printable from a business process (the Process file element): `get-guidance name=process-files-report`.
 - A page button that prints: the `crt.PrintablesRequest` parameters come from `get-request-info`, and `templateId`
   only from `list-printables` (`get-guidance name=when-to-use-requests`). This guide does not restate them.
@@ -91,7 +94,8 @@ client, a printable can be created and filled by API. Use it only then, and say 
 2. The row: `odata-create` on `SysModuleReport` with `Caption`, `TypeId` (Word), `SysEntitySchemaId` (the object's
    UId), `ShowInCard` / `ShowInSection`, and `MacrosSettings` with one entry per column:
    `{"caption":"<Caption>","metaPath":"<colUId>[.<colUId>]","metaPathCaption":"<Caption>","aggregationType":"None",
-   "dataValueType":"Text"}`. `caption` and `metaPathCaption` are both required.
+   "dataValueType":"Text"}`. `caption` and `metaPathCaption` are both required. A sum or count of a detail is an
+   aggregate entry; a table part's filter and sort live in its own row (`word-printable-patterns`).
 3. The template: `POST /0/rest/WordReportingDesignService/UploadReportTemplate` with the raw .docx as the body,
    headers `BPMCSRF`, `Content-Type: application/octet-stream` and `Content-Range: bytes 0-<length-1>/<length>`, and
    the query `reportId=<templateId>`, `fileId=<new GUID>`, `entitySchemaName=SysReportTemplate`, `columnName=File`,
@@ -118,6 +122,8 @@ silently: a field without a switch prints blank; binding is exact and case-sensi
   by `TypeColumnValue`, and cached per object in the browser.
 - Product printables (Invoice, Contract, Quotation) ship with both Show flags off, so "it is not offered" can be the
   shipped state rather than a defect.
+- A condition on WHEN users may print ("only in stage X and only if approved") is not a printable setting: it is the
+  visibility of the page's print button (`get-guidance name=business-rules`).
 - Every generation reads with the generating user's rights, so a user without read on `SysModuleReport` sees no
   printables, and fields come out blank for columns that user cannot read.
 
@@ -127,11 +133,11 @@ bindings, the way the product ships its own (`SysModuleReport_Invoice` and other
 environment IS shipping it: MUST NOT recreate the row on the target with `odata-create` and an upload (the
 shell-only route in section 2 builds a printable where no designer exists; it does not move one). If nobody can create
 the binding, give the user the column list below and stop.
-- clio cannot generate this binding today. `create-data-binding-db` with a full `SysModuleReport` row binds only
-  part of it: on clio 8.1.0.130 `Type` and `SysEntitySchema` were left out of the binding and no column was marked
-  force-update (measured). Such a package installs a row
-  without its type and object, so it is not offered as a Word printable. The local `create-data-binding` has no
-  binary type and writes every column with `IsForceUpdate: false`.
+- clio cannot generate this binding today. On clio 8.1.0.160 `create-data-binding-db` binds `Type`,
+  `SysEntitySchema`, `Caption` and the flags from the live row, but drops `File`: asked for it, it answers "Done" and
+  `read-data-binding-db` lists no `File`, with no warning (measured 2026-12-01). Such a package installs a printable
+  with NO template. The local `create-data-binding` has no binary type and writes every column with
+  `IsForceUpdate: false`.
 - So the binding is made in the Configuration section: open the package, Add -> Data, object `SysModuleReport`, bind
   the printable's row with these columns: `Id` (key), `Caption`, `Type`, `SysEntitySchema` (or `SysModule` when that
   is the source), `ShowInCard`, `ShowInSection`, `ConvertInPDF`, `MacrosSettings`, `File`, plus `TypeColumnValue` if

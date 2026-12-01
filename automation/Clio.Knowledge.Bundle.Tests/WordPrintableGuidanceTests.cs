@@ -24,11 +24,14 @@ public sealed class WordPrintableGuidanceTests
 
     private const string TroubleshootingPath = "guidance/mcp/guides/backend/word-printable-troubleshooting.md";
 
+    private const string PatternsPath = "guidance/mcp/guides/backend/word-printable-patterns.md";
+
     private static readonly (string ItemId, string Path)[] Articles =
     [
         ("word-printable", EntryPath),
         ("word-printable-template", TemplatePath),
-        ("word-printable-troubleshooting", TroubleshootingPath)
+        ("word-printable-troubleshooting", TroubleshootingPath),
+        ("word-printable-patterns", PatternsPath)
     ];
 
     [Test]
@@ -124,7 +127,9 @@ public sealed class WordPrintableGuidanceTests
             "fails the WHOLE document with HTTP 400 and a `NullReferenceException` in `ExpressionConverterHelper.CreateExpressionConverter` (measured)",
             "Output: MUST NOT return `null`.",
             "`arguments` is `null` when there is no argument, never `\"\"` (measured).",
-            "Write the class and show it, with the field that uses it, before you ask for the compile"
+            "Write the class and show it, with the field that uses it, before you ask for the compile",
+            "A finished compile does NOT prove the token is active: until it is, the field prints empty with no error.",
+            "The proof is a generated report that shows the token's output"
         ];
 
         // Assert
@@ -132,6 +137,58 @@ public sealed class WordPrintableGuidanceTests
         {
             guide.Should().Contain(clause,
                 because: "the contract is checked only when the first report runs, never at compile time");
+        }
+    }
+
+    [Test]
+    [Description("Values, tokens and pictures measured on 10.3.1200: server time zone, empty numbers, NumberDigit zeros, header pictures.")]
+    public void Template_ShouldStateTheMeasuredValueAndPictureLimits()
+    {
+        // Arrange
+        string guide = ReadCollapsed(TemplatePath);
+
+        // Act
+        string[] clauses =
+        [
+            "DateTime values print in the SERVER's time zone, not the user's",
+            "An EMPTY Money or Integer value prints `0` (measured on 10.3.1200)",
+            "`NumberDigit` drops trailing zeros (`11950.00` -> `11,950`, `48250.50` -> `48,250.5`)",
+            "the same name in a header and in the body fails the WHOLE document with HTTP 400 (measured on 10.3.1200)",
+            "A table part clones rows only, never columns."
+        ];
+
+        // Assert
+        foreach (string clause in clauses)
+        {
+            guide.Should().Contain(clause,
+                because: "these print wrong or fail with no error, so an agent must know them before it promises a result");
+        }
+    }
+
+    [Test]
+    [Description("Patterns measured on 10.3.1200 and 10.3.1152: table part sort and filter, aggregate columns, and the generator's limits.")]
+    public void Patterns_ShouldStateTheMeasuredShapesAndLimits()
+    {
+        // Arrange
+        string guide = ReadCollapsed(PatternsPath);
+
+        // Act
+        string[] clauses =
+        [
+            "add `\"sort\":\"Ascending\"` or `\"sort\":\"Descending\"` to that column's entry in the table part's `MacrosSettings`",
+            "The column must also be printed by the template",
+            "\"metaPath\":\"[<detailSchemaUId>:<detailLinkColumnUId>].<detailColumnUId>\"",
+            "One report is one record.",
+            "No pivot: a table part clones ROWS only.",
+            "`fileNameSuffixColumn` of the Process file element",
+            "Try a pattern here before you propose a converter"
+        ];
+
+        // Assert
+        foreach (string clause in clauses)
+        {
+            guide.Should().Contain(clause,
+                because: "each shape replaces a converter or a promise the generator cannot keep");
         }
     }
 
@@ -145,7 +202,10 @@ public sealed class WordPrintableGuidanceTests
         // Act
         string[] clauses =
         [
-            "on clio 8.1.0.130 `Type` and `SysEntitySchema` were left out of the binding and no column was marked force-update (measured).",
+            "On clio 8.1.0.160 `create-data-binding-db` binds `Type`, `SysEntitySchema`, `Caption` and the flags from the live row, but drops `File`",
+            "Such a package installs a printable with NO template.",
+            "`get-guidance name=word-printable-patterns`",
+            "it is the visibility of the page's print button (`get-guidance name=business-rules`).",
             "a row that exists takes ONLY the force-update columns",
             "an archive whose binding has the same `ModifiedOnUtc` as the installed one applies nothing, forced or not;",
             "The package export carries the binding's copy as of its last save, not the current `File` (measured).",
@@ -190,6 +250,9 @@ public sealed class WordPrintableGuidanceTests
             "an 8.2.3 boundary from another source was not verified: an empty or missing file there proves nothing",
             "MUST NOT widen object, column or record rights to make a printable fill",
             "A cause read only from the data (a record count, a flag, a column) is a hypothesis until a reproduction run in this task, and its log lines, confirm it; log lines of earlier runs do not confirm a cause.",
+            "`Error.log` and the `MSWordLog` trace are files on the HOST.",
+            "the group whose removal makes it generate holds the cause. Restore the kept template afterwards.",
+            "| HTTP 400 with no reason, and the template has a picture in a header or footer | the same picture name in a header and in the body (measured on 10.3.1200) |",
             "Reproduce without that user's password:"
         ];
 
