@@ -925,8 +925,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            guide.Should().MatchRegex($@"- Other step types \(clio {ClioVersion}, CrtProcessBuilder 1\.6\.6\.228\)",
-                because: "the step types ship with a clio release, and the guide describes the 1.6.6.228 cut: value-only pre-fills, the refusal carrying the diff, one stage-is-condition-target for every blocking step (review of #369)");
+            guide.Should().MatchRegex($@"- Other step types \(clio {ClioVersion}, CrtProcessBuilder 1\.6\.6\.230\)",
+                because: "the step types ship with a clio release, and the guide describes the 1.6.6.230 cut: value-only pre-fills, the refusal carrying the diff, one stage-is-condition-target for every blocking step (review of #369)");
             guide.Should().Contain("{\"type\":\"approval\"").And.Contain("{\"type\":\"openEditPage\"")
                 .And.Contain("{\"type\":\"subProcess\"").And.Contain("{\"type\":\"sendEmail\"")
                 .And.Contain("{\"type\":\"changeAccessRights\"",
