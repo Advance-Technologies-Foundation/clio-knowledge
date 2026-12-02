@@ -18,15 +18,18 @@ the generator saw and could not fill; an untouched field with its placeholder is
 A cause read only from the data (a record count, a flag, a column) is a hypothesis until a reproduction run in this
 task, and its log lines, confirm it; log lines of earlier runs do not confirm a cause. With `EnableMSWordLog` on, the
 run writes the count.
+MUST generate the report BEFORE answering, even when the data already shows the cause: generating only reads (it
+changes no record, setting or template), so it needs no yes. Do not offer it as a next step; an answer without a
+generated file in this task names a hypothesis and says so.
 How to run it by API (an HTTP client; session and cookies as in step 1.4 of `word-printable`, starting from the clio
 MCP tool `get-browser-session`): `POST /0/rest/ReportService/CreateReport` with `templateId` and `recordId` (other
 string members empty) returns a key; `GET /0/rest/ReportService/GetReportFile/<key>` returns the .docx once; unzip it
 and read `word/document.xml` (measured on 10.3.1152, clio 8.1.0.160). The session is the account clio is registered
 with: when you cannot run as the reporting user, run it anyway and say which account ran. A template, macro or
 table-part filter cause reproduces as any user; only a rights cause needs that user's roles. For a table that prints
-one empty row, the proof is that run's `Count of records for table part with Entity <TableCaption> is 0` line
-(trace below; creating the feature changes the environment, so ask first), or, with no host log, the generated
-empty row plus the detail records counted as an administrator (Symptoms, a table prints one empty template row).
+one empty row or is missing, the proof is that run's `Count of records for table part with Entity <TableCaption> is 0`
+line (trace below; creating the feature changes the environment, so ask first), or, with no host log, the generated
+file (the empty row, or no table) plus the detail records counted as an administrator (Symptoms).
 
 == Where the error is ==
 - A failed generation returns to the caller (a page shows an error; `ReportService/CreateReport` answers HTTP 400)
@@ -64,6 +67,7 @@ empty row plus the detail records counted as an administrator (Symptoms, a table
 | HTTP 400 with no reason, and the template has a picture in a header or footer | the same picture name in a header and in the body (measured on 10.3.1200) | rename or remove the header picture; pictures bind in the body only (`word-printable-template`, Images) |
 | a field prints nothing | no switch after the name; a caption that does not match exactly (case included); a space before `[#`; an unknown or mis-cased token first in a chain; a detail field with no records | compare the field with `GetWordReportSettings` captions and the token with the converter's attribute |
 | a field stays a field with its placeholder | lower-case `mergefield`; a nested field; a field split by tracked changes, a hyperlink or a content control | re-insert it through the add-in or Insert -> Field |
+| a table is missing from the document | `IsEmptyTableHide` is on and the table part found no record the user can read | as the row below; if 0 records is right, the hidden table is the configured behaviour |
 | a table prints one empty template row | its table part found no record the user can read: the trace counts 0 (measured) | count the detail records as an administrator; if they exist, see Rights below |
 | a field ignores the second macro | an unknown token later in a chain passes the value through | fix the token name |
 | a macro argument is lost | the argument is only the second non-empty pipe-separated segment | use one segment; split values with another separator |

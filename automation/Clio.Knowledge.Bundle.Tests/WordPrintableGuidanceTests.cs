@@ -215,7 +215,7 @@ public sealed class WordPrintableGuidanceTests
             "FastReport (`SysModuleReport.Type` `8def0f6d-…`) and DevExpress (`32f72c9c-…`) are different engines. Stop and say so; nothing here applies to them.",
             "run the login from a script that reads the settings at run time, never as a command line that carries the password.",
             "Prefer a session from the clio MCP tool `get-browser-session` (forms login only)",
-            "keeps the `BPMSESSIONID` cookie that the first response sets: the file has none, and without it `GetReportFile` answers HTTP 400 (clio 8.1.0.160, Creatio 10.3.1152, measured 2026-12-02;",
+            "keeps the session cookies (`BPMSESSIONID`, `CRT_SESSIONID`) that the first response sets for the later requests: the file has none, and the `CreateReport` key lives in the session.",
             "With clio MCP and no CLI, do not skip the field list:",
             "The Process file element generates MS Word printables only: for a process step, offer a Word printable and MUST NOT suggest building a FastReport or DevExpress report for it.",
             "Moving a printable to another environment IS shipping it: MUST NOT recreate the row on the target with `odata-create` and an upload",
@@ -262,6 +262,8 @@ public sealed class WordPrintableGuidanceTests
             "`POST /0/rest/ReportService/CreateReport` with `templateId` and `recordId` (other string members empty) returns a key; `GET /0/rest/ReportService/GetReportFile/<key>` returns the .docx once;",
             "A template, macro or table-part filter cause reproduces as any user; only a rights cause needs that user's roles.",
             "the proof is that run's `Count of records for table part with Entity <TableCaption> is 0` line",
+            "MUST generate the report BEFORE answering, even when the data already shows the cause: generating only reads (it changes no record, setting or template), so it needs no yes.",
+            "| a table is missing from the document | `IsEmptyTableHide` is on and the table part found no record the user can read |",
             "| the printable arrived on the target without its template | the binding has no `File`:"
         ];
 

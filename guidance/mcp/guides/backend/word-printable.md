@@ -66,9 +66,10 @@ Read before you change anything, and keep what you read as the baseline and the 
    not a valid .docx (measured). Use an HTTP client from a shell, or ask the user to click Download template in the
    designer. Prefer a session from the clio MCP tool `get-browser-session` (forms login only): it returns the path of
    a Playwright storageState file and never the cookie values. A script reads the cookies from that file at run time,
-   sends them with `BPMCSRF` replayed as a header, and keeps the `BPMSESSIONID` cookie that the first response sets:
-   the file has none, and without it `GetReportFile` answers HTTP 400 (clio 8.1.0.160, Creatio 10.3.1152, measured
-   2026-12-02; download, generation and file read all worked this way). Without that tool (an OAuth-only
+   sends them with `BPMCSRF` replayed as a header, and keeps the session cookies (`BPMSESSIONID`, `CRT_SESSIONID`)
+   that the first response sets for the later requests: the file has none, and the `CreateReport` key lives in the
+   session. Download, generation and file read worked this way (clio 8.1.0.160, Creatio 10.3.1152, measured
+   2026-12-02). Without that tool (an OAuth-only
    environment), log in through `ServiceModel/AuthService.svc/Login`: read the login from the registered clio
    environment settings, never from the conversation, and run the login from a script that reads the settings at run
    time, never as a command line that carries the password. Never print or store the password, the session cookies
