@@ -58,9 +58,12 @@ the generator recognises is a complex field whose runs are siblings in one parag
 With an argument: <Caption>[#Token|arg#]. A chain: <Caption>[#A#][#B|x#]. The pipe is written as is.
 - One configured column serves the bare field and every macro variant of it.
 - A mis-cased caption (`name` for `Name`) prints an empty field (measured).
-- No space before `[#`: `Name [#Upper#]` matches nothing and prints empty (measured). When a bare `Name` field comes
-  EARLIER in the template, it is worse: the whole document fails with HTTP 400 and an `ArgumentException` "An item
-  with the same key has already been added" in `WordReportGenerator.AddColumnToEntitySchemaQuery` (measured).
+- No space before `[#`: `Name [#Upper#]` matches nothing and prints empty (measured). The spaced field is worse
+  when a bare `Name` field comes EARLIER in the template: the whole document fails with HTTP 400 and an
+  `ArgumentException` "An item with the same key has already been added" in
+  `WordReportGenerator.AddColumnToEntitySchemaQuery` (measured). Only the spaced form does that: a bare field with a
+  macro variant written without the space (`Name` and `Name[#Upper#]`, `BirthDate` and `BirthDate[#Date#]`)
+  generates fine (measured on 10.3.1285, 2026-12-02).
 - A macro needs a configured column. For a value that depends on none (today's date), add any column (for example
   `Id`) to the printable and write its caption before `[#`. Macros work on any column, not only `Id` (measured).
 - Tokens are case-sensitive: `[#upper#]` prints empty (measured). An unknown token alone or FIRST in a chain prints
