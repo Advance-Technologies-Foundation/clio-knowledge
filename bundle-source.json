@@ -3483,7 +3483,7 @@
     {
       "itemId": "page-schema-code-architecture",
       "title": "Freedom UI page code architecture",
-      "description": "Owns the shape of Freedom UI web page code: a platform handler only routes, logic beyond routing lives in a client module and shared code in one shared module, custom requests only for what the page fires, independent reads with Promise.all, a total as one aggregate query, writes that return an outcome the user hears about, catches that keep the error, operation rights read in one batch, and lock or permission flags that fail closed; with a page and module example and the page lint rules that report each. Cites page-schema-handlers for the next chain and shared-client-logic for module mechanics.",
+      "description": "Owns the shape of Freedom UI web page code: handlers that only route, logic in client modules, reads, writes and catches, operation rights in one batch, and lock flags that fail closed; with an example and the page lint rules that report each.",
       "topicId": "creatio.page-schema-code-architecture",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-code-architecture",

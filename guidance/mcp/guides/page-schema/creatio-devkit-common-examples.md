@@ -4,7 +4,7 @@ Split out of `page-schema-creatio-devkit-common`, which keeps the scope, the can
 API catalog, the Model and Collection API tables, the dispatch and dialog rules, the anti-patterns and the save
 checklist; read that first, and follow its rules over anything an example here omits. This article holds the
 complete examples that article points to: an async validator reading a system setting, the collection listener
-and item-attribute watcher lifecycles in handlers, ProcessEngineService with model query helpers, and a `crt.ShowDialogRequest` dispatch, plus a table of the less common public names (aggregation and filter enums, `LicenseService`, `SchemaModalService`, `SysValuesService`, more `FilterGroup` methods). It owns no
+and item-attribute watcher lifecycles in handlers, ProcessEngineService with model query helpers, and a `crt.ShowDialogRequest` dispatch, plus the less common public names. It owns no
 rule of its own.
 
 Page-body examples
@@ -150,5 +150,3 @@ Less common public names
   - `filters.addSchemaColumnIsNullFilter("<Column>");`
   - `filters.addSchemaColumnIsNotNullFilter("<Column>");`
   - `filters.addSchemaColumnBetweenFilterWithParameters("<Column>", <lessValue>, <greaterValue>);` (a `Date` or a number)
-- `new sdk.RightsService().getCanExecuteOperations(["<Code1>", "<Code2>"])` reads several operation rights in one
-  call and answers an array of booleans in the same order (`page-schema-code-architecture`, rule 7).

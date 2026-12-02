@@ -33,8 +33,7 @@ each feature its own handler instead of merging a second feature into an existin
   a status list. Code that does what another module's code does with another value (another entity, column
   or page name) is the same code: make the value a parameter and keep one function.
 - A module function receives what it needs: `request.$context`, and `request.scopes` when it dispatches a
-  request. A module keeps no page or record state in module-level variables.
-- Export only what a page or another module calls.
+  request (`shared-client-logic`, step 4). Export only what a page or another module calls.
 
 ## 3. Custom requests only for what the page fires
 
@@ -49,11 +48,11 @@ module function.
   the one before it.
 - A value reachable through a path of the page's data source (`PDS.Account.Owner`) is read from the page
   model, not loaded with a second request.
-- A list is scoped declaratively (`dependencies` or a filter on its data source, `related-list`), never by
-  filtering rows in a handler.
-- A total (sum, count, minimum, maximum) over records is ONE aggregate query, never a loop that pages through
+- A list is scoped on its data source, never by filtering rows in a handler (`related-list`).
+- A total (sum, count, minimum, maximum) over records is an aggregate query, never a loop that pages through
   rows and adds them up in the browser: such a loop reads every row on every call and grows with the data.
-  Recalculate a total when a record it counts changes (saved, deleted), not on every list load or page open.
+  Totals over the same records come from ONE query with one aggregate column each. Read them when the record
+  loads and again when a record they count changes, not on every list load.
 
 ## 5. Writes report their outcome
 
@@ -75,10 +74,9 @@ if nothing failed, hides the failure; one that returns a fallback without the er
 
 ## 7. Operation rights are read in one batch
 
-Read every operation right the page needs once, when it opens, with one call
-(`new sdk.RightsService().getCanExecuteOperations(["<Code1>", "<Code2>"])`, which answers an array in the same
-order), and keep the answers in page attributes. One `getCanExecuteOperation` per right, or a rights helper
-called from several handlers, asks the server once per call.
+Read every operation right the page needs once, when it opens, with one call (`getCanExecuteOperations`,
+`page-schema-creatio-devkit-common`), and keep the answers in page attributes. One `getCanExecuteOperation` per
+right, or a rights helper called from several handlers, asks the server once per call.
 
 ## 8. Lock and permission flags fail closed
 
@@ -106,10 +104,11 @@ define("UsrOrder_FormPage", /**SCHEMA_DEPS*/["UsrOrderPageModule"]/**SCHEMA_DEPS
                     "operation": "merge",
                     "path": ["attributes"],
                     "values": {
+                        "CanEdit": { "value": false },
                         "CanEditFields": { "value": false },
                         "CanApprove": { "value": false },
                         "OrderTotal": { "value": 0 },
-                        "OpenLineCount": { "value": 0 }
+                        "LineCount": { "value": 0 }
                     }
                 }
             ]/**SCHEMA_VIEW_MODEL_CONFIG_DIFF*/,
@@ -125,11 +124,10 @@ define("UsrOrder_FormPage", /**SCHEMA_DEPS*/["UsrOrderPageModule"]/**SCHEMA_DEPS
                 {
                     request: "crt.HandleViewModelAttributeChangeRequest",
                     handler: async (request, next) => {
-                        if (request.attributeName !== "PDS_UsrStatus") {
-                            return next?.handle(request);
-                        }
                         const result = await next?.handle(request);
-                        await orderPage.refreshOrder(request);
+                        if (request.attributeName === "PDS_UsrStatus") {
+                            await orderPage.refreshOrder(request);
+                        }
                         return result;
                     }
                 },
@@ -168,19 +166,23 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         return filters;
     }
 
-    // Rule 4: one aggregate query per total; the server does the counting.
-    async function aggregateLines(orderId, path, aggregation) {
+    function aggregate(name, path, aggregation) {
+        return { name, path, type: "function", functionConfig: { type: "aggregation", aggregation, aggregationEval: "all" } };
+    }
+
+    // Rule 4: both totals in one aggregate query; the server does the counting.
+    async function readTotals(request) {
+        const $context = request.$context;
         const model = await sdk.Model.create("UsrOrderLine");
-        const rows = await model.load({
-            attributes: [{
-                name: "Value",
-                path,
-                type: "function",
-                functionConfig: { type: "aggregation", aggregation, aggregationEval: "all" }
-            }],
-            parameters: [{ type: sdk.ModelParameterType.Filter, value: lineFilter(orderId) }]
+        const [row] = await model.load({
+            attributes: [
+                aggregate("Total", "UsrAmount", sdk.AggregationFunction.Sum),
+                aggregate("Lines", "Id", sdk.AggregationFunction.Count)
+            ],
+            parameters: [{ type: sdk.ModelParameterType.Filter, value: lineFilter(await $context.Id) }]
         });
-        return rows[0]?.Value ?? 0;
+        $context.OrderTotal = row?.Total ?? 0;
+        $context.LineCount = row?.Lines ?? 0;
     }
 
     // Rules 7 and 8: every right in one call; a flag turns permissive only on a clear yes.
@@ -188,7 +190,7 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         const $context = request.$context;
         try {
             const [canEdit, canApprove] = await new sdk.RightsService().getCanExecuteOperations(OPERATIONS);
-            $context.UsrCanEditOrders = canEdit === true;
+            $context.CanEdit = canEdit === true;
             $context.CanApprove = canApprove === true;
         } catch (error) {
             await showMessage(request, "UsrRightsCheckFailed");
@@ -198,58 +200,49 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
     // Rules 4 and 8: independent reads together; the lock stays closed unless status and right allow editing.
     async function refreshOrder(request) {
         const $context = request.$context;
-        const orderId = await $context.Id;
-        const status = await $context.PDS_UsrStatus;
         $context.CanEditFields = false;
         try {
-            const [total, openLines] = await Promise.all([
-                aggregateLines(orderId, "UsrAmount", sdk.AggregationFunction.Sum),
-                aggregateLines(orderId, "Id", sdk.AggregationFunction.Count)
-            ]);
-            $context.OrderTotal = total;
-            $context.OpenLineCount = openLines;
-            $context.CanEditFields = (await $context.UsrCanEditOrders) === true
-                && EDITABLE_STATUSES.includes(status?.value);
+            const [status, canEdit] = await Promise.all([$context.PDS_UsrStatus, $context.CanEdit, readTotals(request)]);
+            $context.CanEditFields = canEdit === true && EDITABLE_STATUSES.includes(status?.value);
         } catch (error) {
             await showMessage(request, "UsrOrderCheckFailed");
         }
     }
 
-    // Rules 5 and 6: each failure is counted and logged, the user is told, the caller gets the outcome.
+    // Rules 5 and 6: the writes run together, each failure is logged and counted, the user is told,
+    // a failed recalculation after them is reported too, and the caller gets the outcome.
     async function closeOpenLines(request) {
-        const orderId = await request.$context.Id;
         const model = await sdk.Model.create("UsrOrderLine");
-        const filters = lineFilter(orderId);
+        const filters = lineFilter(await request.$context.Id);
         filters.addSchemaColumnFilterWithParameter(sdk.ComparisonType.Equal, "UsrStatus", OPEN_LINE_STATUS);
         const lines = await model.load({
             attributes: ["Id"],
             parameters: [{ type: sdk.ModelParameterType.Filter, value: filters }]
         });
-        let failed = 0;
-        for (const line of lines) {
-            try {
-                await model.update({ UsrStatus: CLOSED_LINE_STATUS }, [{ type: "primaryColumnValue", value: line.Id }]);
-            } catch (error) {
-                console.error(error);
-                failed++;
-            }
-        }
-        if (failed > 0) {
+        const results = await Promise.allSettled(lines.map((line) =>
+            model.update({ UsrStatus: CLOSED_LINE_STATUS }, [{ type: "primaryColumnValue", value: line.Id }])));
+        const failures = results.filter((outcome) => outcome.status === "rejected");
+        failures.forEach((outcome) => console.error(outcome.reason));
+        if (failures.length > 0) {
             await showMessage(request, "UsrLinesNotClosed");
         }
-        return { success: failed === 0, failed, total: lines.length };
+        try {
+            await readTotals(request);
+        } catch (error) {
+            console.error(error);
+            await showMessage(request, "UsrTotalsNotRecalculated");
+        }
+        return { success: failures.length === 0, failed: failures.length, total: lines.length };
     }
 
     return { readRights, refreshOrder, closeOpenLines };
 });
 ```
 
-The status values, the line statuses and the operation codes are named constants. Each total is one query; the
-two run together. `CanEditFields` starts `false` and is set to `true` only from a positive answer: a failed read
-leaves it closed and shows a message (`UsrRightsCheckFailed`, `UsrOrderCheckFailed` and `UsrLinesNotClosed` are
-localizable strings of the page, `page-schema-resources`). `PDS_UsrStatus` is the attribute the page binds the
-status column to; the record's attributes are loaded when it changes, which is why the order is read there and not
-in the init handler (`related-list`, "Common mistakes").
+`CanEditFields` starts `false` and turns `true` only on a positive answer; a failed read leaves it closed and
+shows a message (the `Usr...` keys are localizable strings of the page, `page-schema-resources`). The order is read
+when `PDS_UsrStatus` changes, because the record's attributes are not loaded yet in the init handler
+(`related-list`, "Common mistakes").
 
 ## What clio's page lint reports
 
@@ -271,10 +264,7 @@ Fix the code to clear a finding; do not reword it until the check stops matching
 
 ## Evidence boundary
 
-Both example bodies pass clio 8.1.0.161 `validate-page` with no warning; the same lint reports
-`catch-discards-error` when the module's `console.error(error)` is removed and `handler-without-next` when the
-custom-request handler drops `next`'s result. The aggregate shape is the one creatio-ui's own record-count
-converter passes to the data-source query builder that `sdk.Model.load` uses (creatio-ui commit `7a5fcd5577e`,
-`base-to-collection-items-count.converter.ts`); the SelectQuery it produces (a function column with
-`functionType: 2`) returned one row with the value under the column alias on Creatio 10.2.959.0 / MSSQL,
-2026-12-02. The SDK names and signatures are from the published `@creatio-devkit/common` 0.1001.0 typings.
+Both example bodies pass clio 8.1.0.161 `validate-page` with no warning. The aggregate attribute shape is the one
+creatio-ui's record-count converter passes to `sdk.Model.load` (`base-to-collection-items-count.converter.ts`); a
+SelectQuery with two such columns returned one row with both values under their aliases on Creatio 10.2.959.0 /
+MSSQL. The SDK names are from the published `@creatio-devkit/common` 0.1001.0 typings.

@@ -48,7 +48,7 @@ Server-side compilation
 NON-NEGOTIABLES
 - Use handler signatures like `async (request, next) => { ... }` only inside `SCHEMA_HANDLERS`.
 - `handlers` is an ARRAY, not an object.
-- Call `next` intentionally and return its result on every path where it ran (`const result = await next?.handle(request); ...; return result;` or `return next?.handle(request);`). A `return` or `throw` BEFORE the call is a deliberate chain break, only to stop the request or replace the built-in behavior on purpose. Dropping the result, or running off the end, silently ends the chain for later handlers and the caller; clio's page lint warns `handler-without-next`.
+- Call `next` intentionally and return its result on every path where it ran (`const result = await next?.handle(request); ...; return result;` or `return next?.handle(request);`). A `return` or `throw` BEFORE the call is a deliberate chain break, only to stop the request or replace the built-in behavior on purpose. Dropping the result, a bare `return;` after the call, or running off the end silently ends the chain for later handlers and the caller; clio's page lint warns `handler-without-next`.
 - Prefer built-in `crt.*Request` names before inventing a custom request (named per "Custom namespace" below).
 - Custom namespace (this rule owns it for requests, converters and validators): name every custom request, converter and validator with the namespace the target package's existing pages already use for their own custom names (for example `acme.SetDiscountRequest` when the package's pages use `acme.`). Use `usr.` only when the package has no custom namespace yet. Never use `crt.`, the namespace of Creatio built-ins. Read the namespace from the package's own pages with `get-page` before inventing a name. `usr.` in the examples of these guides is that default, not a requirement: the runtime registers converters and validators under any key (creatio-ui commit `cc78bd8be9b`, `schema-initializer.service.ts`), and clio rejects only a `crt.` converter key.
 - Keep field validation in validators and simple value transforms in converters, not in handlers.
@@ -87,7 +87,6 @@ Chain-control rules
   | fully replace or intentionally stop the built-in behavior | do NOT call `next`; return before it | break the chain only on purpose |
 - `crt.HandleViewModelInitRequest` is the main example where omitting `next` can break built-in page loading.
 - When the handler is pure pass-through for non-matching branches, prefer `return next?.handle(request);` so the downstream result is preserved explicitly.
-- After `next` has run, a bare `return;` drops its result just as a missing `return` does.
 
 Safe editing rules
 - This guide is only for deployed page-body handlers inside the schema body returned by `get-page`.
