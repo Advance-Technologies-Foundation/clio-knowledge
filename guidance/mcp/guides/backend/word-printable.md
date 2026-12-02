@@ -57,14 +57,22 @@ Read before you change anything, and keep what you read as the baseline and the 
    rest/WordReportingDesignService/GetWordReportSettings -b '{"reportId":"<templateId>"}'` (CLI) returns the object
    and table parts with their `MacrosCollection` (captions and paths). An unknown id answers HTTP 404 with an empty
    body, which `clio call-service` shows as no output at all with exit code 0 (clio 8.1.0.130, measured): empty output
-   means a wrong id, so take it from `list-printables`.
+   means a wrong id, so take it from `list-printables`. With clio MCP and no CLI, do not skip the field list: the
+   captions are the `caption` / `metaPathCaption` values in the `MacrosSettings` read in step 2, on `SysModuleReport`
+   for record fields and on each `SysModuleReportTable` row for `<TableCaption>.<Caption>` fields; or send the same
+   request from the HTTP client of step 4.
 4. The template: `GET /0/rest/WordReportingDesignService/DownloadReportTemplate/<templateId>` returns `File` as
    `<Caption>.docx`. MUST NOT download it with `clio call-service`: it decodes the body as text and the saved file is
-   not a valid .docx (measured). Use an HTTP client from a shell (log in through `ServiceModel/AuthService.svc/Login`,
-   replay the `BPMCSRF` cookie as a header), or ask the user to click Download template in the designer. Read the
-   login from the registered clio environment settings, never from the conversation, and never print or store the
-   password, the session cookies or `BPMCSRF`: run the login from a script that reads the settings at run time,
-   never as a command line that carries the password.
+   not a valid .docx (measured). Use an HTTP client from a shell, or ask the user to click Download template in the
+   designer. Prefer a session from the clio MCP tool `get-browser-session` (forms login only): it returns the path of
+   a Playwright storageState file and never the cookie values. A script reads the cookies from that file at run time,
+   sends them with `BPMCSRF` replayed as a header, and keeps the `BPMSESSIONID` cookie that the first response sets:
+   the file has none, and without it `GetReportFile` answers HTTP 400 (clio 8.1.0.160, Creatio 10.3.1152, measured
+   2026-12-02; download, generation and file read all worked this way). Without that tool (an OAuth-only
+   environment), log in through `ServiceModel/AuthService.svc/Login`: read the login from the registered clio
+   environment settings, never from the conversation, and run the login from a script that reads the settings at run
+   time, never as a command line that carries the password. Never print or store the password, the session cookies
+   or `BPMCSRF`.
 5. Whether a package already ships the row: `execute-esq` on `SysPackageSchemaData` filtered by `Name` starting with
    `SysModuleReport` (product printables ship as `SysModuleReport_<Name>` / `SysModuleReportTable_<Name>`).
 
@@ -169,8 +177,8 @@ the binding, give the user the column list below and stop.
 - Generate it for a real record and open the file: every field filled, one table row per detail record, images in
   place, PDF when PDF was asked for. By API: `POST /0/rest/ReportService/CreateReport` with `templateId` and
   `recordId` (other string members empty) returns a key; `GET /0/rest/ReportService/GetReportFile/<key>` returns the
-  file once (the key lives in the user session and is removed on first read). Without an HTTP client, ask the user to
-  print it.
+  file once (the key lives in the user session and is removed on first read; session and cookies: step 1.4).
+  Without an HTTP client, ask the user to print it.
 - Generate it as a user who will print, not only as an administrator: the generator reads with that user's rights.
   How to do that without that user's password is owned by `word-printable-troubleshooting` (Reproduce first).
 - On the target after delivery, download the template (or read `SysModuleReport.ModifiedOn` and the downloaded size)

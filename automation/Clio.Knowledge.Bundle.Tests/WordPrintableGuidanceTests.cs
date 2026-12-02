@@ -94,7 +94,8 @@ public sealed class WordPrintableGuidanceTests
             "No space before `[#`: `Name [#Upper#]` matches nothing and prints empty (measured).",
             "A mis-cased caption (`name` for `Name`) prints an empty field (measured).",
             "Tokens are case-sensitive: `[#upper#]` prints empty (measured).",
-            "When a bare `Name` field comes EARLIER in the template, it is worse: the whole document fails with HTTP 400",
+            "The spaced field is worse when a bare `Name` field comes EARLIER in the template: the whole document fails with HTTP 400",
+            "Only the spaced form does that: a bare field with a macro variant written without the space (`Name` and `Name[#Upper#]`, `BirthDate` and `BirthDate[#Date#]`) generates fine (measured on 10.3.1285, 2026-12-02).",
             "The argument is the second non-empty `|`-separated segment",
             "With an argument: <Caption>[#Token|arg#]. A chain: <Caption>[#A#][#B|x#]. The pipe is written as is.",
             "a bare `BirthDate` printed `1/20/1986`, `BirthDate[#Date#]` printed `20.01.1986` and `BirthDate[#Date|yyyy-MM-dd#]` printed `1986-01-20` (measured on 10.3.1152).",
@@ -213,6 +214,9 @@ public sealed class WordPrintableGuidanceTests
             "MUST NOT download it with `clio call-service`",
             "FastReport (`SysModuleReport.Type` `8def0f6d-…`) and DevExpress (`32f72c9c-…`) are different engines. Stop and say so; nothing here applies to them.",
             "run the login from a script that reads the settings at run time, never as a command line that carries the password.",
+            "Prefer a session from the clio MCP tool `get-browser-session` (forms login only)",
+            "keeps the `BPMSESSIONID` cookie that the first response sets: the file has none, and without it `GetReportFile` answers HTTP 400 (clio 8.1.0.160, Creatio 10.3.1152, measured 2026-12-02;",
+            "With clio MCP and no CLI, do not skip the field list:",
             "The Process file element generates MS Word printables only: for a process step, offer a Word printable and MUST NOT suggest building a FastReport or DevExpress report for it.",
             "Moving a printable to another environment IS shipping it: MUST NOT recreate the row on the target with `odata-create` and an upload",
             "`SysModule` when `SysEntitySchema` is empty (the product Invoice, Contract and Quotation rows, measured on 10.3.1152). Say which.",
@@ -254,7 +258,11 @@ public sealed class WordPrintableGuidanceTests
             "`Error.log` and the `MSWordLog` trace are files on the HOST.",
             "the group whose removal makes it generate holds the cause. Restore the kept template afterwards.",
             "| HTTP 400 with no reason, and the template has a picture in a header or footer | the same picture name in a header and in the body (measured on 10.3.1200) |",
-            "Reproduce without that user's password:"
+            "Reproduce without that user's password:",
+            "`POST /0/rest/ReportService/CreateReport` with `templateId` and `recordId` (other string members empty) returns a key; `GET /0/rest/ReportService/GetReportFile/<key>` returns the .docx once;",
+            "A template, macro or table-part filter cause reproduces as any user; only a rights cause needs that user's roles.",
+            "the proof is that run's `Count of records for table part with Entity <TableCaption> is 0` line",
+            "| the printable arrived on the target without its template | the binding has no `File`:"
         ];
 
         // Assert
