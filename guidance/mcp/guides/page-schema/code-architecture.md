@@ -247,7 +247,8 @@ when `PDS_UsrStatus` changes, because the record's attributes are not loaded yet
 ## What clio's page lint reports
 
 `update-page`, `sync-pages`, `validate-page` and every `update-client-unit-schema` save run a code-quality pass
-over the page and the client modules it imports. Its findings are warnings; the write still proceeds.
+over the page and the client modules it imports. Its findings are warnings; the write still proceeds. The table
+is clio 8.1.0.161 or later; an earlier build may lack a rule.
 
 | Rule | What it reports |
 | --- | --- |
