@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.295",
+  "libraryVersion": "1.15.298",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -237,6 +237,7 @@
       "word-printable",
       "word-printable-template",
       "word-printable-troubleshooting",
+      "word-printable-patterns",
       "theming",
       "ui-project",
       "virtual-entities",
@@ -472,6 +473,7 @@
       "docs://knowledge/com.creatio.clio/word-printable",
       "docs://knowledge/com.creatio.clio/word-printable-template",
       "docs://knowledge/com.creatio.clio/word-printable-troubleshooting",
+      "docs://knowledge/com.creatio.clio/word-printable-patterns",
       "docs://knowledge/com.creatio.clio/theming",
       "docs://knowledge/com.creatio.clio/ui-project",
       "docs://knowledge/com.creatio.clio/virtual-entities",
@@ -3218,6 +3220,17 @@
       "uri": "docs://knowledge/com.creatio.clio/word-printable-troubleshooting",
       "sourcePath": "guidance/mcp/guides/backend/word-printable-troubleshooting.md",
       "bundlePath": "resources/word-printable-troubleshooting.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "word-printable-patterns",
+      "title": "MS Word printable patterns and limits",
+      "description": "No-code shapes for a business document on an MS Word printable: table part filters and sort, aggregate columns (sum or count of a detail with a filter), conditional blocks, pictures from an image lookup or a file detail, max-N lists, and the generator's limits (one record per report, no pivot, file name from the caption).",
+      "topicId": "creatio.word-printable-patterns",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/word-printable-patterns",
+      "sourcePath": "guidance/mcp/guides/backend/word-printable-patterns.md",
+      "bundlePath": "resources/word-printable-patterns.md",
       "mediaType": "text/plain"
     },
     {

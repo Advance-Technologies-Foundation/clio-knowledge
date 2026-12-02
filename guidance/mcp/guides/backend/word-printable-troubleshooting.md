@@ -35,6 +35,12 @@ run writes the count.
   afterwards.
 - On Creatio cloud there is no file to read: the logs go to the database log appender. Ask whoever operates the
   environment for the error entry.
+- `Error.log` and the `MSWordLog` trace are files on the HOST. On a shared stand you often cannot read them, and the
+  HTTP 400 answer carries no reason or error id. Say so early, ask the operator for the entry, and meanwhile narrow it
+  down without a log, on a copy of the printable if users print this one now: keep a copy of the template, then
+  upload a copy with one group removed at a time (pictures,
+  header and footer content, macro fields, table parts) and generate once per copy; the group whose removal makes it
+  generate holds the cause. Restore the kept template afterwards.
 
 == Symptoms ==
 | Symptom | Cause | Fix |
@@ -46,6 +52,7 @@ run writes the count.
 | `ArgumentException` "An item with the same key has already been added" in `WordReportGenerator.AddColumnToEntitySchemaQuery` | a `<Caption> [#Token#]` field (a space before `[#`) after a bare `<Caption>` field (measured) | remove the space |
 | `NullReferenceException` when printing several records | a list or filter generation with a missing template Id | pass a `templateId` from `list-printables` |
 | error opening the template | `File` is empty or not a .docx | upload a .docx |
+| HTTP 400 with no reason, and the template has a picture in a header or footer | the same picture name in a header and in the body (measured on 10.3.1200) | rename or remove the header picture; pictures bind in the body only (`word-printable-template`, Images) |
 | a field prints nothing | no switch after the name; a caption that does not match exactly (case included); a space before `[#`; an unknown or mis-cased token first in a chain; a detail field with no records | compare the field with `GetWordReportSettings` captions and the token with the converter's attribute |
 | a field stays a field with its placeholder | lower-case `mergefield`; a nested field; a field split by tracked changes, a hyperlink or a content control | re-insert it through the add-in or Insert -> Field |
 | a table prints one empty template row | its table part found no record the user can read: the trace counts 0 (measured) | count the detail records as an administrator; if they exist, see Rights below |
@@ -59,7 +66,7 @@ run writes the count.
 | PDF asked for, .docx delivered | no package binds `IPdfConverter` (synchronous paths fall back silently); in Classic with `AsyncPdfReportGeneration`, the FileConverter service (`ConvertServiceUrl`) | install a converter package, or fix the converter service |
 | numbers misread by `NumberDigit` or a converter | `ReportDecimalSeparator` differs from the culture's separator | align them, or parse with an explicit culture |
 | a converter works from a page and fails from a process | no HTTP context in the process run | null-check the context and fall back |
-| a new converter has no effect | the package compile did not finish, or another type already claimed the token | check the compile; search the packages for the token |
+| a new converter has no effect | the package compile did not finish; it is not picked up yet (minutes, or a restart, on 10.3.1200); or another type already claimed the token | check the compile; generate again after a few minutes; search the packages for the token |
 | the printable is missing from a Freedom page | the page has no button wired to `crt.PrintablesRequest` (the product Contact page has none, measured); the browser-session cache; the `ShowInCard` / `ShowInSection` flags (product printables ship with both off); or no read on `SysModuleReport` | add the button (Offer it to users in `word-printable`); reload; check the flags; for rights, see Rights below |
 | missing from a Classic menu, or template download / upload fails with error code 404 | the `MS Word` type name was renamed, or the user's culture has a non-matching translation of it, or `TypeColumnValue` excludes the record | restore the name; clear or correct `TypeColumnValue` |
 | the upload answers HTTP 500 with error code 405 | no `Content-Range` header | send `Content-Range: bytes 0-<length-1>/<length>` |
