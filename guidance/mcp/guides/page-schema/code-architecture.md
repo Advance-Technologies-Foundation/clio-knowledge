@@ -134,7 +134,8 @@ define("UsrOrder_FormPage", /**SCHEMA_DEPS*/["UsrOrderPageModule"]/**SCHEMA_DEPS
                 {
                     request: "usr.CloseOpenLinesRequest",
                     handler: async (request, next) => {
-                        await orderPage.closeOpenLines(request);
+                        const outcome = await orderPage.closeOpenLines(request);
+                        await orderPage.reportClosedLines(request, outcome);
                         return next?.handle(request);
                     }
                 }
@@ -150,13 +151,17 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
     const CLOSED_LINE_STATUS = "<ClosedLineStatusId>";
     const OPERATIONS = Object.freeze(["UsrCanEditOrders", "UsrCanApproveOrders"]);
 
-    async function showMessage(request, key) {
-        const message = await request.$context.Resources.Strings[key];
-        await sdk.HandlerChainService.instance.process({
+    async function dispatch(request, config) {
+        await sdk.HandlerChainService.instance.process({ ...config, $context: request.$context, scopes: [...request.scopes] });
+    }
+
+    // A localizable string of the page; {0}, {1} are filled from values.
+    async function showMessage(request, key, ...values) {
+        const text = await request.$context.Resources.Strings[key];
+        const message = values.reduce((result, value, index) => result.replace(`{${index}}`, value), text);
+        await dispatch(request, {
             type: "crt.ShowDialogRequest",
-            dialogConfig: { data: { message, actions: [{ key: "ok", config: { color: "primary", caption: "OK" } }] } },
-            $context: request.$context,
-            scopes: [...request.scopes]
+            dialogConfig: { data: { message, actions: [{ key: "ok", config: { color: "primary", caption: "OK" } }] } }
         });
     }
 
@@ -170,22 +175,42 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         return { name, path, type: "function", functionConfig: { type: "aggregation", aggregation, aggregationEval: "all" } };
     }
 
-    // Rule 4: both totals in one aggregate query; the server does the counting.
-    async function readTotals(request) {
+    // Rule 4: both totals in one aggregate query; the server does the counting. A total is a counter:
+    // its failure is reported and locks nothing (rule 8).
+    async function refreshTotals(request) {
         const $context = request.$context;
-        const model = await sdk.Model.create("UsrOrderLine");
-        const [row] = await model.load({
-            attributes: [
-                aggregate("Total", "UsrAmount", sdk.AggregationFunction.Sum),
-                aggregate("Lines", "Id", sdk.AggregationFunction.Count)
-            ],
-            parameters: [{ type: sdk.ModelParameterType.Filter, value: lineFilter(await $context.Id) }]
-        });
-        $context.OrderTotal = row?.Total ?? 0;
-        $context.LineCount = row?.Lines ?? 0;
+        try {
+            const model = await sdk.Model.create("UsrOrderLine");
+            const [row] = await model.load({
+                attributes: [
+                    aggregate("Total", "UsrAmount", sdk.AggregationFunction.Sum),
+                    aggregate("Lines", "Id", sdk.AggregationFunction.Count)
+                ],
+                parameters: [{ type: sdk.ModelParameterType.Filter, value: lineFilter(await $context.Id) }]
+            });
+            $context.OrderTotal = row?.Total ?? 0;
+            $context.LineCount = row?.Lines ?? 0;
+        } catch (error) {
+            console.error(error);
+            await showMessage(request, "UsrTotalsNotRead");
+        }
     }
 
-    // Rules 7 and 8: every right in one call; a flag turns permissive only on a clear yes.
+    // Rules 4 and 8: status and right read together; the lock opens only when both allow editing.
+    async function refreshLock(request) {
+        const $context = request.$context;
+        $context.CanEditFields = false;
+        try {
+            const [status, canEdit] = await Promise.all([$context.PDS_UsrStatus, $context.CanEdit]);
+            $context.CanEditFields = canEdit === true && EDITABLE_STATUSES.includes(status?.value);
+        } catch (error) {
+            console.error(error);
+            await showMessage(request, "UsrOrderCheckFailed");
+        }
+    }
+
+    // Rules 7 and 8: every right in one call; a flag turns permissive only on a clear yes. The lock is
+    // recomputed here too, so it is right whether the rights or the record arrive first.
     async function readRights(request) {
         const $context = request.$context;
         try {
@@ -193,54 +218,59 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
             $context.CanEdit = canEdit === true;
             $context.CanApprove = canApprove === true;
         } catch (error) {
+            console.error(error);
             await showMessage(request, "UsrRightsCheckFailed");
         }
+        await refreshLock(request);
     }
 
-    // Rules 4 and 8: independent reads together; the lock stays closed unless status and right allow editing.
     async function refreshOrder(request) {
-        const $context = request.$context;
-        $context.CanEditFields = false;
-        try {
-            const [status, canEdit] = await Promise.all([$context.PDS_UsrStatus, $context.CanEdit, readTotals(request)]);
-            $context.CanEditFields = canEdit === true && EDITABLE_STATUSES.includes(status?.value);
-        } catch (error) {
-            await showMessage(request, "UsrOrderCheckFailed");
-        }
+        await Promise.all([refreshLock(request), refreshTotals(request)]);
     }
 
-    // Rules 5 and 6: the writes run together, each failure is logged and counted, the user is told,
-    // a failed recalculation after them is reported too, and the caller gets the outcome.
+    // Rules 5 and 6: for a bounded selection (a large set belongs in a back-end process). The writes run
+    // together, each failure is logged and counted, and the outcome goes back to the caller.
     async function closeOpenLines(request) {
-        const model = await sdk.Model.create("UsrOrderLine");
-        const filters = lineFilter(await request.$context.Id);
-        filters.addSchemaColumnFilterWithParameter(sdk.ComparisonType.Equal, "UsrStatus", OPEN_LINE_STATUS);
-        const lines = await model.load({
-            attributes: ["Id"],
-            parameters: [{ type: sdk.ModelParameterType.Filter, value: filters }]
-        });
-        const results = await Promise.allSettled(lines.map((line) =>
-            model.update({ UsrStatus: CLOSED_LINE_STATUS }, [{ type: "primaryColumnValue", value: line.Id }])));
-        const failures = results.filter((outcome) => outcome.status === "rejected");
-        failures.forEach((outcome) => console.error(outcome.reason));
-        if (failures.length > 0) {
-            await showMessage(request, "UsrLinesNotClosed");
-        }
         try {
-            await readTotals(request);
+            const model = await sdk.Model.create("UsrOrderLine");
+            const filters = lineFilter(await request.$context.Id);
+            filters.addSchemaColumnFilterWithParameter(sdk.ComparisonType.Equal, "UsrStatus", OPEN_LINE_STATUS);
+            const lines = await model.load({
+                attributes: ["Id"],
+                parameters: [{ type: sdk.ModelParameterType.Filter, value: filters }]
+            });
+            const results = await Promise.allSettled(lines.map((line) =>
+                model.update({ UsrStatus: CLOSED_LINE_STATUS }, [{ type: "primaryColumnValue", value: line.Id }])));
+            const failures = results.filter((outcome) => outcome.status === "rejected");
+            failures.forEach((outcome) => console.error(outcome.reason));
+            return { success: failures.length === 0, failed: failures.length, total: lines.length };
         } catch (error) {
             console.error(error);
-            await showMessage(request, "UsrTotalsNotRecalculated");
+            return { success: false, failed: null, total: null };
         }
-        return { success: failures.length === 0, failed: failures.length, total: lines.length };
     }
 
-    return { readRights, refreshOrder, closeOpenLines };
+    // Rule 5: the caller tells the user how many of how many failed, then recalculates the totals and
+    // reloads the list once.
+    async function reportClosedLines(request, outcome) {
+        if (outcome.total === null) {
+            await showMessage(request, "UsrLinesNotRead");
+        } else if (!outcome.success) {
+            await showMessage(request, "UsrLinesNotClosed", outcome.failed, outcome.total);
+        }
+        await Promise.all([
+            refreshTotals(request),
+            dispatch(request, { type: "crt.LoadDataRequest", dataSourceName: "UsrOrderLineDS", config: { loadType: "reload" } })
+        ]);
+    }
+
+    return { readRights, refreshOrder, closeOpenLines, reportClosedLines };
 });
 ```
 
-`CanEditFields` starts `false` and turns `true` only on a positive answer; a failed read leaves it closed and
-shows a message (the `Usr...` keys are localizable strings of the page, `page-schema-resources`). The order is read
+`CanEditFields` starts `false` and turns `true` only on a positive answer; a failed status or rights read leaves it
+closed and shows a message, a failed totals read locks nothing (the `Usr...` keys are localizable strings of the
+page, `page-schema-resources`; `UsrLinesNotClosed` reads like "{0} of {1} lines were not closed"). The order is read
 when `PDS_UsrStatus` changes, because the record's attributes are not loaded yet in the init handler
 (`related-list`, "Common mistakes").
 

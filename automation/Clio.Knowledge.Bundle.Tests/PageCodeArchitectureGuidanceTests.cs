@@ -17,15 +17,15 @@ public sealed class PageCodeArchitectureGuidanceTests
 
     private static readonly Lazy<string> Root = new(ProcessGuideSet.FindRepositoryRoot);
 
-    // A statement that calls next and drops what it returns.
+    // A statement that calls next, awaited or not, and drops what it returns.
     private static readonly Regex BareNextCall =
-        new(@"^\s*await\s+next\??\.handle\([^)]*\)\s*;", RegexOptions.Compiled);
+        new(@"^\s*(?:await\s+)?next\??\.handle\(.*\)\s*;", RegexOptions.Compiled);
 
     // A statement that keeps the result of next in a local; the same handler must return that local.
     private static readonly Regex StoredNextCall =
-        new(@"^\s*(?:const|let|var)\s+(\w+)\s*=\s*await\s+next\??\.handle\([^)]*\)\s*;", RegexOptions.Compiled);
+        new(@"^\s*(?:const|let|var)\s+(\w+)\s*=\s*await\s+next\??\.handle\(.*\)\s*;", RegexOptions.Compiled);
 
-    private static readonly Regex HandlerStart = new(@"^\s*(?:request:|handler:)", RegexOptions.Compiled);
+    private static readonly Regex HandlerStart = new(@"^\s*(?:request:|handler:|```)", RegexOptions.Compiled);
     private static readonly Regex BareReturn = new(@"^\s*return\s*;", RegexOptions.Compiled);
 
     [Test]
