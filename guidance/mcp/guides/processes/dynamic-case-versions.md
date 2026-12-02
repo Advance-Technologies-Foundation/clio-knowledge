@@ -39,8 +39,8 @@ the version it needs, and `install-process-builder`, once the user approves it (
    `modify-dynamic-case` (`process-dynamic-case-change`; `filter` or `remove-filter`: MUST read `process-dynamic-case-filters` first; no `enabled`; running cases are not asked about: they keep their version). `stages` is the WHOLE
    new list, as there: send every stage, a renamed one too; a stage left out is removed. `package-name`
    left out: the case's own package when it is editable, otherwise refused `package-name-required`: ask the user which
-   editable package. `dependencies-missing`: the package must depend on the packages the message names; add them only
-   after the user's yes. Steps go with the same call: a stage's `steps` (its WHOLE step list) and `transitionType`
+   editable package. `dependencies-missing`: the package must depend on the packages the message names; add them with
+   `add-package-dependency` only after the user's yes. Steps go with the same call: a stage's `steps` (its WHOLE step list) and `transitionType`
    work as on `modify-dynamic-case` ("Steps inside a stage" in `process-dynamic-case-change`: the same shapes,
    refusals and `confirm-all-records`), and act once the version is active; a stage sent without `steps` keeps the
    source's steps as they are, with their conditions. Tell the user with the yes that the steps start running when
@@ -59,7 +59,10 @@ the version it needs, and `install-process-builder`, once the user approves it (
    below), and a later change to it is `modify-dynamic-case` by its `case-name`, in place (no further
    version). A stage value rename
    (`confirm-value-rename`) acts AT ONCE, not at activation: it renames the value for the active case and every
-   record too - say so before the yes; activating then changes no stage name on the bar or in the designer. A FIRST
+   record too - say so before the yes; activating then changes no stage name on the bar or in the designer. From
+   CrtProcessBuilder 1.6.6.238 (clio 8.1.0.163) its binding is written at once too, into the version's package,
+   as `process-dynamic-case-change` step 2 says (notes, warnings, file design mode); `failed-leftover` and `unknown`
+   bind nothing. A FIRST
    filter would set the object's filter column for every
    case at once, so it is refused `not-in-version` (set the filter on the active case with `modify-dynamic-case`
    first, or leave the version without one). The checks against the object's other cases run at activation; here
