@@ -268,3 +268,13 @@ over the page and the client modules it imports. Its findings are warnings; the 
 | `numeric-comparison-type`, `guid-literal-data-reference`, `classic-api-in-freedom-code` | a bare number for `comparisonType`; a record id in code instead of a named constant; a DataService path or the Classic `Terrasoft` global |
 
 Fix the code to clear a finding; do not reword it until the check stops matching.
+
+## Evidence boundary
+
+Both example bodies pass clio 8.1.0.161 `validate-page` with no warning; the same lint reports
+`catch-discards-error` when the module's `console.error(error)` is removed and `handler-without-next` when the
+custom-request handler drops `next`'s result. The aggregate shape is the one creatio-ui's own record-count
+converter passes to the data-source query builder that `sdk.Model.load` uses (creatio-ui commit `7a5fcd5577e`,
+`base-to-collection-items-count.converter.ts`); the SelectQuery it produces (a function column with
+`functionType: 2`) returned one row with the value under the column alias on Creatio 10.2.959.0 / MSSQL,
+2026-12-02. The SDK names and signatures are from the published `@creatio-devkit/common` 0.1001.0 typings.
