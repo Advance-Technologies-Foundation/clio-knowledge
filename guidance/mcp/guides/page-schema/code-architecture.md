@@ -57,7 +57,8 @@ module function.
 ## 5. Writes report their outcome
 
 A module function that writes (an insert, an update, a delete, a system setting, a process start) returns an
-outcome its caller checks: `true` / `false`, or `{ success, ... }`. The caller tells the USER about a failure
+outcome its caller checks: `true` / `false`, or `{ success, ... }`. An `sdk.Model` write fails in two ways: it
+rejects, or it resolves with `success: false` and an `errorInfo`; check both. The caller tells the USER about a failure
 with a dialog or notification whose text is a localizable string, never only the console.
 
 - A step after a successful main write that fails (a recalculated total, a log row, a reload) is reported
@@ -241,8 +242,9 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
             });
             const results = await Promise.allSettled(lines.map((line) =>
                 model.update({ UsrStatus: CLOSED_LINE_STATUS }, [{ type: "primaryColumnValue", value: line.Id }])));
-            const failures = results.filter((outcome) => outcome.status === "rejected");
-            failures.forEach((outcome) => console.error(outcome.reason));
+            // A write fails by rejecting or by resolving with success: false.
+            const failures = results.filter((outcome) => outcome.status === "rejected" || outcome.value?.success !== true);
+            failures.forEach((outcome) => console.error(outcome.reason ?? outcome.value?.errorInfo));
             return { success: failures.length === 0, failed: failures.length, total: lines.length };
         } catch (error) {
             console.error(error);
