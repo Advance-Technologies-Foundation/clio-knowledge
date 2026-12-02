@@ -65,6 +65,7 @@ public sealed class GuidanceMigrationTests
         "page-schema-handlers-requests",
         "page-schema-validators-examples",
         "page-schema-creatio-devkit-common-examples",
+        "page-schema-code-architecture",
         "object-rights",
         "m365-addin-customization",
         "default-record-rights",

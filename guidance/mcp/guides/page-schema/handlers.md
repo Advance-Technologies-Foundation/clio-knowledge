@@ -5,6 +5,7 @@ Scope
 - Resolve exact MCP tool contracts through `get-tool-contract` before any write workflow.
 - If the handler body adds or edits `@creatio-devkit/common`, or if the handler reads data, system settings, model rows, processes, or backend services, you MUST read `page-schema-creatio-devkit-common` before touching `SCHEMA_DEPS`, `SCHEMA_ARGS`, SDK services, or raw service calls.
 - Keep runtime page-body handler work inside clio-owned guidance instead of depending on repository-local notes from another workspace.
+- A handler that does more than route (reads or writes data, checks rights, sets a lock flag, catches errors): also read `page-schema-code-architecture`, which owns where that code lives and its shape.
 
 Split articles (each owns what it lists; this one keeps triage, non-negotiables, chain control and the checklist):
 - `page-schema-handlers-context` - page state in a handler (`request.value`, `$context`, the control bound to the
@@ -47,7 +48,7 @@ Server-side compilation
 NON-NEGOTIABLES
 - Use handler signatures like `async (request, next) => { ... }` only inside `SCHEMA_HANDLERS`.
 - `handlers` is an ARRAY, not an object.
-- Call `next` intentionally: place it `before`, `after`, or omit it only for an intentional chain break or full behavior replacement.
+- Call `next` intentionally and return its result on every path where it ran (`const result = await next?.handle(request); ...; return result;` or `return next?.handle(request);`). A `return` or `throw` BEFORE the call is a deliberate chain break, only to stop the request or replace the built-in behavior on purpose. Dropping the result, or running off the end, silently ends the chain for later handlers and the caller; clio's page lint warns `handler-without-next`.
 - Prefer built-in `crt.*Request` names before inventing a custom request (named per "Custom namespace" below).
 - Custom namespace (this rule owns it for requests, converters and validators): name every custom request, converter and validator with the namespace the target package's existing pages already use for their own custom names (for example `acme.SetDiscountRequest` when the package's pages use `acme.`). Use `usr.` only when the package has no custom namespace yet. Never use `crt.`, the namespace of Creatio built-ins. Read the namespace from the package's own pages with `get-page` before inventing a name. `usr.` in the examples of these guides is that default, not a requirement: the runtime registers converters and validators under any key (creatio-ui commit `cc78bd8be9b`, `schema-initializer.service.ts`), and clio rejects only a `crt.` converter key.
 - Keep field validation in validators and simple value transforms in converters, not in handlers.
@@ -66,9 +67,10 @@ Page-body runtime shape
     {
       request: "crt.HandleViewModelInitRequest",
       handler: async (request, next) => {
-        await next?.handle(request);
+        const result = await next?.handle(request);
         const { $context } = request;
         await $context.set("UsrReady", true);
+        return result;
       }
     }
   ]/**SCHEMA_HANDLERS*/
@@ -79,12 +81,13 @@ Chain-control rules
 - `next` placement is part of the behavior contract, not a formatting detail.
   | Intent | `next` placement | Why |
   | --- | --- | --- |
-  | extend a built-in lifecycle flow and depend on the platform's default work (`init`, `resume`, `destroy`) | call `await next?.handle(request)` first | preserve base loading/binding behavior before custom follow-up logic |
-  | inspect or validate a request before the downstream chain decides what to do | run custom logic first, then call `await next?.handle(request)` only when the request may continue | short-circuit invalid or unsupported cases early |
-  | add a side effect only after the base behavior succeeds | call `await next?.handle(request)` first, then run the side effect | avoid firing post-success logic before the platform finishes |
-  | fully replace or intentionally stop the built-in behavior | do NOT call `next` | break the chain only on purpose |
+  | extend a built-in lifecycle flow and depend on the platform's default work (`init`, `resume`, `destroy`) | `const result = await next?.handle(request);` first, `return result;` last | preserve base loading/binding behavior before custom follow-up logic |
+  | inspect or validate a request before the downstream chain decides what to do | run custom logic first; stop with a `return` before the call when the request may not continue, otherwise `return next?.handle(request);` | short-circuit invalid or unsupported cases early |
+  | add a side effect only after the base behavior succeeds | `const result = await next?.handle(request);` first, then the side effect, then `return result;` | avoid firing post-success logic before the platform finishes |
+  | fully replace or intentionally stop the built-in behavior | do NOT call `next`; return before it | break the chain only on purpose |
 - `crt.HandleViewModelInitRequest` is the main example where omitting `next` can break built-in page loading.
 - When the handler is pure pass-through for non-matching branches, prefer `return next?.handle(request);` so the downstream result is preserved explicitly.
+- After `next` has run, a bare `return;` drops its result just as a missing `return` does.
 
 Safe editing rules
 - This guide is only for deployed page-body handlers inside the schema body returned by `get-page`.

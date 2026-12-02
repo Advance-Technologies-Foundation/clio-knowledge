@@ -4,7 +4,7 @@ Split out of `page-schema-creatio-devkit-common`, which keeps the scope, the can
 API catalog, the Model and Collection API tables, the dispatch and dialog rules, the anti-patterns and the save
 checklist; read that first, and follow its rules over anything an example here omits. This article holds the
 complete examples that article points to: an async validator reading a system setting, the collection listener
-and item-attribute watcher lifecycles in handlers, ProcessEngineService with model query helpers, and a `crt.ShowDialogRequest` dispatch. It owns no
+and item-attribute watcher lifecycles in handlers, ProcessEngineService with model query helpers, and a `crt.ShowDialogRequest` dispatch, plus a table of the less common public names (aggregation and filter enums, `LicenseService`, `SchemaModalService`, `SysValuesService`, more `FilterGroup` methods). It owns no
 rule of its own.
 
 Page-body examples
@@ -130,3 +130,25 @@ Page-body examples
     $context: request.$context,
     scopes: [...request.scopes]
   });
+
+Less common public names
+- Checked against the published `@creatio-devkit/common` 0.1001.0 typings and the `@creatio/base` 0.1001.0 package
+  they re-export from. Each is public API under the same `sdk` alias; prefer the services and helpers of
+  `page-schema-creatio-devkit-common` when one of them covers the task.
+  | Name | What it is | Members / values |
+  | --- | --- | --- |
+  | `sdk.AggregationFunction` | the aggregation of a `sdk.Model.load` function attribute (`functionConfig: { type: "aggregation", aggregation: sdk.AggregationFunction.Sum, aggregationEval: "all" }`; `page-schema-code-architecture` has the example) | `Count`, `Sum`, `Avg`, `Min`, `Max` (string values) |
+  | `sdk.AggregationType` | the numeric aggregation code of an ESQ column or sub-query (`aggregationType` in `esq`) | `None` 0, `Count` 1, `Sum` 2, `Avg` 3, `Min` 4, `Max` 5 |
+  | `sdk.AggregationEvalType` | whether an ESQ aggregation counts all or distinct values | `None` 0, `All` 1, `Distinct` 2 |
+  | `sdk.FilterType` | the numeric `filterType` of an ESQ filter node (`esq-filters-frontend`) | `Compare` 1, `IsNull` 2, `Between` 3, `In` 4, `Exists` 5, `FilterGroup` 6 |
+  | `sdk.LogicalOperatorType` | how a filter group joins its items (`logicalOperation`) | `And` 0, `Or` 1 |
+  | `sdk.LicenseService` | license operation statuses | `new sdk.LicenseService().getExplicitLicenseOperationStatuses(["<Code>"])`, `getLicenseOperationStatuses([...])` |
+  | `sdk.SchemaModalService` | open a page schema in a modal window | `new sdk.SchemaModalService().show({ schemaName, recordId?, parameters? })` |
+  | `sdk.SysValuesService` | the current user and system values | `new sdk.SysValuesService().loadSysValues()` gives `user`, `userContact`, `userCulture`, `primaryCulture`, `coreVersion`, ... |
+- More `sdk.FilterGroup` methods (all return nothing; `filterKey` is an optional last argument):
+  - `filters.addSchemaColumnInFilterWithParameters(sdk.ComparisonType.Equal, "<Column>", [<value1>, <value2>]);`
+  - `filters.addSchemaColumnIsNullFilter("<Column>");`
+  - `filters.addSchemaColumnIsNotNullFilter("<Column>");`
+  - `filters.addSchemaColumnBetweenFilterWithParameters("<Column>", <lessValue>, <greaterValue>);` (a `Date` or a number)
+- `new sdk.RightsService().getCanExecuteOperations(["<Code1>", "<Code2>"])` reads several operation rights in one
+  call and answers an array of booleans in the same order (`page-schema-code-architecture`, rule 7).

@@ -61,6 +61,18 @@ section to scroll to.
       there is REFUSED: it would run while the designer showed an empty panel and never the text —
       write the completing buttons as `flows[].results` instead.
       `process-activity-result-branches` owns the rule.
+    * HOW A STORED BUTTON ENDS THE STEP: when the page opens for the step, the runtime appends
+      `crt.CompleteProcessElementRequest` to each button the element stores, after the button's own requests and
+      with the element's `validate` flag (creatio-ui `execution-data-preprocessor.ts`). So the page's code cannot end
+      the step by itself, never wire `crt.CompleteProcessElementRequest` by hand, and a completing button may send
+      `crt.SaveRecordRequest`, `crt.ClosePageRequest`, `crt.CancelRecordChangesRequest` or no request of its own.
+    * A PAGE BUILT ONLY FOR THE PROCESS (no object behind it) has no primary data source: create it without an
+      entity, declare no `PDS`, and bind its fields to the page parameters the process maps. A list on it that the
+      user edits in place keeps the edits in the page until something saves them: a row Save panel
+      (`features.editable.floatingEditPanel: true`, each row saved on its own) or the page's save. When no stored
+      button saves the page, give such a list a row Save panel or make it read-only
+      (`features.editable.enable: false`), and ask the user which; a button that completes the step without
+      `crt.SaveRecordRequest` saves no list edits.
     * `performer` OMITTED on a build defaults to the CURRENT USER — the server writes the same performer the
       designer's card does for a new element, so you do not have to send one. Send it when the task belongs
       to somebody else.
