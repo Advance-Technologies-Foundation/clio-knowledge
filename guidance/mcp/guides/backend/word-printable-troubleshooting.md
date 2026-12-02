@@ -21,10 +21,9 @@ run writes the count.
 MUST generate the report BEFORE answering, even when the data already shows the cause: generating only reads (it
 changes no record, setting or template), so it needs no yes. Do not offer it as a next step; an answer without a
 generated file in this task names a hypothesis and says so.
-How to run it by API (an HTTP client; session and cookies as in step 1.4 of `word-printable`, starting from the clio
-MCP tool `get-browser-session`): `POST /0/rest/ReportService/CreateReport` with `templateId` and `recordId` (other
-string members empty) returns a key; `GET /0/rest/ReportService/GetReportFile/<key>` returns the .docx once; unzip it
-and read `word/document.xml` (measured on 10.3.1152, clio 8.1.0.160). The session is the account clio is registered
+How to run it by API: generate as in Prove it of `word-printable` (session and cookies in its step 1.4), then unzip
+the file and read `word/document.xml`. On an OAuth-only environment there is no scripted session: ask the user to
+print the record and share the file; MUST NOT look for a password. A scripted session is the account clio is registered
 with: when you cannot run as the reporting user, run it anyway and say which account ran. A template, macro or
 table-part filter cause reproduces as any user; only a rights cause needs that user's roles. For a table that prints
 one empty row or is missing, the proof is that run's `Count of records for table part with Entity <TableCaption> is 0`
@@ -84,7 +83,7 @@ file (the empty row, or no table) plus the detail records counted as an administ
 | missing from a Classic menu, or template download / upload fails with error code 404 | the `MS Word` type name was renamed, or the user's culture has a non-matching translation of it, or `TypeColumnValue` excludes the record | restore the name; clear or correct `TypeColumnValue` |
 | the upload answers HTTP 500 with error code 405 | no `Content-Range` header | send `Content-Range: bytes 0-<length-1>/<length>` |
 | the target still prints the old template | the binding does not force-update `File`; its `ModifiedOnUtc` did not change; the binding was not re-saved after the upload, so it carries the old copy; or the target edited the binding locally and the install skipped it | see Ship it in a package in `get-guidance name=word-printable`; download the template on the target to confirm |
-| the printable arrived on the target without its template | the binding has no `File`: clio's `create-data-binding-db` drops it with no warning (clio 8.1.0.160, measured) | bind `File` in the Configuration section (Ship it in a package in `word-printable`) |
+| the printable arrived on the target without its template | the binding has no `File` | bind `File` in the Configuration section (Ship it in a package in `word-printable`) |
 | the printable arrived without its type or object | the binding lacks `Type` / `SysEntitySchema` (or `SysModule`): it was bound with a partial column list | bind the row in the Configuration section with the full column list |
 
 == Rights ==
