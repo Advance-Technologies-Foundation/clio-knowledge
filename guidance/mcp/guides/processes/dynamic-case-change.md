@@ -29,8 +29,8 @@ removing a stage that records hold is not refused: count them with the data tool
    its stages, captions or filter goes straight to a new version (`process-dynamic-case-versions`), never through step 2
    (`package-read-only`); with `hasSteps` too, no version can be made (a case with steps gets one only in its own
    package): the case designer makes that change, say so before offering a version. Several cases on the object: name one with `case-name` (modify by object answers
-   `case-ambiguous`). A warning that a stage "shows as" another name: the bar and the designer show the value's name,
-   not the stage caption; a rename (step 2) fixes it. `entity-schema-name`: the schema name or the user's word (a
+   `case-ambiguous`). A warning that a stage "shows as" another name: the bar and designer show the value's name,
+   not the caption (users say it: match both); a rename (step 2) fixes it. `entity-schema-name`: the schema name or the user's word (a
    unique caption is resolved). `entity-not-found` or several matches list `Name (caption)` candidates: pick one or
    ask. None listed (older package): `find-entity-schema`.
 2. `modify-dynamic-case { environment-name, case-name | case-uid | entity-schema-name, stages?, caption?, filter?,
