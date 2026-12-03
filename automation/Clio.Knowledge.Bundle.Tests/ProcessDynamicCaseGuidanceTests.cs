@@ -1016,6 +1016,40 @@ public sealed class ProcessDynamicCaseGuidanceTests
         }
     }
 
+    [Test]
+    [Description("The column change of modify-dynamic-case is owned by the filters guide, routed there alone, asks the user before it disables cases, goes alone, and names no code the package no longer returns.")]
+    public void ColumnChange_ShouldBeRoutedAloneAndAskBeforeDisablingCases()
+    {
+        // Arrange
+        string routing = ReadCollapsedRoutingMap();
+        string filters = ReadCollapsed(FiltersArticlePath);
+        string changeGuide = ReadCollapsed(ChangeArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            routing.Should().Contain($"a column change, it disables the cases on the old column) -> name={FiltersItemId} ALONE, not {ChangeItemId}; skip the describe: its dry run is the first call",
+                because: "measured: agents routed to the change guide loaded it on top of the filters guide and described the case before the dry run");
+            routing.IndexOf("the object's cases on ANOTHER column", StringComparison.Ordinal).Should().BeLessThan(
+                routing.IndexOf("- a case: read or change stages", StringComparison.Ordinal),
+                because: "the column-change row is matched before the general case row");
+            changeGuide.Should().Contain($"Another stage or filter column for the object's cases: `{FiltersItemId}` alone.",
+                because: "an agent that reaches the change guide anyway is sent to the one owner of the column change");
+            filters.Should().Contain("Only after their yes, repeat it without `dry-run`, with `deactivate-cases: true`; NEVER set it on your own.",
+                because: "the column change disables cases in every package, so the user's yes to the listed cases is the only consent");
+            filters.Should().Contain("Show the user that list whole (each case, its package, its running count)",
+                because: "the user consents to the cases the dry run lists, not to a count");
+            filters.Should().Contain("ALONE: no `case-name`, `case-uid`, `stages`, `caption`, `filter`, `remove-filter`, `enabled` or `confirm-*` (`invalid-request`)",
+                because: "clio refuses a column change sent with any argument of a case change");
+            filters.Should().Contain("The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`, `get-entity-schema-properties` or `get-tool-contract` before it",
+                because: "measured: agents spent a describe, a schema read and a contract read before a dry run that resolves all of it");
+            filters.Should().NotContain("process-builder-without-column-change",
+                because: "clio refuses an older CrtProcessBuilder by naming its floor; that interim code no longer exists");
+            filters.Should().NotContain("1.6.6.245",
+                because: "the column change ships in a later CrtProcessBuilder cut than the one first planned");
+        }
+    }
+
     private static string ReadCollapsedRoutingMap() =>
         Regex.Replace(ProcessGuideSet.ReadRoutingMap(ProcessGuideSet.FindRepositoryRoot()), @"\s+", " ");
 }
