@@ -11,7 +11,7 @@ page-body sections such as `handlers`). A guide restating another guide's rule -
 precondition kept next to the instruction it guards - names that guide as the owner.
 
 - Stages of an object, a stage bar on its page, or the order records move through its status values / how that flow ends (no "stage" needed; not the sort order of a lookup in lists or dropdowns), DCM: first describe-dynamic-case, even if unsure one exists (pass the user's word for the object, `find-entity-schema` if not found). None, or only asked about -> name=process-dynamic-case
-  - a case: read or change stages, disable/enable it -> name=process-dynamic-case-change; switch versions -> name=process-dynamic-case-versions; change as a new version: both in one message; send filter, remove-filter or deactivate-unfiltered, or split by type (B2B/B2C) -> name=process-dynamic-case-filters
+  - a case: read or change stages, disable/enable it -> name=process-dynamic-case-change; switch versions -> name=process-dynamic-case-versions; change as a new version: both in one message; send filter, remove-filter or deactivate-unfiltered, or split by type (B2B/B2C) -> name=process-dynamic-case-filters; change the object's stage column or filter column (a column change; it disables the cases on the old one) -> name=process-dynamic-case-filters
 
 - Knowledge feedback: observed behavior contradicts or requires deviation from guidance -> name=knowledge-feedback
 

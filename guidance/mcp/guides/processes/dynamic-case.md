@@ -50,8 +50,8 @@ case by other means.
   the toggle changes it.
 
 == Not supported yet ==
-Only the case designer does a start condition other than one filter column, deleting a case other than by Undo
-(below) or changing its stage or filter column. No mobile page, mini page or Classic page bar.
+Only the case designer does a start condition other than one filter column or deleting a case other than by Undo
+(below). No mobile page, mini page or Classic page bar.
 
 == Before the call ==
 - The object and the lookup column are PUBLISHED: a column saved and not published is refused `column-not-published`

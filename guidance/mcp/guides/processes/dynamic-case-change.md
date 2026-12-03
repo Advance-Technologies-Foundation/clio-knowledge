@@ -53,8 +53,8 @@ removing a stage that records hold is not refused: count them with the data tool
    unforced, dropping the other values: rename each, that one too, away and back. `dependencies-missing`:
    `add-package-dependency` after the yes, or keep the caption. A name another value has, or one two items give:
    `stage-value-ambiguous`; no right to edit the lookup: `rights-missing`. `filter` and `remove-filter`:
-   MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column for good (no tool
-   removes it), and every case of the object then needs a filter; say so before the yes. First `dry-run: true`: show
+   MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column (only a column
+   change clears it), and every case of the object then needs a filter; say so before the yes. First `dry-run: true`: show
    the user `diff` and the notes, write only after their yes. `unchanged` means nothing to do.
 3. Some writes need the user's own yes, and are refused until then; one refusal, and the dry run's notes, name
    every one still missing: `running-instances-confirmation-required` (cases run: how many, in which stages; they

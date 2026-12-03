@@ -160,8 +160,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "several cases are split by one filter column only; any other start condition is the case designer's");
             guide.Should().Contain("A value left out of `stages` is not a stage",
                 because: "a case may take some of the lookup's values, and a record holding another shows no current stage");
-            guide.Should().Contain("a start condition other than one filter column, deleting a case other than by Undo (below) or changing its stage or filter column",
-                because: "deletion beyond what the toolkit wrote and the stage column are still the case designer's, and the undo removes a case or a version this toolkit saved");
+            guide.Should().Contain("a start condition other than one filter column or deleting a case other than by Undo (below).",
+                because: "deletion beyond what the toolkit wrote is still the case designer's and the undo removes a case or a version this toolkit saved");
+            guide.Should().NotContain("or changing its stage or filter column",
+                because: "a column change is modify-dynamic-case's, owned by the filters guide and routed there");
             guide.Should().Contain("Steps 1-2 also remove an inactive version this toolkit saved (`version-created`, or a `failed-leftover` naming one), never the family root (every version's parent) or a member that runs cases.",
                 because: "the versions guide sends a version's removal to these steps, while they were limited to a created case; the root is every version's parent, and a member that runs cases still carries records");
             guide.Should().NotContain("a new version of a case",
@@ -250,7 +252,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the stale package floor moved back to the change guide and was raised there");
             guide.Should().Contain("`packageReadOnly: true` (the package is not editable): a change to its stages, captions or filter goes straight to a new version",
                 because: "a run spent a refused in-place dry run on a case describe had already shown as read-only");
-            guide.Should().Contain("MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column for good (no tool removes it), and every case of the object then needs a filter; say so before the yes",
+            guide.Should().Contain("MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column (only a column change clears it), and every case of the object then needs a filter; say so before the yes",
                 because: "a split must not separate the irreversible first filter from its precondition");
             createGuide.Should().Contain("`process-builder-without-case-change`",
                 because: "an agent that meets the code beside process-builder-without-build-case must find where it is answered");
@@ -621,7 +623,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("Undoing (2) (the undo in `process-dynamic-case`) also re-enables that case (cancelled cases stay cancelled): `modify-dynamic-case { enabled: true }`, alone, after the user's yes",
                 because: "removing the new case alone would leave the case it disabled switched off");
             guide.Should().Contain("so a case without a filter is then refused `filter-required`: offer it a filter first",
-                because: "the filter column the create set stays on the settings row, and no tool removes it yet");
+                because: "the filter column the create set stays on the settings row; only a column change clears it");
             guide.Should().Contain("Refusals, all before anything is written",
                 because: "a refused filter call writes nothing, so it is safe to correct and repeat");
             guide.Should().Contain("`filter-overlap` (another enabled case has one of these values",
