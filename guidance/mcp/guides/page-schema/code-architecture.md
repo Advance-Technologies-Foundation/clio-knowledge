@@ -263,13 +263,13 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         await Promise.all([refreshTotals(request), reloadLines(request)]);
     }
 
-    // Rule 5: the writes are done; a failed reload says so instead of leaving a stale list silently.
+    // Rule 5: a failed reload is reported on its own, with no claim about the writes.
     async function reloadLines(request) {
         try {
             await dispatch(request, { type: "crt.LoadDataRequest", dataSourceName: "UsrOrderLineDS", config: { loadType: "reload" } });
         } catch (error) {
             console.error(error);
-            await showMessage(request, "UsrLinesClosedListNotReloaded");
+            await showMessage(request, "UsrLineListNotReloaded");
         }
     }
 
@@ -304,4 +304,4 @@ is clio 8.1.0.161 or later; an earlier build may lack a rule.
 Both example bodies pass clio 8.1.0.161 `validate-page` with no warning. The aggregate attribute shape is the one
 creatio-ui's record-count converter passes to `sdk.Model.load` (`base-to-collection-items-count.converter.ts`); a
 SelectQuery with two such columns returned one row with both values under their aliases on Creatio 10.2.959.0 /
-MSSQL. The SDK names are from the published `@creatio-devkit/common` 0.1001.0 typings.
+MSSQL; PostgreSQL: unknown. The SDK names are from the published `@creatio-devkit/common` 0.1001.0 typings.

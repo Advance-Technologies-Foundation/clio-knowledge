@@ -91,6 +91,8 @@ public sealed class PageCodeArchitectureGuidanceTests
             ["`page-schema-handlers`", "`shared-client-logic`", "`page-modification-overview`", "`esq`",
                 "`page-schema-handlers-dispatch`", "`related-list`"],
             because: "a rule another guide owns is cited by name, never restated");
+        guide.Should().Contain("\"UsrLineListNotReloaded\"").And.NotContain("ClosedListNotReloaded",
+            because: "the reload runs after every write outcome, so its message must not claim the writes succeeded");
     }
 
     [Test]
@@ -115,6 +117,7 @@ public sealed class PageCodeArchitectureGuidanceTests
     [TestCase("sdk.LogicalOperatorType")]
     [TestCase("sdk.SchemaModalService")]
     [TestCase("sdk.SysValuesService")]
+    [TestCase("getCanExecuteOperations(")]
     [TestCase(".addSchemaColumnBetweenFilterWithParameters(")]
     [TestCase(".addSchemaColumnInFilterWithParameters(")]
     [TestCase(".addSchemaColumnIsNotNullFilter(")]
