@@ -142,6 +142,7 @@ Standard handler parameter catalog
   | `crt.ImportDataRequest` | config | `entitySchemaName` required | open import wizard for an entity |
   | `crt.DeleteRecordsRequest` | config | `dataSourceName` required, `filters?`, `recordIds?`, `skipConfirmation?` | delete multiple records; prefer over `crt.DeleteRecordRequest` for list-based bulk delete |
   | `crt.CopyRecordRequest` | config | `recordId` required, `itemsAttributeName?`, `entityName?` | duplicate a record |
+  | `crt.CompleteProcessElementRequest` | runtime | `processElementUId` | appended by the runtime to the buttons a Pre-configured page process element stores; never wire it by hand (`process-preconfigured-page`) |
 - Lifecycle and attribute-change requests:
   | Request | Kind | Params visible in handler | Notes |
   | --- | --- | --- | --- |

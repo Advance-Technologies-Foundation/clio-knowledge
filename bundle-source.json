@@ -257,6 +257,7 @@
       "process-custom-element-families",
       "atf.creatio.custom-process-element-reference",
       "shared-client-logic",
+      "page-schema-code-architecture",
       "db-view-entities",
       "entity-operation-access",
       "backend-deployment-troubleshooting",
@@ -493,6 +494,7 @@
       "docs://knowledge/com.creatio.clio/process-custom-element-families",
       "docs://knowledge/com.creatio.clio/atf.creatio.custom-process-element-reference",
       "docs://knowledge/com.creatio.clio/shared-client-logic",
+      "docs://knowledge/com.creatio.clio/page-schema-code-architecture",
       "docs://knowledge/com.creatio.clio/db-view-entities",
       "docs://knowledge/com.creatio.clio/entity-operation-access",
       "docs://knowledge/com.creatio.clio/backend-deployment-troubleshooting",
@@ -3476,6 +3478,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/page-schema/shared-client-logic.md",
       "bundlePath": "resources/shared-client-logic.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-schema-code-architecture",
+      "title": "Freedom UI page code architecture",
+      "description": "Owns the shape of Freedom UI web page code: handlers that only route, logic in client modules, reads, writes and catches, operation rights in one batch, and lock flags that fail closed; with an example and the page lint rules that report each.",
+      "topicId": "creatio.page-schema-code-architecture",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-code-architecture",
+      "sourcePath": "guidance/mcp/guides/page-schema/code-architecture.md",
+      "bundlePath": "resources/page-schema-code-architecture.md",
       "mediaType": "text/plain"
     },
     {

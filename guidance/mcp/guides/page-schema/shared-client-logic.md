@@ -29,8 +29,9 @@ define("UsrExamplePage", /**SCHEMA_DEPS*/["UsrSharedText"]/**SCHEMA_DEPS*/,
             handlers: /**SCHEMA_HANDLERS*/[{
                 request: "crt.HandleViewModelInitRequest",
                 handler: async (request, next) => {
-                    await next?.handle(request);
+                    const result = await next?.handle(request);
                     request.$context.SharedLabel = sharedText.label("Example");
+                    return result;
                 }
             }]/**SCHEMA_HANDLERS*/
         };
