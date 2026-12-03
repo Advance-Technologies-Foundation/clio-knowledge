@@ -260,10 +260,17 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         } else if (!outcome.success) {
             await showMessage(request, "UsrLinesNotClosed", outcome.failed, outcome.total);
         }
-        await Promise.all([
-            refreshTotals(request),
-            dispatch(request, { type: "crt.LoadDataRequest", dataSourceName: "UsrOrderLineDS", config: { loadType: "reload" } })
-        ]);
+        await Promise.all([refreshTotals(request), reloadLines(request)]);
+    }
+
+    // Rule 5: the writes are done; a failed reload says so instead of leaving a stale list silently.
+    async function reloadLines(request) {
+        try {
+            await dispatch(request, { type: "crt.LoadDataRequest", dataSourceName: "UsrOrderLineDS", config: { loadType: "reload" } });
+        } catch (error) {
+            console.error(error);
+            await showMessage(request, "UsrLinesClosedListNotReloaded");
+        }
     }
 
     return { readRights, refreshOrder, closeOpenLines, reportClosedLines };
@@ -291,9 +298,6 @@ is clio 8.1.0.161 or later; an earlier build may lack a rule.
 | `catch-log-only`, `catch-discards-error` | a catch that only logs or is empty; a catch that drops the error (rule 6) |
 | `rights-read-not-batched` | rights read with two or more server requests in one source (rule 7) |
 | `designer-readonly-binding` | each `readonly` bound to an attribute (rule 8) |
-| `numeric-comparison-type`, `guid-literal-data-reference`, `classic-api-in-freedom-code` | a bare number for `comparisonType`; a record id in code instead of a named constant; a DataService path or the Classic `Terrasoft` global |
-
-Fix the code to clear a finding; do not reword it until the check stops matching.
 
 ## Evidence boundary
 
