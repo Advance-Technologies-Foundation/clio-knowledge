@@ -63,7 +63,7 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
 == Change the object's stage or filter column ==
 - Needs clio <CLIO-TBD> or later. The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`,
   `get-entity-schema-properties` or `get-tool-contract` before it; it resolves the object and both columns and lists
-  every case it would disable. An older clio refuses it with Unknown args naming `stage-column`: tell the user to
+  every case it would disable. An older clio refuses it with Unknown args naming `stage-column-name`: tell the user to
   update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder <PB-TBD> or
   later: clio refuses an older one, naming that version; `install-process-builder` is the remedy once the user
   approves it (`core-rules`).
@@ -71,15 +71,15 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   the stages), another filter column (the column that splits the cases), or none (clear the filter column). It is the
   Cases page's own change. Never edit the `SysDcmSettings` row with the data tools, and never build a case on the
   other column next to the old ones.
-- `modify-dynamic-case { environment-name, entity-schema-name, package-name, stage-column?, filter-column?,
-  deactivate-cases?, dry-run }`. A `stage-column` or `filter-column` makes the call a column change, and it goes
+- `modify-dynamic-case { environment-name, entity-schema-name, package-name, stage-column-name?, filter-column-name?,
+  deactivate-cases?, dry-run }`. A `stage-column-name` or `filter-column-name` makes the call a column change, and it goes
   ALONE: no `case-name`, `case-uid`, `stages`, `caption`, `filter`, `remove-filter`, `enabled` or `confirm-*`
   (`invalid-request`). `package-name` is required: the editable package the settings row is bound into; prefer the
   editable package that already carries the row's binding (`SysDcmSettings_<id>`; the dry run's binding notes name
-  every carrier). `stage-column` and `filter-column` take the column's name (`UsrPhase`), not its caption; read the
+  every carrier). `stage-column-name` and `filter-column-name` take the column's name (`UsrPhase`), not its caption; read the
   object's columns only after a `column-not-found`. A key left
-  out keeps that column, so send `filter-column` only when the user asked to change it; `filter-column: ""` clears
-  the filter column (the object may then have one enabled case without a filter). `stage-column` cannot be cleared.
+  out keeps that column, so send `filter-column-name` only when the user asked to change it; `filter-column-name: ""` clears
+  the filter column (the object may then have one enabled case without a filter). `stage-column-name` cannot be cleared.
 - As the Cases page does, but in EVERY package (read-only ones too): it writes the object's settings row and its SSP
   portal twin(s), if any, and DISABLES every enabled case of the object whose stage column or filter column differs
   from the new ones, also a case linked to no settings row. Cases linked only to the object's other settings
@@ -112,12 +112,12 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   rules above), then `modify-dynamic-case { enabled: true }`, alone, after the user's yes.
 - Refusals, before anything is written: `settings-not-found` (the object has no object-form settings row; rows of 7.x section forms do not count: nothing to change;
   build its first case on the wanted column with `create-dynamic-case`, which creates the row); `settings-conflict`
-  (two settings rows in the object form, or a filter column this package cannot read and no `filter-column` sent:
+  (two settings rows in the object form, or a filter column this package cannot read and no `filter-column-name` sent:
   relay it as written; the user settles it on the Cases page); `rights-missing` (the user needs edit on
   `SysDcmSettings` as well as the case rights); `column-not-found`, `column-not-published`, `column-not-lookup` (the
   stage column must be a published first-level lookup of the object); `filter-column-invalid` (not a lookup of the
   object, or the stage column: they must differ, so a new stage column that is the current filter column needs
-  `filter-column` too); `package-not-found`, `package-read-only` (name an editable package);
+  `filter-column-name` too); `package-not-found`, `package-read-only` (name an editable package);
   `entity-not-found` (pick one of the candidates it lists, or ask); `internal-error` (for example, the portal sections could not be read): retry.
 - Outcomes of a write: `modified`; `failed-restored` (the rows and the cases are as before); `failed-leftover`:
   relay its `leftovers` (each row and case not put back) and have the user check the object's Cases page; `unknown`: the reply was

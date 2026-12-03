@@ -1045,6 +1045,12 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "measured: agents spent a describe, a schema read and a contract read before a dry run that resolves all of it");
             filters.Should().NotContain("process-builder-without-column-change",
                 because: "clio refuses an older CrtProcessBuilder by naming its floor; that interim code no longer exists");
+            filters.Should().Contain("`stage-column-name` and `filter-column-name` take the column's name (`UsrPhase`), not its caption",
+                because: "the column-change arguments are named for the column name they take, and a caption is not resolved");
+            filters.Should().Contain("An older clio refuses it with Unknown args naming `stage-column-name`",
+                because: "an older clio does not know the argument, and that refusal is how the agent learns to ask for an update");
+            filters.Should().NotContain("`stage-column`", because: "the argument is stage-column-name");
+            filters.Should().NotContain("`filter-column`", because: "the argument is filter-column-name");
             filters.Should().NotContain("1.6.6.245",
                 because: "the column change ships in a later CrtProcessBuilder cut than the one first planned");
         }
