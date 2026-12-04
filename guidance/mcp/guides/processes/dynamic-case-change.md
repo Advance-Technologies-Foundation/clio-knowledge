@@ -18,7 +18,8 @@ tell the user to update clio (until then the case designer changes a case); answ
 `process-dynamic-case` says, from its dry run. They also need a recent CrtProcessBuilder on the
 environment: clio refuses an older one, naming the version it needs (`process-builder-without-case-change` when it
 has no such operation); `install-process-builder` is the remedy once the user approves it (`core-rules`). An
-older clio (no `confirm-value-rename`): see `process-dynamic-case-change-details`.
+older clio (no `confirm-value-rename`) does not refuse removing a stage records hold: count them, ask first; the
+rest: `process-dynamic-case-change-details`.
 
 == Change an existing case ==
 1. `describe-dynamic-case { environment-name, entity-schema-name | case-name | case-uid }` (read-only): the stages in
@@ -101,9 +102,9 @@ retrying. No compile or restart; F5.
   `{"type":"openEditPage","caption":"Enter the delivery date","openEditPage":{"page":"UsrOrder_FormPage","editMode":"edit","recordId":{"value":"[#Record.Id#]"},"performer":{"type":"role","role":"Logistics"}}}`
   (the performer gets a task that opens the page; `editMode: "add"` pre-fills with
   `"defaultValues":[{"column":"UsrOrder","value":"[#Record.Id#]"}]`, each a `value` (a column of the record or
-  text), never `expression`; no conditions; blind to a record save: "when X is saved, move on" is a task
-  or approval with a condition; a page step a move waits for ends only via its task's page
-  (`process-dynamic-case-change-details`): say so, ask);
+  text), never `expression`; no conditions; blind to a record save: "when X is entered or saved, move on" is a
+  required Perform task or an approval; a page step a move waits for ends only via its task's page
+  (`process-dynamic-case-change-details`): say how it completes, ask whether to keep it);
   `{"type":"subProcess","caption":"Create shipment","subProcess":{"processName":"UsrCreateShipment"},"inputs":[{"parameter":"Amount","value":"[#Record.UsrAmount#]"}]}`
   (the parameter of the case's object takes the record by itself; an unknown or output input is refused with the
   inputs; no conditions);

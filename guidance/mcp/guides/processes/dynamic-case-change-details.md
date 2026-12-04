@@ -47,6 +47,7 @@ Activities section; the record's page opens with Save, and saving it completes t
 
 A stage that moves on by itself waits for such a step when it is required under `afterRequired`, or under `afterAll`
 whatever `required` says; the dry run and the write then carry a note that says so. For "when X is entered or saved,
-move on", offer a Perform task (the user enters the value and completes it) or an approval, with a condition that
-names the next stage. If the user still wants the page step, tell them how it is completed (above) before the write,
-and ask.
+move on", offer a required Perform task under `afterRequired` (the user enters the value on the record's page, then
+completes the task, and the stage moves on to its next stage) or an approval (its `conditions` choose the stage by its
+result). If the user still wants the page step, tell them how it is completed (above) before the write, and ask
+whether to keep it.

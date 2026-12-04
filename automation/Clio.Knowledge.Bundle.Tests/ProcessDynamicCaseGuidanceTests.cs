@@ -248,10 +248,12 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the refusal of describe and modify is answered by the guide that owns them");
             details.Should().Contain("its describe has no `records` (absent is not 0), and removing a stage that records hold is not refused: count them with the data tools and ask the user first",
                 because: "a clio of 8.1.0.153 has describe and reaches the details guide by name, so the precondition of a stage removal stays where that clio can read it; it moved there for the change guide's inline budget");
-            guide.Should().Contain("older clio (no `confirm-value-rename`): see `process-dynamic-case-change-details`",
-                because: "the change guide points an older clio at the rules it needs");
+            guide.Should().Contain("older clio (no `confirm-value-rename`) does not refuse removing a stage records hold: count them, ask first; the rest: `process-dynamic-case-change-details`",
+                because: "a destructive precondition stays next to the instruction it guards; the rest of the older-clio rules moved to the details guide");
+            details.Should().Contain("`caption` renames only the case stage (do not offer it; to rename one, update clio)",
+                because: "an older clio renames only the stage, so the agent must not offer a rename there");
             filters.Should().NotContain("absent is not 0",
-                because: "the older-clio rules have one owner, the change guide");
+                because: "the older-clio rules have one owner, the change guide and its details");
             filters.Should().NotContain("1.6.6.179",
                 because: "the stale package floor moved back to the change guide and was raised there");
             guide.Should().Contain("`packageReadOnly: true` (the package is not editable): a change to its stages, captions or filter goes straight to a new version",
@@ -1024,7 +1026,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            guide.Should().Contain("blind to a record save: \"when X is saved, move on\" is a task or approval with a condition; a page step a move waits for ends only via its task's page (`process-dynamic-case-change-details`): say so, ask)",
+            guide.Should().Contain("blind to a record save: \"when X is entered or saved, move on\" is a required Perform task or an approval; a page step a move waits for ends only via its task's page (`process-dynamic-case-change-details`): say how it completes, ask whether to keep it)",
                 because: "the agent made a required page step for \"when the date is entered, move on\", and every record stayed in the stage");
             details.Should().Contain("saving the record another way, completing the task, or opening the task from the Tasks list or the record's Next steps (they show the task's own form) leaves the step open",
                 because: "measured on 10.2 and 10.3: only a save of the page the task opens completes the step");
@@ -1032,8 +1034,14 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the manual move is refused with the step's name, so the agent must say this before the write");
             details.Should().Contain("open the task's row in the Activities section; the record's page opens with Save",
                 because: "the user needs the one path that completes the step");
-            details.Should().Contain("offer a Perform task (the user enters the value and completes it) or an approval, with a condition that names the next stage",
-                because: "a condition is how a case moves on when the user is done");
+            details.Should().Contain("offer a required Perform task under `afterRequired` (the user enters the value on the record's page, then completes the task, and the stage moves on to its next stage) or an approval (its `conditions` choose the stage by its result)",
+                because: "a completed required task moves the stage on with no condition, and an approval's result picks the stage");
+            details.Should().Contain("A stage that moves on by itself waits for such a step when it is required under `afterRequired`, or under `afterAll` whatever `required` says",
+                because: "the same scope as the package's note");
+            details.Should().Contain("tell them how it is completed (above) before the write, and ask whether to keep it",
+                because: "the user decides, knowing records can stay in the stage");
+            ReadCollapsed("guidance/mcp/guides/routing.md").Should().Contain("an older clio, a page step a stage waits for) -> name=process-dynamic-case-change-details",
+                because: "routing is how an agent reaches the moved older-clio rules and the page-step detail");
         }
     }
 
