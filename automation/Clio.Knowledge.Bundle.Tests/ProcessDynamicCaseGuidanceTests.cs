@@ -1055,6 +1055,12 @@ public sealed class ProcessDynamicCaseGuidanceTests
             filters.Should().NotContain("`filter-column`", because: "the argument is filter-column-name");
             filters.Should().Contain("read the object's columns only after a `column-not-found` (stage column) or a `filter-column-invalid` saying the object has no such column (filter column)",
                 because: "the package refuses a filter column the object does not have as filter-column-invalid, never column-not-found");
+            routing.Should().Contain("A FIRST split of cases not split yet (B2B/B2C by Type) is a filter, the row below, never a column change",
+                because: "a column change to a first filter column disables the object's one unfiltered case, while a filter keeps it running");
+            filters.Should().Contain("Not for a FIRST split: cases not split yet (no filter column) are split with `filter`",
+                because: "CaseColumnChangePlanner.SameFilterColumn takes an unfiltered case and a new filter column as different, so the column change disables it");
+            filters.Should().Contain("A dry run with `filterColumnSet: true` and no `previousFilterColumnName`: stop and offer the filter route first",
+                because: "the dry run is the first call, so it is where a first split sent down the column-change route is caught");
             filters.Should().NotContain("1.6.6.245",
                 because: "the column change ships in a later CrtProcessBuilder cut than the one first planned");
         }

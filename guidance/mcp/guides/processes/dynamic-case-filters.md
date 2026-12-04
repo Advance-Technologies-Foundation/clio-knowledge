@@ -71,6 +71,9 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   the stages), another filter column (the column that splits the cases), or none (clear the filter column). It is the
   Cases page's own change. Never edit the `SysDcmSettings` row with the data tools, and never build a case on the
   other column next to the old ones.
+- Not for a FIRST split: cases not split yet (no filter column) are split with `filter`, "Several cases on one
+  object" above, which keeps the existing case running; a column change to a filter column DISABLES that unfiltered
+  case. A dry run with `filterColumnSet: true` and no `previousFilterColumnName`: stop and offer the filter route first.
 - `modify-dynamic-case { environment-name, entity-schema-name, package-name, stage-column-name?, filter-column-name?,
   deactivate-cases?, dry-run }`. A `stage-column-name` or `filter-column-name` makes the call a column change, and it goes
   ALONE: no `case-name`, `case-uid`, `stages`, `caption`, `filter`, `remove-filter`, `enabled` or `confirm-*`
