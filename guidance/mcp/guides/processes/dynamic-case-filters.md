@@ -61,7 +61,7 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   `askUserToChangeSchema` is true; offer that page change, do not make it unasked.
 
 == Change the object's stage or filter column ==
-- Needs clio <CLIO-TBD> or later. The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`,
+- Needs clio 8.1.0.165 or later. The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`,
   `get-entity-schema-properties` or `get-tool-contract` before it; it resolves the object and both columns and lists
   every case it would disable. An older clio refuses it with Unknown args naming `stage-column-name`, `filter-column-name`
   or `package-name` (not a misspelling: do not retry other names): tell the user to update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder 1.6.6.253 or
