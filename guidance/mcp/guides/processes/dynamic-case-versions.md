@@ -90,8 +90,9 @@ the version it needs, and `install-process-builder`, once the user approves it (
    note is for you: offer it as the user's next step in plain words); warnings - show them, wait for the yes. Not asked: step 3. `unchanged`: it is active
    already, nothing written. Refused before any write: `settings-conflict`, `case-exists`, `filter-overlap`,
    `unfiltered-case-exists`, `filter-required` (the family's own members do not count): the message says what
-   conflicts and, except for `settings-conflict` (the object has settings rows the family cannot be matched to one of;
-   the case designer settles it), how to fix it; relay it without
+   conflicts and how to fix it; `settings-conflict` for another stage or filter column on the object's case settings:
+   a column change if the user chooses it (`process-dynamic-case-filters`, read alone); for settings rows the family
+   cannot be matched to one of: the case designer settles it; relay it without
    describing again, and the user picks the fix; for one that changes a filter, read `process-dynamic-case-filters`
    before its dry run; run a fix (a filter change, or disabling another case) only after the user's yes.
    Tell the user what the switch does, for the records that fit the version's filter (if any): new ones start it once

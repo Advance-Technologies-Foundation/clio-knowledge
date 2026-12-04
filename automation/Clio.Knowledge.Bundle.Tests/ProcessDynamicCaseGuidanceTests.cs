@@ -738,7 +738,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "activation runs the case library's coexistence checks before it writes");
             guide.Should().Contain("First `dry-run: true`; do not describe that member to prepare the switch (step 2's check aside)",
                 because: "a run described the target before a dry run that answered the question, and step 2's check still describes a new version");
-            guide.Should().Contain("the message says what conflicts and, except for `settings-conflict` (the object has settings rows the family cannot be matched to one of; the case designer settles it), how to fix it; relay it without describing again",
+            guide.Should().Contain("the message says what conflicts and how to fix it; `settings-conflict` for another stage or filter column on the object's case settings: a column change if the user chooses it (`process-dynamic-case-filters`, read alone); for settings rows the family cannot be matched to one of: the case designer settles it; relay it without describing again",
                 because: "a run re-described the target after a filter-overlap refusal that named the case and the value; a version and its activation use the row the family is linked to, so settings-conflict means that row cannot be told");
             guide.Should().NotContain("names the conflicting case",
                 because: "settings-conflict and the first filter-required branch name no other case");
@@ -849,7 +849,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the activation is where a version's new steps, an access-rights one included, start acting");
             ReadCollapsed(ArticlePath).Should().Contain("or there are several rows (a new case needs at most one row)",
                 because: "BuildCase creates a missing row and refuses several, which on a product object such as Lead are permanent, so a retry does not help");
-            guide.Should().Contain("or the object has several settings rows and the case's family is linked to none of them or to more than one (the message names the rows and the cases linked to each); relay it as written",
+            guide.Should().Contain("several settings rows and the family linked to none or several (the message names them and their cases): relay it as written, the case designer settles that",
                 because: "re-enabling uses the row the family is linked to, so several rows are refused only when that row cannot be told");
             versions.Should().NotContain("so steps or `transitionType` sent with it are refused",
                 because: "a version takes steps and transitionType");
@@ -1028,6 +1028,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
         // Assert
         using (new AssertionScope())
         {
+            changeGuide.Should().Contain($"another stage or filter column: a column change if the user chooses it (`{FiltersItemId}`, read alone); several settings rows",
+                because: "from CrtProcessBuilder 1.6.6.252 the re-enable refusal for another column points to the column change, which the case designer cannot make");
             routing.Should().Contain($"a column change, it disables the cases on the old column) -> name={FiltersItemId} ALONE, not {ChangeItemId}; skip the describe: its dry run is the first call",
                 because: "measured: agents routed to the change guide loaded it on top of the filters guide and described the case before the dry run");
             routing.IndexOf("the object's cases on ANOTHER column", StringComparison.Ordinal).Should().BeLessThan(

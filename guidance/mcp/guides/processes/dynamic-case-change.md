@@ -71,9 +71,9 @@ removing a stage that records hold is not refused: count them with the data tool
    Re-enabling next to another enabled case that would start for the same records: `case-exists` or
    `filter-overlap`; ask the user whether to disable that case first or keep this one disabled. A case without a filter while the cases are split by a column:
    `filter-required` (give it a filter first). `settings-conflict` on re-enabling: the object's case settings name
-   another stage column or another filter column, or the object has several settings rows and the case's family is
-   linked to none of them or to more than one (the message names the rows and the cases linked to each); relay it as written,
-   the case designer settles that.
+   another stage or filter column: a column change if the user chooses it (`process-dynamic-case-filters`, read
+   alone); several settings rows and the family linked to none or several (the message names them and their cases):
+   relay it as written, the case designer settles that.
 Refusals: `stage-in-use`: tell the user how many records sit there; they move them to another stage or wait until
 the cases end - never change records' stage on your own - or, after their yes, make the change as a new version
 (read `process-dynamic-case-versions` first): running cases keep the version they started on. `stage-is-condition-target` (it names every kept step whose condition moves records to it): a Perform task or approval: send that
