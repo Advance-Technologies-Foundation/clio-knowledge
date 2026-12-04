@@ -24,6 +24,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
     private const string ArticlePath = "guidance/mcp/guides/processes/dynamic-case.md";
     private const string ChangeItemId = "process-dynamic-case-change";
     private const string ChangeArticlePath = "guidance/mcp/guides/processes/dynamic-case-change.md";
+    private const string ChangeDetailsArticlePath = "guidance/mcp/guides/processes/dynamic-case-change-details.md";
     private const string FiltersItemId = "process-dynamic-case-filters";
     private const string FiltersArticlePath = "guidance/mcp/guides/processes/dynamic-case-filters.md";
     private const string CaseVersionsItemId = "process-dynamic-case-versions";
@@ -226,6 +227,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         string guide = ReadCollapsed(ChangeArticlePath);
         string createGuide = ReadCollapsed(ArticlePath);
         string filters = ReadCollapsed(FiltersArticlePath);
+        string details = ReadCollapsed(ChangeDetailsArticlePath);
 
         // Assert
         using (new AssertionScope())
@@ -244,10 +246,14 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "clio names this code, and the guide that owns describe and modify must give its remedy");
             createGuide.Should().Contain("Its twin for describe and modify, `process-builder-without-case-change`: `process-dynamic-case-change`",
                 because: "the refusal of describe and modify is answered by the guide that owns them");
-            guide.Should().Contain("its describe has no `records` (absent is not 0), and removing a stage that records hold is not refused: count them with the data tools and ask the user first",
-                because: "a clio of 8.1.0.153 has describe and reads this guide, so the precondition of a stage removal stays where that clio can read it");
+            details.Should().Contain("its describe has no `records` (absent is not 0), and removing a stage that records hold is not refused: count them with the data tools and ask the user first",
+                because: "a clio of 8.1.0.153 has describe and reaches the details guide by name, so the precondition of a stage removal stays where that clio can read it; it moved there for the change guide's inline budget");
+            guide.Should().Contain("older clio (no `confirm-value-rename`) does not refuse removing a stage records hold: count them, ask first; it renames only the case stage: do not offer a rename; the rest: `process-dynamic-case-change-details`",
+                because: "a destructive precondition stays next to the instruction it guards; the rest of the older-clio rules moved to the details guide");
+            details.Should().Contain("`caption` renames only the case stage (do not offer it; to rename one, update clio)",
+                because: "an older clio renames only the stage, so the agent must not offer a rename there");
             filters.Should().NotContain("absent is not 0",
-                because: "the older-clio rules have one owner, the change guide");
+                because: "the older-clio rules have one owner, the change guide and its details");
             filters.Should().NotContain("1.6.6.179",
                 because: "the stale package floor moved back to the change guide and was raised there");
             guide.Should().Contain("`packageReadOnly: true` (the package is not editable): a change to its stages, captions or filter goes straight to a new version",
@@ -265,9 +271,9 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("an item's `caption` renames the stage AND its lookup value, as the case designer does (the bar shows the value's name): the lookup's value is renamed WHEREVER it is used",
                 because: "the bar and the designer show the value's name, so a stage renamed alone is shown nowhere (dev testing A6)");
             guide.Should().MatchRegex(
-                $@"From CrtProcessBuilder 1\.6\.6\.238 \(clio {ClioVersion}\) the value is also bound into the case's package, which carries the new name unless a note or warning says otherwise\. Dry-run a rename first: relay as written its binding notes before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts, install-type changes, every other package shipping it\. File design mode: follow `data-bindings` before committing and any `pkg-to-db`\.",
+                $@"From CrtProcessBuilder 1\.6\.6\.238 \(clio {ClioVersion}\) the value is also bound into the case's package, which carries the new name unless a note or warning says otherwise\. Dry-run a rename first: relay as written its binding notes before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts, install-type changes, every other package shipping it\. File design mode: follow `data-bindings` before committing and any `pkg-to-db`\. Another value of this lookup renamed before: `process-dynamic-case-change-details`\.",
                 because: "manual QA on 1.15.288: agents dropped a binding's install-type reset, another package that ships the value and the count of values re-saved from their answers, so the rule names what is kept, before the yes and after; QA on 1.15.292: agents relayed the preview in full but shortened a binding name and dropped an install-type reset after the confirmed call, so the result's notes are relayed again in full; a rename refused for its confirmation carries no binding notes and a dry run reports would-be warnings as notes, so the rename is dry-run first; the new name travels unless a note or warning says otherwise (a kept install type, a skipped, blocked or failed binding, another package forcing the name); CrtProcessBuilder 1.6.6.238 binds a renamed value into the saved case's package forcing the display column (StageValueBinder); a kept install type, another package's forced binding or a failed bind come as notes or warnings, and in file design mode the binding is in the database only, lost to a pkg-to-db before the export (CaseNotes.FileDesignModeBinding)");
-            guide.Should().Contain("An earlier rename is not bound, and a later designer rename in that lookup and package rebinds unforced, dropping the other values: rename each, that one too, away and back.",
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("An earlier rename is not bound, and a later designer rename in that lookup and package rebinds unforced, dropping the other values: rename each, that one too, away and back.",
                 because: "a retry with the same caption answers unchanged and binds nothing (CaseModifyHandler), so an earlier rename is never bound by the toolkit (no backfill); a designer save binds only changed rows and forces no column, so it is no workaround; the case designer's next save of a changed row of the same lookup in the same package replaces the rows and resets the force-update flags to none, the value it renamed too (ADR 0011, Consequences)");
             guide.Should().Contain("`dependencies-missing`: `add-package-dependency` after the yes, or keep the caption.",
                 because: "a rename in a case whose package does not reach the lookup's package is refused before any write, since its binding could not install there; modify-dynamic-case has no argument that adds a dependency, add-package-dependency does (package-dependencies)");
@@ -281,7 +287,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "a new lookup value shows in every record's choice list");
             guide.Should().Contain("`color` (`#RRGGBB`) recolours the stage",
                 because: "the colour is changed through the tool, not left to the designer");
-            guide.Should().Contain("An older clio (no `confirm-value-rename`) works the older way",
+            details.Should().Contain("An older clio (no `confirm-value-rename`) works the older way",
                 because: "a knowledge release reaches every clio at once, and an older one renames only the stage and refuses no removal");
             guide.Should().Contain("a stage left out is REMOVED",
                 because: "stages is the whole new list, and a dropped item removes a stage");
@@ -291,7 +297,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "agents answered about existing cases without a dry run and missed what would change");
             guide.Should().Contain("confirm-running-instances?, confirm-stage-records?, confirm-value-rename?, confirm-all-records?, dry-run }",
                 because: "an agent builds its call from the signature, so every flag the tool takes is listed there");
-            guide.Should().Contain("`invalid-request` for `enabled` on a case that is not the active version (name the active one the message gives)",
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("`invalid-request` for `enabled` on a case that is not the active version (name the active one the message gives)",
                 because: "a member that is not active is changed in place now, and only enabled, which belongs to the whole family, is refused naming the active one");
             guide.Should().NotContain("a new version is not supported yet",
                 because: "package-read-only has a remedy now: the change as a new version in an editable package");
@@ -589,7 +595,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("If the `modify-dynamic-case` contract (`get-tool-contract`) does not list `filter`, the clio serving you is older and has no `filter`, `remove-filter` or `deactivate-unfiltered`: do not send them; tell the user to update clio",
                 because: "the boundary says how to tell an older clio and what to do, and an argument is told apart by the contract");
             guide.Should().NotContain("== An older clio or CrtProcessBuilder ==",
-                because: "an older clio's rules stay in the change guide, which that clio can read");
+                because: "an older clio's guards stay in the change guide, which that clio can read; its rare rules are in the details guide");
             guide.Should().MatchRegex(
                 $@"From CrtProcessBuilder 1\.6\.6\.238 \(clio {ClioVersion}\) a call that sets the filter column also saves the settings row's package binding again with `Filters` updated on install: in every editable package that carries the row, or, when none does, as `SysDcmSettings_<id>` in the case's package\. `settings\.bindings` and the notes name it \(a dry run: what it would save\)\. Relay EVERY binding note and warning as written, the dry run's before the yes and the confirmed call's AGAIN in full after it, even if already said, naming each binding whole and its package \(`SysDcmSettings_<id>` when it is new\) \(one may say that installing the package sets this filter column for every case of the object there\); a failed binding keeps the change and is not retried by sending the call again: do what its warning says\. In file design mode follow `data-bindings` before committing and any `pkg-to-db`\. On `modify-dynamic-case`, `dependencies-missing` \(the case's package does not reach `SysDcmSettings`\): `add-package-dependency` only after the user's yes\.",
                 because: "manual QA on 1.15.288: agents left the settings row's binding unnamed in the preview and the answer; CrtProcessBuilder 1.6.6.238 saves the SysDcmSettings row's bindings again after a filter-column write, forcing Filters only (SettingsRowRebinder), so an install no longer reverts the target's filter column; a failure is a warning that keeps the change, and a resent call no longer sets the column so it binds nothing; create adds missing dependencies itself unless told not to (process-dynamic-case)");
@@ -849,7 +855,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the activation is where a version's new steps, an access-rights one included, start acting");
             ReadCollapsed(ArticlePath).Should().Contain("or there are several rows (a new case needs at most one row)",
                 because: "BuildCase creates a missing row and refuses several, which on a product object such as Lead are permanent, so a retry does not help");
-            guide.Should().Contain("several settings rows and the family linked to none or several (the message names them and their cases): relay it as written, the case designer settles that",
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("several settings rows and the family linked to none or several (the message names them and their cases): relay it as written, the case designer settles that",
                 because: "re-enabling uses the row the family is linked to, so several rows are refused only when that row cannot be told");
             versions.Should().NotContain("so steps or `transitionType` sent with it are refused",
                 because: "a version takes steps and transitionType");
@@ -899,6 +905,32 @@ public sealed class ProcessDynamicCaseGuidanceTests
     }
 
     [Test]
+    [Description("QA round of the steps part: under afterRequired / afterAll every result no condition names moves the record to the next stage, which may be a final one; the guide says so, has the agent ask the user then, and says a reorder can change that stage. step-in-use and stage-in-use name each busy step or stage.")]
+    public void ChangeGuide_ShouldSayWhereAnAutomaticMoveGoes()
+    {
+        // Arrange & Act
+        string guide = ReadCollapsed(ChangeArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            guide.Should().Contain("Under `afterRequired`/`afterAll` EVERY result no condition names counts as done, and "
+                + "once the wait ends the record moves to the NEXT stage: the first later one it connects to with no `group`, "
+                + "passing over a stage with nothing to wait for (the note names it; a record put into it stays)",
+                because: "QA saw a lead with an unconditioned result move to the final stage while the agent said it stays");
+            guide.Should().Contain("When the note names a final stage, ask the user before writing whether records end "
+                + "there; to keep them in the stage use `none` plus conditions",
+                because: "a record that reaches a final stage ends its case");
+            guide.Should().Contain("A reorder, group or removal that changes it is noted",
+                because: "the next stage follows the stage order, so a reorder moves it silently otherwise");
+            guide.Should().Contain("running cases wait in the removed steps (each step and its count",
+                because: "the refusal names every busy step, not only the first");
+            guide.Should().Contain("`stage-in-use`: tell the user how many records sit in each stage it names",
+                because: "the refusal names every busy stage, not only the first");
+        }
+    }
+
+    [Test]
     [Description("The change guide owns a step's conditions: the clio and package boundary, the whole-list rule, results of the step's task category, the category rule, how a condition meets the stage's automatic move, and the condition refusals; step-has-conditions is gone (ENG-107647).")]
     public void ChangeGuide_ShouldGuideAStepsConditions()
     {
@@ -921,12 +953,77 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the runtime moves forward only with no required step running (dev testing of ENG-107647, F2)");
             guide.Should().Contain("Reliable: the conditioned step is the stage's only required step, or the other required "
                 + "steps are chained before it (each `after` the previous one) and none waits for it", because: "a case built the other way gets records stuck in the stage (measured: a required step that waits for it blocks the move too); `after` names one step, so the others are chained (review of #369)");
-            guide.Should().Contain("any other result counts as done for `transitionType`",
+            guide.Should().Contain("any other result, or none, counts as done for `transitionType`",
                 because: "the stage's automatic move joins a conditioned step's other results (measured)");
-            guide.Should().Contain("`step-condition-invalid`").And.Contain("`step-condition-target-unknown`")
-                .And.Contain("`step-condition-not-supported`");
+            guide.Should().Contain("A designer-made `formula` condition or performer, `step-read-by-formula`, condition refusals: "
+                + "`process-dynamic-case-change-details`", because: "the refusals explain themselves; the rare ones moved out");
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("`step-condition-invalid`")
+                .And.Contain("`step-condition-target-unknown`").And.Contain("`step-condition-not-supported`")
+                .And.Contain("one condition per result, several results may lead to one stage");
             guide.Should().NotContain("`step-has-conditions`",
                 because: "a step or a stage with conditions is now removed with them");
+        }
+    }
+
+    [Test]
+    [Description("QA of the story: the user learns before the write which result their word maps to and which results the category has, and that in a stage moved by hand another result or none leaves the record there; the performer is told by a hint; captions go in the user's language; a step another step's designer formula reads is refused step-read-by-formula, and a performer such a formula sets is kept.")]
+    public void ChangeGuide_ShouldShowTheResultMappingAndWriteCaptionsInTheUsersLanguage()
+    {
+        // Arrange & Act
+        string guide = ReadCollapsed(ChangeArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            guide.Should().Contain("in a stage moved by hand it leaves the record there",
+                because: "a task closed without a result keeps the record in a `none` stage for good (QA, BR-02)");
+            guide.Should().Contain("Before the write, show each outcome the user names with the result it maps to and the "
+                + "category's results (the note lists them), and ask",
+                because: "'rejects' was mapped to 'Canceled' and the user learned it only after the write (QA)");
+            guide.Should().Contain("offer a category that has the outcome",
+                because: "a category with the outcome needs no mapping");
+            guide.Should().Contain("suggest a `hint` naming the results that move the record",
+                because: "nobody told the performer which result to pick (QA)");
+            guide.Should().Contain("Captions go in the user's language (if not, say so and ask)",
+                because: "users writing in Russian or Ukrainian got English captions without being told (QA, BR-02, BR-08)");
+            string details = ReadCollapsed(ChangeDetailsArticlePath);
+            details.Should().Contain("`step-read-by-formula` for a removed step another step's "
+                + "designer formula reads (the message names both): change that formula in the case designer first, or "
+                + "keep the step", because: "the remedy lives with the rare cases, under the refusal's own code");
+            details.Should().Contain("A performer that a case designer formula reads from another step (describe names it "
+                + "in `contactDisplay`) stays when `performer` is left out or sent as describe returns it",
+                because: "describe showed that formula raw, and only the case designer changes it (regression run)");
+            details.Should().Contain("another `type`, or a `role`, is refused `step-value-source-unsupported`",
+                because: "a formula performer is kept only with its own performer type, and a role is never dropped");
+            guide.Should().Contain("A designer-made `formula` condition or performer, `step-read-by-formula`, "
+                + "condition refusals: `process-dynamic-case-change-details`",
+                because: "the agent finds the guide that owns a refusal by its code");
+            guide.Should().Contain("before the write, say they are stored in it only (the note names it) and others see "
+                + "the platform's default until translated in the case designer",
+                because: "a Russian user saw the default caption instead of an English one nobody told them about (QA, D1)");
+        }
+    }
+
+    [Test]
+    [Description("One yes covers one decision: a new version, a package dependency and the switch are asked about one by one, and a plan that grew is shown again.")]
+    public void Guides_ShouldAskForEachVersionDecisionAndShowAGrownPlanAgain()
+    {
+        // Arrange & Act
+        string versions = ReadCollapsed(CaseVersionsArticlePath);
+        string routing = ReadCollapsedRoutingMap();
+
+        // Assert
+        using (new AssertionScope())
+        {
+            versions.Should().Contain("A new version, a dependency of its package and the switch to it are three "
+                + "decisions: present each and get its own yes; one general \"go ahead\" never covers all three",
+                because: "one general 'go ahead' made a version, added dependencies and activated it (QA, BR-08)");
+            versions.Should().Contain("a switch asked for before the version exists is still asked at step 3",
+                because: "a request that names the switch up front is not its yes; the switch is a decision of its own");
+            routing.Should().Contain("A yes covers only the plan shown: before writing anything it did not show (a new "
+                + "process, column, step or stage), show the grown plan and ask again",
+                because: "a vague request grew into four timer processes and two columns shown only after the first yes "
+                    + "(QA, BR-04)");
         }
     }
 
@@ -980,6 +1077,36 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "describe returns every step type's block, and a kept step is copied from it");
             guide.Should().Contain("for an approval `Positive` or `Negative`",
                 because: "an approval's conditions name its results, not a task category's");
+        }
+    }
+
+    [Test]
+    [Description("An open-edit-page step cannot react to a save of the record, so \"move on when X is entered or saved\" is a task or an approval with a condition; a page step an automatic move waits for completes only through its task's page, so the agent says that and asks (QA: records stayed in the stage for good).")]
+    public void ChangeGuide_ShouldSayAPageStepDoesNotReactToASaveOfTheRecord()
+    {
+        // Arrange & Act
+        string guide = ReadCollapsed(ChangeArticlePath);
+        string details = ReadCollapsed(ChangeDetailsArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            guide.Should().Contain("blind to a record save: \"when X is entered or saved, move on\" is a required Perform task or an approval; a page step a move waits for ends only via its task's page (`process-dynamic-case-change-details`): say how it completes, ask whether to keep it)",
+                because: "the agent made a required page step for \"when the date is entered, move on\", and every record stayed in the stage");
+            details.Should().Contain("saving the record another way, completing the task, or opening the task from the Tasks list or the record's Next steps (they show the task's own form) leaves the step open",
+                because: "measured on 10.2 and 10.3: only a save of the page the task opens completes the step");
+            details.Should().Contain("while the step is open the platform refuses to move the record by hand, so the record stays in the stage for good",
+                because: "the manual move is refused with the step's name, so the agent must say this before the write");
+            details.Should().Contain("open the task's row in the Activities section; the record's page opens with Save",
+                because: "the user needs the one path that completes the step");
+            details.Should().Contain("offer a required Perform task under `afterRequired` (the user enters the value on the record's page, then completes the task, and the stage moves on to its next stage) or an approval (its `conditions` choose the stage by its result)",
+                because: "a completed required task moves the stage on with no condition, and an approval's result picks the stage");
+            details.Should().Contain("A stage that moves on by itself waits for such a step when it is required under `afterRequired`, or under `afterAll` whatever `required` says",
+                because: "the same scope as the package's note");
+            details.Should().Contain("tell them how it is completed (above) before the write, and ask whether to keep it",
+                because: "the user decides, knowing records can stay in the stage");
+            ReadCollapsed("guidance/mcp/guides/routing.md").Should().Contain("an older clio, a page step a stage waits for) -> name=process-dynamic-case-change-details",
+                because: "routing is how an agent reaches the moved older-clio rules and the page-step detail");
         }
     }
 
@@ -1051,7 +1178,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            changeGuide.Should().Contain($"another stage or filter column: a column change if the user chooses it (`{FiltersItemId}`, read alone); several settings rows",
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain($"another stage or filter column: a column change if the user chooses it (`{FiltersItemId}`, read alone); several settings rows",
                 because: "from CrtProcessBuilder 1.6.6.252 the re-enable refusal for another column points to the column change, which the case designer cannot make");
             routing.Should().Contain($"a column change, it disables the cases on the old column) -> name={FiltersItemId} ALONE, not {ChangeItemId}; skip the describe: its dry run is the first call",
                 because: "measured: agents routed to the change guide loaded it on top of the filters guide and described the case before the dry run");

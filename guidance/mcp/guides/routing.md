@@ -1,6 +1,8 @@
 clio MCP routing map
 
 Map the task to the guide(s) you MUST read with get-guidance before planning or mutating.
+A yes covers only the plan shown: before writing anything it did not show (a new process, column, step or stage),
+show the grown plan and ask again.
 Pick the domain, then the row (get-guidance name=...). From clio 8.1.0.141, `get-guidance name=list` returns the
 catalog, one `name: purpose` line per guide, and an unknown name fails with the closest names (an older
 clio answers any unknown name, `list` included, with the bare `availableGuides` list).
@@ -12,7 +14,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 
 - Stages of an object, a stage bar on its page, or the order records move through its status values / how that flow ends (no "stage" needed; not the sort order of a lookup in lists or dropdowns), DCM: first describe-dynamic-case, even if unsure one exists (pass the user's word for the object, `find-entity-schema` if not found). None, or only asked about -> name=process-dynamic-case
   - the object's cases on ANOTHER column: build the stages from another lookup column, or split cases ALREADY split by a filter column by another one ("move the cases to Phase"; a column change, it disables the cases on the old column) -> name=process-dynamic-case-filters ALONE, not process-dynamic-case-change; skip the describe: its dry run is the first call. A FIRST split of cases not split yet (B2B/B2C by Type) is a filter, the row below, never a column change
-  - a case: read or change stages, disable/enable it -> name=process-dynamic-case-change; switch versions -> name=process-dynamic-case-versions; change as a new version: both in one message; send filter, remove-filter or deactivate-unfiltered, or split by type (B2B/B2C) -> name=process-dynamic-case-filters
+  - a case: read or change stages, disable/enable it -> name=process-dynamic-case-change; switch versions -> name=process-dynamic-case-versions; change as a new version: both in one message; send filter, remove-filter or deactivate-unfiltered, or split by type (B2B/B2C) -> name=process-dynamic-case-filters; a rare case process-dynamic-case-change points out (settings-conflict, not-in-version, stage-list-duplicate, a formula condition, an older clio, a page step a stage waits for) -> name=process-dynamic-case-change-details
 
 - Knowledge feedback: observed behavior contradicts or requires deviation from guidance -> name=knowledge-feedback
 
