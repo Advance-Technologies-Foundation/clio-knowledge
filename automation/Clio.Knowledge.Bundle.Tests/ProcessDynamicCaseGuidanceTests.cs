@@ -963,6 +963,32 @@ public sealed class ProcessDynamicCaseGuidanceTests
     }
 
     [Test]
+    [Description("QA of the story: the user learns before the write which result their word maps to and which results the category has, and that in a stage moved by hand another result or none leaves the record there; the performer is told by a hint; captions go in the user's language; a step another step's designer formula reads is step-in-use too.")]
+    public void ChangeGuide_ShouldShowTheResultMappingAndWriteCaptionsInTheUsersLanguage()
+    {
+        // Arrange & Act
+        string guide = ReadCollapsed(ChangeArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            guide.Should().Contain("in a stage moved by hand it, or no result, leaves the record there",
+                because: "a task closed without a result keeps the record in a `none` stage for good (QA, BR-02)");
+            guide.Should().Contain("Before the write, show each outcome the user names with the result it maps to and the "
+                + "category's results, and ask",
+                because: "'rejects' was mapped to 'Canceled' and the user learned it only after the write (QA)");
+            guide.Should().Contain("offer a category that has the outcome",
+                because: "a category with the outcome needs no mapping");
+            guide.Should().Contain("suggest a `hint` that names the results that move the record",
+                because: "nobody told the performer which result to pick (QA)");
+            guide.Should().Contain("Captions go in the language the user writes in; if not, say so and ask",
+                because: "users writing in Russian or Ukrainian got English captions without being told (QA, BR-02, BR-08)");
+            guide.Should().Contain("or another step's designer formula reads it (change that formula in the case designer)",
+                because: "the tool now refuses that removal as step-in-use, in captions");
+        }
+    }
+
+    [Test]
     [Description("The change guide owns the other step types: the clio and package boundary, one example per type, the approver the user is asked for, approval conditions on Positive or Negative, the sub-process inputs, the sender a mailbox, and an access-rights step on every record only after the user's separate yes (ENG-107648).")]
     public void ChangeGuide_ShouldGuideTheOtherStepTypes()
     {
