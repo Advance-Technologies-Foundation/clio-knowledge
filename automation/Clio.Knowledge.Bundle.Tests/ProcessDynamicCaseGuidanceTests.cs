@@ -955,7 +955,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 + "steps are chained before it (each `after` the previous one) and none waits for it", because: "a case built the other way gets records stuck in the stage (measured: a required step that waits for it blocks the move too); `after` names one step, so the others are chained (review of #369)");
             guide.Should().Contain("any other result, or none, counts as done for `transitionType`",
                 because: "the stage's automatic move joins a conditioned step's other results (measured)");
-            guide.Should().Contain("A designer-made `formula` condition and the condition refusals: "
+            guide.Should().Contain("A designer-made `formula` condition or performer, `step-read-by-formula`, condition refusals: "
                 + "`process-dynamic-case-change-details`", because: "the refusals explain themselves; the rare ones moved out");
             ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("`step-condition-invalid`")
                 .And.Contain("`step-condition-target-unknown`").And.Contain("`step-condition-not-supported`")
@@ -966,7 +966,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
     }
 
     [Test]
-    [Description("QA of the story: the user learns before the write which result their word maps to and which results the category has, and that in a stage moved by hand another result or none leaves the record there; the performer is told by a hint; captions go in the user's language; a step another step's designer formula reads is step-in-use too.")]
+    [Description("QA of the story: the user learns before the write which result their word maps to and which results the category has, and that in a stage moved by hand another result or none leaves the record there; the performer is told by a hint; captions go in the user's language; a step another step's designer formula reads is refused step-read-by-formula, and a performer such a formula sets is kept.")]
     public void ChangeGuide_ShouldShowTheResultMappingAndWriteCaptionsInTheUsersLanguage()
     {
         // Arrange & Act
@@ -986,9 +986,16 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "nobody told the performer which result to pick (QA)");
             guide.Should().Contain("Captions go in the user's language (if not, say so and ask)",
                 because: "users writing in Russian or Ukrainian got English captions without being told (QA, BR-02, BR-08)");
-            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("`step-in-use` for a removed step another step's "
+            string details = ReadCollapsed(ChangeDetailsArticlePath);
+            details.Should().Contain("`step-read-by-formula` for a removed step another step's "
                 + "designer formula reads (the message names both): change that formula in the case designer first, or "
-                + "keep the step", because: "the remedy lives with the rare cases");
+                + "keep the step", because: "the remedy lives with the rare cases, under the refusal's own code");
+            details.Should().Contain("A performer that a case designer formula reads from another step (describe names it "
+                + "in `contactDisplay`) stays when `performer` is left out or sent as describe returns it",
+                because: "describe showed that formula raw, and only the case designer changes it (regression run)");
+            guide.Should().Contain("A designer-made `formula` condition or performer, `step-read-by-formula`, "
+                + "condition refusals: `process-dynamic-case-change-details`",
+                because: "the agent finds the guide that owns a refusal by its code");
             guide.Should().Contain("before the write, say they are stored in it only (the note names it) and others see "
                 + "the platform's default until translated in the case designer",
                 because: "a Russian user saw the default caption instead of an English one nobody told them about (QA, D1)");

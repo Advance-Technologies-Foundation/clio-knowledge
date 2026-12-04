@@ -5,7 +5,7 @@ is read first: it keeps the common rules and every confirmation duty of `describ
 `modify-dynamic-case`. This article is the authoritative owner of the rare cases and remedies split out of it: a stage that
 "shows as" another name, another value of the lookup renamed before (not bound), `settings-conflict` on
 re-enabling, the rarer refusals (`invalid-request`, `not-in-version`, `stage-list-duplicate`, the condition
-refusals, `step-in-use` for a step a designer formula reads), a designer-made `formula` condition, the evidence behind where an automatic move takes a record (the rule itself is the
+refusals, `step-read-by-formula` for a step a designer formula reads), a designer-made `formula` condition, the evidence behind where an automatic move takes a record (the rule itself is the
 `transitionType` bullet of `process-dynamic-case-change`), what an OLDER clio does, and how an `openEditPage` step a
 stage's move waits for completes.
 
@@ -30,8 +30,10 @@ stage's move waits for completes.
   condition per result, several results may lead to one stage - the shape, its own stage),
   `step-condition-target-unknown` (no such stage, or one this change removes), `step-condition-not-supported` (a
   type marked "no conditions": the case designer).
-- `step-in-use` for a removed step another step's designer formula reads (the message names both): change that
-  formula in the case designer first, or keep the step.
+- `step-read-by-formula` for a removed step another step's designer formula reads (the message names both): change
+  that formula in the case designer first, or keep the step.
+- A performer that a case designer formula reads from another step (describe names it in `contactDisplay`) stays when
+  `performer` is left out or sent as describe returns it; only the case designer changes it.
 
 == Where an automatic move takes a record ==
 Measured on Creatio 10.3 (CrtProcessBuilder 1.6.6.253, 2026-12-04): an order case whose "Confirmation" stage is `afterRequired`, with a required Call task whose only condition sends "Not interested" to

@@ -153,5 +153,5 @@ retrying. No compile or restart; F5.
   the record. Reliable: the
   conditioned step is the stage's only required step, or the other required steps are chained before it (each
   `after` the previous one) and none waits for it. A removed step (or stage) takes its
-  conditions. A designer-made `formula` condition and the condition refusals: `process-dynamic-case-change-details`.
+  conditions. A designer-made `formula` condition or performer, `step-read-by-formula`, condition refusals: `process-dynamic-case-change-details`.
 
