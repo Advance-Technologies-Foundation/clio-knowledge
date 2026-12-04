@@ -2,9 +2,11 @@ clio MCP process-dynamic-case-filters guide - several dynamic cases on one objec
 
 Scope
 Split out of `process-dynamic-case-change`, which owns describing, changing and disabling a case and every
-confirmation; read it first (versions: `process-dynamic-case-versions`). This article owns the filter rules of `modify-dynamic-case` and
+confirmation of a case change; read it first (versions: `process-dynamic-case-versions`), except for a column change, which needs only
+this article. This article owns the filter rules of `modify-dynamic-case` and
 `create-dynamic-case` (several cases on one object split by one lookup column, `filter`, `remove-filter`,
-`deactivate-unfiltered`, the filter refusals and their remedies).
+`deactivate-unfiltered`, the filter refusals and their remedies) and the column change of `modify-dynamic-case`
+(the object's stage column or filter column).
 
 == Several cases on one object ==
 - Needs clio 8.1.0.154 or later. If the `modify-dynamic-case` contract (`get-tool-contract`) does not list `filter`,
@@ -27,14 +29,15 @@ confirmation; read it first (versions: `process-dynamic-case-versions`). This ar
   column; the record then starts the filtered case its value fits, in its current status, or none. Say so, with the running count from
   describe, before the user chooses. Pass `deactivate-unfiltered` ONLY after the user chose (2), never on your own.
   Undoing (2) (the undo in `process-dynamic-case`) also re-enables that case (cancelled cases stay cancelled):
-  `modify-dynamic-case { enabled: true }`, alone, after the user's yes. The filter column the create set stays (no
-  tool removes it yet), so a case without a filter is then refused `filter-required`: offer it a filter first.
+  `modify-dynamic-case { enabled: true }`, alone, after the user's yes. The filter column the create set stays (only a
+  column change clears it, below), so a case without a filter is then refused `filter-required`: offer it a filter first.
 - Refusals, all before anything is written: `filter-overlap` (another enabled case has one of these values, or the
   empty value: change that case instead, one record never starts two cases); `filter-required` (the cases are split
   by a column, so the case needs a filter). `remove-filter: true` removes the case's filter, but only where the
   settings row names no filter column (a filter made in the designer): once a filter column is set, which every
   filter set by these tools does, it is refused `filter-required`, so do not offer it; with `filter`:
-  `invalid-request`. `settings-conflict` (they are split by another column: not supported yet);
+  `invalid-request`. `settings-conflict` (they are split by another column: use that column, or, if the user chooses it, change the
+  column first as "Change the object's stage or filter column" below says);
   `filter-column-invalid` (not a lookup column of the object, or the stage column); `filter-value-unknown` /
   `filter-value-ambiguous` (as for stages).
 - The first filter sets the filter column on the object's case settings (`settings.filterColumnSet`): from then on
@@ -56,3 +59,76 @@ confirmation; read it first (versions: `process-dynamic-case-versions`). This ar
   case gets the matching one at its next change of the stage or filter column. A record whose filter value changes
   keeps its case while that case is enabled. The record page is not changed: the bar switches to the matching case only when its
   `askUserToChangeSchema` is true; offer that page change, do not make it unasked.
+
+== Change the object's stage or filter column ==
+- Needs clio 8.1.0.165 or later. The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`,
+  `get-entity-schema-properties` or `get-tool-contract` before it; it resolves the object and both columns and lists
+  every case it would disable. An older clio refuses it with Unknown args naming `stage-column-name`, `filter-column-name`
+  or `package-name` (not a misspelling: do not retry other names): tell the user to update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder 1.6.6.253 or
+  later: clio refuses an older one, naming that version; `install-process-builder` is the remedy once the user
+  approves it (`core-rules`).
+- Use it when the object's cases must run on another lookup column: another stage column (the column whose values are
+  the stages), another filter column (the column that splits the cases), or none (clear the filter column). It is the
+  Cases page's own change. Never edit the `SysDcmSettings` row with the data tools, and never build a case on the
+  other column next to the old ones.
+- Not for a FIRST split: cases not split yet (no filter column) are split with `filter`, "Several cases on one
+  object" above, which keeps the existing case running; a column change to a filter column DISABLES that unfiltered
+  case. A dry run with `filterColumnSet: true` and no `previousFilterColumnName`: stop and offer the filter route first.
+- `modify-dynamic-case { environment-name, entity-schema-name, package-name, stage-column-name?, filter-column-name?,
+  deactivate-cases?, dry-run }`. A `stage-column-name` or `filter-column-name` makes the call a column change, and it goes
+  ALONE: no `case-name`, `case-uid`, `stages`, `caption`, `filter`, `remove-filter`, `enabled` or `confirm-*`
+  (`invalid-request`). `package-name` is required: the editable package the settings row is bound into. For the first
+  dry run use the package the user works in (ask if unknown); if its binding notes name another editable package that
+  carries `SysDcmSettings_<id>`, repeat the dry run with that one. `stage-column-name` and `filter-column-name` take the column's name (`UsrPhase`), not its caption; read the
+  object's columns only after a `column-not-found` (stage column) or a `filter-column-invalid` saying the object has no
+  such column (filter column). A key left
+  out keeps that column, so send `filter-column-name` only when the user asked to change it; `filter-column-name: ""` clears
+  the filter column (the object may then have one enabled case without a filter). `stage-column-name` cannot be cleared.
+- As the Cases page does, but in EVERY package (read-only ones too): it writes the object's settings row and its SSP
+  portal twin(s), if any, and DISABLES every enabled case of the object whose stage column or filter column differs
+  from the new ones, also a case linked to no settings row. Cases linked only to the object's other settings
+  rows (7.x section forms, listed in `otherRows`) stay as they are. Nothing is deleted, no filter is moved to the new
+  column and no case is built: new records start NO case until one on the new columns exists, unless an enabled case
+  already on them, or one kept on another row, remains (the note says which).
+- Two calls, the user's yes between them:
+  1. `dry-run: true` answers `planned` with `settings` (the old and new columns) and `deactivatedCases`
+     (`caseName`, `packageName`, `readOnly`, `runningInstances`, `stageColumnName`, `filterColumnName`). A write
+     without `deactivate-cases` is refused `deactivation-confirmation-required` with the same list, and writes
+     nothing.
+  2. Show the user that list whole (each case, its package, its running count) with the consequences below, and
+     ask. Only after their yes, repeat it without `dry-run`, with `deactivate-cases: true`; NEVER set it on your own. No case to
+     disable: the write needs no flag. `unchanged`: the row already names these columns; nothing is written, and an
+     enabled case still on another column is named, not disabled. After the write, compare its `deactivatedCases` with
+     the list the user approved and tell them of any case not on it (one enabled in between is disabled too).
+- Consequences, said before the yes (the notes repeat them): each disabled case's running cases keep moving by the
+  old column while no case on the object is enabled; once one is, they are cancelled at their record's first change
+  of the new stage column or of an enabled case's filter column (measured 2026-12-03 on Creatio 10.3.1267
+  .NET Framework and 10.3.1197 .NET 10). After a stage-column change, a record still running an old case shows the
+  OLD stages on its bar; one click on such a stage writes an old value into the new column and the save fails. The
+  failed save does not cancel the old case: it is cancelled only as said above, once a case on the object is enabled.
+  A disabled case in a read-only package is disabled through a user
+  property that packages do not carry: installing a package does not disable it on another environment.
+- Binding: each written row is bound into `package-name` as `SysDcmSettings_<id>` (a new binding, or the one there
+  saved again) with NO column updated on install, as the Cases page binds it. Installing that package inserts the row where it is absent, but where the row exists it
+  keeps its old columns: there the user changes them on the Cases page ("Which column to build the stages by?",
+  "Which column determines which case to use with a record?"). A binding in another package is not touched; one that
+  updates its columns on install puts them back when its package is installed or updated (a note names it).
+  Relay every binding note and warning as written, before the yes and again after the write. File design mode: follow `data-bindings` before committing and any `pkg-to-db`.
+- Afterwards, offer what the notes name; do it only after the user asks: a case on the new column with
+  `create-dynamic-case` (`process-dynamic-case`; with a `filter` on the new filter column when one is set), or, after a
+  filter-column change only, a filter on that column for an existing case with `modify-dynamic-case { filter }` (the
+  rules above), then `modify-dynamic-case { enabled: true }`, alone, after the user's yes.
+- Refusals, before anything is written: `settings-not-found` (the object has no object-form settings row; rows of 7.x section forms do not count: nothing to change;
+  build its first case on the wanted column with `create-dynamic-case`, which creates the row); `settings-conflict`
+  (two settings rows in the object form: relay it as written, the user settles it on the Cases page; a row with no
+  stage column, a stage or filter column the object no longer has, or a filter column this package cannot read and no
+  `filter-column-name` sent: relay it, and once the user picks the column, resend with `stage-column-name` or
+  `filter-column-name`); `rights-missing` (the user needs edit on
+  `SysDcmSettings` as well as the case rights); `column-not-found`, `column-not-published`, `column-not-lookup` (the
+  stage column must be a published first-level lookup of the object); `filter-column-invalid` (no such column, not a
+  lookup of the object, or the stage column: they must differ, so a new stage column that is the current filter column needs
+  `filter-column-name` too); `package-not-found`, `package-read-only` (name an editable package);
+  `entity-not-found` (pick one of the candidates it lists, or ask); `internal-error` (for example, the portal sections could not be read): retry.
+- Outcomes of a write: `modified`; `failed-restored` (the rows and the cases are as before); `failed-leftover`:
+  relay its `leftovers` (each row and case not put back) and have the user check the object's Cases page; `unknown`: the reply was
+  lost, so repeat it with `dry-run: true` first. No compile or restart; F5.
