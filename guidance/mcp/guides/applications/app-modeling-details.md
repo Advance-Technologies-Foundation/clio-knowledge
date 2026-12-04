@@ -1,7 +1,7 @@
 clio MCP app-modeling-details guide — failure handling, rare schema edits, and the evidence behind the app modeling rules
 
-A details article of the application guide set, reached through `app-modeling`, which points here and is read first.
-This article is the authoritative owner of what each `create-app-section` `error-class` means (`app-modeling` owns how to handle each one), why sections in one app are created one at a time, the `sync-schemas` retry and resume behavior, the rare schema edits (primary-display column, relabeling an inherited column, redirecting an inherited lookup, `Color` columns), the Git-first capture rule's `export-schema` and tool-contract clauses, and the evidence, timings and reasoning behind the `app-modeling` rules. Split out of `app-modeling`, which keeps every rule needed on the common path of creating an app with its sections, entities and pages; read that first.
+A details article of the application guide set. For application modeling, start with `app-modeling`.
+This article is the authoritative owner of what each `create-app-section` `error-class` means (`app-modeling` owns how to handle each one), why sections in one app are created one at a time, the `sync-schemas` retry and resume behavior, the rare schema edits (live data update, primary-display column, relabeling an inherited column, redirecting an inherited lookup, `Color` columns), the Git-first capture rule's `export-schema` and tool-contract clauses, and the evidence, timings and reasoning behind the `app-modeling` rules. Split out of `app-modeling`, which keeps every rule needed on the common path of creating an app with its sections, entities and pages.
 
 Core contract
 - Why the navigation gate exists: `create-app` registers the section in the `My applications` workplace, which most users cannot see, so without the user's placement decision the app is not where users expect it.
@@ -22,6 +22,19 @@ Application modeling guardrails
   - `server-error` — Creatio rejected the operation with a real, detailed reason.
 - `Date` / `Time` alias evidence: date-only and time-only intent is not preserved in the schema type. On Creatio 10.1.585.0 (.NET 8, PostgreSQL) in September 2026, `Date` and `Time` columns written through `sync-schemas` read back as `DateTime`; the `sync-schemas` contract states the alias from clio 8.1.0.127.
 - Rare schema edits:
+  - Live data update: in the object designer's **Behavior** group, turn on **Enable live data update** (`UseLiveEditing`)
+    and save the object.
+    Use `set-entity-schema-properties --use-live-editing true` only if `get-tool-contract` for
+    `set-entity-schema-properties` exposes `use-live-editing`. If the option is absent, use the designer.
+    Verify the layer you wrote by reading `use-live-editing` for the same object with
+    `get-entity-schema-properties --package <pkg>`. A `false` readback applies only to that layer. Another installed
+    package can already enable live data update, as observed for Account and Contact, which the `CrtCustomer360App` layer switches on.
+    The merged read (without `--package`) returns `null` for `use-live-editing`, so use page behavior to check
+    the effective setting.
+    The change took effect without compiling or restarting in the designer on Creatio Studio 10.3.1294 and
+    via `set-entity-schema-properties` on Creatio 10.2.1166 (2026-12-04). On a form opened after the change,
+    a server-side OData update appeared within 5 seconds with the setting enabled. Disabling it stopped the updates.
+    For the record-page refresh decision, see `get-guidance name=page-schema-handlers-requests`.
   - Primary-display column (the value shown in lookups and links): call `set-entity-schema-properties` with `primary-display-column` (an own or inherited column, resolved by name), and read it back via `get-entity-schema-properties` (`primary-display-column-name`). This is the only supported way to change the display column of an existing schema.
   - Relabeling an inherited column: to rebrand a base/inherited object without redefining columns (e.g. relabel a replacing schema's inherited fields), override just the caption/description of the inherited column through `modify-entity-schema-column` / `update-entity-schema` `title-localizations` / `description-localizations`. The override lives on the child schema and leaves the parent unchanged; an inherited column's name, type, and flags stay read-only and it cannot be removed. A lookup's reference schema is the one exception, in the next item.
   - Redirecting an inherited lookup (clio 8.1.0.141 or later): a schema whose parent declares a lookup to a virtual schema, for example `Folder` (-> `BaseFolder`) on a `BaseItemInFolder` child, MUST point that column at a concrete schema that inherits from it (`ContactFolder` for `ContactInFolder`). Do it in the same `create-entity-schema` call or `sync-schemas` `create-entity` operation, as a `columns` item: `{"name":"Folder","override":true,"reference-schema-name":"<Entity>Folder"}`; only `title-localizations` may be added. On an existing schema use `modify-entity-schema-column` or an `update-entity-schema` `modify` with `reference-schema-name`. Do NOT add a new column with the same name. clio refuses the override when the parent does not declare the column or it is not a lookup, the parent is not virtual, the schema replaces its parent, or the target does not exist, is virtual, or does not inherit from the reference the parent schema declares for the column.
