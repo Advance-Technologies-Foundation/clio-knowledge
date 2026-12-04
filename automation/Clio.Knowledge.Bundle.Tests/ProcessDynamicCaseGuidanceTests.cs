@@ -1100,10 +1100,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the dry run is the first call, so it is where a first split sent down the column-change route is caught");
             filters.Should().MatchRegex($@"== Change the object's stage or filter column == - Needs clio {ClioVersion} or later\. The dry run",
                 because: "the column change needs a clio newer than the article's own boundary, so its section states it first");
-            filters.Should().Contain("It also needs CrtProcessBuilder 1.6.6.256 or later: clio refuses an older one, naming that version",
-                because: "the article relies on the caption names, the plan before a read-only refusal and the dependency warning of 1.6.6.256; clio's column-change floor is 1.6.6.256");
-            filters.Should().NotContain("1.6.6.250", because: "the floor moved to 1.6.6.256");
-            filters.Should().NotContain("1.6.6.255", because: "below the floor clio refuses the call, so no older-package route is described");
+            filters.Should().Contain("It also needs CrtProcessBuilder 1.6.6.257 or later: clio refuses an older one, naming that version",
+                because: "the article relies on the caption names, the plan before a read-only refusal and the dependency warning, completed in 1.6.6.257; clio's column-change floor is 1.6.6.257");
+            filters.Should().NotContain("1.6.6.250", because: "the floor moved to 1.6.6.257");
+            filters.Should().NotContain("1.6.6.256", because: "below the floor clio refuses the call, so no older-package route is described");
             filters.Should().Contain("For the first dry run use the package the user works in (ask if unknown)",
                 because: "package-name is required by the dry run itself, which comes before any read that could name the carrier");
             filters.Should().Contain("compare its `deactivatedCases` with the list the user approved",

@@ -64,7 +64,7 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
 - Needs clio 8.1.0.165 or later. The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`,
   `get-entity-schema-properties` or `get-tool-contract` before it; it resolves the object and both columns and lists
   every case it would disable. An older clio refuses it with Unknown args naming `stage-column-name`, `filter-column-name`
-  or `package-name` (not a misspelling: do not retry other names): tell the user to update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder 1.6.6.256 or
+  or `package-name` (not a misspelling: do not retry other names): tell the user to update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder 1.6.6.257 or
   later: clio refuses an older one, naming that version; `install-process-builder` is the remedy once the user
   approves it (`core-rules`).
 - Use it when the object's cases must run on another lookup column: another stage column (the column whose values are
@@ -85,7 +85,7 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   offer an editable package they work in (for example `Custom`) and repeat the dry run with it: its answer adds those.
   `stage-column-name` and `filter-column-name` take the column's name (`UsrPhase`); a caption the user gave (`Phase`)
   works when exactly one lookup column of the object carries it, and a note names the column taken: tell the user
-  which column that is. Read the object's columns only after a `column-not-found` (stage column) or a
+  which column that is. A caption several columns carry is refused naming them: ask the user which one. Read the object's columns only after a `column-not-found` (stage column) or a
   `filter-column-invalid` saying the object has no such column (filter column). A key left
   out keeps that column, so send `filter-column-name` only when the user asked to change it; `filter-column-name: ""` clears
   the filter column (the object may then have one enabled case without a filter). `stage-column-name` cannot be cleared.
