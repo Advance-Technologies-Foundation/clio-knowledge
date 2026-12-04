@@ -1017,6 +1017,29 @@ public sealed class ProcessDynamicCaseGuidanceTests
     }
 
     [Test]
+    [Description("QA of the column change: switching back to a column a disabled case runs on re-enables that case instead of building a copy; the old-stages question points at the page's Replace; a read-only first dry run moves to an editable package.")]
+    public void ColumnChange_ShouldReEnableTheDisabledCaseOnSwitchBack()
+    {
+        // Arrange
+        string filters = ReadCollapsed(FiltersArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            filters.Should().Contain("Switching back, or to any column a DISABLED case is already built on: do not build a new case for the same values,",
+                because: "QA: the old advice to build a case on the column left two cases on it, the old one and its copy");
+            filters.Should().Contain("offer enabling one of them again with `modify-dynamic-case { case-name, enabled: true }`, alone, after the user's yes, with `confirm-running-instances: true`",
+                because: "the disabled case only needs to be enabled again");
+            filters.Should().Contain("has `askUserToChangeSchema` on (off by default, above), the record page also offers",
+                because: "QA: agents blamed leftover data and never mentioned the page's Replace prompt, which shows only with that bar setting");
+            filters.Should().Contain("offer the user an editable package they work in (for example `Custom`) and repeat the dry run with it",
+                because: "QA: a read-only first dry run showed no plan and the agents offered no editable package");
+            filters.Should().Contain("The cases' `enabled` state DOES travel with the package",
+                because: "QA: on a stand with the row the installed cases ran on the new column while the settings kept the old one");
+        }
+    }
+
+    [Test]
     [Description("The column change of modify-dynamic-case is owned by the filters guide, routed there alone, asks the user before it disables cases, goes alone, and names no code the package no longer returns.")]
     public void ColumnChange_ShouldBeRoutedAloneAndAskBeforeDisablingCases()
     {
