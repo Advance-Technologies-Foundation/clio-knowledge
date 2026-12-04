@@ -1032,6 +1032,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "from CrtProcessBuilder 1.6.6.252 the re-enable refusal for another column points to the column change, which the case designer cannot make");
             routing.Should().Contain($"a column change, it disables the cases on the old column) -> name={FiltersItemId} ALONE, not {ChangeItemId}; skip the describe: its dry run is the first call",
                 because: "measured: agents routed to the change guide loaded it on top of the filters guide and described the case before the dry run");
+            routing.IndexOf("the object's cases on ANOTHER column", StringComparison.Ordinal).Should().BeGreaterThanOrEqualTo(0,
+                because: "the order check below means nothing once the column-change row is reworded away");
+            routing.IndexOf("- a case: read or change stages", StringComparison.Ordinal).Should().BeGreaterThanOrEqualTo(0,
+                because: "the order check below compares two rows that must both exist");
             routing.IndexOf("the object's cases on ANOTHER column", StringComparison.Ordinal).Should().BeLessThan(
                 routing.IndexOf("- a case: read or change stages", StringComparison.Ordinal),
                 because: "the column-change row is matched before the general case row");
@@ -1061,6 +1065,11 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "CaseColumnChangePlanner.SameFilterColumn takes an unfiltered case and a new filter column as different, so the column change disables it");
             filters.Should().Contain("A dry run with `filterColumnSet: true` and no `previousFilterColumnName`: stop and offer the filter route first",
                 because: "the dry run is the first call, so it is where a first split sent down the column-change route is caught");
+            filters.Should().MatchRegex($@"== Change the object's stage or filter column == - Needs clio {ClioVersion} or later\. The dry run",
+                because: "the column change needs a clio newer than the article's own boundary, so its section states it first");
+            filters.Should().Contain("It also needs CrtProcessBuilder 1.6.6.253 or later: clio refuses an older one, naming that version",
+                because: "1.6.6.250-1.6.6.252 restore a failed write wrongly and check the object-form row wrongly; clio's column-change floor is 1.6.6.253");
+            filters.Should().NotContain("1.6.6.250", because: "the floor moved to 1.6.6.253");
             filters.Should().NotContain("1.6.6.245",
                 because: "the column change ships in a later CrtProcessBuilder cut than the one first planned");
         }

@@ -64,7 +64,7 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
 - Needs clio <CLIO-TBD> or later. The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`,
   `get-entity-schema-properties` or `get-tool-contract` before it; it resolves the object and both columns and lists
   every case it would disable. An older clio refuses it with Unknown args naming `stage-column-name`: tell the user to
-  update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder 1.6.6.250 or
+  update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder 1.6.6.253 or
   later: clio refuses an older one, naming that version; `install-process-builder` is the remedy once the user
   approves it (`core-rules`).
 - Use it when the object's cases must run on another lookup column: another stage column (the column whose values are
