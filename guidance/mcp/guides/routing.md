@@ -1,6 +1,8 @@
 clio MCP routing map
 
 Map the task to the guide(s) you MUST read with get-guidance before planning or mutating.
+A yes covers only the plan shown: before writing anything it did not show (a new process, column, step or stage),
+show the grown plan and ask again.
 Pick the domain, then the row (get-guidance name=...). From clio 8.1.0.141, `get-guidance name=list` returns the
 catalog, one `name: purpose` line per guide, and an unknown name fails with the closest names (an older
 clio answers any unknown name, `list` included, with the bare `availableGuides` list).

@@ -992,6 +992,27 @@ public sealed class ProcessDynamicCaseGuidanceTests
     }
 
     [Test]
+    [Description("One yes covers one decision: a new version, a package dependency and the switch are asked about one by one, and a plan that grew is shown again.")]
+    public void Guides_ShouldAskForEachVersionDecisionAndShowAGrownPlanAgain()
+    {
+        // Arrange & Act
+        string versions = ReadCollapsed(CaseVersionsArticlePath);
+        string routing = ReadCollapsedRoutingMap();
+
+        // Assert
+        using (new AssertionScope())
+        {
+            versions.Should().Contain("A new version, a dependency of its package and the switch to it are three "
+                + "decisions: present each and get its own yes; one general \"go ahead\" never covers all three",
+                because: "one general 'go ahead' made a version, added dependencies and activated it (QA, BR-08)");
+            routing.Should().Contain("A yes covers only the plan shown: before writing anything it did not show (a new "
+                + "process, column, step or stage), show the grown plan and ask again",
+                because: "a vague request grew into four timer processes and two columns shown only after the first yes "
+                    + "(QA, BR-04)");
+        }
+    }
+
+    [Test]
     [Description("The change guide owns the other step types: the clio and package boundary, one example per type, the approver the user is asked for, approval conditions on Positive or Negative, the sub-process inputs, the sender a mailbox, and an access-rights step on every record only after the user's separate yes (ENG-107648).")]
     public void ChangeGuide_ShouldGuideTheOtherStepTypes()
     {

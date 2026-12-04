@@ -31,7 +31,9 @@ the version it needs, and `install-process-builder`, once the user approves it (
 - Offer a new version when the user wants the change prepared without new records seeing it yet, when the case's
   package is not editable (`packageReadOnly: true`, or `package-read-only`), or when running cases sit in a stage to
   remove (`stage-in-use`). Never for a case with steps (`hasSteps`) in a package that is not editable: such a case
-  gets a version only in its own package, so the case designer makes that change; say so instead.
+  gets a version only in its own package, so the case designer makes that change; say so instead. A new version, a
+  dependency of its package and the switch to it are three decisions: present each and get its own yes; one general
+  "go ahead" never covers all three.
 1. Make it: `modify-dynamic-case-as-new-version { environment-name, case-name | case-uid | entity-schema-name,
    package-name?, stages?, caption?, filter?, remove-filter?, confirm-stage-records?, confirm-value-rename?,
    confirm-all-records?, dry-run? }` copies the family's ACTIVE member (another member is refused, naming the active one) into a new version that is
