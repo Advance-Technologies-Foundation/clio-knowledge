@@ -50,8 +50,8 @@ case by other means.
   the toggle changes it.
 
 == Not supported yet ==
-Only the case designer does a start condition other than one filter column, deleting a case other than by Undo
-(below) or changing its stage or filter column. No mobile page, mini page or Classic page bar.
+Only the case designer does a start condition other than one filter column or deleting a case other than by Undo
+(below). No mobile page, mini page or Classic page bar.
 
 == Before the call ==
 - The object and the lookup column are PUBLISHED: a column saved and not published is refused `column-not-published`
@@ -131,8 +131,9 @@ another outcome (`request-failed` with `unknown`, `page-append-rejected` with `c
   object, column, stages in order, groups and filter (a call without a filter matches only a case without one); it
   writes nothing to the case (it still adds the bar when the page has none), so a failed call is safe to repeat.
 - `settings-conflict`: the object's case settings use another stage column, or there are several rows (a new case
-  needs at most one row), or the cases are split by another filter column: that one and the other filter refusals
-  (`unfiltered-case-exists`, `filter-required`, `filter-overlap`, ...) are in `process-dynamic-case-filters`.
+  needs at most one row), or the cases are split by another filter column: that one, the other filter refusals
+  (`unfiltered-case-exists`, `filter-required`, `filter-overlap`, ...) and a column change (the user's choice) are
+  in `process-dynamic-case-filters`.
 - Page refusals, all BEFORE anything is written: `record-page-not-found` (no record page could be found: pass
   `page-schema-name`), `record-page-ambiguous` (a typed page set such as Activity: pass `page-schema-name`),
   `record-page-not-freedom` (a Classic page: create a Freedom UI page and its related-page add-on first),
