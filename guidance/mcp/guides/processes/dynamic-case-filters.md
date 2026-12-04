@@ -80,8 +80,9 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   (`invalid-request`). `package-name` is required: the editable package the settings row is bound into. For the first
   dry run use the package the user works in (ask if unknown); if its binding notes name another editable package that
   carries `SysDcmSettings_<id>`, repeat the dry run with that one. `package-read-only` (the app is installed, so its
-  package does not accept changes) comes WITH the plan (`settings`, `deactivatedCases`, notes) and writes nothing: show
-  the user that plan, offer an editable package they work in (for example `Custom`) and repeat the dry run with it.
+  package does not accept changes) comes WITH the plan (`settings`, `deactivatedCases`, notes) and writes nothing, when
+  the change is otherwise valid; that plan has no binding notes and no dependency warning. Show the user that plan,
+  offer an editable package they work in (for example `Custom`) and repeat the dry run with it: its answer adds those.
   `stage-column-name` and `filter-column-name` take the column's name (`UsrPhase`); a caption the user gave (`Phase`)
   works when exactly one lookup column of the object carries it, and a note names the column taken: tell the user
   which column that is. Read the object's columns only after a `column-not-found` (stage column) or a
@@ -104,7 +105,7 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
      disable: the write needs no flag. `unchanged`: the row already names these columns; nothing is written, and an
      enabled case still on another column is named, not disabled. After the write, compare its `deactivatedCases` with
      the list the user approved and tell them of any case not on it (one enabled in between is disabled too).
-- `runningInstances` is the count the case designer shows (running process instances of the case), so it may include
+- `deactivatedCases[].runningInstances` is the count the case designer shows (running process instances of the case), so it may include
   an instance whose record was deleted: relay the number as given, do not recount it from the object's records.
 - Consequences, said before the yes (the notes repeat them): each disabled case's running cases keep moving by the
   old column while no case on the object is enabled; once one is, they are cancelled at their record's first change
