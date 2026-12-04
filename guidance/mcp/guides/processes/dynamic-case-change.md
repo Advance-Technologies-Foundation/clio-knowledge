@@ -44,8 +44,9 @@ removing a stage that records hold is not refused: count them with the data tool
    CrtProcessBuilder 1.6.6.238 (clio 8.1.0.163) the value is also bound into the case's package, which carries the
    new name unless a note or warning says otherwise. Dry-run a rename first: relay as written its binding notes
    before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts,
-   install-type changes, every other package shipping it. File design mode, or an earlier rename the binding
-   misses: `process-dynamic-case-change-details`. `dependencies-missing`:
+   install-type changes, every other package shipping it. File design mode: follow `data-bindings` before committing
+   and any `pkg-to-db`. Another value of this lookup renamed before: `process-dynamic-case-change-details`.
+   `dependencies-missing`:
    `add-package-dependency` after the yes, or keep the caption. A name another value has, or one two items give:
    `stage-value-ambiguous`; no right to edit the lookup: `rights-missing`. `filter` and `remove-filter`:
    MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column (only a column
@@ -75,8 +76,8 @@ the cases end - never change records' stage on your own - or, after their yes, m
 (read `process-dynamic-case-versions` first): running cases keep the version they started on. `stage-is-condition-target` (it names every kept step whose condition moves records to it): a Perform task or approval: send that
 step's `conditions` without that stage in the same change; another step: the case designer, or remove the step; or keep
 the stage; `package-read-only` (the case's package is not editable: offer the change
-as a new version in an editable package, `process-dynamic-case-versions`); rarer ones (`invalid-request`,
-`not-in-version`, `stage-list-duplicate`): `process-dynamic-case-change-details`.
+as a new version in an editable package, `process-dynamic-case-versions`); rarer ones (`invalid-request` on `enabled`
+or the object, `not-in-version`, `stage-list-duplicate`): `process-dynamic-case-change-details`.
 Outcomes: `failed-restored`: the case is as before; `failed-leftover`: relay its `leftovers`
 and have the user check the case in the designer; `unknown`: the reply was lost: describe the case before
 retrying. No compile or restart; F5.
@@ -127,10 +128,11 @@ retrying. No compile or restart; F5.
   to"); `connections` `[{column, expression | recordId}]` sets the ones it names, one entry per column: it is not
   the whole list, a connection left out stays and only an entry without a value clears one.
 - `transitionType`: `none` (moved by hand), `afterRequired` (after its required steps), `afterAll`. A stage also
-  waits for its steps with conditions. Under `afterRequired`/`afterAll` EVERY result no condition names moves the
-  record to the NEXT stage (the first later one not grouped under another; the note names it). When that stage is
-  final, ask the user before writing whether records end there; to keep them in the stage use `none` plus
-  conditions. A reorder that changes a stage's next stage is noted. A note warns when there is no step to wait for
+  waits for its steps with conditions. Under `afterRequired`/`afterAll` EVERY result no condition names counts as
+  done, and once the wait ends the record moves to the NEXT stage: the first later one it connects to with no
+  `group`, passing over a stage with nothing to wait for (the note names it). When the note names a final stage,
+  ask the user before writing whether records end there; to keep them in the stage use `none` plus conditions. A
+  reorder, group or removal that changes it is noted. A note warns when there is no step to wait for
   (an automatic move passes over the stage; a record put into it stays) or it cannot move on (a final stage, no
   later connection).
 - Steps create work on real records: an added step starts for records that ENTER the stage from now on. Show the

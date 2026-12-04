@@ -266,10 +266,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("an item's `caption` renames the stage AND its lookup value, as the case designer does (the bar shows the value's name): the lookup's value is renamed WHEREVER it is used",
                 because: "the bar and the designer show the value's name, so a stage renamed alone is shown nowhere (dev testing A6)");
             guide.Should().MatchRegex(
-                $@"From CrtProcessBuilder 1\.6\.6\.238 \(clio {ClioVersion}\) the value is also bound into the case's package, which carries the new name unless a note or warning says otherwise\. Dry-run a rename first: relay as written its binding notes before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts, install-type changes, every other package shipping it\. File design mode, or an earlier rename the binding misses: `process-dynamic-case-change-details`\.",
+                $@"From CrtProcessBuilder 1\.6\.6\.238 \(clio {ClioVersion}\) the value is also bound into the case's package, which carries the new name unless a note or warning says otherwise\. Dry-run a rename first: relay as written its binding notes before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts, install-type changes, every other package shipping it\. File design mode: follow `data-bindings` before committing and any `pkg-to-db`\. Another value of this lookup renamed before: `process-dynamic-case-change-details`\.",
                 because: "manual QA on 1.15.288: agents dropped a binding's install-type reset, another package that ships the value and the count of values re-saved from their answers, so the rule names what is kept, before the yes and after; QA on 1.15.292: agents relayed the preview in full but shortened a binding name and dropped an install-type reset after the confirmed call, so the result's notes are relayed again in full; a rename refused for its confirmation carries no binding notes and a dry run reports would-be warnings as notes, so the rename is dry-run first; the new name travels unless a note or warning says otherwise (a kept install type, a skipped, blocked or failed binding, another package forcing the name); CrtProcessBuilder 1.6.6.238 binds a renamed value into the saved case's package forcing the display column (StageValueBinder); a kept install type, another package's forced binding or a failed bind come as notes or warnings, and in file design mode the binding is in the database only, lost to a pkg-to-db before the export (CaseNotes.FileDesignModeBinding)");
-            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("File design mode: follow `data-bindings` before committing and any `pkg-to-db`.",
-                because: "in file design mode the binding is in the database only, lost to a pkg-to-db before the export (CaseNotes.FileDesignModeBinding); the rare case moved to the details article");
             ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("An earlier rename is not bound, and a later designer rename in that lookup and package rebinds unforced, dropping the other values: rename each, that one too, away and back.",
                 because: "a retry with the same caption answers unchanged and binds nothing (CaseModifyHandler), so an earlier rename is never bound by the toolkit (no backfill); a designer save binds only changed rows and forces no column, so it is no workaround; the case designer's next save of a changed row of the same lookup in the same package replaces the rows and resets the force-update flags to none, the value it renamed too (ADR 0011, Consequences)");
             guide.Should().Contain("`dependencies-missing`: `add-package-dependency` after the yes, or keep the caption.",
@@ -911,13 +909,14 @@ public sealed class ProcessDynamicCaseGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            guide.Should().Contain("Under `afterRequired`/`afterAll` EVERY result no condition names moves the record to "
-                + "the NEXT stage (the first later one not grouped under another; the note names it)",
+            guide.Should().Contain("Under `afterRequired`/`afterAll` EVERY result no condition names counts as done, and "
+                + "once the wait ends the record moves to the NEXT stage: the first later one it connects to with no `group`, "
+                + "passing over a stage with nothing to wait for (the note names it)",
                 because: "QA saw a lead with an unconditioned result move to the final stage while the agent said it stays");
-            guide.Should().Contain("When that stage is final, ask the user before writing whether records end there; to "
-                + "keep them in the stage use `none` plus conditions",
+            guide.Should().Contain("When the note names a final stage, ask the user before writing whether records end "
+                + "there; to keep them in the stage use `none` plus conditions",
                 because: "a record that reaches a final stage ends its case");
-            guide.Should().Contain("A reorder that changes a stage's next stage is noted",
+            guide.Should().Contain("A reorder, group or removal that changes it is noted",
                 because: "the next stage follows the stage order, so a reorder moves it silently otherwise");
             guide.Should().Contain("running cases wait in the removed steps (each step and its count",
                 because: "the refusal names every busy step, not only the first");
