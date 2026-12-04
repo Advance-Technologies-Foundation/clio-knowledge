@@ -5,8 +5,9 @@ is read first: it keeps every rule, confirmation duty and refusal remedy of `des
 `modify-dynamic-case`. This article is the authoritative owner of the rare cases split out of it: a stage that
 "shows as" another name, another value of the lookup renamed before (not bound), `settings-conflict` on
 re-enabling, the rarer refusals (`invalid-request`, `not-in-version`, `stage-list-duplicate`), a designer-made
-`formula` condition, and the evidence behind where an automatic move takes a record (the rule itself is the
-`transitionType` bullet of `process-dynamic-case-change`).
+`formula` condition, the evidence behind where an automatic move takes a record (the rule itself is the
+`transitionType` bullet of `process-dynamic-case-change`), what an OLDER clio does, and how an `openEditPage` step a
+stage's move waits for completes.
 
 == Rare cases of a change ==
 - A warning that a stage "shows as" another name: the bar and designer show the value's name, not the caption
@@ -30,3 +31,22 @@ re-enabling, the rarer refusals (`invalid-request`, `not-in-version`, `stage-lis
 Measured on Creatio 10.3 (CrtProcessBuilder 1.6.6.253, 2026-12-04): an order case whose "Confirmation" stage is `afterRequired`, with a required Call task whose only condition sends "Not interested" to
 "Canceled"; the task completed with "No answer" moved the order past "In progress" (grouped under
 "Confirmation") to the final "Completed", where the case ended.
+
+== An older clio ==
+An older clio (no `confirm-value-rename`) works the older way: its describe has no `records` (absent is not 0), and
+removing a stage that records hold is not refused: count them with the data tools and ask the user first; an item's
+`caption` renames only the case stage (do not offer it; to rename one, update clio).
+
+== A page step a stage's move waits for ==
+An `openEditPage` step is done only when its performer opens the step's task and saves the page the task opens. It
+cannot react to a save of the record itself: saving the record another way, completing the task, or opening the
+task from the Tasks list or the record's Next steps (they show the task's own form) leaves the step open. A task
+completed that way leaves no task to open, and while the step is open the platform refuses to move the record by
+hand, so the record stays in the stage for good. The path that works (measured on 10.3): open the task's row in the
+Activities section; the record's page opens with Save, and saving it completes the step.
+
+A stage that moves on by itself waits for such a step when it is required under `afterRequired`, or under `afterAll`
+whatever `required` says; the dry run and the write then carry a note that says so. For "when X is entered or saved,
+move on", offer a Perform task (the user enters the value and completes it) or an approval, with a condition that
+names the next stage. If the user still wants the page step, tell them how it is completed (above) before the write,
+and ask.

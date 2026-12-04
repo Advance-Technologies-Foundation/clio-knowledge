@@ -227,6 +227,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         string guide = ReadCollapsed(ChangeArticlePath);
         string createGuide = ReadCollapsed(ArticlePath);
         string filters = ReadCollapsed(FiltersArticlePath);
+        string details = ReadCollapsed(ChangeDetailsArticlePath);
 
         // Assert
         using (new AssertionScope())
@@ -245,8 +246,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "clio names this code, and the guide that owns describe and modify must give its remedy");
             createGuide.Should().Contain("Its twin for describe and modify, `process-builder-without-case-change`: `process-dynamic-case-change`",
                 because: "the refusal of describe and modify is answered by the guide that owns them");
-            guide.Should().Contain("its describe has no `records` (absent is not 0), and removing a stage that records hold is not refused: count them with the data tools and ask the user first",
-                because: "a clio of 8.1.0.153 has describe and reads this guide, so the precondition of a stage removal stays where that clio can read it");
+            details.Should().Contain("its describe has no `records` (absent is not 0), and removing a stage that records hold is not refused: count them with the data tools and ask the user first",
+                because: "a clio of 8.1.0.153 has describe and reaches the details guide by name, so the precondition of a stage removal stays where that clio can read it; it moved there for the change guide's inline budget");
+            guide.Should().Contain("older clio (no `confirm-value-rename`): see `process-dynamic-case-change-details`",
+                because: "the change guide points an older clio at the rules it needs");
             filters.Should().NotContain("absent is not 0",
                 because: "the older-clio rules have one owner, the change guide");
             filters.Should().NotContain("1.6.6.179",
@@ -282,7 +285,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "a new lookup value shows in every record's choice list");
             guide.Should().Contain("`color` (`#RRGGBB`) recolours the stage",
                 because: "the colour is changed through the tool, not left to the designer");
-            guide.Should().Contain("An older clio (no `confirm-value-rename`) works the older way",
+            details.Should().Contain("An older clio (no `confirm-value-rename`) works the older way",
                 because: "a knowledge release reaches every clio at once, and an older one renames only the stage and refuses no removal");
             guide.Should().Contain("a stage left out is REMOVED",
                 because: "stages is the whole new list, and a dropped item removes a stage");
@@ -1007,6 +1010,30 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "describe returns every step type's block, and a kept step is copied from it");
             guide.Should().Contain("for an approval `Positive` or `Negative`",
                 because: "an approval's conditions name its results, not a task category's");
+        }
+    }
+
+    [Test]
+    [Description("An open-edit-page step cannot react to a save of the record, so \"move on when X is entered or saved\" is a task or an approval with a condition; a page step an automatic move waits for completes only through its task's page, so the agent says that and asks (QA: records stayed in the stage for good).")]
+    public void ChangeGuide_ShouldSayAPageStepDoesNotReactToASaveOfTheRecord()
+    {
+        // Arrange & Act
+        string guide = ReadCollapsed(ChangeArticlePath);
+        string details = ReadCollapsed(ChangeDetailsArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            guide.Should().Contain("blind to a record save: \"when X is saved, move on\" is a task or approval with a condition; a page step a move waits for ends only via its task's page (`process-dynamic-case-change-details`): say so, ask)",
+                because: "the agent made a required page step for \"when the date is entered, move on\", and every record stayed in the stage");
+            details.Should().Contain("saving the record another way, completing the task, or opening the task from the Tasks list or the record's Next steps (they show the task's own form) leaves the step open",
+                because: "measured on 10.2 and 10.3: only a save of the page the task opens completes the step");
+            details.Should().Contain("while the step is open the platform refuses to move the record by hand, so the record stays in the stage for good",
+                because: "the manual move is refused with the step's name, so the agent must say this before the write");
+            details.Should().Contain("open the task's row in the Activities section; the record's page opens with Save",
+                because: "the user needs the one path that completes the step");
+            details.Should().Contain("offer a Perform task (the user enters the value and completes it) or an approval, with a condition that names the next stage",
+                because: "a condition is how a case moves on when the user is done");
         }
     }
 
