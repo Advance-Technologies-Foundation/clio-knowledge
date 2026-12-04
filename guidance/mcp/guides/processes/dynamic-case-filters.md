@@ -103,8 +103,9 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
 - Consequences, said before the yes (the notes repeat them): each disabled case's running cases keep moving by the
   old column while no case on the object is enabled; once one is, they are cancelled at their record's first change
   of the new stage column or of an enabled case's filter column (measured 2026-12-03 on Creatio 10.3.1267
-  .NET Framework and 10.3.1197 .NET 10). After a stage-column change, a record still running an old case shows the OLD stages on its bar; one click
-  on such a stage writes an old value into the new column, the save fails, and the record's case is cancelled anyway.
+  .NET Framework and 10.3.1197 .NET 10). After a stage-column change, a record still running an old case shows the
+  OLD stages on its bar; one click on such a stage writes an old value into the new column and the save fails. The
+  failed save does not cancel the old case: it is cancelled only as said above, once a case on the object is enabled.
   A disabled case in a read-only package is disabled through a user
   property that packages do not carry: installing a package does not disable it on another environment.
 - Binding: each written row is bound into `package-name` as `SysDcmSettings_<id>` (a new binding, or the one there
