@@ -1053,7 +1053,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "clio refuses an older CrtProcessBuilder by naming its floor; that interim code no longer exists");
             filters.Should().Contain("`stage-column-name` and `filter-column-name` take the column's name (`UsrPhase`), not its caption",
                 because: "the column-change arguments are named for the column name they take, and a caption is not resolved");
-            filters.Should().Contain("An older clio refuses it with Unknown args naming `stage-column-name`",
+            filters.Should().Contain("An older clio refuses it with Unknown args naming `stage-column-name`, `filter-column-name` or `package-name` (not a misspelling: do not retry other names)",
                 because: "an older clio does not know the argument, and that refusal is how the agent learns to ask for an update");
             filters.Should().NotContain("`stage-column`", because: "the argument is stage-column-name");
             filters.Should().NotContain("`filter-column`", because: "the argument is filter-column-name");
@@ -1070,6 +1070,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
             filters.Should().Contain("It also needs CrtProcessBuilder 1.6.6.253 or later: clio refuses an older one, naming that version",
                 because: "1.6.6.250-1.6.6.252 restore a failed write wrongly and check the object-form row wrongly; clio's column-change floor is 1.6.6.253");
             filters.Should().NotContain("1.6.6.250", because: "the floor moved to 1.6.6.253");
+            filters.Should().Contain("For the first dry run use the package the user works in (ask if unknown)",
+                because: "package-name is required by the dry run itself, which comes before any read that could name the carrier");
+            filters.Should().Contain("compare its `deactivatedCases` with the list the user approved",
+                because: "deactivate-cases is one flag for every case the write finds, including one enabled after the dry run");
             filters.Should().NotContain("1.6.6.245",
                 because: "the column change ships in a later CrtProcessBuilder cut than the one first planned");
         }
