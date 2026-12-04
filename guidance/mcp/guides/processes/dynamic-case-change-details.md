@@ -4,8 +4,8 @@ A details article of the dynamic case guides, reached through `process-dynamic-c
 is read first: it keeps every rule, confirmation duty and refusal remedy of `describe-dynamic-case` and
 `modify-dynamic-case`. This article is the authoritative owner of the rare cases split out of it: a stage that
 "shows as" another name, another value of the lookup renamed before (not bound), `settings-conflict` on
-re-enabling, the rarer refusals (`invalid-request`, `not-in-version`, `stage-list-duplicate`), a designer-made
-`formula` condition, the evidence behind where an automatic move takes a record (the rule itself is the
+re-enabling, the rarer refusals (`invalid-request`, `not-in-version`, `stage-list-duplicate`, the condition
+refusals, `step-in-use` for a step a designer formula reads), a designer-made `formula` condition, the evidence behind where an automatic move takes a record (the rule itself is the
 `transitionType` bullet of `process-dynamic-case-change`), what an OLDER clio does, and how an `openEditPage` step a
 stage's move waits for completes.
 
@@ -26,11 +26,19 @@ stage's move waits for completes.
   designer fixes it).
 - A designer-made `formula` condition (`{"formula":...,"nextStage":...}`) stays when `conditions` is left out or
   sent as describe returns it; a list that changes it is refused: the case designer owns it.
+- Condition refusals: `step-condition-invalid` (a result the category lacks, a result in two conditions - one
+  condition per result, several results may lead to one stage - the shape, its own stage),
+  `step-condition-target-unknown` (no such stage, or one this change removes), `step-condition-not-supported` (a
+  type marked "no conditions": the case designer).
+- `step-in-use` for a removed step another step's designer formula reads (the message names both): change that
+  formula in the case designer first, or keep the step.
 
 == Where an automatic move takes a record ==
 Measured on Creatio 10.3 (CrtProcessBuilder 1.6.6.253, 2026-12-04): an order case whose "Confirmation" stage is `afterRequired`, with a required Call task whose only condition sends "Not interested" to
 "Canceled"; the task completed with "No answer" moved the order past "In progress" (grouped under
 "Confirmation") to the final "Completed", where the case ended.
+A note warns when there is no step to wait for (an automatic move passes over the stage; a record put into it stays)
+or it cannot move on (a final stage, no later connection).
 
 == An older clio ==
 An older clio (no `confirm-value-rename`) works the older way: its describe has no `records` (absent is not 0), and

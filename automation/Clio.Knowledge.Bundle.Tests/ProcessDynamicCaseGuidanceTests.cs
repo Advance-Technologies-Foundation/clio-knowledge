@@ -955,8 +955,11 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 + "steps are chained before it (each `after` the previous one) and none waits for it", because: "a case built the other way gets records stuck in the stage (measured: a required step that waits for it blocks the move too); `after` names one step, so the others are chained (review of #369)");
             guide.Should().Contain("any other result counts as done for `transitionType`",
                 because: "the stage's automatic move joins a conditioned step's other results (measured)");
-            guide.Should().Contain("`step-condition-invalid`").And.Contain("`step-condition-target-unknown`")
-                .And.Contain("`step-condition-not-supported`");
+            guide.Should().Contain("A designer-made `formula` condition and the condition refusals: "
+                + "`process-dynamic-case-change-details`", because: "the refusals explain themselves; the rare ones moved out");
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("`step-condition-invalid`")
+                .And.Contain("`step-condition-target-unknown`").And.Contain("`step-condition-not-supported`")
+                .And.Contain("one condition per result, several results may lead to one stage");
             guide.Should().NotContain("`step-has-conditions`",
                 because: "a step or a stage with conditions is now removed with them");
         }
@@ -975,18 +978,19 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("in a stage moved by hand it, or no result, leaves the record there",
                 because: "a task closed without a result keeps the record in a `none` stage for good (QA, BR-02)");
             guide.Should().Contain("Before the write, show each outcome the user names with the result it maps to and the "
-                + "category's results, and ask",
+                + "category's results (the note lists them), and ask",
                 because: "'rejects' was mapped to 'Canceled' and the user learned it only after the write (QA)");
             guide.Should().Contain("offer a category that has the outcome",
                 because: "a category with the outcome needs no mapping");
-            guide.Should().Contain("suggest a `hint` that names the results that move the record",
+            guide.Should().Contain("suggest a `hint` naming the results that move the record",
                 because: "nobody told the performer which result to pick (QA)");
-            guide.Should().Contain("Captions go in the language the user writes in; if not, say so and ask",
+            guide.Should().Contain("Captions go in the user's language (if not, say so and ask)",
                 because: "users writing in Russian or Ukrainian got English captions without being told (QA, BR-02, BR-08)");
-            guide.Should().Contain("or another step's designer formula reads it (change that formula in the case designer)",
-                because: "the tool now refuses that removal as step-in-use, in captions");
-            guide.Should().Contain("Before the write, say they are stored only in that language (the note names it) and "
-                + "that other languages show the platform's default until translated in the case designer",
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("`step-in-use` for a removed step another step's "
+                + "designer formula reads (the message names both): change that formula in the case designer first, or "
+                + "keep the step", because: "the remedy lives with the rare cases");
+            guide.Should().Contain("before the write, say they are stored in it only (the note names it) and others see "
+                + "the platform's default until translated in the case designer",
                 because: "a Russian user saw the default caption instead of an English one nobody told them about (QA, D1)");
         }
     }

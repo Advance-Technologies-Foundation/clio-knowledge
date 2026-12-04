@@ -133,30 +133,25 @@ retrying. No compile or restart; F5.
   done, and once the wait ends the record moves to the NEXT stage: the first later one it connects to with no
   `group`, passing over a stage with nothing to wait for (the note names it). When the note names a final stage,
   ask the user before writing whether records end there; to keep them in the stage use `none` plus conditions. A
-  reorder, group or removal that changes it is noted. A note warns when there is no step to wait for
-  (an automatic move passes over the stage; a record put into it stays) or it cannot move on (a final stage, no
-  later connection).
+  reorder, group or removal that changes it is noted; other notes on the move: `process-dynamic-case-change-details`.
 - Steps create work on real records: an added step starts for records that ENTER the stage from now on. Show the
-  dry run's `diff.steps` and notes and write only after the user's yes. Captions go in the language the user writes
-  in; if not, say so and ask. Before the write, say they are stored only in that language (the note names it) and
-  that other languages show the platform's default until translated in the case designer. `step-in-use`: running
-  cases wait in the removed steps (each step and its count; they never move on), so keep them or wait until they
-  end; or another step's designer formula reads it (change that formula in the case designer). Other refusals name
-  the stage and step: `step-invalid`, `step-after-invalid`, `step-type-not-supported`.
+  dry run's `diff.steps` and notes and write only after the user's yes. Captions go in the user's language (if not,
+  say so and ask); before the write, say they are stored in it only (the note names it) and others see the
+  platform's default until translated in the case designer. `step-in-use`: running cases wait in the removed steps
+  (each step and its count; they never move on), so keep them or wait until they end. Other refusals name the stage
+  and step: `step-invalid`, `step-after-invalid`, `step-type-not-supported`.
 - Conditions (clio 8.1.0.160, CrtProcessBuilder 1.6.6.206): a Perform task step's `conditions` is its
   WHOLE list (an approval step's too), e.g. `[{"result":"Rejected","nextStage":"Cancelled"}]`; leave it out to keep
   them, `[]` removes them. `result` is a result of the step's task category, for an approval `Positive` or
-  `Negative` (caption or Id; the refusal lists the results), `nextStage` another stage (value, display value or caption; an earlier one too, never its own). One
-  condition per result; several results may lead to one stage. A new `category` without `conditions` clears them,
+  `Negative` (caption or Id; the refusal lists the results), `nextStage` another stage (value, display value or caption; an earlier one too, never its own). A new `category` without `conditions` clears them,
   as the designer does (an edit copied from describe: leave the old `conditions` out). A named result moves the
   record to an EARLIER stage at once, to a later one ONLY if no other required step of the stage is still open;
   else it moves nothing and the record stays until moved by hand (an automatic move then never comes); any other
   result counts as done for `transitionType`, and in a stage moved by hand it, or no result, leaves the record there.
-  Before the write, show each outcome the user names with the result it maps to and the category's results, and ask
-  (or offer a category that has the outcome); suggest a `hint` that names the results that move the record. Reliable: the
+  Before the write, show each outcome the user names with the result it maps to and the category's results (the
+  note lists them), and ask or offer a category that has the outcome; suggest a `hint` naming the results that move
+  the record. Reliable: the
   conditioned step is the stage's only required step, or the other required steps are chained before it (each
   `after` the previous one) and none waits for it. A removed step (or stage) takes its
-  conditions. A designer-made `formula` condition: `process-dynamic-case-change-details`.
-  `step-condition-invalid` (result, shape, own stage), `step-condition-target-unknown` (no such stage,
-  or one this change removes), `step-condition-not-supported` (a type marked "no conditions" above: the case designer).
+  conditions. A designer-made `formula` condition and the condition refusals: `process-dynamic-case-change-details`.
 
