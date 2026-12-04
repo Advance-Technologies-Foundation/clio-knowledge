@@ -29,8 +29,7 @@ removing a stage that records hold is not refused: count them with the data tool
    `packageReadOnly: true` (the package is not editable): a change to its stages, captions or filter goes straight to a new version (`process-dynamic-case-versions`), never through step 2
    (`package-read-only`); with `hasSteps` too, no version can be made (a case with steps gets one only in its own
    package): the case designer makes that change, say so before offering a version. Several cases on the object: name one with `case-name` (modify by object answers
-   `case-ambiguous`). A warning that a stage "shows as" another name: the bar and designer show the value's name,
-   not the caption (users say it: match both); a rename (step 2) fixes it. `entity-schema-name`: the schema name or the user's word (a
+   `case-ambiguous`). A stage that "shows as" another name: `process-dynamic-case-change-details`. `entity-schema-name`: the schema name or the user's word (a
    unique caption is resolved). `entity-not-found` or several matches list `Name (caption)` candidates: pick one or ask. None listed (older package): `find-entity-schema`.
 2. `modify-dynamic-case { environment-name, case-name | case-uid | entity-schema-name, stages?, caption?, filter?,
    remove-filter?, enabled?, confirm-running-instances?, confirm-stage-records?, confirm-value-rename?, confirm-all-records?, dry-run }`
@@ -45,9 +44,8 @@ removing a stage that records hold is not refused: count them with the data tool
    CrtProcessBuilder 1.6.6.238 (clio 8.1.0.163) the value is also bound into the case's package, which carries the
    new name unless a note or warning says otherwise. Dry-run a rename first: relay as written its binding notes
    before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts,
-   install-type changes, every other package shipping it. File design mode: follow `data-bindings` before committing
-   and any `pkg-to-db`. An earlier rename is not bound, and a later designer rename in that lookup and package rebinds
-   unforced, dropping the other values: rename each, that one too, away and back. `dependencies-missing`:
+   install-type changes, every other package shipping it. File design mode, or an earlier rename the binding
+   misses: `process-dynamic-case-change-details`. `dependencies-missing`:
    `add-package-dependency` after the yes, or keep the caption. A name another value has, or one two items give:
    `stage-value-ambiguous`; no right to edit the lookup: `rights-missing`. `filter` and `remove-filter`:
    MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column (only a column
@@ -70,19 +68,15 @@ removing a stage that records hold is not refused: count them with the data tool
    its record's next change of the stage or filter column, and the record starts the enabled case it fits, or none (the note says so; tell the user before their yes).
    Re-enabling next to another enabled case that would start for the same records: `case-exists` or
    `filter-overlap`; ask the user whether to disable that case first or keep this one disabled. A case without a filter while the cases are split by a column:
-   `filter-required` (give it a filter first). `settings-conflict` on re-enabling: the object's case settings name
-   another stage or filter column: a column change if the user chooses it (`process-dynamic-case-filters`, read
-   alone); several settings rows and the family linked to none or several (the message names them and their cases):
-   relay it as written, the case designer settles that.
-Refusals: `stage-in-use`: tell the user how many records sit there; they move them to another stage or wait until
+   `filter-required` (give it a filter first). `settings-conflict` on re-enabling:
+   `process-dynamic-case-change-details`.
+Refusals: `stage-in-use`: tell the user how many records sit in each stage it names; they move them to another stage or wait until
 the cases end - never change records' stage on your own - or, after their yes, make the change as a new version
 (read `process-dynamic-case-versions` first): running cases keep the version they started on. `stage-is-condition-target` (it names every kept step whose condition moves records to it): a Perform task or approval: send that
 step's `conditions` without that stage in the same change; another step: the case designer, or remove the step; or keep
 the stage; `package-read-only` (the case's package is not editable: offer the change
-as a new version in an editable package, `process-dynamic-case-versions`), `invalid-request` for `enabled` on a case that is
-not the active version (name the active one the message gives) or for a case not of `entity-schema-name`,
-`not-in-version` (a first filter on a member that is not active: `process-dynamic-case-versions`), `stage-list-duplicate` for
-a case with two stages on one value (the case designer fixes it).
+as a new version in an editable package, `process-dynamic-case-versions`); rarer ones (`invalid-request`,
+`not-in-version`, `stage-list-duplicate`): `process-dynamic-case-change-details`.
 Outcomes: `failed-restored`: the case is as before; `failed-leftover`: relay its `leftovers`
 and have the user check the case in the designer; `unknown`: the reply was lost: describe the case before
 retrying. No compile or restart; F5.
@@ -133,11 +127,15 @@ retrying. No compile or restart; F5.
   to"); `connections` `[{column, expression | recordId}]` sets the ones it names, one entry per column: it is not
   the whole list, a connection left out stays and only an entry without a value clears one.
 - `transitionType`: `none` (moved by hand), `afterRequired` (after its required steps), `afterAll`. A stage also
-  waits for its steps with conditions. A note warns when there is no step to wait for (an automatic move passes over
-  the stage; a record put into it stays) or it cannot move on (a final stage, no later connection).
+  waits for its steps with conditions. Under `afterRequired`/`afterAll` EVERY result no condition names moves the
+  record to the NEXT stage (the first later one not grouped under another; the note names it). When that stage is
+  final, ask the user before writing whether records end there; to keep them in the stage use `none` plus
+  conditions. A reorder that changes a stage's next stage is noted. A note warns when there is no step to wait for
+  (an automatic move passes over the stage; a record put into it stays) or it cannot move on (a final stage, no
+  later connection).
 - Steps create work on real records: an added step starts for records that ENTER the stage from now on. Show the
   dry run's `diff.steps` and notes and write only after the user's yes. `step-in-use`: running cases wait in the
-  removed step (the count; they never move on), so keep it or wait until they end. Other refusals name the stage
+  removed steps (each step and its count; they never move on), so keep them or wait until they end. Other refusals name the stage
   and step: `step-invalid`, `step-after-invalid`, `step-type-not-supported`.
 - Conditions (clio 8.1.0.160, CrtProcessBuilder 1.6.6.206): a Perform task step's `conditions` is its
   WHOLE list (an approval step's too), e.g. `[{"result":"Rejected","nextStage":"Cancelled"}]`; leave it out to keep
@@ -150,8 +148,7 @@ retrying. No compile or restart; F5.
   result counts as done for `transitionType`, and in a stage moved by hand it leaves the record there. Reliable: the
   conditioned step is the stage's only required step, or the other required steps are chained before it (each
   `after` the previous one) and none waits for it. A removed step (or stage) takes its
-  conditions. A designer-made `formula` condition (`{"formula":...,"nextStage":...}`) stays when `conditions` is
-  left out or sent as describe returns it; a list that changes it is refused: the case designer owns it.
+  conditions. A designer-made `formula` condition: `process-dynamic-case-change-details`.
   `step-condition-invalid` (result, shape, own stage), `step-condition-target-unknown` (no such stage,
   or one this change removes), `step-condition-not-supported` (a type marked "no conditions" above: the case designer).
 
