@@ -18,8 +18,8 @@ tell the user to update clio (until then the case designer changes a case); answ
 `process-dynamic-case` says, from its dry run. They also need a recent CrtProcessBuilder on the
 environment: clio refuses an older one, naming the version it needs (`process-builder-without-case-change` when it
 has no such operation); `install-process-builder` is the remedy once the user approves it (`core-rules`). An
-older clio (no `confirm-value-rename`) does not refuse removing a stage records hold: count them, ask first; the
-rest: `process-dynamic-case-change-details`.
+older clio (no `confirm-value-rename`) does not refuse removing a stage records hold: count them, ask first; it
+renames only the case stage: do not offer a rename; the rest: `process-dynamic-case-change-details`.
 
 == Change an existing case ==
 1. `describe-dynamic-case { environment-name, entity-schema-name | case-name | case-uid }` (read-only): the stages in
@@ -131,7 +131,7 @@ retrying. No compile or restart; F5.
 - `transitionType`: `none` (moved by hand), `afterRequired` (after its required steps), `afterAll`. A stage also
   waits for its steps with conditions. Under `afterRequired`/`afterAll` EVERY result no condition names counts as
   done, and once the wait ends the record moves to the NEXT stage: the first later one it connects to with no
-  `group`, passing over a stage with nothing to wait for (the note names it). When the note names a final stage,
+  `group`, passing over a stage with nothing to wait for (the note names it; a record put into it stays). When the note names a final stage,
   ask the user before writing whether records end there; to keep them in the stage use `none` plus conditions. A
   reorder, group or removal that changes it is noted; other notes on the move: `process-dynamic-case-change-details`.
 - Steps create work on real records: an added step starts for records that ENTER the stage from now on. Show the
@@ -147,7 +147,7 @@ retrying. No compile or restart; F5.
   as the designer does (an edit copied from describe: leave the old `conditions` out). A named result moves the
   record to an EARLIER stage at once, to a later one ONLY if no other required step of the stage is still open;
   else it moves nothing and the record stays until moved by hand (an automatic move then never comes); any other
-  result counts as done for `transitionType`, and in a stage moved by hand it, or no result, leaves the record there.
+  result, or none, counts as done for `transitionType`; in a stage moved by hand it leaves the record there.
   Before the write, show each outcome the user names with the result it maps to and the category's results (the
   note lists them), and ask or offer a category that has the outcome; suggest a `hint` naming the results that move
   the record. Reliable: the

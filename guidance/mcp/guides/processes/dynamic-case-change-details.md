@@ -1,8 +1,8 @@
 clio MCP process-dynamic-case-change-details guide - the rare cases and evidence behind changing a dynamic case
 
 A details article of the dynamic case guides, reached through `process-dynamic-case-change`, which points here and
-is read first: it keeps every rule, confirmation duty and refusal remedy of `describe-dynamic-case` and
-`modify-dynamic-case`. This article is the authoritative owner of the rare cases split out of it: a stage that
+is read first: it keeps the common rules and every confirmation duty of `describe-dynamic-case` and
+`modify-dynamic-case`. This article is the authoritative owner of the rare cases and remedies split out of it: a stage that
 "shows as" another name, another value of the lookup renamed before (not bound), `settings-conflict` on
 re-enabling, the rarer refusals (`invalid-request`, `not-in-version`, `stage-list-duplicate`, the condition
 refusals, `step-in-use` for a step a designer formula reads), a designer-made `formula` condition, the evidence behind where an automatic move takes a record (the rule itself is the

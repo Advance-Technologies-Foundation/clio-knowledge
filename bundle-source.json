@@ -2147,7 +2147,7 @@
     {
       "itemId": "process-dynamic-case-change-details",
       "title": "Change a dynamic case: details",
-      "description": "Authoritative owner of the rare cases of changing a dynamic case (DCM) with modify-dynamic-case: a stage that shows as another name, a stage rename's binding in file design mode and an earlier rename the binding misses, settings-conflict on re-enabling, the rarer refusals (invalid-request, not-in-version, stage-list-duplicate), a designer-made formula condition, and the evidence behind where an automatic move takes a record. Split out of process-dynamic-case-change, which keeps every rule and is read first.",
+      "description": "Authoritative owner of the rare cases of changing a dynamic case (DCM) with modify-dynamic-case: a stage that shows as another name, a stage rename's binding in file design mode and an earlier rename the binding misses, settings-conflict on re-enabling, the rarer refusals (invalid-request, not-in-version, stage-list-duplicate), a designer-made formula condition, the condition refusals, step-in-use for a step a designer formula reads, the evidence and notes behind where an automatic move takes a record, an older clio, and how a page step a stage waits for completes. Split out of process-dynamic-case-change, which keeps the common rules and confirmations and is read first.",
       "topicId": "creatio.process-dynamic-case-change-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-dynamic-case-change-details",
