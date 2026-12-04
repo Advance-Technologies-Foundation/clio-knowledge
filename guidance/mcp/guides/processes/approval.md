@@ -88,6 +88,14 @@ name in backticks is a get-guidance topic to fetch, not a section to scroll to.
   `allowDelegation: false`). For the fields that genuinely cannot be left out — `object`, `recordId`,
   `approver`, and each notification's template and recipient — the server refuses rather than defaulting, so
   you will be told; do not pre-empt it by inventing a value.
+- **`allowDelegation` decides whether delegation goes through, not whether the approver sees it.**
+  Delegation is the approver's **Change approver** action in the notification panel (**Approvals** tab,
+  **Actions** menu); the row menu of the approvals list on a Freedom UI record page (`crt.ApprovalList`)
+  offers only Approve and Reject. With `allowDelegation: true`, Change approver opens a group/user selection. With `false`, the
+  action is STILL shown and refuses with "Delegating this approval is prohibited" — so a request to hide
+  the action is not something this flag can do. A request to "let approvers delegate" is
+  `allowDelegation: true` on this element, never a custom button, handler or page action that re-assigns the
+  approval. (Observed on Creatio Studio 10.3.1294 on 1 December 2026, as the Supervisor administrator, with both values.)
 - **When a REQUIRED field is a business decision the request did not make, ASK — do not carry one over.**
   `approver` is the case that matters: it is required precisely because it decides who receives real
   approvals, which is why nothing defaults it. A request that says what to approve but not who signs it off
