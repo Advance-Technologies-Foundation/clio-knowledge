@@ -1,5 +1,5 @@
 clio MCP existing-app maintenance guide
-Moved to `existing-app-maintenance-details`: column-default round-trip fields, section-creation failure background, why merged column reads return unknowns, the full reuse example. Read it when you re-apply, remove or read back a column default, when `create-app-section` keeps failing, or before deleting a section.
+Moved to `existing-app-maintenance-details`: column-default round-trip fields, section-creation failure background, why merged column reads return unknowns, the full reuse example, section package placement, hand-registration bindings. Read it when you re-apply, remove or read back a column default, when `create-app-section` keeps failing or is refused for its package, or before deleting a section.
 
 Canonical flow
 - Prefer `discover -> inspect -> mutate -> verify` for minimal edits to an existing app.
@@ -14,12 +14,15 @@ Discover the target app
 - Prefer `find-app` with `search-pattern` to map a partial app name (e.g. "Customer Request Management") to its real code (e.g. `CrtCaseManagementApp`) in one call; it matches name, code, description and section captions and returns each match with its sections. Omit the pattern to list all apps with their sections.
 - Use `list-apps` when you do not yet know the installed application code or need to confirm candidates.
 - Wrap MCP tool arguments under the top-level `args` object exactly as the tool schema advertises (e.g. `{"args": {"environment-name": "...", "code": "..."}}`); do not flatten or rename canonical fields.
-- Use `get-app-info` after `list-apps` to confirm the primary package and entity context for the target app.
+- Use `get-app-info` after `list-apps` to confirm the app's package and entity context; `package-role` is `primary`, or `current` when the app has none (clio <CLIO-SECTION-PACKAGE-TBD> or later).
 - The `get-app-info` response includes `schema-name-prefix` — the active SchemaNamePrefix. Use it as the prefix for ALL new schema codes in the session (entity, column, page schema, lookup and binding names). Empty means no prefix. Do not assume `Usr`.
 - If no `get-app-info` has been called yet and you need to name a schema artifact (entity, lookup, page, column), call `get-schema-name-prefix` first.
 - Use `create-app-section` for "add a new section to this existing app", and `update-app-section` for "change metadata of this existing section", including fixing a broken JSON-style heading with a new plain-text caption.
 - If `create-app` fails because the app or configuration already exists, switch to this flow: `list-apps`, `get-app-info` with the matched identifier, then inspect → mutate → verify.
 - `create-app-section` takes `application-code` as the target-app selector and is scalar-only: `caption`, `description` and `entity-schema-name` as top-level strings, `with-mobile-pages` as a top-level boolean.
+- Creatio creates a section in the app's CURRENT package, never in one the caller picks. To require a package, pass `package-name` (clio <CLIO-SECTION-PACKAGE-TBD> or later): clio refuses BEFORE any change when Creatio would use another one and names it. On a refusal do NOT switch the app's current package or register the section by hand: tell the user to make the package current in the Application Hub, or accept the named one.
+- `package-name` in the `create-app-section` result is where the section landed; read every `warnings` entry.
+- Do NOT register a section by hand instead of `create-app-section`: a missing data binding breaks it on the next environment. If the user insists, use the full binding set in `existing-app-maintenance-details`.
 - Omitting `entity-schema-name` makes Creatio derive both the section code and the new entity code from the caption ("Customer Profile" → "{prefix}CustomerProfile", {prefix} = the active SchemaNamePrefix): choose the caption that yields the desired entity name.
 - Do not send `title-localizations`, `description-localizations`, `caption-localizations`, or `name-localizations` to `create-app-section` or to `update-app-section`.
 - When reusing an existing entity schema, provide `entity-schema-name`. Otherwise omit it and let Creatio create a new object for the section.
@@ -70,7 +73,7 @@ Translations (other cultures)
 Verification
 - `sync-pages` keeps client-side validation on by default; enable its `verify` only for read-back within the same call (default `false`). After `update-page` or `sync-pages`, read the page again with `get-page` when you need explicit read-back.
 - After `modify-entity-schema-column`, re-read the column with `get-entity-schema-column-properties` or the full schema with `get-entity-schema-properties`.
-- After `create-app-section`, refresh app context with `get-app-info` when you need the updated primary-package entities and pages; `update-app-section` already returns the previous and updated metadata, so a separate read is optional unless broader app context is needed.
+- After `create-app-section`, refresh app context with `get-app-info` when you need the updated entities and pages of the app's package; `update-app-section` already returns the previous and updated metadata, so a separate read is optional unless broader app context is needed.
 - After `sync-schemas`, refresh with `get-app-info`, `get-entity-schema-properties`, or both. The refresh is essential: it verifies the changes materialized, updates the canonical main-entity selector, and detects incomplete states such as `Database update required`. Treat the batch as successful only when refreshed metadata is available and no schema is left incomplete.
 
 Section deletion safety
