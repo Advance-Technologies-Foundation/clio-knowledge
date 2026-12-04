@@ -33,7 +33,8 @@ stage's move waits for completes.
 - `step-read-by-formula` for a removed step another step's designer formula reads (the message names both): change
   that formula in the case designer first, or keep the step.
 - A performer that a case designer formula reads from another step (describe names it in `contactDisplay`) stays when
-  `performer` is left out or sent as describe returns it; only the case designer changes it.
+  `performer` is left out or sent as describe returns it (`showPage` may change; another `type` is refused
+  `step-value-source-unsupported`); only the case designer changes it.
 
 == Where an automatic move takes a record ==
 Measured on Creatio 10.3 (CrtProcessBuilder 1.6.6.253, 2026-12-04): an order case whose "Confirmation" stage is `afterRequired`, with a required Call task whose only condition sends "Not interested" to
