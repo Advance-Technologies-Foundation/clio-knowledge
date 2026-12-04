@@ -1053,6 +1053,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "an older clio does not know the argument, and that refusal is how the agent learns to ask for an update");
             filters.Should().NotContain("`stage-column`", because: "the argument is stage-column-name");
             filters.Should().NotContain("`filter-column`", because: "the argument is filter-column-name");
+            filters.Should().Contain("read the object's columns only after a `column-not-found` (stage column) or a `filter-column-invalid` saying the object has no such column (filter column)",
+                because: "the package refuses a filter column the object does not have as filter-column-invalid, never column-not-found");
             filters.Should().NotContain("1.6.6.245",
                 because: "the column change ships in a later CrtProcessBuilder cut than the one first planned");
         }

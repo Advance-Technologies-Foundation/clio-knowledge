@@ -77,7 +77,8 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   (`invalid-request`). `package-name` is required: the editable package the settings row is bound into; prefer the
   editable package that already carries the row's binding (`SysDcmSettings_<id>`; the dry run's binding notes name
   every carrier). `stage-column-name` and `filter-column-name` take the column's name (`UsrPhase`), not its caption; read the
-  object's columns only after a `column-not-found`. A key left
+  object's columns only after a `column-not-found` (stage column) or a `filter-column-invalid` saying the object has no
+  such column (filter column). A key left
   out keeps that column, so send `filter-column-name` only when the user asked to change it; `filter-column-name: ""` clears
   the filter column (the object may then have one enabled case without a filter). `stage-column-name` cannot be cleared.
 - As the Cases page does, but in EVERY package (read-only ones too): it writes the object's settings row and its SSP
@@ -115,8 +116,8 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   (two settings rows in the object form, or a filter column this package cannot read and no `filter-column-name` sent:
   relay it as written; the user settles it on the Cases page); `rights-missing` (the user needs edit on
   `SysDcmSettings` as well as the case rights); `column-not-found`, `column-not-published`, `column-not-lookup` (the
-  stage column must be a published first-level lookup of the object); `filter-column-invalid` (not a lookup of the
-  object, or the stage column: they must differ, so a new stage column that is the current filter column needs
+  stage column must be a published first-level lookup of the object); `filter-column-invalid` (no such column, not a
+  lookup of the object, or the stage column: they must differ, so a new stage column that is the current filter column needs
   `filter-column-name` too); `package-not-found`, `package-read-only` (name an editable package);
   `entity-not-found` (pick one of the candidates it lists, or ask); `internal-error` (for example, the portal sections could not be read): retry.
 - Outcomes of a write: `modified`; `failed-restored` (the rows and the cases are as before); `failed-leftover`:
