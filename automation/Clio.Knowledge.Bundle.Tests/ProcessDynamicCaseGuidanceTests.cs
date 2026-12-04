@@ -993,8 +993,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
             details.Should().Contain("A performer that a case designer formula reads from another step (describe names it "
                 + "in `contactDisplay`) stays when `performer` is left out or sent as describe returns it",
                 because: "describe showed that formula raw, and only the case designer changes it (regression run)");
-            details.Should().Contain("another `type` is refused `step-value-source-unsupported`",
-                because: "a formula performer is kept only with its own performer type");
+            details.Should().Contain("another `type`, or a `role`, is refused `step-value-source-unsupported`",
+                because: "a formula performer is kept only with its own performer type, and a role is never dropped");
             guide.Should().Contain("A designer-made `formula` condition or performer, `step-read-by-formula`, "
                 + "condition refusals: `process-dynamic-case-change-details`",
                 because: "the agent finds the guide that owns a refusal by its code");
