@@ -985,6 +985,9 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "users writing in Russian or Ukrainian got English captions without being told (QA, BR-02, BR-08)");
             guide.Should().Contain("or another step's designer formula reads it (change that formula in the case designer)",
                 because: "the tool now refuses that removal as step-in-use, in captions");
+            guide.Should().Contain("Before the write, say they are stored only in that language (the note names it) and "
+                + "that other languages show the platform's default until translated in the case designer",
+                because: "a Russian user saw the default caption instead of an English one nobody told them about (QA, D1)");
         }
     }
 

@@ -138,10 +138,11 @@ retrying. No compile or restart; F5.
   later connection).
 - Steps create work on real records: an added step starts for records that ENTER the stage from now on. Show the
   dry run's `diff.steps` and notes and write only after the user's yes. Captions go in the language the user writes
-  in; if not, say so and ask. `step-in-use`: running cases wait in the removed steps (each step and its count; they
-  never move on), so keep them or wait until they end; or another step's designer formula reads it (change that
-  formula in the case designer). Other refusals name the stage
-  and step: `step-invalid`, `step-after-invalid`, `step-type-not-supported`.
+  in; if not, say so and ask. Before the write, say they are stored only in that language (the note names it) and
+  that other languages show the platform's default until translated in the case designer. `step-in-use`: running
+  cases wait in the removed steps (each step and its count; they never move on), so keep them or wait until they
+  end; or another step's designer formula reads it (change that formula in the case designer). Other refusals name
+  the stage and step: `step-invalid`, `step-after-invalid`, `step-type-not-supported`.
 - Conditions (clio 8.1.0.160, CrtProcessBuilder 1.6.6.206): a Perform task step's `conditions` is its
   WHOLE list (an approval step's too), e.g. `[{"result":"Rejected","nextStage":"Cancelled"}]`; leave it out to keep
   them, `[]` removes them. `result` is a result of the step's task category, for an approval `Positive` or
