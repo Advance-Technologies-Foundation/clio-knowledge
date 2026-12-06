@@ -33,7 +33,9 @@ Application modeling guardrails
     the effective setting.
     The change took effect without compiling or restarting in the designer on Creatio Studio 10.3.1294 and
     via `set-entity-schema-properties` on Creatio 10.2.1166 (2026-12-04). On a form opened after the change,
-    a server-side OData update appeared within 5 seconds with the setting enabled. Disabling it stopped the updates.
+    a server-side OData update appeared within 5 seconds with the setting enabled on Creatio 10.2.1166, and in about
+    8 seconds on Creatio Studio 10.3.1294. Disabling it stopped the updates. Writes below the entity layer
+    (`Terrasoft.Core.DB` queries, raw SQL) raise no entity events and get no live update.
     For the record-page refresh decision, see `get-guidance name=page-schema-handlers-requests`.
   - Primary-display column (the value shown in lookups and links): call `set-entity-schema-properties` with `primary-display-column` (an own or inherited column, resolved by name), and read it back via `get-entity-schema-properties` (`primary-display-column-name`). This is the only supported way to change the display column of an existing schema.
   - Relabeling an inherited column: to rebrand a base/inherited object without redefining columns (e.g. relabel a replacing schema's inherited fields), override just the caption/description of the inherited column through `modify-entity-schema-column` / `update-entity-schema` `title-localizations` / `description-localizations`. The override lives on the child schema and leaves the parent unchanged; an inherited column's name, type, and flags stay read-only and it cannot be removed. A lookup's reference schema is the one exception, in the next item.

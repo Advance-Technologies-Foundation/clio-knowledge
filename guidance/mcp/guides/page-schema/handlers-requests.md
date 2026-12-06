@@ -11,15 +11,19 @@ request, and `crt.ShowDialogRequest`:
 
 Server-side changes to an open record page
 - If the open page already picks up server-side changes on its own, do not change anything for automatic refresh.
-- When a business process or an integration (for example an OData update) updates the record open on a Freedom UI web
-  page, enable live data update on the object for automatic refresh. See `get-guidance name=app-modeling-details`
-  for the object setting and readback.
+- When a business process or an integration updates the record open on a Freedom UI web page through the entity
+  layer (an OData update, an entity-based process element such as Modify data), enable live data update on the object
+  for automatic refresh. See `get-guidance name=app-modeling-details` for the object setting and readback.
+- Live data update is pushed from entity save events. A write below the entity layer (a `Terrasoft.Core.DB`
+  `Update` / `Insert` or raw SQL in a Script task) raises none, so the page stays stale with the setting on. For
+  those writes, use **Refresh data** below, or make the process write through the entity layer.
+  Only the OData path was observed on a stand; process writes were not tested.
 - For a user-triggered refresh, use the Designer's **Refresh data** action. Resolve `crt.LoadDataRequest` with
   `get-request-info` before wiring the button or menu item. The complete binding uses only `refreshDataConfig`
   in `params`:
   `{"request":"crt.LoadDataRequest","params":{"refreshDataConfig":{"mode":"RefreshAll"}}}`
 - A stand check on Creatio Studio 10.3.1294 observed both paths refresh the record's fields and status and redraw
-  its DCM stage bar. Automatic changes appeared in about 8 seconds.
+  its DCM stage bar. For the observed latency of automatic changes, see `get-guidance name=app-modeling-details`.
 - Do NOT add a custom reload request or handler, call `window.location.reload()`, or reload a list from a handler
   to refresh the open record. For the primary data source (`PDS`) load safeguard, see
   `get-guidance name=page-schema-handlers`.

@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using NUnit.Framework;
 
 namespace Clio.Knowledge.Bundle.Tests;
@@ -34,6 +35,8 @@ public sealed class RecordPageRefreshGuidanceTests
                 "enable live data update on the object for automatic refresh",
                 "use the Designer's **Refresh data** action",
                 """{"request":"crt.LoadDataRequest","params":{"refreshDataConfig":{"mode":"RefreshAll"}}}""",
+                "through the entity layer",
+                "A write below the entity layer",
                 "Do NOT add a custom reload request or handler",
                 "get-guidance name=page-schema-handlers"
             },
@@ -71,12 +74,20 @@ public sealed class RecordPageRefreshGuidanceTests
         string routing = ReadNormalized(ProcessGuideSet.RoutingPath);
 
         // Act
-        bool routesSymptom = routing.Contains(
-            "(\"the page does not show what the process changed\") -> name=page-schema-handlers-requests");
+        int symptomRow = routing.IndexOf(
+            "(\"the page does not show what the process changed\") -> name=page-schema-handlers-requests",
+            StringComparison.Ordinal);
+        int dcmRow = routing.IndexOf("Stages of an object, a stage bar on its page", StringComparison.Ordinal);
 
         // Assert
-        routesSymptom.Should().BeTrue(
-            because: "the user's own words for the symptom must route to the refresh rule, ahead of the DCM rows");
+        using (new AssertionScope())
+        {
+            symptomRow.Should().BeGreaterThanOrEqualTo(0,
+                because: "the user's own words for the symptom must route to the refresh rule");
+            dcmRow.Should().BeGreaterThanOrEqualTo(0, because: "the DCM stage-bar row is the anchor for the order check");
+            symptomRow.Should().BeLessThan(dcmRow,
+                because: "a stale stage bar must reach the refresh rule ahead of the DCM rows");
+        }
     }
 
     private static string ReadNormalized(string path) =>
