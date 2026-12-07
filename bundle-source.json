@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.310",
+  "libraryVersion": "1.15.311",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -548,7 +548,7 @@
     {
       "itemId": "app-modeling-details",
       "title": "Application modeling details",
-      "description": "Owns the failure handling, rare schema edits and evidence behind app-modeling: what each create-app-section error-class (transport, creatio-timeout, contention, server-error) means, and why sections in one app are created one at a time; the sync-schemas retry and resume behavior; the primary-display column, relabeling an inherited column, redirecting an inherited lookup, and Color columns; the Git-first capture rule's export-schema and tool-contract clauses; and the evidence, timings and provenance behind the app-modeling rules (generated page defaults, section-list placeholder timings, the Date/Time alias, the push-workspace hazard). Split out of app-modeling.",
+      "description": "Owns the failure handling, rare schema edits and evidence behind app-modeling: what each create-app-section error-class (transport, creatio-timeout, contention, server-error) means, and why sections in one app are created one at a time; the sync-schemas retry and resume behavior; live data update, the primary-display column, relabeling an inherited column, redirecting an inherited lookup, and Color columns; the Git-first capture rule's export-schema and tool-contract clauses; and the evidence, timings and provenance behind the app-modeling rules (generated page defaults, section-list placeholder timings, the Date/Time alias, the push-workspace hazard). Split out of app-modeling.",
       "topicId": "creatio.app-modeling-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/app-modeling-details",
@@ -1615,7 +1615,7 @@
     {
       "itemId": "page-schema-handlers-requests",
       "title": "Page schema handler requests",
-      "description": "Owns which request a Freedom UI page action uses: the direct request decision table (built-in crt.*Request wiring from page config instead of a custom handler), the crt.CreateRecordRequest page-resolution note (entityPageName, the no-registered-page toast, the typed-page menu and how defaultValues suppresses it), the request selection hints, the built-in request catalog and the handler parameter catalog (the fallback index behind get-request-info). Split out of page-schema-handlers; read that first.",
+      "description": "Owns how to refresh an open Freedom UI record page after server-side changes and which request a page action uses: the direct request decision table (built-in crt.*Request wiring from page config instead of a custom handler), the crt.CreateRecordRequest page-resolution note (entityPageName, the no-registered-page toast, the typed-page menu and how defaultValues suppresses it), the request selection hints, the built-in request catalog and the handler parameter catalog (the fallback index behind get-request-info). Split out of page-schema-handlers; read that first when authoring a handler.",
       "topicId": "creatio.page-schema-handlers-requests",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-handlers-requests",
