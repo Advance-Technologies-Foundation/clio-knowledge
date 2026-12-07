@@ -165,11 +165,10 @@ Wiring rules
   `page-modification-components` for `parentName`/`propertyName`/`index` placement and `get-component-info` for
   `columns`, `features`, and toolbar slots.
 
-Adding records to the detail — three mechanisms; page-based add/edit is the primary one
+Adding records to the detail — three mechanisms
 This guide owns only the MECHANICS of each add mechanism. WHICH one to use is a UX/product decision —
-take it from the approved plan (Business Plan) and the `creatio-ui-guidelines` skill (`page-layout-and-controls.md`).
-Default for a detail: page-based add/edit (a mini add page + a full edit page). Use inline editing only
-for simple line-item lists (a few short columns) or when the user explicitly asks. When the plan specifies
+take it from the approved plan (Business Plan) and the `creatio-ui-guidelines` skill (*Related lists* in
+its `block-lists.md`), which owns the default for a detail. When the plan specifies
 a pattern, implement THAT one — do not downgrade a page-based detail to inline to save effort. The panel /
 grid / toolbar STRUCTURE comes from `get-component-info composite="Expanded list"`; this guide adds only the
 wiring below.
@@ -177,7 +176,7 @@ wiring below.
 A and B both create a NEW record; C links records that ALREADY exist through a selection window. A and B are
 the default pair; C is opt-in — pick it only when the task asks for existing records to be linked.
 
-Mechanism A (default) — page-based add: a header "Add" button opens a page
+Mechanism A — page-based add: a header "Add" button opens a page
 - The "Expanded list" composite's header add button (`crt.CreateRecordRequest`) opens the child entity's
   REGISTERED add page. That page MUST be resolvable, or the click throws the runtime toast
   "There is no page for new or existing record. System administrator must check the button settings in the
@@ -202,12 +201,12 @@ Mechanism A (default) — page-based add: a header "Add" button opens a page
   you must add the `PDS` data source via `modelConfigDiff` (it is NOT auto-provisioned as with `create-app`);
   mini-page fields go in `MainContainer`. See `create-page` / `page-modification` before writing the bodies.
 
-Mechanism B — inline grid add: edit rows in the grid (for simple line-item lists)
+Mechanism B — inline grid add: edit rows in the grid
 - Enable inline editing/creation on the inner `crt.DataGrid` via its `features` (fetch the exact flags from
   `get-component-info crt.DataGrid`). The grid renders an add row; the new record inherits the master foreign
   key from the `dependencies` relationship, so it is scoped to the open record with NO separate page and NO
-  navigation. This works for ANY child entity — including a section-less detail entity. Choosing inline means
-  intentionally omitting the composite's header add button (a valid opt-out):
+  navigation. This works for ANY child entity — including a section-less detail entity. Choosing inline
+  WITHOUT a page means intentionally omitting the composite's header add button (a valid opt-out):
   the inline add row IS the add affordance.
 - REQUIRED wiring for inline add to SAVE: the child FK column (the `attributePath` reference column, here
   `UsrContact.UsrClient`) MUST be one of the grid's columns / collection attributes. The `dependencies`
@@ -389,8 +388,8 @@ Common mistakes (these are why a detail shows ALL records or none — or the pag
   resolvable (no registered page, no `entityPageName`, no section). The click throws
   "There is no page for new or existing record" even though `update-page` returned `success: true`. Fix by
   registering the page (`related-page-binding`), passing `entityPageName`, or adding a section — see
-  "Adding records to the detail, Mechanism A". Use inline add (Mechanism B) only when the plan calls for a
-  simple line-item list, and then ensure the FK column is present in the grid collection.
+  "Adding records to the detail, Mechanism A". When the plan calls for inline add (Mechanism B), ensure the
+  FK column is present in the grid collection.
 - Wiring the header add button to `crt.CreateRecordRequest` when the task asked for EXISTING records to be
   linked. That opens an add page for one new record at a time; the multi-select selection window is
   Mechanism C, and it is a handler, not a request binding.
