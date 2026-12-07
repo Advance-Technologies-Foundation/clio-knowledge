@@ -41,7 +41,7 @@ removing a stage that records hold is not refused: count them with the data tool
    value, never unasked; the user asked for that stage, so this changes the case, it does not get around it). Fields
    an item leaves out keep their values; `group: null` ungroups; `color` (`#RRGGBB`) recolours the stage; an item's
    `caption` renames the stage AND its lookup value, as the case designer does (the bar shows the value's name): the
-   lookup's value is renamed WHEREVER it is used, in the user's language; ask for the yes in those words. From
+   lookup's value is renamed WHEREVER it is used, in the session user's language (a request in another language: ask which language's name to change); ask for the yes in those words. From
    CrtProcessBuilder 1.6.6.238 (clio 8.1.0.163) the value is also bound into the case's package, which carries the
    new name unless a note or warning says otherwise. Dry-run a rename first: relay as written its binding notes
    before the yes, then the confirmed call's notes and warnings AGAIN, in full: whole binding names, value counts,
@@ -100,7 +100,7 @@ retrying. No compile or restart; F5.
   for it then starts with the stage). A kept step may be sent back as describe returns it (its `name`,
   `hasConditions` and `runningInstances` are ignored): only what differs from the stored step changes. A new step:
   `{"type":"performTask","caption":"Check the order","required":true,"after":"Draft check","performer":{"type":"user","contact":"[#Record.UsrOwner#]"},"activity":{"duration":{"value":2,"unit":"hours"},"priority":"High"},"category":"To do","hint":"..."}`;
-  optional by default, a task of To do and Medium for the current user, linked to the record (a note says when tasks have no connection to the object).
+  optional by default, a task of To do and Medium for the current user, linked to the record.
 - Other step types (clio 8.1.0.162, CrtProcessBuilder 1.6.6.230), each with its `create-business-process`
   block and the case designer's defaults; what the designer requires is refused when missing (`step-invalid` names it):
   `{"type":"approval","caption":"Approve the order","approval":{"object":"UsrOrder","recordId":{"recordId":"[#Record.Id#]"},"approver":{"type":"role","role":"Head of sales"}},"conditions":[{"result":"Positive","nextStage":"Delivery"},{"result":"Negative","nextStage":"Cancelled"}]}`
@@ -119,7 +119,7 @@ retrying. No compile or restart; F5.
   (without `filter` it changes EVERY record of the object each time a record enters the stage:
   `step-acts-on-all-records` names each such step; tell the user which, ask SEPARATELY, and only after that yes
   send `confirm-all-records: true`; no conditions).
-  A pre-configured page or a script task cannot be a step (`step-type-not-supported` lists the offered types).
+  A pre-configured page or a script task cannot be a step (`step-type-not-supported`).
 - `after` is the caption or `uId` of an EARLIER step of the stage; `""` makes it start with the stage. A value is a
   constant, the current user `[#SysVariable.CurrentUserContact#]` (in a field that takes a record, not text), or ONE
   column of the case's record `[#Record.<Column>#]`, also through up to four of its lookups `[#Record.Customer.Email#]`
