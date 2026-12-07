@@ -1,11 +1,32 @@
 clio MCP page-schema handlers guide - choosing and wiring requests
 
 Split out of `page-schema-handlers`, which keeps the business-rules-first triage, the decision tree, the
-non-negotiables (including "Custom namespace"), the chain-control rules and the save checklist; read that first.
-This article is the authoritative owner of which request a page action uses: the direct request decision table, the
-`crt.CreateRecordRequest` page-resolution note, the request selection hints, the built-in request catalog and the
-handler parameter catalog. How handler code dispatches a request, and `crt.ShowDialogRequest`:
+non-negotiables (including "Custom namespace"), the chain-control rules and the save checklist. Read it first
+when authoring a handler.
+This article is the authoritative owner of how to refresh an open record page and which request a page action
+uses: the direct request decision table, the `crt.CreateRecordRequest` page-resolution note, the request
+selection hints, the built-in request catalog and the handler parameter catalog. How handler code dispatches a
+request, and `crt.ShowDialogRequest`:
 `page-schema-handlers-dispatch`.
+
+Server-side changes to an open record page
+- If the open page already picks up server-side changes on its own, do not change anything for automatic refresh.
+- When a business process or an integration updates the record open on a Freedom UI web page through the entity
+  layer (an OData update, an entity-based process element such as Modify data), enable live data update on the object
+  for automatic refresh. See `get-guidance name=app-modeling-details` for the object setting and readback.
+- Live data update is pushed from entity save events. A write below the entity layer (a `Terrasoft.Core.DB`
+  `Update` / `Insert` or raw SQL in a Script task) raises none, so the page stays stale with the setting on. For
+  those writes, use **Refresh data** below, or make the process write through the entity layer.
+  Only the OData path was observed on a stand; process writes were not tested.
+- For a user-triggered refresh, use the Designer's **Refresh data** action. Resolve `crt.LoadDataRequest` with
+  `get-request-info` before wiring the button or menu item. The complete binding uses only `refreshDataConfig`
+  in `params`:
+  `{"request":"crt.LoadDataRequest","params":{"refreshDataConfig":{"mode":"RefreshAll"}}}`
+- A stand check on Creatio Studio 10.3.1294 observed both paths refresh the record's fields and status and redraw
+  its DCM stage bar. For the observed latency of automatic changes, see `get-guidance name=app-modeling-details`.
+- Do NOT add a custom reload request or handler, call `window.location.reload()`, or reload a list from a handler
+  to refresh the open record. For the primary data source (`PDS`) load safeguard, see
+  `get-guidance name=page-schema-handlers`.
 
 Direct request decision table
 - Prefer built-in request wiring for simple one-step actions. Do NOT create a custom handler when a direct request already matches the requirement.
@@ -127,7 +148,7 @@ Standard handler parameter catalog
   | `crt.CreateRecordRequest` | config | `entityName?`, `defaultValues?`, `itemsAttributeName?`, `entityPageName?`, `skipUnsavedData?` | create page/record flow |
   | `crt.UpdateRecordRequest` | config | `entityName?`, `recordId?`, `itemsAttributeName?`, `replaceHistoryState?` | update existing record |
   | `crt.OpenPageRequest` | config | `schemaName` required, `packageUId?`, `modelInitConfigs?`, `parameters?`, `skipUnsavedData?` | standard open-page request |
-  | `crt.LoadDataRequest` | config | `refreshDataConfig` selects the page-refresh scenario (the Designer's "Refresh data" action); `dataSourceName` + `config` is the separate programmatic single-source load — FULL parameter contract lives in the request catalog: get-request-info `crt.LoadDataRequest` (single source of truth) | Two scenarios behind one request type. A refresh button carries `refreshDataConfig` and nothing else; authoring `dataSourceName` for a "refresh the page" requirement reloads a single source instead, and a binding with neither key loads nothing at all. Resolve the scenario with get-request-info `crt.LoadDataRequest` before authoring this button |
+  | `crt.LoadDataRequest` | config | `refreshDataConfig` for the page-refresh scenario (see "Server-side changes to an open record page"); `dataSourceName` + `config` for a programmatic single-source load. Full parameter contract: get-request-info `crt.LoadDataRequest` | A refresh button carries `refreshDataConfig` and nothing else. Authoring `dataSourceName` for a "refresh the page" requirement reloads only the named source. A binding with neither key loads nothing. Resolve the scenario with get-request-info `crt.LoadDataRequest` before authoring the button. |
   | `crt.SaveRecordRequest` | config | `preventCardClose?`, `preventCardStateChange?`, `showSuccessMessage?`, `messageTextAfterCompletion?`, `reloadSavedRecord?`, `showErrorMessage?` | save current page/task |
   | `crt.DeleteRecordRequest` | config | `recordId`, `itemsAttributeName` | delete one record; source handler converts it into `crt.DeleteRecordsRequest` |
   | `crt.CancelRecordChangesRequest` | config | `none` | cancel edits |

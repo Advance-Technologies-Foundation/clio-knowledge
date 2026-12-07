@@ -73,6 +73,7 @@ public sealed class GuidanceMigrationTests
         "page-modal-size",
         "process-dynamic-case",
         "process-dynamic-case-change",
+        "process-dynamic-case-change-details",
         "process-dynamic-case-filters",
         "process-dynamic-case-versions",
         "web-service-registration",

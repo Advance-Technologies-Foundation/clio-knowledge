@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.310",
+  "libraryVersion": "1.15.314",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -157,6 +157,7 @@
       "process-timer-start",
       "process-dynamic-case",
       "process-dynamic-case-change",
+      "process-dynamic-case-change-details",
       "process-dynamic-case-filters",
       "process-dynamic-case-versions",
       "process-approval",
@@ -394,6 +395,7 @@
       "docs://knowledge/com.creatio.clio/process-timer-start",
       "docs://knowledge/com.creatio.clio/process-dynamic-case",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-change",
+      "docs://knowledge/com.creatio.clio/process-dynamic-case-change-details",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-filters",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-versions",
       "docs://knowledge/com.creatio.clio/process-approval",
@@ -550,7 +552,7 @@
     {
       "itemId": "app-modeling-details",
       "title": "Application modeling details",
-      "description": "Owns the failure handling, rare schema edits and evidence behind app-modeling: what each create-app-section error-class (transport, creatio-timeout, contention, server-error) means, and why sections in one app are created one at a time; the sync-schemas retry and resume behavior; the primary-display column, relabeling an inherited column, redirecting an inherited lookup, and Color columns; the Git-first capture rule's export-schema and tool-contract clauses; and the evidence, timings and provenance behind the app-modeling rules (generated page defaults, section-list placeholder timings, the Date/Time alias, the push-workspace hazard). Split out of app-modeling.",
+      "description": "Owns the failure handling, rare schema edits and evidence behind app-modeling: what each create-app-section error-class (transport, creatio-timeout, contention, server-error) means, and why sections in one app are created one at a time; the sync-schemas retry and resume behavior; live data update, the primary-display column, relabeling an inherited column, redirecting an inherited lookup, and Color columns; the Git-first capture rule's export-schema and tool-contract clauses; and the evidence, timings and provenance behind the app-modeling rules (generated page defaults, section-list placeholder timings, the Date/Time alias, the push-workspace hazard). Split out of app-modeling.",
       "topicId": "creatio.app-modeling-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/app-modeling-details",
@@ -1617,7 +1619,7 @@
     {
       "itemId": "page-schema-handlers-requests",
       "title": "Page schema handler requests",
-      "description": "Owns which request a Freedom UI page action uses: the direct request decision table (built-in crt.*Request wiring from page config instead of a custom handler), the crt.CreateRecordRequest page-resolution note (entityPageName, the no-registered-page toast, the typed-page menu and how defaultValues suppresses it), the request selection hints, the built-in request catalog and the handler parameter catalog (the fallback index behind get-request-info). Split out of page-schema-handlers; read that first.",
+      "description": "Owns how to refresh an open Freedom UI record page after server-side changes and which request a page action uses: the direct request decision table (built-in crt.*Request wiring from page config instead of a custom handler), the crt.CreateRecordRequest page-resolution note (entityPageName, the no-registered-page toast, the typed-page menu and how defaultValues suppresses it), the request selection hints, the built-in request catalog and the handler parameter catalog (the fallback index behind get-request-info). Split out of page-schema-handlers; read that first when authoring a handler.",
       "topicId": "creatio.page-schema-handlers-requests",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-handlers-requests",
@@ -2142,6 +2144,17 @@
       "uri": "docs://knowledge/com.creatio.clio/process-dynamic-case-change",
       "sourcePath": "guidance/mcp/guides/processes/dynamic-case-change.md",
       "bundlePath": "resources/process-dynamic-case-change.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-dynamic-case-change-details",
+      "title": "Change a dynamic case: details",
+      "description": "Authoritative owner of the rare cases of changing a dynamic case (DCM) with modify-dynamic-case: a stage that shows as another name, a stage rename's binding in file design mode and an earlier rename the binding misses, settings-conflict on re-enabling, the rarer refusals (invalid-request, not-in-version, stage-list-duplicate), a designer-made formula condition, the condition refusals, step-read-by-formula for a step a designer formula reads, a designer formula performer, a step's connections, an open-page step's pre-fills and a sub-process step's inputs, the evidence and notes behind where an automatic move takes a record, an older clio, and how a page step a stage waits for completes. Split out of process-dynamic-case-change, which keeps the common rules and confirmations and is read first.",
+      "topicId": "creatio.process-dynamic-case-change-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-dynamic-case-change-details",
+      "sourcePath": "guidance/mcp/guides/processes/dynamic-case-change-details.md",
+      "bundlePath": "resources/process-dynamic-case-change-details.md",
       "mediaType": "text/plain"
     },
     {

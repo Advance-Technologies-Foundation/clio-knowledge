@@ -30,7 +30,7 @@ case by other means.
   on an older clio its `case-exists` or `settings-conflict` refusal IS the answer. Never offer to rename, replace or
   add lookup values, or another column (an order column), to get around an existing case; adding a value the user
   asked to make a stage is part of changing the case.
-- Stages need a field with a fixed list of values (a lookup); an amount, a date or a text cannot be stages
+- Stages need a field with a fixed list of values (a lookup), not an amount, a date or a text
   (`column-not-lookup`). Say exactly that; do not first ask which field was meant.
 - Anything under "Not supported yet": say "<it> is not supported yet; the case designer does that" first, and do
   not build it another way unasked.
@@ -71,6 +71,8 @@ deactivate-unfiltered?, order-column?, name?, caption?, add-progress-bar = true,
 add-package-dependencies = true, dry-run = false }`; it writes, so it is destructive (clio 8.1.0.150 or later: see
 Scope). `deactivate-unfiltered` disables the object's unfiltered case: pass it only after the user chose that, never
 on your own; `filter` and `deactivate-unfiltered` (clio 8.1.0.154+): `process-dynamic-case-filters`.
+- CAPTION. Ask the user what to call the case, with the order, and pass it as `caption`; never invent one
+  (default: "<object> case").
 - ORDER. Nothing on the platform orders a lookup's values, and the bar shows the stages in the stored order, so
   pass `stages` (2 to 20 values in order, by Id or exact display value) whenever the business order matters.
   Without it: `order-column` (an integer column of the lookup) > `Position` > `StageOrder` (then
@@ -95,9 +97,9 @@ on your own; `filter` and `deactivate-unfiltered` (clio 8.1.0.154+): `process-dy
   that package to deploy with this one: relay it. The case designer needs both rows to open the case;
   `settings.bindings` names the bindings this call wrote.
 - The record page: a `ProgressBarContainer` at index 0 of `MainContainer` holding `crt.EntityStageProgressBar` with
-  the object's `entityName`, in the default design package (as `update-page` writes). A page stored in the full
-  form (every record page `create-app` makes) takes it too: its body is saved by `replace` with only these two items
-  added, pinned to the checksum the plan read. Never add `recordId`,
+  the object's `entityName`, in the default design package. A page stored in the full form (every record page
+  `create-app` makes) takes it too: its body is saved by `replace` with only these two items added, pinned to the
+  plan's checksum. Never add `recordId`,
   `value`, `stages` or handlers to it: the runtime wires them on every open. `page.status = already-present` when
   the page has a bar already. From clio 8.1.0.152 the bar is inserted with `saveOnChange` from `save-on-change`
   (default false) and `askUserToChangeSchema: true`; `page.saveOnChange` reports it (8.1.0.151 and earlier:
@@ -108,17 +110,17 @@ on your own; `filter` and `deactivate-unfiltered` (clio 8.1.0.154+): `process-dy
   `restartRequired` are false; do not run `compile-creatio` or `restart` after it. One exception: with
   `dependencies.compilationRequired: true` the dependency save asked for a compilation, `obligations` lists
   `package-dependencies`, and a configuration compile (`compile-creatio` without `package-name`) is due. Tell the
-  user to reload (F5) any open page of the object (`reloadOpenPages`). Before your next `update-page` of a page
-  this call wrote, `get-page` it again.
+  user to reload (F5) any open page of the object (`reloadOpenPages`). Before an `update-page` of a page this call
+  wrote, `get-page` it again.
 
 == Tell the user (relay the notes) ==
 - Existing records get a case on their next change of the stage column; new records start one on insert. A record
   that runs no case and whose stage column is empty, or holds a value that is not a stage, shows no current stage. Offer (do not do it
-  unasked) to set the column's default to the first stage with the entity tools.
+  unasked) to default the column to the first stage.
 - The lookup values are referenced by Id and NOT bound to the package: another environment needs the same value
   Ids. A value added to the lookup LATER has no stage until the case is changed (`process-dynamic-case-change`).
-- A business process that also sets the stage column fights the case; the Academy recommends disabling it.
-- The case opens in the designer at `case.designerUrl`.
+- A business process that also sets the stage column fights the case: disable it (Academy).
+- The designer opens the case at `case.designerUrl`.
 
 == Refusals that need the user ==
 With `outcome: refused` nothing was written, unless the item says otherwise. The same `errorCode` can come with
@@ -143,9 +145,8 @@ another outcome (`request-failed` with `unknown`, `page-append-rejected` with `c
   says why). Remedy: `add-progress-bar: false`, fix the page as the message says, then re-run the same call: it
   answers `already-present` for the case and adds the bar.
 - `dependency-cycle` (the package storage refused the added dependencies) and `dependency-add-failed`: settle
-  the package's dependencies with the user, or pass a package that already reaches the object.
-- `request-failed`: BuildCase could not be called or gave no result; read the message, retry once the environment
-  answers.
+  the dependencies with the user, or pass a package that reaches the object.
+- `request-failed`: BuildCase could not be called or gave no result; retry once the environment answers.
 - `process-builder-without-build-case`: BuildCase answered 404, so the environment's CrtProcessBuilder has no
   dynamic-case operation (it needs 1.6.6.165 or later); `install-process-builder`, once the user approves it
   (`core-rules`), is the remedy. Its twin for describe and modify, `process-builder-without-case-change`:
