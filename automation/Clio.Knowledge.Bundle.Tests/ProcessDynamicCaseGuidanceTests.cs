@@ -1208,8 +1208,16 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "an agent that reaches the change guide anyway is sent to the one owner of the column change");
             filters.Should().Contain("Only after their yes, repeat it without `dry-run`, with `deactivate-cases: true`; NEVER set it on your own.",
                 because: "the column change disables cases in every package, so the user's yes to the listed cases is the only consent");
-            filters.Should().Contain("Show the user that list whole (each case, its package, its running count)",
-                because: "the user consents to the cases the dry run lists, not to a count");
+            filters.Should().Contain("Show the user that list whole (each case by its caption, its package, its running count)",
+                because: "the user consents to the cases the dry run lists, not to a count, and knows them by caption");
+            filters.Should().Contain("LANGUAGE: answer in the language the user wrote in (a request in Russian gets a Russian answer): the plan, every list, the notes you relay (translate them;",
+                because: "QA round 2: a Russian request got an English plan and lists although the rule stood inside step 2 only");
+            filters.Should().Contain("Tool names and keys in the notes (`case-name`, `confirm-*`) are for you: tell the user what would happen, not the call.",
+                because: "QA round 2: the switch-back plan showed the user tool keys and case codes");
+            filters.Should().Contain("`deactivatedCases[].packageName` is the package of the case's active version, and `readOnly` says that package does not accept changes",
+                because: "QA round 2: a case whose active version was moved into Custom was listed in the installed package of its first version");
+            filters.Should().Contain("When the case family's first version is in a read-only package (the note names it, even when the active version is in `Custom`), the case is disabled through a user property",
+                because: "SetEnabled writes the family root, so the root's package decides the user property, not the listed one");
             filters.Should().Contain("ALONE: no `case-name`, `case-uid`, `stages`, `caption`, `filter`, `remove-filter`, `enabled` or `confirm-*` (`invalid-request`)",
                 because: "clio refuses a column change sent with any argument of a case change");
             filters.Should().Contain("The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`, `get-entity-schema-properties` or `get-tool-contract` before it",
@@ -1226,6 +1234,8 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "QA tried remove-filter after a filter-column change; the package refuses it by design while the settings name a filter column");
             filters.Should().Contain("ask the user for its caption, do not invent one",
                 because: "QA saw an agent build the new case under a caption it made up");
+            ReadCollapsed(ArticlePath).Should().Contain("CAPTION. Ask the user what to call the case, with the order, and pass it as `caption`; never invent one",
+                because: "QA round 2: an agent that read only the case-building guide planned the default UsrInvoiceCase without asking");
             filters.Should().Contain("so it may include an instance whose record was deleted",
                 because: "the count is the designer's own (running instances of the case), and QA saw a deleted record's instance in it");
             filters.Should().Contain("An older clio refuses it with Unknown args naming `stage-column-name`, `filter-column-name` or `package-name` (not a misspelling: do not retry other names)",
