@@ -160,8 +160,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "several cases are split by one filter column only; any other start condition is the case designer's");
             guide.Should().Contain("A value left out of `stages` is not a stage",
                 because: "a case may take some of the lookup's values, and a record holding another shows no current stage");
-            guide.Should().Contain("a start condition other than one filter column, deleting a case other than by Undo (below) or changing its stage or filter column",
-                because: "deletion beyond what the toolkit wrote and the stage column are still the case designer's, and the undo removes a case or a version this toolkit saved");
+            guide.Should().Contain("a start condition other than one filter column or deleting a case other than by Undo (below).",
+                because: "deletion beyond what the toolkit wrote is still the case designer's and the undo removes a case or a version this toolkit saved");
+            guide.Should().NotContain("or changing its stage or filter column",
+                because: "a column change is modify-dynamic-case's, owned by the filters guide and routed there");
             guide.Should().Contain("Steps 1-2 also remove an inactive version this toolkit saved (`version-created`, or a `failed-leftover` naming one), never the family root (every version's parent) or a member that runs cases.",
                 because: "the versions guide sends a version's removal to these steps, while they were limited to a created case; the root is every version's parent, and a member that runs cases still carries records");
             guide.Should().NotContain("a new version of a case",
@@ -250,7 +252,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the stale package floor moved back to the change guide and was raised there");
             guide.Should().Contain("`packageReadOnly: true` (the package is not editable): a change to its stages, captions or filter goes straight to a new version",
                 because: "a run spent a refused in-place dry run on a case describe had already shown as read-only");
-            guide.Should().Contain("MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column for good (no tool removes it), and every case of the object then needs a filter; say so before the yes",
+            guide.Should().Contain("MUST read `process-dynamic-case-filters` first: a FIRST filter sets the object's filter column (only a column change clears it), and every case of the object then needs a filter; say so before the yes",
                 because: "a split must not separate the irreversible first filter from its precondition");
             createGuide.Should().Contain("`process-builder-without-case-change`",
                 because: "an agent that meets the code beside process-builder-without-build-case must find where it is answered");
@@ -621,7 +623,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("Undoing (2) (the undo in `process-dynamic-case`) also re-enables that case (cancelled cases stay cancelled): `modify-dynamic-case { enabled: true }`, alone, after the user's yes",
                 because: "removing the new case alone would leave the case it disabled switched off");
             guide.Should().Contain("so a case without a filter is then refused `filter-required`: offer it a filter first",
-                because: "the filter column the create set stays on the settings row, and no tool removes it yet");
+                because: "the filter column the create set stays on the settings row; only a column change clears it");
             guide.Should().Contain("Refusals, all before anything is written",
                 because: "a refused filter call writes nothing, so it is safe to correct and repeat");
             guide.Should().Contain("`filter-overlap` (another enabled case has one of these values",
@@ -736,7 +738,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "activation runs the case library's coexistence checks before it writes");
             guide.Should().Contain("First `dry-run: true`; do not describe that member to prepare the switch (step 2's check aside)",
                 because: "a run described the target before a dry run that answered the question, and step 2's check still describes a new version");
-            guide.Should().Contain("the message says what conflicts and, except for `settings-conflict` (the object has settings rows the family cannot be matched to one of; the case designer settles it), how to fix it; relay it without describing again",
+            guide.Should().Contain("the message says what conflicts and how to fix it; `settings-conflict` for another stage or filter column on the object's case settings: a column change if the user chooses it (`process-dynamic-case-filters`, read alone); for settings rows the family cannot be matched to one of: the case designer settles it; relay it without describing again",
                 because: "a run re-described the target after a filter-overlap refusal that named the case and the value; a version and its activation use the row the family is linked to, so settings-conflict means that row cannot be told");
             guide.Should().NotContain("names the conflicting case",
                 because: "settings-conflict and the first filter-required branch name no other case");
@@ -847,7 +849,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "the activation is where a version's new steps, an access-rights one included, start acting");
             ReadCollapsed(ArticlePath).Should().Contain("or there are several rows (a new case needs at most one row)",
                 because: "BuildCase creates a missing row and refuses several, which on a product object such as Lead are permanent, so a retry does not help");
-            guide.Should().Contain("or the object has several settings rows and the case's family is linked to none of them or to more than one (the message names the rows and the cases linked to each); relay it as written",
+            guide.Should().Contain("several settings rows and the family linked to none or several (the message names them and their cases): relay it as written, the case designer settles that",
                 because: "re-enabling uses the row the family is linked to, so several rows are refused only when that row cannot be told");
             versions.Should().NotContain("so steps or `transitionType` sent with it are refused",
                 because: "a version takes steps and transitionType");
@@ -1011,6 +1013,103 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "describe gives every member an agent sends back (review of #365)");
             guide.Should().Contain("A task, open-page or email step is linked to the case's record (\"Connected to\")",
                 because: "the user sees the step's activity on the record, as with a designer-made step");
+        }
+    }
+
+    [Test]
+    [Description("QA of the column change: switching back to a column a disabled case runs on re-enables that case instead of building a copy; the old-stages question points at the page's Replace; a read-only first dry run moves to an editable package.")]
+    public void ColumnChange_ShouldReEnableTheDisabledCaseOnSwitchBack()
+    {
+        // Arrange
+        string filters = ReadCollapsed(FiltersArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            filters.Should().Contain("Switching back, or to any column a DISABLED case is already built on: do not build a new case for the same values,",
+                because: "QA: the old advice to build a case on the column left two cases on it, the old one and its copy");
+            filters.Should().Contain("offer enabling one of them again with `modify-dynamic-case { case-name, enabled: true }`, alone, after the user's yes, with `confirm-running-instances: true`",
+                because: "the disabled case only needs to be enabled again");
+            filters.Should().Contain("has `askUserToChangeSchema` on (off by default, above), the record page also offers",
+                because: "QA: agents blamed leftover data and never mentioned the page's Replace prompt, which shows only with that bar setting");
+            filters.Should().Contain("offer an editable package they work in (for example `Custom`) and repeat the dry run with it",
+                because: "QA: a read-only first dry run showed no plan and the agents offered no editable package");
+            filters.Should().Contain("The cases' `enabled` state DOES travel with the package",
+                because: "QA: on a stand with the row the installed cases ran on the new column while the settings kept the old one");
+        }
+    }
+
+    [Test]
+    [Description("The column change of modify-dynamic-case is owned by the filters guide, routed there alone, asks the user before it disables cases, goes alone, and names no code the package no longer returns.")]
+    public void ColumnChange_ShouldBeRoutedAloneAndAskBeforeDisablingCases()
+    {
+        // Arrange
+        string routing = ReadCollapsedRoutingMap();
+        string filters = ReadCollapsed(FiltersArticlePath);
+        string changeGuide = ReadCollapsed(ChangeArticlePath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            changeGuide.Should().Contain($"another stage or filter column: a column change if the user chooses it (`{FiltersItemId}`, read alone); several settings rows",
+                because: "from CrtProcessBuilder 1.6.6.252 the re-enable refusal for another column points to the column change, which the case designer cannot make");
+            routing.Should().Contain($"a column change, it disables the cases on the old column) -> name={FiltersItemId} ALONE, not {ChangeItemId}; skip the describe: its dry run is the first call",
+                because: "measured: agents routed to the change guide loaded it on top of the filters guide and described the case before the dry run");
+            routing.IndexOf("the object's cases on ANOTHER column", StringComparison.Ordinal).Should().BeGreaterThanOrEqualTo(0,
+                because: "the order check below means nothing once the column-change row is reworded away");
+            routing.IndexOf("- a case: read or change stages", StringComparison.Ordinal).Should().BeGreaterThanOrEqualTo(0,
+                because: "the order check below compares two rows that must both exist");
+            routing.IndexOf("the object's cases on ANOTHER column", StringComparison.Ordinal).Should().BeLessThan(
+                routing.IndexOf("- a case: read or change stages", StringComparison.Ordinal),
+                because: "the column-change row is matched before the general case row");
+            changeGuide.Should().Contain($"Another stage or filter column for the object's cases: `{FiltersItemId}` alone.",
+                because: "an agent that reaches the change guide anyway is sent to the one owner of the column change");
+            filters.Should().Contain("Only after their yes, repeat it without `dry-run`, with `deactivate-cases: true`; NEVER set it on your own.",
+                because: "the column change disables cases in every package, so the user's yes to the listed cases is the only consent");
+            filters.Should().Contain("Show the user that list whole (each case, its package, its running count)",
+                because: "the user consents to the cases the dry run lists, not to a count");
+            filters.Should().Contain("ALONE: no `case-name`, `case-uid`, `stages`, `caption`, `filter`, `remove-filter`, `enabled` or `confirm-*` (`invalid-request`)",
+                because: "clio refuses a column change sent with any argument of a case change");
+            filters.Should().Contain("The dry run (step 1 below) is the FIRST call: no `describe-dynamic-case`, `get-entity-schema-properties` or `get-tool-contract` before it",
+                because: "measured: agents spent a describe, a schema read and a contract read before a dry run that resolves all of it");
+            filters.Should().NotContain("process-builder-without-column-change",
+                because: "clio refuses an older CrtProcessBuilder by naming its floor; that interim code no longer exists");
+            filters.Should().Contain("a caption the user gave (`Phase`) works when exactly one lookup column of the object carries it, and a note names the column taken",
+                because: "from CrtProcessBuilder 1.6.6.256 the planner resolves a caption only when one lookup column carries it, and says so in a note");
+            filters.Should().Contain("comes WITH the plan (`settings`, `deactivatedCases`, notes) and writes nothing",
+                because: "from 1.6.6.256 a read-only package is refused after the plan, so the user sees what a repeat in an editable package would do");
+            filters.Should().Contain("offer `add-package-dependency` and add it only after the user's yes",
+                because: "the package warns when the row's package does not depend on the object's; adding a dependency is a change the user approves");
+            filters.Should().Contain("it REPLACES the case's filter on the old column: `remove-filter` is refused `filter-required` while the object has a filter column",
+                because: "QA tried remove-filter after a filter-column change; the package refuses it by design while the settings name a filter column");
+            filters.Should().Contain("ask the user for its caption, do not invent one",
+                because: "QA saw an agent build the new case under a caption it made up");
+            filters.Should().Contain("so it may include an instance whose record was deleted",
+                because: "the count is the designer's own (running instances of the case), and QA saw a deleted record's instance in it");
+            filters.Should().Contain("An older clio refuses it with Unknown args naming `stage-column-name`, `filter-column-name` or `package-name` (not a misspelling: do not retry other names)",
+                because: "an older clio does not know the argument, and that refusal is how the agent learns to ask for an update");
+            filters.Should().NotContain("`stage-column`", because: "the argument is stage-column-name");
+            filters.Should().NotContain("`filter-column`", because: "the argument is filter-column-name");
+            filters.Should().Contain("Read the object's columns only after a `column-not-found` (stage column) or a `filter-column-invalid` saying the object has no such column (filter column)",
+                because: "the package refuses a filter column the object does not have as filter-column-invalid, never column-not-found");
+            routing.Should().Contain("A FIRST split of cases not split yet (B2B/B2C by Type) is a filter, the row below, never a column change",
+                because: "a column change to a first filter column disables the object's one unfiltered case, while a filter keeps it running");
+            filters.Should().Contain("Not for a FIRST split: cases not split yet (no filter column) are split with `filter`",
+                because: "CaseColumnChangePlanner.SameFilterColumn takes an unfiltered case and a new filter column as different, so the column change disables it");
+            filters.Should().Contain("A dry run with `filterColumnSet: true` and no `previousFilterColumnName`: stop and offer the filter route first",
+                because: "the dry run is the first call, so it is where a first split sent down the column-change route is caught");
+            filters.Should().MatchRegex($@"== Change the object's stage or filter column == - Needs clio {ClioVersion} or later\. The dry run",
+                because: "the column change needs a clio newer than the article's own boundary, so its section states it first");
+            filters.Should().Contain("It also needs CrtProcessBuilder 1.6.6.257 or later: clio refuses an older one, naming that version",
+                because: "the article relies on the caption names, the plan before a read-only refusal and the dependency warning, completed in 1.6.6.257; clio's column-change floor is 1.6.6.257");
+            filters.Should().NotContain("1.6.6.250", because: "the floor moved to 1.6.6.257");
+            filters.Should().NotContain("1.6.6.256", because: "below the floor clio refuses the call, so no older-package route is described");
+            filters.Should().Contain("For the first dry run use the package the user works in (ask if unknown)",
+                because: "package-name is required by the dry run itself, which comes before any read that could name the carrier");
+            filters.Should().Contain("compare its `deactivatedCases` with the list the user approved",
+                because: "deactivate-cases is one flag for every case the write finds, including one enabled after the dry run");
+            filters.Should().NotContain("1.6.6.245",
+                because: "the column change ships in a later CrtProcessBuilder cut than the one first planned");
         }
     }
 
