@@ -22,25 +22,22 @@ A `crt.*` handler (`crt.HandleViewModelInitRequest`, `crt.HandleViewModelAttribu
 It holds no business logic and declares no functions of its own. A handler that grows long or nests functions
 is doing a module's work: move each piece into a module function named for what it does.
 
-Several handlers on the same request are legal, and all of them run in the order the schema lists them. Give
-each feature its own handler instead of merging a second feature into an existing one.
+Give each feature its own handler: several handlers on one request all run, in the order the schema lists them.
 
 ## 2. The logic lives in a client module
 
 - A page whose handlers do more than route SHOULD keep that logic in a client module of its own, imported
   through `SCHEMA_DEPS` / `SCHEMA_ARGS` (`shared-client-logic` has the steps). A one-line handler needs none.
 - Code that two pages use MUST live in ONE shared module that both import: a helper, a constant, a record id,
-  a status list. Code that does what another module's code does with another value (another entity, column
-  or page name) is the same code: make the value a parameter and keep one function.
+  a status list. Code that differs only in a value (an entity, column or
+  page name) is one function with that value as a parameter.
 - A module function receives what it needs: `request.$context`, and `request.scopes` when it dispatches a
   request (`shared-client-logic`, step 4). Export only what a page or another module calls.
 
 ## 3. Custom requests only for what the page fires
 
-Define a custom request (`<namespace>.<Name>Request`, named by `page-schema-handlers`, "Custom namespace") only
-where the page itself fires one: a button's or menu item's `clicked`, or one component calling another. Its
-handler follows rule 1. Do not wrap a plain function call in a custom request to give it a name; call the
-module function.
+Define a custom request (`<namespace>.<Name>Request`, `page-schema-handlers`) only where the page fires one: a
+`clicked`, or one component calling another. Its handler follows rule 1. Never wrap a plain function call in one.
 
 ## 4. Reads
 
@@ -49,10 +46,9 @@ module function.
 - A value reachable through a path of the page's data source (`PDS.Account.Owner`) is read from the page
   model, not loaded with a second request.
 - A list is scoped on its data source, never by filtering rows in a handler (`related-list`).
-- A total (sum, count, minimum, maximum) over records is an aggregate query, never a loop that pages through
-  rows and adds them up in the browser: such a loop reads every row on every call and grows with the data.
-  Totals over the same records come from ONE query with one aggregate column each. Read them when the record
-  loads and again when a record they count changes, not on every list load.
+- Totals (sum, count, minimum, maximum) over the same records come from ONE aggregate query, one column each,
+  never a browser loop over rows, which reads every row on every call. Read them when the record loads and when
+  a record they count changes, not on every list load.
 
 ## 5. Writes report their outcome
 
@@ -61,17 +57,16 @@ outcome its caller checks: `true` / `false`, or `{ success, ... }`. An `sdk.Mode
 rejects, or it resolves with `success: false` and an `errorInfo`; check both. The caller tells the USER about a failure
 with a dialog or notification whose text is a localizable string, never only the console.
 
-- A step after a successful main write that fails (a recalculated total, a log row, a reload) is reported
-  too: "Posted, but the contract amount was not recalculated". A silent failure leaves stale data that looks
-  correct.
+- A failed step after the main write (a recalculated total, a log row, a reload) is reported too: a silent one
+  leaves stale data that looks correct.
 - A bulk action over selected records goes on past a failed record, counts the failures and reports how many
   of how many failed; then it reloads the list once.
 
 ## 6. A catch keeps the error
 
 A `catch` rethrows the error, shows it to the user, or logs it together with the fallback it returns
-(`catch (e) { console.error(e); return { success: false }; }`). An empty catch, or one that only logs and goes on as
-if nothing failed, hides the failure; one that returns a fallback without the error leaves nobody able to tell why.
+(`catch (e) { console.error(e); return { success: false }; }`). An empty catch, or one that only logs and goes on,
+hides the failure; a fallback without the error hides why.
 
 ## 7. Operation rights are read in one batch
 
@@ -84,7 +79,7 @@ right, or a rights helper called from several handlers, asks the server once per
 A flag that locks fields, hides an action or grants an operation (`CanEditFields`, `IsReadOnly`, `CanApprove`)
 starts at its RESTRICTIVE value and becomes permissive only after a check returns a clear positive answer. When
 the check throws, is denied or returns nothing (no record, no right to read it, an empty response), the flag
-stays restrictive and the page tells the user why. A failed read must never leave a page editable. Other reads
+stays restrictive and the page tells the user why. Other reads
 (a tooltip, a counter, a default value) may fail without locking anything. Such a flag is presentation only:
 the data itself is protected by object or column permissions or a back-end check (`page-schema-handlers-context`).
 
@@ -156,7 +151,6 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         await sdk.HandlerChainService.instance.process({ ...config, $context: request.$context, scopes: [...request.scopes] });
     }
 
-    // A localizable string of the page; {0}, {1} are filled from values.
     async function showMessage(request, key, ...values) {
         const text = await request.$context.Resources.Strings[key];
         const message = values.reduce((result, value, index) => result.replace(`{${index}}`, value), text);
@@ -210,14 +204,17 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         }
     }
 
-    // Rules 7 and 8: every right in one call; a flag turns permissive only on a clear yes. The lock is
-    // recomputed here too, so it is right whether the rights or the record arrive first.
+    // Rules 7 and 8: every right in one call; a denied or empty answer is explained; the lock is
+    // recomputed whichever arrives first, rights or record.
     async function readRights(request) {
         const $context = request.$context;
         try {
-            const [canEdit, canApprove] = await new sdk.RightsService().getCanExecuteOperations(OPERATIONS);
+            const [canEdit, canApprove] = await new sdk.RightsService().getCanExecuteOperations(OPERATIONS) ?? [];
             $context.CanEdit = canEdit === true;
             $context.CanApprove = canApprove === true;
+            if (canEdit !== true) {
+                await showMessage(request, "UsrOrderReadOnly");
+            }
         } catch (error) {
             console.error(error);
             await showMessage(request, "UsrRightsCheckFailed");
@@ -229,13 +226,34 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         await Promise.all([refreshLock(request), refreshTotals(request)]);
     }
 
-    // Rules 5 and 6: for a bounded selection (a large set belongs in a back-end process). The writes run
-    // together, each failure is logged and counted, and the outcome goes back to the caller.
+    // The grid's selection: "specific" lists the selected ids, "all" the unselected ones (`related-list`).
+    // Returns false when nothing is selected.
+    function limitToSelection(filters, selection) {
+        if (selection?.type === "all") {
+            if (selection.unselected?.length) {
+                filters.addSchemaColumnInFilterWithParameters(sdk.ComparisonType.Not_equal, "Id", selection.unselected);
+            }
+            return true;
+        }
+        if (!selection?.selected?.length) {
+            return false;
+        }
+        filters.addSchemaColumnInFilterWithParameters(sdk.ComparisonType.Equal, "Id", selection.selected);
+        return true;
+    }
+
+    // Rules 5 and 6: only the selected open lines of this order (a large set belongs in a back-end process).
+    // The writes run together, each failure is logged and counted, and the outcome goes back to the caller.
     async function closeOpenLines(request) {
         try {
-            const model = await sdk.Model.create("UsrOrderLine");
-            const filters = lineFilter(await request.$context.Id);
+            const $context = request.$context;
+            const [orderId, selection] = await Promise.all([$context.Id, $context.UsrOrderLineList_SelectionState]);
+            const filters = lineFilter(orderId);
             filters.addSchemaColumnFilterWithParameter(sdk.ComparisonType.Equal, "UsrStatus", OPEN_LINE_STATUS);
+            if (!limitToSelection(filters, selection)) {
+                return { success: true, failed: 0, total: 0 };
+            }
+            const model = await sdk.Model.create("UsrOrderLine");
             const lines = await model.load({
                 attributes: ["Id"],
                 parameters: [{ type: sdk.ModelParameterType.Filter, value: filters }]
@@ -255,6 +273,10 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
     // Rule 5: the caller tells the user how many of how many failed, then recalculates the totals and
     // reloads the list once.
     async function reportClosedLines(request, outcome) {
+        if (outcome.total === 0) {
+            await showMessage(request, "UsrNoOpenLinesSelected");
+            return;
+        }
         if (outcome.total === null) {
             await showMessage(request, "UsrLinesNotRead");
         } else if (!outcome.success) {
@@ -277,11 +299,9 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
 });
 ```
 
-`CanEditFields` starts `false` and turns `true` only on a positive answer; a failed status or rights read leaves it
-closed and shows a message, a failed totals read locks nothing (the `Usr...` keys are localizable strings of the
-page, `page-schema-resources`; `UsrLinesNotClosed` reads like "{0} of {1} lines were not closed"). The order is read
-when `PDS_UsrStatus` changes, because the record's attributes are not loaded yet in the init handler
-(`related-list`, "Common mistakes").
+The `Usr...` keys are localizable strings of the page (`page-schema-resources`); `UsrLinesNotClosed` reads like
+"{0} of {1} lines were not closed". The order is read when `PDS_UsrStatus` changes: the record is not loaded yet in
+the init handler (`related-list`, "Common mistakes").
 
 ## What clio's page lint reports
 

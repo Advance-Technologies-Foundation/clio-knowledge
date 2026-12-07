@@ -93,6 +93,10 @@ public sealed class PageCodeArchitectureGuidanceTests
             because: "a rule another guide owns is cited by name, never restated");
         guide.Should().Contain("\"UsrLineListNotReloaded\"").And.NotContain("ClosedListNotReloaded",
             because: "the reload runs after every write outcome, so its message must not claim the writes succeeded");
+        guide.Should().ContainAll(["\"UsrOrderReadOnly\"", "?? []"],
+            because: "rule 8: a denied or empty rights answer is explained to the user, not only an exception");
+        guide.Should().ContainAll(["_SelectionState", "sdk.ComparisonType.Not_equal", "\"UsrNoOpenLinesSelected\""],
+            because: "the bulk write is bounded to the user's selection, both selection types, and stops on an empty one");
     }
 
     [Test]
