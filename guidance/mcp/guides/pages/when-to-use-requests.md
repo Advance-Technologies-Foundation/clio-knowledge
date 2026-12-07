@@ -12,6 +12,7 @@ When to reach for a request
   declarative-vs-imperative shape rules, and the broad request-name table live in
   `get-guidance name=page-schema-handlers`; this guide owns HOW to pick the request and get
   its parameter contract.
+- Refresh an open record page after a server-side change: see `get-guidance name=page-schema-handlers-requests`.
 - Custom logic BEFORE a built-in action: keep the SAME `crt.*` request wiring and add a
   `handlers` entry for it that ends with `return next?.handle(request);` — do not clone the
   behavior under a `usr.*` name. Returning without calling `next` swallows the request and
