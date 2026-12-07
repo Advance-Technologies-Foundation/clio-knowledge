@@ -101,10 +101,10 @@ define("UsrSome_Page", /**SCHEMA_DEPS*/["@creatio-devkit/common"]/**SCHEMA_DEPS*
 			{
 				request: "crt.HandleViewModelResumeRequest",
 				handler: async (request, next) => {
-					await next?.handle(request);
+					const result = await next?.handle(request);
 					if (request.$context.websocketSubscription ||
 						request.$context.websocketSubscriptionPending) {
-						return;
+						return result;
 					}
 					const senderName = "WebsocketLab.Message";
 					const channel = new sdk.MessageChannelService();
@@ -112,26 +112,26 @@ define("UsrSome_Page", /**SCHEMA_DEPS*/["@creatio-devkit/common"]/**SCHEMA_DEPS*
 						senderName,
 						async event => {
 							const body = event.body;
-							if (!body || typeof body.message !== "string" || body.message.length > 1000) {
-								return;
+							if (body && typeof body.message === "string" && body.message.length <= 1000) {
+								await request.$context.set("UsrIncomingMessage", body.message);
 							}
-							await request.$context.set("UsrIncomingMessage", body.message);
 						}
 					);
 					request.$context.websocketSubscriptionPending = pending;
 					try {
 						const subscription = await pending;
-						if (request.$context.websocketSubscriptionPending !== pending) {
-							return;
+						if (request.$context.websocketSubscriptionPending === pending) {
+							request.$context.websocketSubscriptionPending = null;
+							request.$context.websocketSubscription = subscription;
 						}
-						request.$context.websocketSubscriptionPending = null;
-						request.$context.websocketSubscription = subscription;
 					} catch (error) {
+						console.error(error);
 						if (request.$context.websocketSubscriptionPending === pending) {
 							request.$context.websocketSubscriptionPending = null;
 							await request.$context.set("UsrWebSocketStatus", "The WebSocket subscription could not be established.");
 						}
 					}
+					return result;
 				}
 			},
 			{

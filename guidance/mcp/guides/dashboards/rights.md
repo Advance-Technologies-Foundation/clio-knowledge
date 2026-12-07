@@ -7,7 +7,14 @@ If the grantee must first be created, or its users/managers/functional membershi
 read `get-guidance name=administration`. Use that native administration flow, then return here to
 grant dashboard access and bind its data. Creating a role does not grant dashboard access.
 
-A dashboard is a client-unit schema; access to it is a RECORD-LEVEL right on that schema. Address the
+A Classic dashboard is a `SysDashboard` record, and `SysDashboard` is administered by records, so each
+Classic dashboard carries its own read rights. A Freedom widget placed on a section or record page has
+no audience of its own: everyone who opens the page sees it. When a Classic dashboard with limited rights moves
+into widgets on a page, its audience is lost unless the user decides otherwise (keep it as its own dashboard
+page with the grants below, or accept that every page user sees it); ask, never decide it yourself. Read the
+Classic grants with `get-record-rights` (entity `SysDashboard`, `record-id` = the dashboard record's Id).
+
+A Freedom dashboard is a client-unit schema; access to it is a RECORD-LEVEL right on that schema. Address the
 dashboard as entity `SysSchemaAdminUnit` with `record-id` = the dashboard schema UId. Resolve the UId
 from the dashboard name with `execute-esq`: select `UId` where `Name = '<SchemaName>'` on
 `SysUserLevelSchema` (personal schemas) first, then `SysSchema` (configuration schemas).
