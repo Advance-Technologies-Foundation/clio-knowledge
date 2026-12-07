@@ -916,7 +916,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
         {
             guide.Should().Contain("Under `afterRequired`/`afterAll` EVERY result no condition names counts as done, and "
                 + "once the wait ends the record moves to the NEXT stage: the first later one it connects to with no `group`, "
-                + "passing over a stage with nothing to wait for (the note names it; a record put into it stays)",
+                + "passing over a stage with nothing to wait for (the note names it, 1.6.6.260+; a record put into it stays)",
                 because: "QA saw a lead with an unconditioned result move to the final stage while the agent said it stays");
             guide.Should().Contain("When the note names a final stage, ask the user before writing whether records end "
                 + "there; to keep them in the stage use `none` plus conditions",
@@ -978,7 +978,7 @@ public sealed class ProcessDynamicCaseGuidanceTests
             guide.Should().Contain("in a stage moved by hand it leaves the record there",
                 because: "a task closed without a result keeps the record in a `none` stage for good (QA, BR-02)");
             guide.Should().Contain("Before the write, show each outcome the user names with the result it maps to and the "
-                + "category's results (the note lists them), and ask",
+                + "category's results (the note lists them, 1.6.6.260+), and ask",
                 because: "'rejects' was mapped to 'Canceled' and the user learned it only after the write (QA)");
             guide.Should().Contain("offer a category that has the outcome",
                 because: "a category with the outcome needs no mapping");
@@ -995,10 +995,19 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "describe showed that formula raw, and only the case designer changes it (regression run)");
             details.Should().Contain("another `type`, or a `role`, is refused `step-value-source-unsupported`",
                 because: "a formula performer is kept only with its own performer type, and a role is never dropped");
+            guide.Should().Contain("Marked 1.6.6.260+: from CrtProcessBuilder 1.6.6.260 (clio 8.1.0.166); an older package "
+                + "gives no such note",
+                because: "the results and captions-language notes come only with that cut, while clio's case-change floor is lower (review of #386)");
+            details.Should().Contain("keep the step. From CrtProcessBuilder 1.6.6.260 (clio 8.1.0.166); an older package has "
+                + "no such code: relay its refusal as written",
+                because: "an older package refuses that removal without the code (review of #386)");
+            details.Should().Contain("only the case designer changes it. From CrtProcessBuilder 1.6.6.260 (clio 8.1.0.166); an "
+                + "older package shows the formula in `contact`, with no `contactDisplay`: leave `performer` out",
+                because: "an older package gives no contactDisplay, and leaving the performer out keeps it (review of #386)");
             guide.Should().Contain("A designer-made `formula` condition or performer, `step-read-by-formula`, "
                 + "condition refusals: `process-dynamic-case-change-details`",
                 because: "the agent finds the guide that owns a refusal by its code");
-            guide.Should().Contain("before the write, say they are stored in it only (the note names it) and others see "
+            guide.Should().Contain("before the write, say they are stored in it only (the note names it, 1.6.6.260+) and others see "
                 + "the platform's default until translated in the case designer",
                 because: "a Russian user saw the default caption instead of an English one nobody told them about (QA, D1)");
         }
@@ -1069,8 +1078,12 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "one confirm-all-records yes covers every unfiltered rights step of the change");
             guide.Should().Contain("Unlike those, `step-acts-on-all-records` (an access-rights step without a filter, \"Steps inside a stage\") comes as a refusal of its own, on the dry run too, and carries the `diff` -> `confirm-all-records: true`",
                 because: "the rights refusal is not among the confirmations one refusal names together, it stops the dry run too (review of #365), and like every refusal after the plan it carries the planned diff (dev testing of ENG-107648)");
-            guide.Should().Contain("`editMode: \"add\"` pre-fills with `\"defaultValues\":[{\"column\":\"UsrOrder\",\"value\":\"[#Record.Id#]\"}]`, each a `value` (a column of the record or text), never `expression`",
-                because: "a case step takes a pre-filled value as 'value' only and refuses the process's 'expression' (dev testing of ENG-107648)");
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("`editMode: \"add\"` pre-fills with `\"defaultValues\":[{\"column\":\"UsrOrder\",\"value\":\"[#Record.Id#]\"}]`, each a `value` (a column of the record or text), never `expression`",
+                because: "a case step takes a pre-filled value as 'value' only and refuses the process's 'expression' (dev testing of ENG-107648); a rare case, so it lives with the details");
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("A `subProcess` step's parameter of the case's object takes the record by itself; an unknown or output input is refused with the inputs",
+                because: "the agent sends only the inputs the user names, and relays the list a wrong one is refused with");
+            guide.Should().Contain("`editMode: \"add\"` and its pre-fills, the inputs of a sub-process: `process-dynamic-case-change-details`",
+                because: "the change guide points at the article that owns them");
             guide.Should().Contain("`after`, `useBackgroundMode`, `conditions`",
                 because: "describe returns useBackgroundMode for every step type, and a kept step is copied from it");
             guide.Should().Contain("`email`; `accessRights` + `filter`",
@@ -1132,8 +1145,10 @@ public sealed class ProcessDynamicCaseGuidanceTests
                 because: "a contact column names no user or role, so the package refuses it there");
             guide.Should().Contain("`{\"expression\":\"[#Record.<Column>#]\",\"unit\":\"days\"}`",
                 because: "a time from the record needs its unit, which the column does not carry");
-            guide.Should().Contain("`connections` `[{column, expression | recordId}]` sets the ones it names, one entry per column: it is not the whole list, a connection left out stays and only an entry without a value clears one",
-                because: "unlike steps, conditions, inputs and recipients, a connection left out is kept (review of #365)");
+            ReadCollapsed(ChangeDetailsArticlePath).Should().Contain("A step's `connections` `[{column, expression | recordId}]` sets the ones it names, one entry per column: it is not the whole list, a connection left out stays and only an entry without a value clears one",
+                because: "unlike steps, conditions, inputs and recipients, a connection left out is kept (review of #365); a rare case, so it lives with the details");
+            guide.Should().Contain("`connections`: `process-dynamic-case-change-details`",
+                because: "the change guide points at the article that owns connections");
             guide.Should().Contain("`subject` (when not the caption) for a Perform task",
                 because: "describe gives every member an agent sends back (review of #365)");
             guide.Should().Contain("`connections` on a task, page or email) and `transitionType`",

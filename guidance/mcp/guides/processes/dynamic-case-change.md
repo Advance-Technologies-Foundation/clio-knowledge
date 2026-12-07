@@ -84,6 +84,7 @@ retrying. No compile or restart; F5.
 == Steps inside a stage ==
 - Needs clio 8.1.0.159 or later (its `modify-dynamic-case` stage item takes `steps` in `get-tool-contract`)
   and CrtProcessBuilder 1.6.6.204 (`install-process-builder` once the user approves it). Older: the case designer.
+  Marked 1.6.6.260+: from CrtProcessBuilder 1.6.6.260 (clio 8.1.0.166); an older package gives no such note.
 - Describe first: each stage's `steps` (`uId`, `caption`, `type`, `required`, `after`, `useBackgroundMode`,
   `conditions`, `runningInstances`, and its type's block in the write shape: `performer`, `activity` (a time from a
   column as `{"expression","unit"}`), `category`, `hint`, `subject` (when not the caption) for a Perform task;
@@ -100,14 +101,12 @@ retrying. No compile or restart; F5.
   `{"type":"approval","caption":"Approve the order","approval":{"object":"UsrOrder","recordId":{"recordId":"[#Record.Id#]"},"approver":{"type":"role","role":"Head of sales"}},"conditions":[{"result":"Positive","nextStage":"Delivery"},{"result":"Negative","nextStage":"Cancelled"}]}`
   (required by default; ask the user who approves; conditions on Positive or Negative only);
   `{"type":"openEditPage","caption":"Enter the delivery date","openEditPage":{"page":"UsrOrder_FormPage","editMode":"edit","recordId":{"value":"[#Record.Id#]"},"performer":{"type":"role","role":"Logistics"}}}`
-  (the performer gets a task that opens the page; `editMode: "add"` pre-fills with
-  `"defaultValues":[{"column":"UsrOrder","value":"[#Record.Id#]"}]`, each a `value` (a column of the record or
-  text), never `expression`; no conditions; blind to a record save: "when X is entered or saved, move on" is a
+  (the performer gets a task that opens the page; `editMode: "add"` and its pre-fills, the inputs of a sub-process:
+  `process-dynamic-case-change-details`; no conditions; blind to a record save: "when X is entered or saved, move on" is a
   required Perform task or an approval; a page step a move waits for ends only via its task's page
   (`process-dynamic-case-change-details`): say how it completes, ask whether to keep it);
   `{"type":"subProcess","caption":"Create shipment","subProcess":{"processName":"UsrCreateShipment"},"inputs":[{"parameter":"Amount","value":"[#Record.UsrAmount#]"}]}`
-  (the parameter of the case's object takes the record by itself; an unknown or output input is refused with the
-  inputs; no conditions);
+  (no conditions);
   `{"type":"sendEmail","caption":"Send the order confirmation","email":{"sender":"orders@example.com","mode":"auto","template":"Order confirmed","to":[{"expression":"[#Record.UsrCustomer#]"}]}}`
   (sender a mailbox, never a record column; a contact column sends to that contact; a template of the case's object
   reads the record; no conditions);
@@ -126,17 +125,16 @@ retrying. No compile or restart; F5.
   user column for an approver (an owner is a contact), the same type as the field. Not the sender, nor
   `approval.notifyAuthor.recipient.value` (an address as text, no macro); no text around a macro (a formula) in any
   field; a case has no process parameters (`step-value-source-unsupported`). A Perform task takes `subject` apart from its caption. A task, open-page or email step is linked to the case's record ("Connected
-  to"); `connections` `[{column, expression | recordId}]` sets the ones it names, one entry per column: it is not
-  the whole list, a connection left out stays and only an entry without a value clears one.
+  to"); `connections`: `process-dynamic-case-change-details`.
 - `transitionType`: `none` (moved by hand), `afterRequired` (after its required steps), `afterAll`. A stage also
   waits for its steps with conditions. Under `afterRequired`/`afterAll` EVERY result no condition names counts as
   done, and once the wait ends the record moves to the NEXT stage: the first later one it connects to with no
-  `group`, passing over a stage with nothing to wait for (the note names it; a record put into it stays). When the note names a final stage,
+  `group`, passing over a stage with nothing to wait for (the note names it, 1.6.6.260+; a record put into it stays). When the note names a final stage,
   ask the user before writing whether records end there; to keep them in the stage use `none` plus conditions. A
   reorder, group or removal that changes it is noted; other notes on the move: `process-dynamic-case-change-details`.
 - Steps create work on real records: an added step starts for records that ENTER the stage from now on. Show the
   dry run's `diff.steps` and notes and write only after the user's yes. Captions go in the user's language (if not,
-  say so and ask); before the write, say they are stored in it only (the note names it) and others see the
+  say so and ask); before the write, say they are stored in it only (the note names it, 1.6.6.260+) and others see the
   platform's default until translated in the case designer. `step-in-use`: running cases wait in the removed steps
   (each step and its count; they never move on), so keep them or wait until they end. Other refusals name the stage
   and step: `step-invalid`, `step-after-invalid`, `step-type-not-supported`.
@@ -149,7 +147,7 @@ retrying. No compile or restart; F5.
   else it moves nothing and the record stays until moved by hand (an automatic move then never comes); any other
   result, or none, counts as done for `transitionType`; in a stage moved by hand it leaves the record there.
   Before the write, show each outcome the user names with the result it maps to and the category's results (the
-  note lists them), and ask or offer a category that has the outcome; suggest a `hint` naming the results that move
+  note lists them, 1.6.6.260+), and ask or offer a category that has the outcome; suggest a `hint` naming the results that move
   the record. Reliable: the
   conditioned step is the stage's only required step, or the other required steps are chained before it (each
   `after` the previous one) and none waits for it. A removed step (or stage) takes its
