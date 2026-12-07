@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.312",
+  "libraryVersion": "1.15.315",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -157,6 +157,7 @@
       "process-timer-start",
       "process-dynamic-case",
       "process-dynamic-case-change",
+      "process-dynamic-case-change-details",
       "process-dynamic-case-filters",
       "process-dynamic-case-versions",
       "process-approval",
@@ -257,6 +258,7 @@
       "process-custom-element-families",
       "atf.creatio.custom-process-element-reference",
       "shared-client-logic",
+      "page-schema-code-architecture",
       "db-view-entities",
       "entity-operation-access",
       "backend-deployment-troubleshooting",
@@ -393,6 +395,7 @@
       "docs://knowledge/com.creatio.clio/process-timer-start",
       "docs://knowledge/com.creatio.clio/process-dynamic-case",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-change",
+      "docs://knowledge/com.creatio.clio/process-dynamic-case-change-details",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-filters",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-versions",
       "docs://knowledge/com.creatio.clio/process-approval",
@@ -493,6 +496,7 @@
       "docs://knowledge/com.creatio.clio/process-custom-element-families",
       "docs://knowledge/com.creatio.clio/atf.creatio.custom-process-element-reference",
       "docs://knowledge/com.creatio.clio/shared-client-logic",
+      "docs://knowledge/com.creatio.clio/page-schema-code-architecture",
       "docs://knowledge/com.creatio.clio/db-view-entities",
       "docs://knowledge/com.creatio.clio/entity-operation-access",
       "docs://knowledge/com.creatio.clio/backend-deployment-troubleshooting",
@@ -2143,6 +2147,17 @@
       "mediaType": "text/plain"
     },
     {
+      "itemId": "process-dynamic-case-change-details",
+      "title": "Change a dynamic case: details",
+      "description": "Authoritative owner of the rare cases of changing a dynamic case (DCM) with modify-dynamic-case: a stage that shows as another name, a stage rename's binding in file design mode and an earlier rename the binding misses, settings-conflict on re-enabling, the rarer refusals (invalid-request, not-in-version, stage-list-duplicate), a designer-made formula condition, the condition refusals, step-read-by-formula for a step a designer formula reads, a designer formula performer, a step's connections, an open-page step's pre-fills and a sub-process step's inputs, the evidence and notes behind where an automatic move takes a record, an older clio, and how a page step a stage waits for completes. Split out of process-dynamic-case-change, which keeps the common rules and confirmations and is read first.",
+      "topicId": "creatio.process-dynamic-case-change-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-dynamic-case-change-details",
+      "sourcePath": "guidance/mcp/guides/processes/dynamic-case-change-details.md",
+      "bundlePath": "resources/process-dynamic-case-change-details.md",
+      "mediaType": "text/plain"
+    },
+    {
       "itemId": "process-dynamic-case-filters",
       "title": "Several dynamic cases on one object",
       "description": "Needs clio 8.1.0.154 or later. Read after process-dynamic-case-change, before a filter, remove-filter or deactivate-unfiltered call, for a request to split an object's records into several dynamic cases (DCM) by a lookup column, before the first answer to create-dynamic-case's unfiltered-case-exists, or, for another filter refusal, after relaying it and once the user picks a filter change, before its dry run. Owns several cases on one object: one filter column, filter {column, values | empty}, stages per case, from one unfiltered case (a filter on it, or deactivate-unfiltered after the user's yes), the filter refusals, the edit right, values no case is for, a filter affects only new records; and, read alone before its dry run, the column change of modify-dynamic-case (stage-column-name, filter-column-name; clio 8.1.0.165, CrtProcessBuilder 1.6.6.257; its dry run is the first call), which disables the cases on the old column after the user's yes.",
@@ -3476,6 +3491,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/page-schema/shared-client-logic.md",
       "bundlePath": "resources/shared-client-logic.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-schema-code-architecture",
+      "title": "Freedom UI page code architecture",
+      "description": "Owns the shape of Freedom UI web page code: handlers that only route, logic in client modules, reads, writes and catches, operation rights in one batch, and lock flags that fail closed; with an example and the page lint rules that report each.",
+      "topicId": "creatio.page-schema-code-architecture",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-code-architecture",
+      "sourcePath": "guidance/mcp/guides/page-schema/code-architecture.md",
+      "bundlePath": "resources/page-schema-code-architecture.md",
       "mediaType": "text/plain"
     },
     {

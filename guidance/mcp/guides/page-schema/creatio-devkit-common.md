@@ -29,7 +29,7 @@ Public API quick catalog
   | read or update syssettings | `new sdk.SysSettingsService()` | `getByCode(...)`, `getByCodes(...)`, `update(...)`, `updateMany(...)` |
   | read a feature flag | `new sdk.FeatureService()` | `getFeatureState(...)` |
   | call an external endpoint | `new sdk.HttpClientService()` | `get(...)`, `post(...)`, `put(...)`, `delete(...)` |
-  | check operation rights | `new sdk.RightsService()` | `getCanExecuteOperation(...)` |
+  | check operation rights | `new sdk.RightsService()` | `getCanExecuteOperation(...)`; several at once: `getCanExecuteOperations([...])` |
   | subscribe or send channel events | `new sdk.MessageChannelService()` | `subscribe(...)`, `sendMessage(...)`, `unsubscribe()` |
   | run or continue a process directly | `new sdk.ProcessEngineService()` | `executeProcessByName(...)`, `completeExecuting(...)` |
   | open a dialog from SDK code | `new sdk.DialogService()` | `open(...)` |

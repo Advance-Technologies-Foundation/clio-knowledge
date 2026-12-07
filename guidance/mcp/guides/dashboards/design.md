@@ -40,6 +40,18 @@ The binding entry is `{ "attributePath": <col>, "relationPath": "DashboardDS.Id"
 Its placement and exact shape are widget-specific — read each widget's contract via
 `get-component-info`.
 
+## A widget on a record page
+
+A widget placed on a record (form) page shows the OPEN record through the same binding, with the page's own
+data source as the master: `{ "attributePath": <col>, "relationPath": "PDS.Id" }` (`PDS` is the page's
+`primaryDataSourceName`; `chart-widget` has the series form). NEVER filter such a widget by a literal record id:
+a filter on one sample record (typically left by a dashboard that was set up on one record) shows that record
+on every page. When the widget really is about one fixed record, ask the user before keeping the literal.
+
+Every element id you generate for a widget (`columns[].id`, an expression schema's `uId`) is unique: create it
+once with `crypto.randomUUID()` and keep it on every later save of the page. Never type ids by hand or in
+sequence, where two widgets end up with the same id.
+
 ## Finish checklist (dashboard-specific)
 
 - If the dashboard has a `DashboardsEntitySchemaName`, every data-bound widget has a `dependencies`
