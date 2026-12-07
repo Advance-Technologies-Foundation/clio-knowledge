@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
-/// Pins the lookup-colors guide: the palette and its pick order, the write path that works for a
+/// Pins the lookup-colors guide: the palette, the meaning colors of status-like lookups and the pick order, the write path that works for a
 /// <c>Color</c> column, the confirmation before a schema change and the whole-article clio boundary.
 /// </summary>
 [TestFixture]
@@ -63,6 +63,35 @@ public sealed class LookupColorsGuidanceTests
             because: "without the full value set and the first-unused rule two values get the same color");
         guide.Should().NotContain("Find the record `Id`s with `dataforge-find-lookups`",
             because: "dataforge-find-lookups is a scored search and cannot list every value of a lookup");
+    }
+
+    [Test]
+    [Description("Status-like lookups take a recommended color by the value's meaning, on every value.")]
+    public void LookupColorsGuide_ShouldColorStatusValuesByMeaning()
+    {
+        // Arrange
+        string[] requiredFacts =
+        [
+            "A status-like lookup is one with a small catalog whose values are a state or a level the user scans for: status, stage, priority, health, risk, result",
+            "color its values as part of the build, without waiting for the user to ask",
+            "A lookup without state (country, product line, category, tag) stays plain unless the user asks to color it",
+            "the color follows the value's meaning, never the palette order",
+            "Color EVERY value of the lookup, the neutral ones included",
+            "| positive, done, on track | `#CCF4DC` | `#D2EED0` |",
+            "| needs attention, waiting, paused | `#FFEECD` | `#FFE7CC` |",
+            "| a problem that needs action: stopped, overdue, failed, at risk | `#FFD9D0` | `#FFE0D6` |",
+            "| in progress, active, not yet judged | `#CCDEFC` | `#CCE9FB` |",
+            "| neutral: draft, inactive, not started, closed, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |",
+            "Status-like lookups do not take auxiliary colors",
+            "Any other lookup (category, type, tag: values with no state)"
+        ];
+
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().ContainAll(requiredFacts,
+            because: "a status chip colored by palette order can show a problem value in green");
     }
 
     [Test]
