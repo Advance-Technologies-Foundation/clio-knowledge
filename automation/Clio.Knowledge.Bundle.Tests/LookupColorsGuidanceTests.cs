@@ -95,6 +95,28 @@ public sealed class LookupColorsGuidanceTests
     }
 
     [Test]
+    [Description("The guide reads and sets the object's Color setting through clio instead of sending the user to the Object Designer.")]
+    public void LookupColorsGuide_ShouldSetTheColorColumnWithClio()
+    {
+        // Arrange
+        string[] requiredFacts =
+        [
+            "read `primary-color-column-name`, the column the object's Color setting points to",
+            "Set the color column: `set-entity-schema-properties` with the confirmed `package-name`, the `schema-name` and `primary-color-column` = the column",
+            "`primary-color-column` needs clio 8.1.0.159 or later: check that `get-tool-contract` for `set-entity-schema-properties` lists it"
+        ];
+
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().ContainAll(requiredFacts,
+            because: "clio 8.1.0.159 sets the color column itself, so the Object Designer step is only the fallback for an older clio");
+        guide.Should().NotContain("clio has no tool that reads or sets the object's Color setting",
+            because: "set-entity-schema-properties sets the color column since clio 8.1.0.159");
+    }
+
+    [Test]
     [Description("The guide keeps the write path, the confirmation and the version gate.")]
     public void LookupColorsGuide_ShouldKeepTheWritePathAndGates()
     {
