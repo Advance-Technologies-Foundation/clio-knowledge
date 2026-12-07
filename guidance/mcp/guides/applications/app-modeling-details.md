@@ -26,11 +26,12 @@ Application modeling guardrails
     and save the object.
     Use `set-entity-schema-properties --use-live-editing true` only if `get-tool-contract` for
     `set-entity-schema-properties` exposes `use-live-editing`. If the option is absent, use the designer.
-    Verify the layer you wrote by reading `use-live-editing` for the same object with
-    `get-entity-schema-properties --package <pkg>`. A `false` readback applies only to that layer. Another installed
-    package can already enable live data update, as observed for Account and Contact, which the `CrtCustomer360App` layer switches on.
-    The merged read (without `--package`) returns `null` for `use-live-editing`, so use page behavior to check
-    the effective setting.
+    Verify the effective setting with the merged read (`get-entity-schema-properties` without `--package`): its
+    `use-live-editing` is the value the runtime uses. A package layer can switch the setting on but never off, so on
+    Creatio 10.2.1166 Account and Contact stayed on, as `CrtCustomer360App` switches them on, after `false` was saved on a higher layer.
+    A merged `null` means the value is unknown (an older clio, or a site that does not compose the full package
+    hierarchy); then use page behavior. A `--package <pkg>` read shows only that layer as its own dependencies see it,
+    so a `false` there does not mean live data update is off.
     The change took effect without compiling or restarting in the designer on Creatio Studio 10.3.1294 and
     via `set-entity-schema-properties` on Creatio 10.2.1166 (2026-12-04). On a form opened after the change,
     a server-side OData update appeared within 5 seconds with the setting enabled on Creatio 10.2.1166, and in about
