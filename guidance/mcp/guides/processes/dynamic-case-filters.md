@@ -67,6 +67,10 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   or `package-name` (not a misspelling: do not retry other names): tell the user to update clio, or to change the columns on the object's Cases page. It also needs CrtProcessBuilder 1.6.6.257 or
   later: clio refuses an older one, naming that version; `install-process-builder` is the remedy once the user
   approves it (`core-rules`).
+- LANGUAGE: answer in the language the user wrote in (a request in Russian gets a Russian answer): the plan, every
+  list, the notes you relay (translate them; keep codes and captions) and the question. Name cases by caption, as the
+  notes do: `'Order flow' (UsrOrderFlow)`. Tool names and keys in the notes (`case-name`, `confirm-*`) are for you:
+  tell the user what would happen, not the call.
 - Use it when the object's cases must run on another lookup column: another stage column (the column whose values are
   the stages), another filter column (the column that splits the cases), or none (clear the filter column). It is the
   Cases page's own change. Never edit the `SysDcmSettings` row with the data tools, and never build a case on the
@@ -100,11 +104,14 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
      (`caseName`, `packageName`, `readOnly`, `runningInstances`, `stageColumnName`, `filterColumnName`). A write
      without `deactivate-cases` is refused `deactivation-confirmation-required` with the same list, and writes
      nothing.
-  2. Show the user that list whole (each case, its package, its running count) with the consequences below, in the
-     user's language, and ask. Only after their yes, repeat it without `dry-run`, with `deactivate-cases: true`; NEVER set it on your own. No case to
+  2. Show the user that list whole (each case by its caption, its package, its running count) with the consequences
+     below, in the user's language, and ask. Only after their yes, repeat it without `dry-run`, with `deactivate-cases: true`; NEVER set it on your own. No case to
      disable: the write needs no flag. `unchanged`: the row already names these columns; nothing is written, and an
      enabled case still on another column is named, not disabled. After the write, compare its `deactivatedCases` with
      the list the user approved and tell them of any case not on it (one enabled in between is disabled too).
+- `deactivatedCases[].packageName` is the package of the case's active version, and `readOnly` says that package
+  does not accept changes: such a case is enabled again through a version in an editable one (the note gives the
+  route), never "only on the Cases page". A case whose active version was saved into `Custom` is listed there.
 - `deactivatedCases[].runningInstances` is the count the case designer shows (running process instances of the case), so it may include
   an instance whose record was deleted: relay the number as given, do not recount it from the object's records.
 - Consequences, said before the yes (the notes repeat them): each disabled case's running cases keep moving by the
@@ -113,8 +120,9 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   .NET Framework and 10.3.1197 .NET 10). After a stage-column change, a record still running an old case shows the
   OLD stages on its bar; one click on such a stage writes an old value into the new column and the save fails. The
   failed save does not cancel the old case: it is cancelled only as said above, once a case on the object is enabled.
-  A disabled case in a read-only package is disabled through a user
-  property that packages do not carry: installing a package does not disable it on another environment.
+  When the case family's first version is in a read-only package (the note names it, even when the active version is
+  in `Custom`), the case is disabled through a user property that packages do not carry: installing a package does not
+  disable it on another environment.
 - Asked why a record shows the old stages: it still runs its old case (not leftover or empty data). Once a case on
   the object is enabled, the old one is cancelled at the record's next change of the stage column or of an enabled
   case's filter column. Where the page's bar has `askUserToChangeSchema` on (off by default, above), the record page
@@ -130,7 +138,7 @@ this article. This article owns the filter rules of `modify-dynamic-case` and
   `package-name` does not depend on the object's package: offer `add-package-dependency` and add it only after the
   user's yes; without it, installed elsewhere, the package may come before the object and its row binding fails. File design mode: follow `data-bindings` before committing and any `pkg-to-db`.
 - Switching back, or to any column a DISABLED case is already built on: do not build a new case for the same values,
-  it would be a copy. The dry run's note names those cases: offer enabling one of them again with
+  it would be a copy. The dry run's note names those cases (by caption: name them so): offer enabling one of them again with
   `modify-dynamic-case { case-name, enabled: true }`, alone, after the user's yes, with `confirm-running-instances: true`
   when cases run on it (the note says) and the user agreed to them too. A case whose version is in a read-only package
   is enabled through a version in an editable one (the note gives the route). Without a filter column the object can
