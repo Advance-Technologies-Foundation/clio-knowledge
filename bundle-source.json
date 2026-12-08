@@ -3281,7 +3281,7 @@
     {
       "itemId": "custom-components",
       "title": "Custom (remote) Freedom UI components",
-      "description": "Routes work on a custom (remote) Freedom UI component - create, change, style or make it look native, accessibility, Interface Designer icon, eager to deferred remote migration - to the AI guides shipped in @creatio-devkit/common: find the Creatio version first, read AI_GUIDES_INDEX.md and the guides it marks mandatory before the first edit. Owns the version rule (10.1+ with or without devkit 0.1001.0, 10.0 and 8.3.x, legacy templates; never change a project's dependencies without the user's consent), the token list common to Creatio 8.3.4 and 10.0, the rule that platform crt-* controls cannot be used in a remote template (contentSlots or tokens instead), and the side-by-side verification against a shipped page.",
+      "description": "Routes work on a custom (remote) Freedom UI component - create, change, style or make it look native, accessibility, Interface Designer icon, eager to deferred remote migration - to the AI guides shipped in @creatio-devkit/common: find the Creatio version first, read AI_GUIDES_INDEX.md and the guides it marks mandatory before the first edit. Owns the version rule (10.1+ with or without devkit 0.1001.0, 10.0 and 8.3.x, legacy templates; never change a project's dependencies without the user's consent), the token list common to Creatio 8.3.4 and 10.0, the rule that platform crt-* controls cannot be used in a remote template (contentSlots or tokens instead), and the browser check that colours and fonts come from the --crt-* tokens of the target version.",
       "topicId": "creatio.custom-components",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/custom-components",

@@ -164,8 +164,10 @@ public sealed class CustomComponentsGuidanceTests
                 because: "the 10.x token catalog does not match an 8.3.x host")
             .And.Contain("each as `var(--crt-..., <fallback>)`")
             .And.Contain("Tell the user that the project's SDK has no styling guide")
-            .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`): tokens as for 8.3.x.")
-            .And.Contain("Tell the user about the version gap")
+            .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`): tokens as for 8.3.x, never from that package's `DESIGN_TOKENS_AI_GUIDE.md`.")
+            .And.Contain("Before the first edit, MUST read `AI_GUIDES_INDEX.md` read-only from the latest published package through the same unpkg URL, then the guides it marks mandatory for the task: at least the runtime guide, and the WCAG guide for user-facing work.",
+                because: "an agent on a legacy project read no devkit guide when reading them was optional")
+            .And.Contain("MUST tell the user about the version gap in your reply")
             .And.Contain("`package.json` stays unchanged.")
             .And.Contain("With no lockfile, ask the user before installing, because the install writes a new lockfile.",
                 because: "installing into a project without a lockfile writes one, which is a dependency change");
@@ -217,16 +219,23 @@ public sealed class CustomComponentsGuidanceTests
     }
 
     [Test]
-    [Description("The guide verifies a rebuilt standard element against the same element on a shipped page of the target version.")]
-    public void Guide_ShouldVerifyAgainstAShippedPage()
+    [Description("The guide verifies in the browser that colours and fonts come from the version's --crt-* tokens; matching a platform control's look is out of its scope.")]
+    public void Guide_ShouldVerifyTheTokensInTheBrowser()
     {
         // Arrange
         string guide = Read(GuidePath);
+        int verificationStart = guide.IndexOf("\nVerification\n", StringComparison.Ordinal);
+        verificationStart.Should().BeGreaterThanOrEqualTo(0, because: "the guide must have a Verification section");
+        string verification = guide[verificationStart..];
 
         // Assert
-        guide.Should().Contain("a shipped page of the target version that shows the same standard element (checkbox, button, input, chip), under the active theme")
-            .And.Contain("size, border width, radius, font, and the colours of the default, checked, hover, focus and disabled states")
-            .And.Contain("Compare computed styles (`getComputedStyle`)");
+        verification.Should().Contain("open the component in the browser under the active theme and check with `getComputedStyle` that its colours and fonts come from the `--crt-*` tokens of the target version: no hard-coded value and no browser default, so they follow the theme.")
+            .And.Contain("On Creatio 10.0 and 8.3.x, also check that every token the component uses is declared on the page",
+                because: "a fallback in effect means the token is missing on that host")
+            .And.Contain("so no fallback is in effect")
+            .And.Contain("Making the component match a platform control's size, border, radius or states is not part of this guide.");
+        guide.Should().NotContainAny(["a shipped page of the target version that shows the same standard element", "Size, border width and radius have no common token"],
+            because: "matching a platform control's look was moved out of this guide's scope");
     }
 
     [Test]
