@@ -61,6 +61,9 @@ public sealed class LookupColorsGuidanceTests
         // Assert
         guide.Should().ContainAll(requiredFacts,
             because: "without the full value set and the first-unused rule two values get the same color");
+        Read("guidance", "mcp", "guides", "applications", "lookup-colors.md").ReplaceLineEndings("\n")
+            .Should().Contain("rerun keeps the colors already written.\n       - All 32 palette colors are in use",
+                because: "the stop rule is nested under the palette-order branch; status-like values share meaning colors");
         guide.Should().NotContain("Find the record `Id`s with `dataforge-find-lookups`",
             because: "dataforge-find-lookups is a scored search and cannot list every value of a lookup");
     }
@@ -86,7 +89,9 @@ public sealed class LookupColorsGuidanceTests
             "| in progress, active, not yet judged | `#CCDEFC` | `#CCE9FB` |",
             "| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |",
             "Status-like lookups do not take auxiliary colors",
-            "Any other lookup (category, type, tag: values with no state)"
+            "Any other lookup (category, type, tag: values with no state)",
+            "The form field, its dropdown and list columns then show them as colored chips with no page change (Evidence)",
+            "A list column, a form `crt.ComboBox` field and its dropdown showed colored chips"
         ];
 
         // Act
@@ -109,7 +114,9 @@ public sealed class LookupColorsGuidanceTests
             "`primary-color-column` needs clio 8.1.0.159 or later: check that `get-tool-contract` for `set-entity-schema-properties` lists it",
             "A clio older than 8.1.0.159 does not return the name: treat the setting as empty",
             "The setting is empty or names a column that is not of type `Color`: with one `Color` column, take it; with several, ask the user which one the lookup should show",
-            "run only its \"Set the color column\" bullet"
+            "run only its \"Set the color column\" bullet",
+            "Before setting, read `get-entity-schema-properties` with that `package-name`: the column must be listed there as `Color`, own or inherited",
+            "When it is not, another package adds it: ask for a package that depends on that one and set it on a replacing object there (step 2)"
         ];
 
         // Act
