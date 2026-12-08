@@ -78,7 +78,7 @@ public sealed class LookupColorsGuidanceTests
             "the color follows the value's meaning, never the palette order",
             "During a build, or when the user asks to color the lookup, color EVERY value of the lookup, the neutral ones included",
             "When the user named only some values, color only those and offer to color the rest",
-            "when they already color by meaning, reuse their color for the same meaning instead of the table's",
+            "when they already color by meaning, reuse their color for the same meaning instead of the table's when it is a recommended color",
             "An existing color that contradicts its value's meaning (green on a problem value) stays: tell the user and offer to recolor it",
             "| positive, done, resolved, on track | `#CCF4DC` | `#D2EED0` |",
             "| needs attention, waiting, paused | `#FFEECD` | `#FFE7CC` |",
@@ -107,8 +107,9 @@ public sealed class LookupColorsGuidanceTests
             "read `primary-color-column-name`, the column the object's Color setting points to",
             "Set the color column: `set-entity-schema-properties` with the confirmed `package-name`, the `schema-name` and `primary-color-column` = the column",
             "`primary-color-column` needs clio 8.1.0.159 or later: check that `get-tool-contract` for `set-entity-schema-properties` lists it",
-            "A clio older than 8.1.0.159 does not return the name: there, use a single `Color` column as the color column",
-            "then run only its \"Set the color column\" bullet"
+            "A clio older than 8.1.0.159 does not return the name: treat the setting as empty",
+            "The setting is empty or names a column that is not of type `Color`: with one `Color` column, take it; with several, ask the user which one the lookup should show",
+            "run only its \"Set the color column\" bullet"
         ];
 
         // Act
