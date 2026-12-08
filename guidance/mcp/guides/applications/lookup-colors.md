@@ -18,9 +18,9 @@ Which lookups get colors
 - A lookup without state (country, product line, category, tag) stays plain unless the user asks to color it; then step 3 picks its colors in palette order.
 
 Preferred workflow
-1. Find the lookup object and its color column. Read `get-entity-schema-properties` WITHOUT `package-name` (the merged view): list the columns whose `type` is `Color`, and read `primary-color-column-name`, the column the object's Color setting points to. The merged view can miss that name (the tool's own description says so): when it is empty and a `Color` column exists, read again with the `package-name` of each package that `find-entity-schema` returns for the schema.
+1. Find the lookup object and its color column. Read `get-entity-schema-properties` WITHOUT `package-name` (the merged view): list the columns whose `type` is `Color`, and read `primary-color-column-name`, the column the object's Color setting points to. The merged view can miss that name: when it is empty and a `Color` column exists, read again with the `package-name` of each package that `find-entity-schema` returns for the schema. A clio older than 8.1.0.159 does not return the name: there, use a single `Color` column as the color column, and if the colors do not show after step 5, ask the user to check the object's Color field in the Object Designer.
    - `primary-color-column-name` names a `Color` column: that is the color column; go to step 3.
-   - Exactly one `Color` column, and the setting is empty or names another column: point the setting to it as the last bullets of step 2 say, after the package confirmation of step 2. Do not add a column.
+   - Exactly one `Color` column, and the setting is empty or names another column (clio 8.1.0.159 or later): get the package confirmation step 2 requires, then run only its "Set the color column" bullet. Do not add a column.
    - More than one `Color` column and no setting: ask the user which one the lookup shows; do not guess.
    - None (a text column named `Color` counts as none): go to step 2.
 2. No color column: MUST ask the user for the target package and get explicit confirmation before any schema change. Without confirmation, change nothing and stop. Then:
@@ -35,7 +35,7 @@ Preferred workflow
    - Change only the values the user asked to color; a status-like lookup follows its own rule below. Keep a value's existing color unless the user asks to recolor it.
    - The user named colors: use them. Each MUST match `#RRGGBB` (`#` and six hex digits); write it in upper case. clio passes any text through as a color, so `red` or `#FFF` would be stored as is: refuse it and ask the user for a hex code instead.
    - The user named none: pick ONLY from the palette below, never an invented color. How you pick depends on what the lookup holds.
-     - A status-like lookup (Which lookups get colors): the color follows the value's meaning, never the palette order. Judge each value's meaning from its `Name` (and its `Description` when the name is unclear) and give it the meaning color under Palette; when you cannot tell a value's meaning, ask. One meaning keeps one color across the app: values with the same meaning share it, and the second shade is only for two values of one lookup that share a meaning and that the user wants told apart. Color EVERY value of the lookup, the neutral ones included: a value without a color renders as plain text among the chips. When the user named only some values, color those and offer to color the rest. Before choosing, read the color columns of the app's other status-like lookups with `execute-esq`; when they already color by meaning, reuse their color for the same meaning instead of the table's. An existing color that contradicts its value's meaning (green on a problem value) stays: tell the user and offer to recolor it.
+     - A status-like lookup (Which lookups get colors): the color follows the value's meaning, never the palette order. Judge each value's meaning from its `Name` (and its `Description` when the name is unclear) and give it the meaning color under Palette; when you cannot tell a value's meaning, ask. One meaning keeps one color across the app: values with the same meaning share it, and the second shade is only for two values of one lookup that share a meaning and that the user wants told apart. During a build, or when the user asks to color the lookup, color EVERY value of the lookup, the neutral ones included: a value without a color renders as plain text among the chips. When the user named only some values, color only those and offer to color the rest. Before choosing, read the color columns of the app's other status-like lookups with `execute-esq`; when they already color by meaning, reuse their color for the same meaning instead of the table's. An existing color that contradicts its value's meaning (green on a problem value) stays: tell the user and offer to recolor it.
      - Any other lookup (category, type, tag: values with no state): take the values to color in the order the user gave them, otherwise by `Name` ascending. Give each one the first palette color, recommended in their order and then auxiliary in their order, that no record of the lookup uses yet, counting existing colors (compared without case) and those already picked in this request. Two values then never share a color, a later request continues where the earlier one stopped, and a rerun keeps the colors already written.
    - All 32 palette colors are in use: stop and ask the user whether to repeat the palette from its first recommended color or to name hex codes. Do not invent a color.
 4. Write each value with `upsert-data-binding-row-db` (version boundary above), one call per value, with `values` = `{"Id": "<record Id>", "<color column>": "#RRGGBB"}`. The `Id` makes it an update of the existing record; `null` clears a color; a number or an object is refused before the first write. Read the exact arguments with `get-tool-contract` first.
@@ -52,13 +52,13 @@ Copied verbatim from Creatio Academy, ["Manage lookup values"](https://academy.c
 Meaning colors for status-like lookups, all from the recommended set (step 3):
 | Meaning | Color | Second shade |
 |---|---|---|
-| positive, done, on track | `#CCF4DC` | `#D2EED0` |
+| positive, done, resolved, on track | `#CCF4DC` | `#D2EED0` |
 | needs attention, waiting, paused | `#FFEECD` | `#FFE7CC` |
 | a problem that needs action: stopped, overdue, failed, at risk | `#FFD9D0` | `#FFE0D6` |
 | in progress, active, not yet judged | `#CCDEFC` | `#CCE9FB` |
-| neutral: draft, inactive, not started, closed, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |
+| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |
 
-In progress may instead take the positive green (on track): both are right; keep the one you pick across the app. Status-like lookups do not take auxiliary colors.
+In progress may take the positive green instead; keep one choice across the app. Status-like lookups do not take auxiliary colors.
 
 Open checks
 Not verified on a stand; state them as unverified when they matter to the user:

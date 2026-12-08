@@ -76,12 +76,15 @@ public sealed class LookupColorsGuidanceTests
             "color its values as part of the build, without waiting for the user to ask",
             "A lookup without state (country, product line, category, tag) stays plain unless the user asks to color it",
             "the color follows the value's meaning, never the palette order",
-            "Color EVERY value of the lookup, the neutral ones included",
-            "| positive, done, on track | `#CCF4DC` | `#D2EED0` |",
+            "During a build, or when the user asks to color the lookup, color EVERY value of the lookup, the neutral ones included",
+            "When the user named only some values, color only those and offer to color the rest",
+            "when they already color by meaning, reuse their color for the same meaning instead of the table's",
+            "An existing color that contradicts its value's meaning (green on a problem value) stays: tell the user and offer to recolor it",
+            "| positive, done, resolved, on track | `#CCF4DC` | `#D2EED0` |",
             "| needs attention, waiting, paused | `#FFEECD` | `#FFE7CC` |",
             "| a problem that needs action: stopped, overdue, failed, at risk | `#FFD9D0` | `#FFE0D6` |",
             "| in progress, active, not yet judged | `#CCDEFC` | `#CCE9FB` |",
-            "| neutral: draft, inactive, not started, closed, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |",
+            "| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |",
             "Status-like lookups do not take auxiliary colors",
             "Any other lookup (category, type, tag: values with no state)"
         ];
@@ -103,7 +106,9 @@ public sealed class LookupColorsGuidanceTests
         [
             "read `primary-color-column-name`, the column the object's Color setting points to",
             "Set the color column: `set-entity-schema-properties` with the confirmed `package-name`, the `schema-name` and `primary-color-column` = the column",
-            "`primary-color-column` needs clio 8.1.0.159 or later: check that `get-tool-contract` for `set-entity-schema-properties` lists it"
+            "`primary-color-column` needs clio 8.1.0.159 or later: check that `get-tool-contract` for `set-entity-schema-properties` lists it",
+            "A clio older than 8.1.0.159 does not return the name: there, use a single `Color` column as the color column",
+            "then run only its \"Set the color column\" bullet"
         ];
 
         // Act
