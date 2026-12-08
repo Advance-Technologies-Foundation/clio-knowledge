@@ -164,7 +164,9 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Tell the user that the project's SDK has no styling guide")
             .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`): tokens as for 8.3.x.")
             .And.Contain("Tell the user about the version gap")
-            .And.Contain("`package.json` stays unchanged.");
+            .And.Contain("`package.json` stays unchanged.")
+            .And.Contain("With no lockfile, ask the user before installing, because the install writes a new lockfile.",
+                because: "installing into a project without a lockfile writes one, which is a dependency change");
         guide.Should().NotContainAny(["npm install @creatio-devkit/common@", "npm update"],
             because: "the guide must not hand the agent a dependency-changing command to run on its own");
     }
