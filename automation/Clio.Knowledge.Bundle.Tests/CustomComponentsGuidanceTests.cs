@@ -151,11 +151,13 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Creatio 10.1 or later, installed `@creatio-devkit/common` 0.1001.0 or later: read the styling and token guides from the project")
             .And.Contain("Creatio 10.1 or later, older devkit installed")
             .And.Contain("Do not edit `package.json` on your own.")
-            .And.Contain("raising `@creatio-devkit/common` and `@creatio/interface-designer` to `^0.1001.0` adds both")
+            .And.Contain("Before the first edit, MUST stop and ask: tell the user that the project's SDK has no styling guide or token catalog, propose raising `@creatio-devkit/common` and `@creatio/interface-designer` to `^0.1001.0` (it adds both)")
             .And.Contain("the build and tests may need attention")
-            .And.Contain("Ask, and raise them only if the user agrees",
+            .And.Contain("Then end your turn and wait for the answer: edit no file and do not take the fallback below until the user has answered.",
+                because: "an agent took the read-only fallback in the same turn and edited styles without asking")
+            .And.Contain("Raise them only if the user agrees",
                 because: "raising the SDK of an existing customer project is the user's decision")
-            .And.Contain("If the user declines or does not answer: read `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` and `DESIGN_TOKENS_AI_GUIDE.md` read-only from the latest published package, `https://unpkg.com/@creatio-devkit/common@<version>/<FILE>`")
+            .And.Contain("Only if the user declined: read `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` and `DESIGN_TOKENS_AI_GUIDE.md` read-only from the latest published package, `https://unpkg.com/@creatio-devkit/common@<version>/<FILE>`")
             .And.Contain("leave the dependencies as they are")
             .And.Contain("Creatio 10.0 or 8.3.x:")
             .And.Contain("Do not take the catalog from the latest package and do not change or propose to change the dependencies.",
@@ -169,6 +171,8 @@ public sealed class CustomComponentsGuidanceTests
                 because: "installing into a project without a lockfile writes one, which is a dependency change");
         guide.Should().NotContainAny(["npm install @creatio-devkit/common@", "npm update"],
             because: "the guide must not hand the agent a dependency-changing command to run on its own");
+        guide.Should().NotContain("does not answer",
+            because: "silence is not a decline: the fallback applies only after the user declined");
     }
 
     [Test]
