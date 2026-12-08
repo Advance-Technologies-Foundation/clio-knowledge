@@ -53,6 +53,7 @@ Use package lifecycle commands when the user is creating a new customization pac
 - Confirm whether a standard Freedom UI component plus page logic is enough before creating a custom component.
 - If a custom component is required, keep it package-local and verify module dependencies first.
 - When the component is based on a classic page element, inspect the AMD module declaration and dependency list carefully.
+- Before you create, change, style or migrate a custom (remote) Freedom UI component, read `custom-components` (get-guidance name=custom-components). It owns the version rule, the `@creatio-devkit/common` AI guides to read before the first edit, the token set per Creatio version, and why platform `crt-*` controls cannot be used in the component's template.
 
 ### Review and Refactor Work
 

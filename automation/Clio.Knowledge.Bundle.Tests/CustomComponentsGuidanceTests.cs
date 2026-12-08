@@ -1,0 +1,295 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using FluentAssertions;
+using NUnit.Framework;
+
+namespace Clio.Knowledge.Bundle.Tests;
+
+/// <summary>
+/// Pins the custom (remote) component guide: the route to it, the pointer to the AI guides shipped in
+/// <c>@creatio-devkit/common</c>, the version rule (including "ask before raising devkit"), the platform-control
+/// rule, and the token list common to Creatio 8.3.4 and 10.0.
+/// </summary>
+[TestFixture]
+public sealed class CustomComponentsGuidanceTests
+{
+    private const string GuideId = "custom-components";
+    private const string GuidePath = "guidance/mcp/guides/applications/custom-components.md";
+
+    /// <summary>
+    /// The <c>--crt-*</c> names declared both in <c>freedom.scss</c> of creatio-ui <c>creatio-branches/8.3.4</c>
+    /// (at 59bec3265c0) and in <c>freedom.scss</c> + <c>primitives.scss</c> of <c>creatio-branches/10.0.0</c>
+    /// (at 12fdd9ed875), read on 8 Dec 2026. Derived from the stylesheets, not typed: the guide's compact
+    /// patterns must expand to exactly this set.
+    /// </summary>
+    private static readonly string[] TokensCommonTo834And100 =
+    [
+        "--crt-body-1-font-family", "--crt-body-1-font-size", "--crt-body-1-font-weight", "--crt-body-1-letter-spacing", "--crt-body-1-line-height",
+        "--crt-body-2-font-family", "--crt-body-2-font-size", "--crt-body-2-font-weight", "--crt-body-2-letter-spacing", "--crt-body-2-line-height",
+        "--crt-button-font-family", "--crt-button-font-size", "--crt-button-font-weight", "--crt-button-letter-spacing", "--crt-button-line-height",
+        "--crt-button-small-font-family", "--crt-button-small-font-size", "--crt-button-small-font-weight", "--crt-button-small-letter-spacing", "--crt-button-small-line-height",
+        "--crt-caption-font-family", "--crt-caption-font-size", "--crt-caption-font-weight", "--crt-caption-letter-spacing", "--crt-caption-line-height",
+        "--crt-glass-color-dark-50", "--crt-glass-color-dark-100", "--crt-glass-color-dark-200", "--crt-glass-color-dark-300", "--crt-glass-color-dark-400",
+        "--crt-glass-color-dark-500", "--crt-glass-color-dark-600", "--crt-glass-color-dark-700", "--crt-glass-color-dark-800", "--crt-glass-color-dark-900",
+        "--crt-glass-color-light-50", "--crt-glass-color-light-100", "--crt-glass-color-light-200", "--crt-glass-color-light-300", "--crt-glass-color-light-400",
+        "--crt-glass-color-light-500", "--crt-glass-color-light-600", "--crt-glass-color-light-700", "--crt-glass-color-light-800", "--crt-glass-color-light-900",
+        "--crt-headline-1-font-family", "--crt-headline-1-font-size", "--crt-headline-1-font-weight", "--crt-headline-1-letter-spacing", "--crt-headline-1-line-height",
+        "--crt-headline-2-font-family", "--crt-headline-2-font-size", "--crt-headline-2-font-weight", "--crt-headline-2-letter-spacing", "--crt-headline-2-line-height",
+        "--crt-headline-3-font-family", "--crt-headline-3-font-size", "--crt-headline-3-font-weight", "--crt-headline-3-letter-spacing", "--crt-headline-3-line-height",
+        "--crt-headline-4-font-family", "--crt-headline-4-font-size", "--crt-headline-4-font-weight", "--crt-headline-4-letter-spacing", "--crt-headline-4-line-height",
+        "--crt-headline-5-font-family", "--crt-headline-5-font-size", "--crt-headline-5-font-weight", "--crt-headline-5-letter-spacing", "--crt-headline-5-line-height",
+        "--crt-large-1-font-family", "--crt-large-1-font-size", "--crt-large-1-font-weight", "--crt-large-1-letter-spacing", "--crt-large-1-line-height",
+        "--crt-large-2-font-family", "--crt-large-2-font-size", "--crt-large-2-font-weight", "--crt-large-2-letter-spacing", "--crt-large-2-line-height",
+        "--crt-large-3-font-family", "--crt-large-3-font-size", "--crt-large-3-font-weight", "--crt-large-3-letter-spacing", "--crt-large-3-line-height",
+        "--crt-large-4-font-family", "--crt-large-4-font-size", "--crt-large-4-font-weight", "--crt-large-4-letter-spacing", "--crt-large-4-line-height",
+        "--crt-overline-font-family", "--crt-overline-font-size", "--crt-overline-font-weight", "--crt-overline-letter-spacing", "--crt-overline-line-height",
+        "--crt-palette-error-50", "--crt-palette-error-100", "--crt-palette-error-200", "--crt-palette-error-300", "--crt-palette-error-400",
+        "--crt-palette-error-500", "--crt-palette-error-600", "--crt-palette-error-700", "--crt-palette-error-800", "--crt-palette-error-900",
+        "--crt-palette-primary-50", "--crt-palette-primary-100", "--crt-palette-primary-200", "--crt-palette-primary-300", "--crt-palette-primary-400",
+        "--crt-palette-primary-500", "--crt-palette-primary-600", "--crt-palette-primary-700", "--crt-palette-primary-800", "--crt-palette-primary-900",
+        "--crt-palette-secondary-50", "--crt-palette-secondary-100", "--crt-palette-secondary-200", "--crt-palette-secondary-300", "--crt-palette-secondary-400",
+        "--crt-palette-secondary-500", "--crt-palette-secondary-600", "--crt-palette-secondary-700", "--crt-palette-secondary-800", "--crt-palette-secondary-900",
+        "--crt-palette-success-50", "--crt-palette-success-100", "--crt-palette-success-200", "--crt-palette-success-300", "--crt-palette-success-400",
+        "--crt-palette-success-500", "--crt-palette-success-600", "--crt-palette-success-700", "--crt-palette-success-800", "--crt-palette-success-900"
+    ];
+
+    /// <summary>Families 10.0 removed without an alias; the guide must name each as forbidden.</summary>
+    private static readonly string[] RemovedFamilies =
+    [
+        "`background`", "`border`", "`disabled`", "`foreground`", "`label`", "`link`", "`interaction`",
+        "`navigation-primary`", "`navigation-secondary`", "`*-contrast-*`", "`*-text-transform`",
+        "`caption-large-*`", "`placeholder-*`", "`placeholder-large-*`", "`blankslate-*`", "`--crt-font-family`"
+    ];
+
+    [Test]
+    [Description("Routing sends custom (remote) component work to custom-components and keeps sdk.* page code on page-schema-creatio-devkit-common.")]
+    public void Routing_ShouldSendCustomComponentWork_ToCustomComponents()
+    {
+        // Arrange
+        string routing = Read("guidance/mcp/guides/routing.md");
+
+        // Act
+        string route = routing.Split('\n')
+            .Single(line => line.Contains("custom (remote) Freedom UI component", StringComparison.Ordinal));
+
+        // Assert
+        route.Should().Contain("-> name=custom-components before the first edit",
+                because: "a request to create, change, style, review or migrate a custom component must reach the guide that points at the devkit AI guides")
+            .And.Contain("create, change, style or \"make it look native\", review",
+                because: "a restyle request names no component API and still has to reach the styling guide")
+            .And.Contain("accessibility")
+            .And.Contain("Interface Designer icon")
+            .And.Contain("eager -> deferred entry")
+            .And.Contain("no UI project yet: name=ui-project first")
+            .And.Contain("page code calling `sdk.*` is not a component -> name=page-schema-creatio-devkit-common",
+                because: "page-schema handler work with sdk.* services must not be diverted to the component guide");
+        routing.Should().Contain("create or test a Freedom UI Angular remote-module project with new-ui-project -> name=ui-project",
+            because: "scaffolding and testing the project stays with ui-project");
+    }
+
+    [Test]
+    [Description("The guide is declared in the manifest, required by it, and its description says what it owns.")]
+    public void Guide_ShouldBeDeclaredInTheManifest()
+    {
+        // Arrange
+        using JsonDocument source = JsonDocument.Parse(
+            File.ReadAllBytes(Path.Combine(FindRepositoryRoot(), "bundle-source.json")));
+        JsonElement root = source.RootElement;
+
+        // Act
+        JsonElement resource = root.GetProperty("resources").EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == GuideId);
+        string[] itemIds = root.GetProperty("requirements").GetProperty("itemIds").EnumerateArray()
+            .Select(item => item.GetString()!)
+            .ToArray();
+
+        // Assert
+        resource.GetProperty("role").GetString().Should().Be("guidance");
+        resource.GetProperty("sourcePath").GetString().Should().Be(GuidePath);
+        resource.GetProperty("uri").GetString().Should().Be("docs://knowledge/com.creatio.clio/custom-components");
+        itemIds.Should().Contain(GuideId, because: "get-guidance name=custom-components must resolve on every consumer");
+        resource.GetProperty("description").GetString().Should().Contain("AI_GUIDES_INDEX.md")
+            .And.Contain("never change a project's dependencies without the user's consent");
+    }
+
+    [Test]
+    [Description("The guide sends the agent to the Creatio version first, then to the devkit index and its mandatory guides before the first edit.")]
+    public void Guide_ShouldPointAtTheDevkitIndex_BeforeTheFirstEdit()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+
+        // Act
+        int versionStep = guide.IndexOf("1. Find the Creatio version first", StringComparison.Ordinal);
+        int readStep = guide.IndexOf("2. Read the devkit guides before the first edit", StringComparison.Ordinal);
+
+        // Assert
+        guide.Should().Contain("Call `describe-environment` on the target environment and read `coreVersion`")
+            .And.Contain("the Creatio version decides the token set, not the devkit version")
+            .And.Contain("`<workspaceDirectory>/projects/<projectName>/node_modules/@creatio-devkit/common/`")
+            .And.Contain("Read `AI_GUIDES_INDEX.md` first and follow its decision flow")
+            .And.Contain("Every guide the index marks mandatory for the task MUST be read before the first code edit",
+                because: "the styling and WCAG guides are only useful when they are read before code is written")
+            .And.Contain("`ICON_REQUIREMENTS_AI_GUIDE.md` (a component shown in Interface Designer)")
+            .And.Contain("`DEFERRED_REMOTE_MIGRATION_AI_GUIDE.md`")
+            .And.Contain("read it before touching the entry")
+            .And.Contain("No UI project yet: scaffold it through `ui-project` first");
+        versionStep.Should().BeGreaterThanOrEqualTo(0);
+        versionStep.Should().BeLessThan(readStep, because: "the guides to read depend on the Creatio version");
+    }
+
+    [Test]
+    [Description("The version rule covers every row and never lets the agent change a project's dependencies without consent.")]
+    public void Guide_ShouldStateTheVersionRule_AndAskBeforeRaisingDevkit()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+
+        // Assert
+        guide.Should().Contain("MUST NOT change an existing project's dependencies (`package.json`, the lockfile, `npm install <package>@<version>`) without the user's consent, in any row below.")
+            .And.Contain("Creatio 10.1 or later, installed `@creatio-devkit/common` 0.1001.0 or later: read the styling and token guides from the project")
+            .And.Contain("Creatio 10.1 or later, older devkit installed")
+            .And.Contain("Do not edit `package.json` on your own.")
+            .And.Contain("raising `@creatio-devkit/common` and `@creatio/interface-designer` to `^0.1001.0` adds both")
+            .And.Contain("the build and tests may need attention")
+            .And.Contain("Ask, and raise them only if the user agrees",
+                because: "raising the SDK of an existing customer project is the user's decision")
+            .And.Contain("If the user declines or does not answer: read `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` and `DESIGN_TOKENS_AI_GUIDE.md` read-only from the latest published package, `https://unpkg.com/@creatio-devkit/common@<version>/<FILE>`")
+            .And.Contain("leave the dependencies as they are")
+            .And.Contain("Creatio 10.0 or 8.3.x:")
+            .And.Contain("Do not take the catalog from the latest package and do not change or propose to change the dependencies.",
+                because: "the 10.x token catalog does not match an 8.3.x host")
+            .And.Contain("each as `var(--crt-..., <fallback>)`")
+            .And.Contain("Tell the user that the project's SDK has no styling guide")
+            .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`): tokens as for 8.3.x.")
+            .And.Contain("Tell the user about the version gap")
+            .And.Contain("`package.json` stays unchanged.");
+        guide.Should().NotContainAny(["npm install @creatio-devkit/common@", "npm update"],
+            because: "the guide must not hand the agent a dependency-changing command to run on its own");
+    }
+
+    [Test]
+    [Description("The guide's compact token patterns expand to exactly the names common to Creatio 8.3.4 and 10.0.")]
+    public void TokenList_ShouldExpandToTheNamesCommonTo834And100()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+        string section = Section(guide, "Tokens common to Creatio 8.3.4 and 10.0\n", "Platform controls\n");
+        string allowed = section[..section.IndexOf("Removed in 10.0", StringComparison.Ordinal)];
+
+        // Act
+        string[] expanded = Regex.Matches(allowed, "`(--crt-[^`]*\\{[^`]*)`")
+            .SelectMany(match => Expand(match.Groups[1].Value))
+            .ToArray();
+
+        // Assert
+        TokensCommonTo834And100.Should().HaveCount(135).And.OnlyHaveUniqueItems();
+        expanded.Should().OnlyHaveUniqueItems()
+            .And.BeEquivalentTo(TokensCommonTo834And100,
+                because: "every token the guide allows must be declared by both the 8.3.4 and the 10.0 theme stylesheets");
+        section.Should().Contain("Use only these 135 names:")
+            .And.Contain("Removed in 10.0 without an alias; MUST NOT be used");
+        foreach (string family in RemovedFamilies)
+        {
+            section.Should().Contain(family, because: $"10.0 removed {family} without an alias");
+        }
+    }
+
+    [Test]
+    [Description("The guide says platform crt-* controls cannot be used in a remote template and offers contentSlots or tokens.")]
+    public void Guide_ShouldStateThePlatformControlRule()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+
+        // Assert
+        guide.Should().Contain("Platform controls (`crt-checkbox`, `crt-button`, `crt-input`, ...) MUST NOT be placed in the component's own template.")
+            .And.Contain("`customElements.get('crt-checkbox')` is `undefined`")
+            .And.Contain("`contentSlots`, public in `@creatio-devkit/common` on 8.3.4 and 10.0")
+            .And.Contain("otherwise rebuild the element in the component on tokens");
+    }
+
+    [Test]
+    [Description("The guide verifies a rebuilt standard element against the same element on a shipped page of the target version.")]
+    public void Guide_ShouldVerifyAgainstAShippedPage()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+
+        // Assert
+        guide.Should().Contain("a shipped page of the target version that shows the same standard element (checkbox, button, input, chip), under the active theme")
+            .And.Contain("size, border width, radius, font, and the colours of the default, checked, hover, focus and disabled states")
+            .And.Contain("Compare computed styles (`getComputedStyle`)");
+    }
+
+    [Test]
+    [Description("The guide stays a router: it links the devkit guides instead of copying them.")]
+    public void Guide_ShouldStayARouter()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+
+        // Act
+        int size = Encoding.UTF8.GetByteCount(guide);
+
+        // Assert
+        guide.Should().Contain("It does NOT restate the devkit guides");
+        size.Should().BeLessThan(12_000,
+            because: "the devkit guides are the source of truth; a growing article is a copy in the making");
+    }
+
+    [Test]
+    [Description("creatio-composable-app-development, ui-project and theming link to custom-components.")]
+    public void RelatedGuides_ShouldLinkToCustomComponents()
+    {
+        // Arrange
+        string composable = Read("guidance/mcp/guides/composable-app/creatio-composable-app-development.md");
+        string uiProject = Read("guidance/mcp/guides/applications/ui-project.md");
+        string theming = Read("guidance/mcp/guides/theming/index.md");
+
+        // Assert
+        Section(composable, "### Custom Components", "### Review and Refactor Work")
+            .Should().Contain("read `custom-components` (get-guidance name=custom-components)");
+        uiProject.Should().Contain("Before writing or styling a component in the project, read `custom-components`");
+        theming.Should().Contain("The `--crt-*` token catalog (custom components: `custom-components`)",
+            because: "the token catalog theming puts out of scope is owned, per Creatio version, by custom-components");
+    }
+
+    private static IEnumerable<string> Expand(string pattern)
+    {
+        int open = pattern.IndexOf('{');
+        if (open < 0)
+        {
+            return [pattern];
+        }
+        int close = pattern.IndexOf('}', open);
+        string head = pattern[..open];
+        string tail = pattern[(close + 1)..];
+        return pattern[(open + 1)..close].Split('|')
+            .SelectMany(option => Expand(head + option + tail));
+    }
+
+    private static string Section(string text, string start, string end)
+    {
+        int from = text.IndexOf(start, StringComparison.Ordinal);
+        from.Should().BeGreaterThanOrEqualTo(0, because: $"the section '{start.Trim()}' must exist");
+        int to = text.IndexOf(end, from, StringComparison.Ordinal);
+        to.Should().BeGreaterThan(from, because: $"the section '{start.Trim()}' must end at '{end.Trim()}'");
+        return text[from..to];
+    }
+
+    private static string Read(string relativePath) =>
+        File.ReadAllText(Path.Combine(FindRepositoryRoot(), relativePath)).Replace("\r\n", "\n");
+
+    private static string FindRepositoryRoot()
+    {
+        DirectoryInfo? current = new(TestContext.CurrentContext.TestDirectory);
+        while (current is not null && !File.Exists(Path.Combine(current.FullName, "bundle-source.json")))
+        {
+            current = current.Parent;
+        }
+        return current?.FullName
+            ?? throw new DirectoryNotFoundException("Could not locate the clio-knowledge repository root.");
+    }
+}

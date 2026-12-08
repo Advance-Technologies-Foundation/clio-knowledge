@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.315",
+  "libraryVersion": "1.15.316",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -241,6 +241,7 @@
       "word-printable-patterns",
       "theming",
       "ui-project",
+      "custom-components",
       "virtual-entities",
       "websocket-messaging",
       "web-service-registration",
@@ -479,6 +480,7 @@
       "docs://knowledge/com.creatio.clio/word-printable-patterns",
       "docs://knowledge/com.creatio.clio/theming",
       "docs://knowledge/com.creatio.clio/ui-project",
+      "docs://knowledge/com.creatio.clio/custom-components",
       "docs://knowledge/com.creatio.clio/virtual-entities",
       "docs://knowledge/com.creatio.clio/websocket-messaging",
       "docs://knowledge/com.creatio.clio/web-service-registration",
@@ -3274,6 +3276,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/applications/ui-project.md",
       "bundlePath": "resources/ui-project.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "custom-components",
+      "title": "Custom (remote) Freedom UI components",
+      "description": "Routes work on a custom (remote) Freedom UI component - create, change, style or make it look native, accessibility, Interface Designer icon, eager to deferred remote migration - to the AI guides shipped in @creatio-devkit/common: find the Creatio version first, read AI_GUIDES_INDEX.md and the guides it marks mandatory before the first edit. Owns the version rule (10.1+ with or without devkit 0.1001.0, 10.0 and 8.3.x, legacy templates; never change a project's dependencies without the user's consent), the token list common to Creatio 8.3.4 and 10.0, the rule that platform crt-* controls cannot be used in a remote template (contentSlots or tokens instead), and the side-by-side verification against a shipped page.",
+      "topicId": "creatio.custom-components",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/custom-components",
+      "sourcePath": "guidance/mcp/guides/applications/custom-components.md",
+      "bundlePath": "resources/custom-components.md",
       "mediaType": "text/plain"
     },
     {
