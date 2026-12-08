@@ -167,7 +167,7 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`): tokens as for 8.3.x, never from that package's `DESIGN_TOKENS_AI_GUIDE.md`.")
             .And.Contain("Before the first edit, MUST read `AI_GUIDES_INDEX.md` read-only from the latest published package through the same unpkg URL, then the guides it marks mandatory for the task: at least the runtime guide, and the WCAG guide for user-facing work.",
                 because: "an agent on a legacy project read no devkit guide when reading them was optional")
-            .And.Contain("MUST tell the user about the version gap in your reply")
+            .And.Contain("MUST tell the user about the version gap in your reply (step 4)")
             .And.Contain("`package.json` stays unchanged.")
             .And.Contain("With no lockfile, ask the user before installing, because the install writes a new lockfile.",
                 because: "installing into a project without a lockfile writes one, which is a dependency change");
@@ -229,13 +229,45 @@ public sealed class CustomComponentsGuidanceTests
         string verification = guide[verificationStart..];
 
         // Assert
-        verification.Should().Contain("open the component in the browser under the active theme and check with `getComputedStyle` that its colours and fonts come from the `--crt-*` tokens of the target version: no hard-coded value and no browser default, so they follow the theme.")
+        verification.Should().Contain("open the component in the browser under the active theme and check with `getComputedStyle` that the colours and fonts of every text element and styled part, not only those you changed, come from the `--crt-*` tokens of the target version: no hard-coded value and no browser default, so they follow the theme.",
+                because: "an added status line that inherited the host font passed a check of the changed parts only")
             .And.Contain("On Creatio 10.0 and 8.3.x, also check that every token the component uses is declared on the page",
                 because: "a fallback in effect means the token is missing on that host")
             .And.Contain("so no fallback is in effect")
             .And.Contain("Making the component match a platform control's size, border, radius or states is not part of this guide.");
         guide.Should().NotContainAny(["a shipped page of the target version that shows the same standard element", "Size, border width and radius have no common token"],
             because: "matching a platform control's look was moved out of this guide's scope");
+    }
+
+    [Test]
+    [Description("The reply names the guides read and their source, and the version facts the user must hear, one line per case.")]
+    public void Guide_ShouldListWhatToSayInTheReply()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+        string section = Section(guide, "4. Say in your reply\n", "Tokens common to Creatio 8.3.4 and 10.0\n");
+
+        // Assert
+        guide.Should().Contain("Your reply covers what step 4 lists.");
+        section.Should().Contain("- Which guides you read, and from where: the project's `node_modules`, or unpkg read-only.")
+            .And.Contain("- Creatio 10.0 or 8.3.x: the project's SDK has no styling guide, so the component is styled on the token subset common to 8.3.4 and 10.0.")
+            .And.Contain("- Legacy template: the project's SDK (`@creatio-devkit/common` and its installed version) is older than the guides you read, so each API they name was checked against the installed typings.",
+                because: "an agent on a legacy project followed the guides but never told the user about the version gap")
+            .And.Contain("- Creatio 10.1 or later, older devkit: the raise question, asked before the first edit (step 3).");
+    }
+
+    [Test]
+    [Description("Every text element takes its font from a typography role and its colour from a token; nothing inherits from the host.")]
+    public void TokenList_ShouldRequireATypographyRoleForEveryTextElement()
+    {
+        // Arrange
+        string guide = Read(GuidePath);
+        string section = Section(guide, "Tokens common to Creatio 8.3.4 and 10.0\n", "Platform controls\n");
+
+        // Assert
+        section.Should().Contain("Every text element the component renders (label, value, status line, message) MUST take its font from one typography role, for example `body-1`, `body-2` or `caption` (`--crt-<role>-font-family`, `-font-size`, `-font-weight`, `-line-height`), and its colour from a token in this list.")
+            .And.Contain("Leave nothing to inherit from the host container or to browser defaults.",
+                because: "an added text element without a token inherited the host container's font");
     }
 
     [Test]
