@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
-/// Pins the lookup-colors guide: the palette and its pick order, the write path that works for a
+/// Pins the lookup-colors guide: the palette, the meaning colors of status-like lookups and the pick order, the write path that works for a
 /// <c>Color</c> column, the confirmation before a schema change and the whole-article clio boundary.
 /// </summary>
 [TestFixture]
@@ -61,8 +61,72 @@ public sealed class LookupColorsGuidanceTests
         // Assert
         guide.Should().ContainAll(requiredFacts,
             because: "without the full value set and the first-unused rule two values get the same color");
+        Read("guidance", "mcp", "guides", "applications", "lookup-colors.md").ReplaceLineEndings("\n")
+            .Should().Contain("rerun keeps the colors already written.\n       - All 32 palette colors are in use",
+                because: "the stop rule is nested under the palette-order branch; status-like values share meaning colors");
         guide.Should().NotContain("Find the record `Id`s with `dataforge-find-lookups`",
             because: "dataforge-find-lookups is a scored search and cannot list every value of a lookup");
+    }
+
+    [Test]
+    [Description("Status-like lookups take a recommended color by the value's meaning, on every value.")]
+    public void LookupColorsGuide_ShouldColorStatusValuesByMeaning()
+    {
+        // Arrange
+        string[] requiredFacts =
+        [
+            "A status-like lookup is one with a small catalog whose values are a state or a level the user scans for: status, stage, priority, health, risk, result",
+            "color its values as part of the build, without waiting for the user to ask",
+            "A lookup without state (country, product line, category, tag) stays plain unless the user asks to color it",
+            "the color follows the value's meaning, never the palette order",
+            "During a build, or when the user asks to color the lookup, color EVERY value of the lookup, the neutral ones included",
+            "When the user named only some values, color only those and offer to color the rest",
+            "when they already color by meaning, reuse their color for the same meaning instead of the table's when it is a recommended color",
+            "An existing color that contradicts its value's meaning (green on a problem value) stays: tell the user and offer to recolor it",
+            "| positive, done, resolved, on track | `#CCF4DC` | `#D2EED0` |",
+            "| needs attention, waiting, paused | `#FFEECD` | `#FFE7CC` |",
+            "| a problem that needs action: stopped, overdue, failed, at risk | `#FFD9D0` | `#FFE0D6` |",
+            "| in progress, active, not yet judged | `#CCDEFC` | `#CCE9FB` |",
+            "| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |",
+            "Status-like lookups do not take auxiliary colors",
+            "Any other lookup (category, type, tag: values with no state)",
+            "The form field, its dropdown and list columns then show them as colored chips with no page change (Evidence)",
+            "A list column, a form `crt.ComboBox` field and its dropdown showed colored chips"
+        ];
+
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().ContainAll(requiredFacts,
+            because: "a status chip colored by palette order can show a problem value in green");
+    }
+
+    [Test]
+    [Description("The guide reads and sets the object's Color setting through clio instead of sending the user to the Object Designer.")]
+    public void LookupColorsGuide_ShouldSetTheColorColumnWithClio()
+    {
+        // Arrange
+        string[] requiredFacts =
+        [
+            "read `primary-color-column-name`, the column the object's Color setting points to",
+            "Set the color column: `set-entity-schema-properties` with the confirmed `package-name`, the `schema-name` and `primary-color-column` = the column",
+            "`primary-color-column` needs clio 8.1.0.159 or later: check that `get-tool-contract` for `set-entity-schema-properties` lists it",
+            "A clio older than 8.1.0.159 does not return the name: treat the setting as empty",
+            "The setting is empty or names a column that is not of type `Color`: with one `Color` column, take it; with several, ask the user which one the lookup should show",
+            "run only its \"Set the color column\" bullet",
+            "Before setting, read `get-entity-schema-properties` with that `package-name`: the column must be listed there as `Color`, own or inherited",
+            "When it is not, another package adds it: ask for a package that depends on that one and set it on a replacing object there (step 2)"
+        ];
+
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().ContainAll(requiredFacts,
+            because: "clio 8.1.0.159 sets the color column itself, so the Object Designer step is only the fallback for an older clio");
+        guide.Should().NotContain("clio has no tool that reads or sets the object's Color setting",
+            because: "set-entity-schema-properties sets the color column since clio 8.1.0.159");
     }
 
     [Test]
