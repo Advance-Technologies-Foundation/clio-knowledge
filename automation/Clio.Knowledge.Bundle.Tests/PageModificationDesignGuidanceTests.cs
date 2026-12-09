@@ -7,8 +7,8 @@ namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
 /// Pins the page design entry card: it is declared and fits one inline reply, the page-modification GATE and both
-/// routing rows (create/edit and review) lead to it, and every guide its "Change -> sub-guide" table names is a
-/// guidance article the library serves.
+/// routing rows (create/edit and review) lead to it, and its "Change -> sub-guide" table is the one map of design
+/// guides, kept in step with page-modification by an explicit design / non-design classification.
 /// </summary>
 [TestFixture]
 public sealed class PageModificationDesignGuidanceTests
@@ -16,6 +16,22 @@ public sealed class PageModificationDesignGuidanceTests
     private const string GuideId = "page-modification-design";
     private const string GuidePath = "guidance/mcp/guides/pages/modification/design.md";
     private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
+
+    // Guides that decide how a page looks or where something goes on it: each has one row in the card's table.
+    private static readonly string[] DesignGuides =
+    [
+        "page-modification-layout", "page-modification-containers", "related-list",
+        "page-modification-standard-components", "page-modification-template-supplied-parts", "page-schema-resources",
+        "page-modal-size", "lookup-colors", "dashboard-and-home-page-layout", "dashboards",
+    ];
+
+    // Guides page-modification names that govern how a write is made, not how the page looks: reached through its GATE only.
+    private static readonly string[] NonDesignGuides =
+    [
+        "page-modification-overview", "page-modification-field-contract", "page-modification-components", "list-widget",
+        "business-rules", "page-schema-converters", "page-schema-handlers", "page-schema-handlers-dispatch",
+        "when-to-use-requests", "page-schema-validators", "page-schema-creatio-devkit-common", "esq-filters-frontend",
+    ];
 
     [Test]
     [Description("The card is a declared guidance resource, listed in the requirements, and its source file exists.")]
@@ -97,32 +113,58 @@ public sealed class PageModificationDesignGuidanceTests
     }
 
     [Test]
-    [Description("Every guide the card's 'Change -> sub-guide' section names is declared guidance, and no table row repeats a guide page-modification already lists.")]
-    public void ChangeTable_ShouldNameDeclaredGuides_AndNotRepeatPageModification()
+    [Description("The card's 'Change -> sub-guide' table is the one full map of design guides: one row per guide, exactly the DesignGuides list, every one declared.")]
+    public void ChangeTable_ShouldListEveryDesignGuide_OneRowEach()
     {
         // Arrange
         string root = ProcessGuideSet.FindRepositoryRoot();
         string guide = ProcessGuideSet.Read(root, GuidePath);
-        string entry = ProcessGuideSet.Read(root, EntryPath);
         HashSet<string> declared = ProcessGuideSet.DeclaredItemIds(root);
         string section = guide[guide.IndexOf("Change -> sub-guide\n", StringComparison.Ordinal)..];
 
         // Act
-        string[] named = [.. GuideNames(section)];
-        string[] rowTargets = [.. section.Split('\n')
+        string[][] rowTargets = [.. section.Split('\n')
             .Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal))
             .Skip(1)
-            .SelectMany(line => GuideNames(line.Split('|', StringSplitOptions.RemoveEmptyEntries)[^1]))
-            .Where(name => name != "page-modification")];
-        string[] listedByEntry = [.. GuideNames(entry).Where(name => name != GuideId)];
+            .Select(line => GuideNames(line.Split('|', StringSplitOptions.RemoveEmptyEntries)[^1])
+                .Where(name => name != "page-modification").ToArray())
+            .Where(names => names.Length > 0)];
+        string[] targets = [.. rowTargets.SelectMany(names => names)];
 
         // Assert
-        named.Should().Contain(["page-modification-layout", "related-list", "page-schema-resources", "page-modal-size",
-            "lookup-colors", "dashboard-and-home-page-layout"]);
-        named.Except(declared).Should().BeEmpty(
-            because: "a guide the library does not serve sends the agent to a not-found reply; rows for future guides are added with those guides");
-        rowTargets.Intersect(listedByEntry).Should().BeEmpty(
-            because: "a row that page-modification already carries as a GATE row or sub-guide is read twice; the card routes only what the entry does not");
+        rowTargets.Should().OnlyContain(names => names.Length == 1,
+            because: "a change reads one row, so a row names one guide");
+        targets.Should().OnlyHaveUniqueItems(because: "a guide split across rows sends a change to two rows");
+        targets.Should().BeEquivalentTo(DesignGuides,
+            because: "the card is the one map of design guides; a guide joins or leaves the table together with the DesignGuides list");
+        DesignGuides.Except(declared).Should().BeEmpty(
+            because: "a guide the library does not serve sends the agent to a not-found reply");
+        GuideNames(section).Except(declared).Should().BeEmpty();
+    }
+
+    [Test]
+    [Description("Every guide page-modification names in its sub-guide list or GATE table is classified as a design guide or as write mechanics, so a new row forces a decision about the card.")]
+    public void PageModificationTargets_ShouldEachBeClassified_AsDesignOrNot()
+    {
+        // Arrange
+        string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
+        string subGuideList = entry[..entry.IndexOf("PRE-EDIT GUIDANCE CHECKLIST", StringComparison.Ordinal)];
+
+        // Act
+        IEnumerable<string> subGuides = subGuideList.Split('\n')
+            .Where(line => line.StartsWith("- ", StringComparison.Ordinal) && line.Contains(" -> `", StringComparison.Ordinal))
+            .SelectMany(line => GuideNames(line[line.LastIndexOf(" -> ", StringComparison.Ordinal)..]));
+        IEnumerable<string> gateTargets = entry.Split('\n')
+            .Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal)
+                && !line.StartsWith("| Requirement pattern", StringComparison.Ordinal))
+            .SelectMany(line => GuideNames(line.Split('|')[2]));
+        string[] targets = [.. subGuides.Concat(gateTargets).Distinct().Where(name => name != GuideId)];
+
+        // Assert
+        targets.Should().NotBeEmpty();
+        DesignGuides.Intersect(NonDesignGuides).Should().BeEmpty();
+        targets.Except(DesignGuides).Except(NonDesignGuides).Should().BeEmpty(
+            because: "a new page-modification target is either a design guide (add a card row) or write mechanics (add it to NonDesignGuides)");
     }
 
     [Test]

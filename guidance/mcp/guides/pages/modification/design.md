@@ -19,12 +19,20 @@ Product decisions of 2026-12-09, unless marked otherwise.
 8. When the saved verification preference (`core-rules`, "Verification in browser preference") is automatic, compare the rendered page with a native page on the same template before calling it done; on manual, tell the user what to compare.
 
 Change -> sub-guide
-Sub-guides and GATE rows `page-modification` already lists (`page-modification-layout`, `related-list`, `page-schema-resources`, `page-modal-size`, ...) are not repeated.
+Every design guide has one row here. A change reads the one row that matches it; a review reads every row whose element is on the page. How a write is made (field binding, component inserts, the save) stays with the GATE of `page-modification`.
 | Your change, or what a review looks at | get-guidance name |
 | --- | --- |
+| how a record page is laid out: islands, balance, spacing grid, expansion panels, area colours | `page-modification-layout` |
+| where a component goes: its container (`parentName`) and grid position | `page-modification-containers` |
+| a related list (detail) on a record page | `related-list` |
+| the record Feed or the Attachments list | `page-modification-standard-components` |
+| what the template already shows (tab containers, the attachments toolbar), tag chips | `page-modification-template-supplied-parts` |
+| any caption, title, label, placeholder or tooltip text | `page-schema-resources` |
+| the size of a modal window, popup or mini page | `page-modal-size` |
 | colours of lookup values, status chips | `lookup-colors` |
 | metrics and charts on a record page: sizes, rows, card theme | `dashboard-and-home-page-layout` |
+| a dashboard page and its widgets | `dashboards` |
 | a component's colour, font, size or border | its native inputs from `get-component-info`; custom CSS only as principle 3 says |
-| review, audit or design judgement of a page | for each element on the page, its row above or its sub-guide or GATE row in `page-modification`, plus the principles; cite the guide in each finding; change nothing unless asked |
+| review, audit or design judgement of a page | for each element on the page, its row in this table, plus the principles; cite the guide in each finding; change nothing unless asked |
 
 A request that mixes review and change ("check this page and fix it") is a change: `page-modification` and its GATE apply, and the review row decides which sub-guides you read.
