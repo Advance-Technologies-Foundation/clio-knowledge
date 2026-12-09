@@ -104,6 +104,7 @@
       "page-modification",
       "page-modification-components",
       "page-modification-containers",
+      "page-modification-design",
       "page-modification-field-contract",
       "page-modification-layout",
       "page-modification-layout-details",
@@ -345,6 +346,7 @@
       "docs://knowledge/com.creatio.clio/page-modification",
       "docs://knowledge/com.creatio.clio/page-modification-components",
       "docs://knowledge/com.creatio.clio/page-modification-containers",
+      "docs://knowledge/com.creatio.clio/page-modification-design",
       "docs://knowledge/com.creatio.clio/page-modification-field-contract",
       "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-layout-details",
@@ -1500,6 +1502,17 @@
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "sourcePath": "guidance/mcp/guides/pages/modification/layout-details.md",
       "bundlePath": "resources/page-modification-layout-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-design",
+      "title": "Page design",
+      "description": "Entry card for how a Freedom UI web page looks: the principles every page follows (native look, no-code first and custom CSS last, density, required fields on the first screen, colour never the only signal, contrast and accessible names), what pass/fail, default and heuristic mean, product decisions versus platform facts, and the table from a page change, or a review of a page, to the ONE design sub-guide to read.",
+      "topicId": "creatio.page-modification-design",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-design",
+      "sourcePath": "guidance/mcp/guides/pages/modification/design.md",
+      "bundlePath": "resources/page-modification-design.md",
       "mediaType": "text/plain"
     },
     {
