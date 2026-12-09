@@ -32,7 +32,7 @@ What the page must do
   included. An action on the record may instead sit in the profile island that shows it.
 - **State is in the first screenful (default)**: stage, overdue, at risk, approved, via the stage progress bar or a
   status in the profile island, never in a later tab.
-- **Each tab answers its own question (heuristic)**, so two tabs never show the same grid of fields; a tab strip
+- **Each tab answers its own question (heuristic)**, so two tabs never show the same fields; a tab strip
   needs two or more meaningful tabs.
 - **Avoid long, unstructured record pages (default).** When reaching an area takes more than about two screens of
   scrolling, split the information into tabs and groups so the user reaches it in one click.
