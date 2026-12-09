@@ -97,43 +97,76 @@ public sealed class PageModificationDesignGuidanceTests
     }
 
     [Test]
-    [Description("Every guide named in the card's 'Change -> sub-guide' table is a guidance article the manifest declares.")]
-    public void ChangeTable_ShouldNameOnlyDeclaredGuides()
+    [Description("Every guide the card's 'Change -> sub-guide' section names is declared guidance, and no table row repeats a guide page-modification already lists.")]
+    public void ChangeTable_ShouldNameDeclaredGuides_AndNotRepeatPageModification()
     {
         // Arrange
         string root = ProcessGuideSet.FindRepositoryRoot();
         string guide = ProcessGuideSet.Read(root, GuidePath);
+        string entry = ProcessGuideSet.Read(root, EntryPath);
         HashSet<string> declared = ProcessGuideSet.DeclaredItemIds(root);
-        string table = guide[guide.IndexOf("Change -> sub-guide\n", StringComparison.Ordinal)..];
+        string section = guide[guide.IndexOf("Change -> sub-guide\n", StringComparison.Ordinal)..];
 
         // Act
-        string[] named = [.. table.Split('\n')
+        string[] named = [.. GuideNames(section)];
+        string[] rowTargets = [.. section.Split('\n')
             .Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal))
             .Skip(1)
-            .Select(line => line.Split('|', StringSplitOptions.RemoveEmptyEntries)[^1])
-            .SelectMany(cell => Regex.Matches(cell, "`([a-z][a-z0-9-]+)`").Select(match => match.Groups[1].Value))
-            .Where(name => name != "get-component-info")
-            .Distinct()];
+            .SelectMany(line => GuideNames(line.Split('|', StringSplitOptions.RemoveEmptyEntries)[^1]))
+            .Where(name => name != "page-modification")];
+        string[] listedByEntry = [.. GuideNames(entry).Where(name => name != GuideId)];
 
         // Assert
-        named.Should().Contain(["page-modification-layout", "page-schema-resources", "lookup-colors", "related-list", "dashboard-and-home-page-layout"]);
+        named.Should().Contain(["page-modification-layout", "related-list", "page-schema-resources", "page-modal-size",
+            "lookup-colors", "dashboard-and-home-page-layout"]);
         named.Except(declared).Should().BeEmpty(
-            because: "a row that names a guide the library does not serve sends the agent to a not-found reply; rows for future guides are added with those guides");
+            because: "a guide the library does not serve sends the agent to a not-found reply; rows for future guides are added with those guides");
+        rowTargets.Intersect(listedByEntry).Should().BeEmpty(
+            because: "a row that page-modification already carries as a GATE row or sub-guide is read twice; the card routes only what the entry does not");
     }
 
     [Test]
-    [Description("Principles are dated product decisions, the custom CSS rule is cited as clio's, and the card does not point outside clio.")]
-    public void Card_ShouldMarkDecisionsAndPlatformRules()
+    [Description("The card defines the first screen, owns the custom CSS rule, dates its principles, and defers the browser check to core-rules.")]
+    public void Card_ShouldOwnFamilyWideRules()
     {
         // Arrange
         string guide = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), GuidePath);
 
         // Assert
-        guide.Should().Contain("Product decisions of 2026-12-09")
-            .And.Contain("platform rule of clio 8.1.0.101 or later, stated in the `update-page` and `sync-pages` tool descriptions")
+        guide.Should().Contain("First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll.")
+            .And.Contain("Product decisions of 2026-12-09")
             .And.Contain("The user may override a product decision")
             .And.Contain("The user cannot override a platform fact")
-            .And.Contain("pass/fail").And.Contain("default").And.Contain("heuristic");
+            .And.Contain("platform rule, clio 8.1.0.101 or later; the `update-page` / `sync-pages` descriptions carry its summary")
+            .And.Contain("\"Just apply\" from the user waives the question, never the one-line upgrade-risk warning.")
+            .And.Contain("A field is required only when the record cannot be saved or processed without it")
+            .And.Contain("compute the ratio from the rendered colours (`getComputedStyle`)")
+            .And.Contain("When the saved verification preference (`core-rules`, \"Verification in browser preference\") is automatic")
+            .And.Contain("on manual, tell the user what to compare");
+        guide.Should().NotContain("which own it",
+            because: "the tool summary points to an article without the CSS rule, so the card is the owner, not the tool descriptions");
         guide.Should().NotContainAny(["toolkit", "skill", "SKILL.md"]);
     }
+
+    [Test]
+    [Description("page-modification-layout points to the card for rule strengths, the first screen, the native look and custom CSS instead of restating them.")]
+    public void LayoutGuide_ShouldPointToTheCard_ForFamilyWideRules()
+    {
+        // Arrange
+        string layout = Regex.Replace(
+            ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), "guidance/mcp/guides/pages/modification/layout.md"), @"\s+", " ");
+
+        // Assert
+        layout.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.")
+            .And.Contain("The first screen is defined in `page-modification-design`")
+            .And.Contain("A spacing in `styles` is custom CSS, governed by principle 3 of `page-modification-design`.");
+        layout.Should().NotContainAny(["Native appearance", "A dense or overloaded layout", "Rule strength. Where it is not obvious"],
+            because: "the card owns these; a second copy in the sub-guide drifts");
+    }
+
+    private static IEnumerable<string> GuideNames(string text) =>
+        Regex.Matches(text, "`([a-z][a-z0-9-]+)`")
+            .Select(match => match.Groups[1].Value)
+            .Where(name => name != "get-component-info")
+            .Distinct();
 }

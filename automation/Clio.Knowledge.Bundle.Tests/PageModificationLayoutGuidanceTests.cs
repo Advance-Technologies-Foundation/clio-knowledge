@@ -148,7 +148,7 @@ public sealed class PageModificationLayoutGuidanceTests
     }
 
     [Test]
-    [Description("Panels, native appearance, alignment and the colour contrast check are present with their strength labels, and colour values are left to their owners.")]
+    [Description("Panels, alignment and the colour contrast check are present with their strength labels, and colour values are left to their owners; the native look is page-modification-design principle 2.")]
     public void Guide_ShouldKeepPanelAppearanceAlignmentAndColourRules()
     {
         // Act
@@ -157,7 +157,7 @@ public sealed class PageModificationLayoutGuidanceTests
         // Assert
         guide.Should().Contain("**Expansion panels stack vertically at full width (pass/fail).**")
             .And.Contain("**Every `crt.ExpansionPanel` sets `toggleType` explicitly, and all panels on a page share one chevron (pass/fail).**")
-            .And.Contain("**Custom additions do not stand out from the base product (default).**")
+            .And.Contain("`page-modification-design` principle 2")
             .And.Contain("**A component among fields aligns with them on both axes (pass/fail, checked on the rendered page).**")
             .And.Contain("text top and left edge within 2px of the neighbouring fields")
             .And.Contain("**State is in the first screenful (default)**")
@@ -201,7 +201,8 @@ public sealed class PageModificationLayoutGuidanceTests
         string guide = ReadRaw(GuidePath);
 
         // Assert
-        guide.Should().Contain("is a product decision of 2026-12-07, not observed platform behaviour");
+        guide.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.")
+            .And.Contain("date from 2026-12-07.");
         foreach (string article in new[] { guide, ReadRaw(DetailsPath) })
         {
             foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })
