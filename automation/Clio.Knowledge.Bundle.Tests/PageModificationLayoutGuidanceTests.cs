@@ -1,0 +1,165 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using FluentAssertions;
+using NUnit.Framework;
+
+namespace Clio.Knowledge.Bundle.Tests;
+
+/// <summary>
+/// Pins the page-modification-layout guide: it is declared and reachable from the page-modification entry, it is
+/// served inline, and it keeps the layout rules of a record page with their strength, their measured values and
+/// the Creatio version they were measured on.
+/// </summary>
+[TestFixture]
+public sealed class PageModificationLayoutGuidanceTests
+{
+    private const string GuideId = "page-modification-layout";
+    private const string GuidePath = "guidance/mcp/guides/pages/modification/layout.md";
+    private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
+
+    private static string ReadRaw(string path) =>
+        ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), path);
+
+    private static string Guide() => Regex.Replace(ReadRaw(GuidePath), @"\s+", " ");
+
+    [Test]
+    [Description("The guide is declared as guidance at its canonical uri and required by the manifest, so get-guidance name=page-modification-layout resolves on every consumer.")]
+    public void Guide_ShouldBeDeclaredInTheManifest()
+    {
+        // Arrange
+        using JsonDocument source = JsonDocument.Parse(
+            File.ReadAllBytes(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "bundle-source.json")));
+        JsonElement root = source.RootElement;
+
+        // Act
+        JsonElement resource = root.GetProperty("resources").EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == GuideId);
+        string[] itemIds = [.. root.GetProperty("requirements").GetProperty("itemIds").EnumerateArray()
+            .Select(item => item.GetString()!)];
+        string[] resourceUris = [.. root.GetProperty("requirements").GetProperty("resourceUris").EnumerateArray()
+            .Select(item => item.GetString()!)];
+
+        // Assert
+        resource.GetProperty("role").GetString().Should().Be("guidance");
+        resource.GetProperty("sourcePath").GetString().Should().Be(GuidePath);
+        resource.GetProperty("uri").GetString().Should().Be("docs://knowledge/com.creatio.clio/page-modification-layout");
+        itemIds.Should().Contain(GuideId);
+        resourceUris.Should().Contain("docs://knowledge/com.creatio.clio/page-modification-layout");
+    }
+
+    [Test]
+    [Description("The page-modification entry lists the guide among its sub-guides.")]
+    public void EntryGuide_ShouldListTheGuide()
+    {
+        // Act
+        string entry = ReadRaw(EntryPath);
+
+        // Assert
+        entry.Should().Contain("-> `page-modification-layout`",
+            because: "the entry is read before every page write and is how an agent finds its sub-guides");
+    }
+
+    [Test]
+    [Description("The guide answers get-guidance inline: within the reply budget, and not on the exemption list.")]
+    public void Guide_ShouldFitTheInlineReplyBudget()
+    {
+        // Act
+        int replyBytes = GuidanceInlineReplyBudgetTests.ReplyBytes(ReadRaw(GuidePath));
+        TestContext.WriteLine($"{GuideId} reply: {replyBytes:N0} bytes");
+
+        // Assert
+        replyBytes.Should().BeLessThanOrEqualTo(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes,
+            because: "a larger reply is spilled to a file; split Creatio colours and the evidence into a -details article instead");
+    }
+
+    [Test]
+    [Description("The island recipe, the plain grid and the collapsible island keep their values and strength.")]
+    public void Guide_ShouldKeepTheIslandRecipes()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("**A new island takes the island recipe, not the Designer defaults.**")
+            .And.Contain("- Column spacing: Large - Row spacing: None - Border radius: Medium - Spacing (padding): Top = Medium, Bottom = Medium, Left = Large, Right = Large - Color: White (the card background)")
+            .And.Contain("are the `gap.columnGap` / `gap.rowGap` object (there are no `columnSpacing` / `rowSpacing` properties)")
+            .And.Contain("**A collapsible island takes the same recipe on the panel itself (pass/fail).**")
+            .And.Contain("the `crt.ExpansionPanel` is the island, with no container around it")
+            .And.Contain("`get-component-info crt.ExpansionPanel`")
+            .And.Contain("- Column spacing: Large - Row spacing: None - Border radius: None - Spacing (padding): None on all sides - Color: Transparent (the parent shows through)");
+    }
+
+    [Test]
+    [Description("The balance rules keep the test, the fill order, the collapse rule and the measured template gap with its version.")]
+    public void Guide_ShouldKeepTheBalanceRules()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("**The left and right areas are proportional in length (default, checked on the rendered page).**")
+            .And.Contain("it fails when it ends above the right area's middle")
+            .And.Contain("**Fill the left column with more islands, not one or two extra fields (default).**")
+            .And.Contain("Every block passes the subtract check")
+            .And.Contain("collapse the longer ones under the profile until every island's title is on the first screen (default).")
+            .And.Contain("The profile island never collapses")
+            .And.Contain("The order is the profile island first, the metrics island directly under it")
+            .And.Contain("`small`, 8 px, measured between the three side islands of the shipped `Tasks_FormPage` on `PageWithTabsFreedomTemplate` (Creatio 10.3.1281)")
+            .And.Contain("**An empty side column is filled first, then dropped (default).**");
+    }
+
+    [Test]
+    [Description("The spacing grid keeps the scale, the keyword table measured on 10.3.1281, the 12/32 px rule and the ban on spacing in styles.")]
+    public void Guide_ShouldKeepTheSpacingGrid()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("every spacing is a step of one scale: 8, 12, 16, 24 or 32 px, on a base of 8 (pass/fail, measured on the rendered page)")
+            .And.Contain("**Islands, tabs and template containers take their native recipe (pass/fail).**")
+            .And.Contain("**One rule for all spacing: objects on one level of nesting have the same space around them (pass/fail on the rendered page).**")
+            .And.Contain("never a value off the scale, and never a spacing in `styles` (pass/fail).")
+            .And.Contain("measured on Creatio 10.3.1281")
+            .And.Contain("| `small` | 8 px | yes |")
+            .And.Contain("| `medium` | 16 px | yes |")
+            .And.Contain("| `large` | 24 px | yes |")
+            .And.Contain("The steps of 12 and 32 px have no keyword.");
+    }
+
+    [Test]
+    [Description("Panels, native appearance, alignment and the colour lists are present with their strength labels.")]
+    public void Guide_ShouldKeepPanelAppearanceAlignmentAndColourRules()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("**Expansion panels stack vertically at full width (pass/fail).**")
+            .And.Contain("**Every `crt.ExpansionPanel` sets `toggleType` explicitly, and all panels on a page share one chevron (pass/fail).**")
+            .And.Contain("**Custom additions do not stand out from the base product (default).**")
+            .And.Contain("**A component among fields aligns with them on both axes (pass/fail, measured).**")
+            .And.Contain("text top and left edge within 2px of the neighbouring fields")
+            .And.Contain("**State is in the first screenful (default)**")
+            .And.Contain("Burnt coral (`#BE1B5A`)")
+            .And.Contain("Dark blue (`#0D2E4E`)")
+            .And.Contain("Gray (`#757575`), Blue (`#0058EF`), Green (`#0B8500`), Red (`#B61303`)")
+            .And.Contain("are not user-configurable");
+    }
+
+    [Test]
+    [Description("Design rules are marked as product decisions with a date, and the guide names no toolkit, skill or skill-only helper.")]
+    public void Guide_ShouldMarkDecisionsAndStayIndependentOfTheToolkit()
+    {
+        // Act
+        string guide = ReadRaw(GuidePath);
+
+        // Assert
+        guide.Should().Contain("is a product decision of 2026-12-07, not observed platform behaviour");
+        foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })
+        {
+            guide.Should().NotContainEquivalentOf(forbidden,
+                because: "a clio-knowledge article states criteria any method can check, without naming another product's helpers");
+        }
+    }
+}

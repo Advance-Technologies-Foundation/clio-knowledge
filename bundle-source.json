@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.317",
+  "libraryVersion": "1.15.318",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -105,6 +105,7 @@
       "page-modification-components",
       "page-modification-containers",
       "page-modification-field-contract",
+      "page-modification-layout",
       "page-modification-overview",
       "page-modification-standard-components",
       "page-modification-template-supplied-parts",
@@ -344,6 +345,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-components",
       "docs://knowledge/com.creatio.clio/page-modification-containers",
       "docs://knowledge/com.creatio.clio/page-modification-field-contract",
+      "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-overview",
       "docs://knowledge/com.creatio.clio/page-modification-standard-components",
       "docs://knowledge/com.creatio.clio/page-modification-template-supplied-parts",
@@ -1474,6 +1476,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/pages/modification/containers.md",
       "bundlePath": "resources/page-modification-containers.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-layout",
+      "title": "Page modification layout",
+      "description": "Design sub-guide of the page-modification family for Freedom UI record pages: what the first screen carries, islands and the new-island recipe, the collapsible island, balancing the left and right areas, the 8/12/16/24/32 px spacing grid and the gap/padding keywords, expansion panels at full width with one chevron per page, native appearance, component alignment, the contextual side panel, the article page, and the tab, area-background and progress-bar colours. Measured values name their Creatio version; default and heuristic rules are product decisions.",
+      "topicId": "creatio.page-modification-layout",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-layout",
+      "sourcePath": "guidance/mcp/guides/pages/modification/layout.md",
+      "bundlePath": "resources/page-modification-layout.md",
       "mediaType": "text/plain"
     },
     {
