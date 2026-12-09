@@ -159,13 +159,14 @@ public sealed class CustomComponentsGuidanceTests
                 because: "raising the SDK of an existing customer project is the user's decision")
             .And.Contain("Only if the user declined: read `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` and `DESIGN_TOKENS_AI_GUIDE.md` read-only from the latest published package, `https://unpkg.com/@creatio-devkit/common@<version>/<FILE>`")
             .And.Contain("leave the dependencies as they are")
-            .And.Contain("Creatio 10.0 or 8.3.x:")
-            .And.Contain("Do not take the catalog from the latest package and do not change or propose to change the dependencies.",
+            .And.Contain("- The Creatio version picks the row and the token source. The legacy and below-8.3.4 rows only add steps to that row.",
+                because: "a legacy template on Creatio 10.1 matched two rows with different token sources")
+            .And.Contain("Creatio 10.0 or 8.3.x, whatever devkit is installed:")
+            .And.Contain("Take no token from any `DESIGN_TOKENS_AI_GUIDE.md`, and do not change or propose to change the dependencies.",
                 because: "the 10.x token catalog does not match an 8.3.x host")
             .And.Contain("each as `var(--crt-..., <fallback>)`")
-            .And.Contain("Tell the user that the project's SDK has no styling guide")
-            .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`): tokens as for 8.3.x, never from that package's `DESIGN_TOKENS_AI_GUIDE.md`.")
-            .And.Contain("Before the first edit, MUST read `AI_GUIDES_INDEX.md` read-only from the latest published package through the same unpkg URL, then the guides it marks mandatory for the task: at least the runtime guide, and the WCAG guide for user-facing work.",
+            .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`), in addition to the Creatio-version row, whose token source applies (on 10.1 or later the raise question comes first, and this row applies only if the user declined): before the first edit, MUST read")
+            .And.Contain("MUST read `AI_GUIDES_INDEX.md` read-only from the latest published package through the same unpkg URL, then the guides it marks mandatory for the task: at least the runtime guide, and the WCAG guide for user-facing work.",
                 because: "an agent on a legacy project read no devkit guide when reading them was optional")
             .And.Contain("MUST tell the user about the version gap in your reply (step 4)")
             .And.Contain("`package.json` stays unchanged.")
@@ -250,7 +251,8 @@ public sealed class CustomComponentsGuidanceTests
         // Assert
         guide.Should().Contain("Your reply covers what step 4 lists.");
         section.Should().Contain("- Which guides you read, and from where: the project's `node_modules`, or unpkg read-only.")
-            .And.Contain("- Creatio 10.0 or 8.3.x: the project's SDK has no styling guide, so the component is styled on the token subset common to 8.3.4 and 10.0.")
+            .And.Contain("- Creatio 10.0 or 8.3.x: the component is styled on the token subset common to 8.3.4 and 10.0; and, only when `node_modules` has no `REMOTE_COMPONENT_STYLING_AI_GUIDE.md`, that the project's SDK has no styling guide.",
+                because: "a 10.0 project can already have devkit 0.1001.0, whose package has the styling guide")
             .And.Contain("- Legacy template: the project's SDK (`@creatio-devkit/common` and its installed version) is older than the guides you read, so each API they name was checked against the installed typings.",
                 because: "an agent on a legacy project followed the guides but never told the user about the version gap")
             .And.Contain("- Creatio 10.1 or later, older devkit: the raise question, asked before the first edit (step 3).");
