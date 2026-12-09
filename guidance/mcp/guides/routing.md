@@ -62,7 +62,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - schema designer fails with "GetSchemaDesignItem returned an HTML error page" / package dependencies -> name=package-dependencies
   - the user asks for a new, separate package in the environment -> name=package-dependencies (create-package)
   - an object's Connections list (designer "Connections" node, `crt.Connections`) or an `EntityConnection` row -> name=process-activity-connections
-  - entity business rules (create/change/remove) / lookup filtering / dependent fields -> name=business-rules; static filters -> name=business-rule-filters
+  - entity business rules (create/change/remove) / auto-fill or CLEAR a field value when another field changes / lookup filtering / dependent fields -> name=business-rules; static filters -> name=business-rule-filters
 - Data: raw ESQ queries or filter work -> name=esq AND name=esq-filters
   - esq-filters is the entry router; it selects name=esq-filters-frontend (JavaScript/page JSON/DataService), name=esq-filters-backend (native backend C# construction), or name=esq-filter-parsing (runtime C# interpretation)
   - DataService UpdateQuery with IsUpsert, update-or-insert, external-key matching, or duplicate-key handling -> name=dataservice-upsert
