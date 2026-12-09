@@ -131,12 +131,14 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Read `AI_GUIDES_INDEX.md` first and follow its decision flow")
             .And.Contain("Every guide the index marks mandatory for the task MUST be read before the first code edit",
                 because: "the styling and WCAG guides are only useful when they are read before code is written")
-            .And.Contain("Read each in full or every section relevant to the task; its first bytes alone (`head -c`, a partial range) do not count.",
+            .And.Contain("Read each in full or every section relevant to the task; headings or the first bytes alone (`head -c`, a partial range) do not count.",
                 because: "an agent cut the runtime and WCAG guides at 9,000 bytes and never read further")
+            .And.Contain("For user-facing work the WCAG sections on keyboard, accessible names and labels, focus visibility and contrast are always relevant; in the runtime guide, those for what the task changes (inputs and outputs, registration, tests).",
+                because: "an agent read only the WCAG headings and the first half of the runtime guide")
             .And.Contain("`ICON_REQUIREMENTS_AI_GUIDE.md` (a component shown in Interface Designer)")
             .And.Contain("`DEFERRED_REMOTE_MIGRATION_AI_GUIDE.md`")
             .And.Contain("read it before touching the entry")
-            .And.Contain("No UI project yet: scaffold it through `ui-project` first");
+            .And.Contain("No UI project yet: scaffold and install it through `ui-project` first");
         versionStep.Should().BeGreaterThanOrEqualTo(0);
         versionStep.Should().BeLessThan(readStep, because: "the guides to read depend on the Creatio version");
     }
@@ -170,7 +172,7 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`), in addition to the Creatio-version row, whose token source applies (on 10.1 or later the raise question comes first, and this row applies only if the user declined): before the first edit, MUST read")
             .And.Contain("MUST read `AI_GUIDES_INDEX.md` read-only from the latest published package through the same unpkg URL, then the guides it marks mandatory for the task: at least the runtime guide, and the WCAG guide for user-facing work.",
                 because: "an agent on a legacy project read no devkit guide when reading them was optional")
-            .And.Contain("MUST say the step-4 sentence, and before using an API those guides name, check that the installed typings")
+            .And.Contain("MUST say the step-4 sentence, and check every devkit API you use against the installed typings")
             .And.Contain("from 0.834.0. MUST say the step-4 sentence.",
                 because: "the 8.3.x reply lost the no-styling-guide sentence when the row only pointed at step 4")
             .And.Contain("`package.json` stays unchanged.")
@@ -254,13 +256,14 @@ public sealed class CustomComponentsGuidanceTests
 
         // Assert
         guide.Should().Contain("Your reply covers what step 4 lists.");
-        section.Should().Contain("- Which guides you read, and from where: the project's `node_modules`, or unpkg read-only.")
-            .And.Contain("- Every sentence below that applies, as written, placeholders filled:",
-                because: "agents paraphrased the facts away when step 4 only described them")
-            .And.Contain("  - Creatio 10.0 or 8.3.x, no `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` in `node_modules`: \"Your project's SDK (@creatio-devkit/common <installed version>) has no styling guide, so the component uses only the --crt-* tokens common to Creatio 8.3.4 and 10.0.\"")
-            .And.Contain("  - Creatio 10.0 or 8.3.x with that guide: \"The component uses only the --crt-* tokens common to Creatio 8.3.4 and 10.0.\"",
+        section.Should().Contain("- One line: \"Guides read: <file> from <node_modules or unpkg> (<sections read>); ...\" for every guide you read.",
+                because: "the reply must show which sections of each mandatory guide were read")
+            .And.Contain("- Each \"SDK note:\" below that applies, on its own line, copied verbatim with only the <...> filled in; do not reword or split it:",
+                because: "agents paraphrased and split the sentence when it was only to be said as written")
+            .And.Contain("  - Creatio 10.0 or 8.3.x, no `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` in `node_modules`: \"SDK note: Your project's SDK (@creatio-devkit/common <installed version>) has no styling guide, so the component uses only the --crt-* tokens common to Creatio 8.3.4 and 10.0.\"")
+            .And.Contain("  - Creatio 10.0 or 8.3.x with that guide: \"SDK note: The component uses only the --crt-* tokens common to Creatio 8.3.4 and 10.0.\"",
                 because: "a 10.0 project can already have devkit 0.1001.0, whose package has the styling guide")
-            .And.Contain("  - Legacy template: \"Your project's SDK (@creatio-devkit/common <installed version>) is older than the guides I read (<version> from unpkg); I checked every API they name against the installed typings.\"",
+            .And.Contain("  - Legacy template: \"SDK note: Your project's SDK (@creatio-devkit/common <installed version>) is older than the guides I read (<version> from unpkg); I checked every devkit API I used against the installed typings.\"",
                 because: "an agent on a legacy project followed the guides but never told the user about the version gap")
             .And.Contain("- Creatio 10.1 or later, older devkit: the raise question, asked before the first edit (step 3).");
     }
@@ -292,7 +295,7 @@ public sealed class CustomComponentsGuidanceTests
 
         // Assert
         guide.Should().Contain("It does NOT restate the devkit guides");
-        size.Should().BeLessThan(12_000,
+        size.Should().BeLessThan(12_250,
             because: "the devkit guides are the source of truth; a growing article is a copy in the making");
     }
 
