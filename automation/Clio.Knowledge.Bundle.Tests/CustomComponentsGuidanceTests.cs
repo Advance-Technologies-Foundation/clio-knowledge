@@ -131,6 +131,8 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Read `AI_GUIDES_INDEX.md` first and follow its decision flow")
             .And.Contain("Every guide the index marks mandatory for the task MUST be read before the first code edit",
                 because: "the styling and WCAG guides are only useful when they are read before code is written")
+            .And.Contain("Read each in full or every section relevant to the task; its first bytes alone (`head -c`, a partial range) do not count.",
+                because: "an agent cut the runtime and WCAG guides at 9,000 bytes and never read further")
             .And.Contain("`ICON_REQUIREMENTS_AI_GUIDE.md` (a component shown in Interface Designer)")
             .And.Contain("`DEFERRED_REMOTE_MIGRATION_AI_GUIDE.md`")
             .And.Contain("read it before touching the entry")
@@ -168,7 +170,9 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Legacy templates (`@creatio-devkit/common` `^0.808.0` and older; no `AI_GUIDES_INDEX.md` in `node_modules`), in addition to the Creatio-version row, whose token source applies (on 10.1 or later the raise question comes first, and this row applies only if the user declined): before the first edit, MUST read")
             .And.Contain("MUST read `AI_GUIDES_INDEX.md` read-only from the latest published package through the same unpkg URL, then the guides it marks mandatory for the task: at least the runtime guide, and the WCAG guide for user-facing work.",
                 because: "an agent on a legacy project read no devkit guide when reading them was optional")
-            .And.Contain("MUST tell the user about the version gap in your reply (step 4)")
+            .And.Contain("MUST say the step-4 sentence, and before using an API those guides name, check that the installed typings")
+            .And.Contain("from 0.834.0. MUST say the step-4 sentence.",
+                because: "the 8.3.x reply lost the no-styling-guide sentence when the row only pointed at step 4")
             .And.Contain("`package.json` stays unchanged.")
             .And.Contain("With no lockfile, ask the user before installing, because the install writes a new lockfile.",
                 because: "installing into a project without a lockfile writes one, which is a dependency change");
@@ -232,7 +236,7 @@ public sealed class CustomComponentsGuidanceTests
         // Assert
         verification.Should().Contain("open the component in the browser under the active theme and check with `getComputedStyle` that the colours and fonts of every text element and styled part, not only those you changed, come from the `--crt-*` tokens of the target version: no hard-coded value and no browser default, so they follow the theme.",
                 because: "an added status line that inherited the host font passed a check of the changed parts only")
-            .And.Contain("On Creatio 10.0 and 8.3.x, also check that every token the component uses is declared on the page",
+            .And.Contain("Unless the tokens come from the project's own `DESIGN_TOKENS_AI_GUIDE.md`, also check that every token the component uses is declared on the page",
                 because: "a fallback in effect means the token is missing on that host")
             .And.Contain("so no fallback is in effect")
             .And.Contain("Making the component match a platform control's size, border, radius or states is not part of this guide.");
@@ -251,9 +255,12 @@ public sealed class CustomComponentsGuidanceTests
         // Assert
         guide.Should().Contain("Your reply covers what step 4 lists.");
         section.Should().Contain("- Which guides you read, and from where: the project's `node_modules`, or unpkg read-only.")
-            .And.Contain("- Creatio 10.0 or 8.3.x: the component is styled on the token subset common to 8.3.4 and 10.0; and, only when `node_modules` has no `REMOTE_COMPONENT_STYLING_AI_GUIDE.md`, that the project's SDK has no styling guide.",
+            .And.Contain("- Every sentence below that applies, as written, placeholders filled:",
+                because: "agents paraphrased the facts away when step 4 only described them")
+            .And.Contain("  - Creatio 10.0 or 8.3.x, no `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` in `node_modules`: \"Your project's SDK (@creatio-devkit/common <installed version>) has no styling guide, so the component uses only the --crt-* tokens common to Creatio 8.3.4 and 10.0.\"")
+            .And.Contain("  - Creatio 10.0 or 8.3.x with that guide: \"The component uses only the --crt-* tokens common to Creatio 8.3.4 and 10.0.\"",
                 because: "a 10.0 project can already have devkit 0.1001.0, whose package has the styling guide")
-            .And.Contain("- Legacy template: the project's SDK (`@creatio-devkit/common` and its installed version) is older than the guides you read, so each API they name was checked against the installed typings.",
+            .And.Contain("  - Legacy template: \"Your project's SDK (@creatio-devkit/common <installed version>) is older than the guides I read (<version> from unpkg); I checked every API they name against the installed typings.\"",
                 because: "an agent on a legacy project followed the guides but never told the user about the version gap")
             .And.Contain("- Creatio 10.1 or later, older devkit: the raise question, asked before the first edit (step 3).");
     }
@@ -267,7 +274,8 @@ public sealed class CustomComponentsGuidanceTests
         string section = Section(guide, "Tokens common to Creatio 8.3.4 and 10.0\n", "Platform controls\n");
 
         // Assert
-        section.Should().Contain("Every text element the component renders (label, value, status line, message) MUST take its font from one typography role, for example `body-1`, `body-2` or `caption` (`--crt-<role>-font-family`, `-font-size`, `-font-weight`, `-line-height`), and its colour from a token in this list.")
+        section.Should().Contain("Every text element the component renders (label, value, status line, message) MUST take its font from one typography role, for example `body-1`, `body-2` or `caption` (`--crt-<role>-font-family`, `-font-size`, `-font-weight`, `-line-height`), and set `color` explicitly to a token in this list: body text `--crt-palette-secondary-900` unless the design names another.",
+                because: "text without a colour token inherited the host's grey and ignored the theme")
             .And.Contain("Leave nothing to inherit from the host container or to browser defaults.",
                 because: "an added text element without a token inherited the host container's font");
     }
