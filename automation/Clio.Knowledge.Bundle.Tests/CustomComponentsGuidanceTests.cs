@@ -140,8 +140,8 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("`ICON_REQUIREMENTS_AI_GUIDE.md` (a component shown in Interface Designer)")
             .And.Contain("`DEFERRED_REMOTE_MIGRATION_AI_GUIDE.md`")
             .And.Contain("read it before touching the entry")
-            .And.Contain("No UI project yet: scaffold and install it through `ui-project` first, passing the step-1 version as `creatioVersion` (on 10.1 or later it gets devkit 0.1001.0: no raise question)",
-                because: "an agent created a project for a 10.3 environment without the version, got devkit 0.1000.3 and then asked to raise it");
+            .And.Contain("No UI project yet: scaffold and install it through `ui-project` first, passing the step-1 version as `creatioVersion` (clio after 8.1.0.167 gives 10.1+ devkit 0.1001.0), then read the guides from it. Step 3 goes by the devkit installed.",
+                because: "an agent created a project for a 10.3 environment without the version, got devkit 0.1000.3 and then asked to raise it; an older clio still gives 0.1000.3, so the raise question stays");
         versionStep.Should().BeGreaterThanOrEqualTo(0);
         versionStep.Should().BeLessThan(readStep, because: "the guides to read depend on the Creatio version");
     }
@@ -160,7 +160,7 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("Do not edit `package.json` on your own.")
             .And.Contain("Before the first edit, MUST stop and ask: tell the user that the project's SDK has no AI guides for component styling and design tokens, propose raising `@creatio-devkit/common` and `@creatio/interface-designer` to `^0.1001.0` (it adds both)")
             .And.Contain("the build and tests may need attention")
-            .And.Contain("and that the package then needs Creatio 10.1 or later wherever it is installed.",
+            .And.Contain("and that the component's package then needs Creatio 10.1 or later wherever it is installed.",
                 because: "the user must hear that raising the SDK drops support for Creatio 10.0 and 8.3.x before agreeing")
             .And.Contain("Then end your turn and wait for the answer: edit no file and do not take the fallback below until the user has answered.",
                 because: "an agent took the read-only fallback in the same turn and edited styles without asking")
@@ -333,7 +333,11 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("whenever the target Creatio environment is known, pass its version (`coreVersion` from `describe-environment`), so the project's SDK matches the environment",
                 because: "new-ui-project does not read the environment's version, and an omitted version gives devkit 0.1000.3 on 10.1+")
             .And.Contain("`10.1` and later select it with the `ui-project-devkit-0.1001` overlay, named in the output, which raises both to `^0.1001.0`")
-            .And.Contain("3. Call `new-ui-project` with the resolved values and, when the target environment is known, its Creatio version as `creatioVersion`.");
+            .And.Contain("(clio builds after 8.1.0.167)", because: "the overlay is not in clio 8.1.0.167 or earlier")
+            .And.Contain("`8.3.4` up to, not including, `10.1` select the current template", because: "10.0.x builds are below 10.1 and keep ^0.1000.3")
+            .And.Contain("3. Call `new-ui-project` with the resolved values and, when the target environment is known, its Creatio version as `creatioVersion`.")
+            .And.Contain("if it names `^0.1000.3` (an older clio build), do not raise it yourself: `custom-components` asks the user first.",
+                because: "a released clio without the overlay still writes ^0.1000.3 for 10.1+");
         uiProject.Should().NotContain("(10.x included) also select the current template",
             because: "10.1 and later get the devkit 0.1001 overlay, not the plain current template");
         theming.Should().Contain("The `--crt-*` token catalog (custom components: `custom-components`)",
