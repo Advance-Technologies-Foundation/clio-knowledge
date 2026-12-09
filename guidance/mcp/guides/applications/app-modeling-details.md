@@ -27,8 +27,11 @@ Application modeling guardrails
     Use `set-entity-schema-properties --use-live-editing true` only if `get-tool-contract` for
     `set-entity-schema-properties` exposes `use-live-editing`. If the option is absent, use the designer.
     Verify the effective setting with the merged read (`get-entity-schema-properties` without `--package`): its
-    `use-live-editing` is the value the runtime uses. A package layer can switch the setting on but never off, so on
-    Creatio 10.2.1166 Account and Contact stayed on, as `CrtCustomer360App` switches them on, after `false` was saved on a higher layer.
+    `use-live-editing` is the value the runtime uses. A package layer that depends on the package where the setting is
+    `true` switches it off when it saves `false`; a layer that does not depend on that package does not switch it off.
+    On Creatio 10.2.1166 and 10.3.1314 (2026-12-09) `false` saved on a package that depends on
+    `CrtCustomer360App` made Account's merged read `false`, while `false` saved in a package depending only on
+    `CrtCore` left it `true`.
     A merged `null` means the value is unknown (an older clio, or a site that does not compose the full package
     hierarchy); then use page behavior. A `--package <pkg>` read shows only that layer as its own dependencies see it,
     so a `false` there does not mean live data update is off.

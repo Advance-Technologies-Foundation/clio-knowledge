@@ -44,7 +44,7 @@ public sealed class RecordPageRefreshGuidanceTests
     }
 
     [Test]
-    [Description("Keeps the object setting gated on the installed clio contract, points verification at the merged effective value, and keeps the layer readback distinct from it.")]
+    [Description("Keeps the object setting gated on the installed clio contract, points verification at the merged effective value, keeps the layer readback distinct from it, and states that a dependent package layer can switch the setting off.")]
     public void ObjectGuide_ShouldGateTheClioOptionAndDistinguishLayerReadbackFromTheEffectiveSetting()
     {
         // Arrange
@@ -60,11 +60,14 @@ public sealed class RecordPageRefreshGuidanceTests
                 "`set-entity-schema-properties --use-live-editing true` only if `get-tool-contract`",
                 "If the option is absent, use the designer.",
                 "Verify the effective setting with the merged read",
-                "can switch the setting on but never off",
+                "that depends on the package where the setting is `true` switches it off when it saves `false`",
+                "a layer that does not depend on that package does not switch it off",
                 "A merged `null` means the value is unknown",
                 "so a `false` there does not mean live data update is off."
             },
-            because: "older clio builds lack the option, the merged read is the effective value, and a package-layer read is not");
+            because: "older clio builds lack the option, the merged read is the effective value, a dependent package layer can switch the setting off, and a package-layer read is not the effective value");
+        guide.Should().NotContain("but never off",
+            because: "a package layer that depends on the package holding the setting does switch it off");
     }
 
     [Test]
