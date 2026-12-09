@@ -82,7 +82,7 @@ public sealed class PageModificationLayoutGuidanceTests
         // Assert
         guide.Should().Contain("**A new island takes the island recipe, not the Designer defaults.**")
             .And.Contain("- Column spacing: Large - Row spacing: None - Border radius: Medium - Spacing (padding): Top = Medium, Bottom = Medium, Left = Large, Right = Large - Color: White (the card background)")
-            .And.Contain("are the `gap.columnGap` / `gap.rowGap` object (there are no `columnSpacing` / `rowSpacing` properties)")
+            .And.Contain("take every property name and value to write from `get-component-info crt.GridContainer`")
             .And.Contain("**A collapsible island takes the same recipe on the panel itself (pass/fail).**")
             .And.Contain("the `crt.ExpansionPanel` is the island, with no container around it")
             .And.Contain("`get-component-info crt.ExpansionPanel`")
@@ -120,7 +120,7 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("**Islands, tabs and template containers take their native recipe (pass/fail).**")
             .And.Contain("**One rule for all spacing: objects on one level of nesting have the same space around them (pass/fail on the rendered page).**")
             .And.Contain("never a value off the scale, and never a spacing in `styles` (pass/fail).")
-            .And.Contain("**A grid of fields takes `rowGap: \"none\"` and `columnGap: \"large\"` (pass/fail).** Nothing else spaces fields.")
+            .And.Contain("**A grid of fields takes Row spacing None and Column spacing Large (pass/fail).** Nothing else spaces fields.")
             .And.NotContain("a field from its label", because: "the field component draws its own label spacing; nothing on the page sets it")
             .And.Contain("measured on Creatio 10.3.1281")
             .And.Contain("| `small` | 8 px | yes |")

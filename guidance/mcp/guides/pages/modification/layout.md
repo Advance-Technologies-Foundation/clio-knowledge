@@ -51,14 +51,13 @@ Islands
 
   These are the expected native values. When the stand's own page that sets the convention (this page, else the
   other pages of the same app or package), else a shipped page on the same template, measures otherwise, the
-  measurement wins. Resolve the property keys and enums with `get-component-info crt.GridContainer`. "Column
-  spacing" and "Row spacing" are the `gap.columnGap` / `gap.rowGap` object (there are no `columnSpacing` /
-  `rowSpacing` properties); the card look is `color`, `borderRadius` and the per-side `padding` object.
+  measurement wins. The list names each setting as the Designer shows it: take every property name and value to write
+  from `get-component-info crt.GridContainer`.
 - **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses
   (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes
   on the panel. How the panel takes the recipe and what padding it renders: `get-component-info crt.ExpansionPanel`.
 - **Plain grid for inputs (not an island) (default).** A bare `crt.GridContainer` that only lays out inputs inside
-  an island, panel or tab has no card chrome:
+  an island, panel or tab has no card chrome (property names and values: `get-component-info crt.GridContainer`):
   - Column spacing: Large
   - Row spacing: None
   - Border radius: None
@@ -111,7 +110,7 @@ container take one of these values, or none; no other value appears.
 - **The deeper inside a card, the smaller the step (default).** The largest steps (24-32) separate the cards and
   outer blocks you add (the template's own gaps stay as shipped: its side islands stand 8 px apart, *Balance the
   page*), the middle ones (16-24) the groups inside a card.
-- **A grid of fields takes `rowGap: "none"` and `columnGap: "large"` (pass/fail).** Nothing else spaces fields.
+- **A grid of fields takes Row spacing None and Column spacing Large (pass/fail).** Nothing else spaces fields.
 - **One rule for all spacing: objects on one level of nesting have the same space around them (pass/fail on the
   rendered page).** Siblings in one container are spaced evenly, and two cards side by side or one under another get
   the same gap.
@@ -205,5 +204,5 @@ Evidence
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
   tied to a version; confirm on the target with `environment-name`.
 - Product decisions of 2026-12-07: every default and heuristic rule above, the spacing scale, the field grid
-  (`rowGap: "none"`, `columnGap: "large"`), panels at full width, one chevron per page, the collapsible island recipe
+  (Row spacing None, Column spacing Large), panels at full width, one chevron per page, the collapsible island recipe
   and the 2px alignment tolerance.
