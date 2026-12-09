@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using NUnit.Framework;
 
@@ -15,6 +16,7 @@ namespace Clio.Knowledge.Bundle.Tests;
 public sealed class SetValuesClearLookupGuidanceTests
 {
     private const string GuidePath = "guidance/mcp/guides/business-rules/business-rules.md";
+    private const string DetailsPath = "guidance/mcp/guides/business-rules/business-rules-details.md";
     private const string RoutingPath = "guidance/mcp/guides/routing.md";
 
     private static string Normalized(string text) =>
@@ -22,6 +24,9 @@ public sealed class SetValuesClearLookupGuidanceTests
 
     private static string Guide() =>
         Normalized(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), GuidePath));
+
+    private static string Details() =>
+        Normalized(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), DetailsPath));
 
     [Test]
     [Description("The guide names all three spellings of the empty value and marks them one input.")]
@@ -37,6 +42,22 @@ public sealed class SetValuesClearLookupGuidanceTests
             because: "the property is nullable, so both spellings arrive as one null and cannot be told apart");
         guide.Should().Contain("the all-zeros GUID `\"00000000-0000-0000-0000-000000000000\"` is accepted as the same thing",
             because: "the all-zeros GUID is the third accepted spelling against a Lookup target");
+    }
+
+    [Test]
+    [Description("The empty form carries its clio version boundary inline, as a four-part version or the placeholder the publish gate refuses.")]
+    public void Guide_States_The_Clio_Version_Boundary_Inline()
+    {
+        string guide = Guide();
+
+        Match boundary = Regex.Match(
+            guide,
+            @"Write the explicit `null`[.] Requires clio (<[A-Z][A-Z0-9-]*TBD>|[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+) or later");
+        boundary.Success.Should().BeTrue(
+            because: "the empty form is refused by every clio below the release that carries it, and an agent told only to "
+                + "update clio has no version to target; compatibility.clio.min does not express it");
+        guide.Should().Contain("refuses with the first sentence alone, without the empty-value wording: that is the version boundary",
+            because: "the refusal an older clio returns is how an agent recognises the boundary it hit");
     }
 
     [Test]
@@ -92,17 +113,25 @@ public sealed class SetValuesClearLookupGuidanceTests
     }
 
     [Test]
-    [Description("The persisted shape and its evidence are stated, including what was not measured.")]
-    public void Guide_States_The_Persisted_Shape_And_Its_Evidence()
+    [Description("The persisted shape and its evidence live in the details article, which the entry article cites by name.")]
+    public void Details_Article_Carries_The_Persisted_Shape_And_Its_Evidence()
     {
-        string guide = Guide();
+        string details = Details();
 
-        guide.Should().Contain("`Terrasoft.Core.BusinessRules.Models.Expressions.BusinessRuleEmptyValueExpression`",
+        details.Should().Contain("`Terrasoft.Core.BusinessRules.Models.Expressions.BusinessRuleEmptyValueExpression`",
             because: "the empty marker is the expression class, which is what a readback shows");
-        guide.Should().Contain("Emptiness rides on the expression CLASS, not on an empty value",
+        details.Should().Contain("Emptiness rides on the expression CLASS, not on an empty value",
             because: "clio's serializer drops a null, so the value itself cannot carry emptiness");
-        guide.Should().Contain("NOT measured: a record page emptying the field from a user-authored clearing rule",
+        details.Should().Contain("NOT measured: an open record page emptying the field from a USER-AUTHORED clearing rule",
             because: "an unverified runtime claim must be labelled rather than implied");
+        details.Should().Contain("It owns NO instruction of its own",
+            because: "a split may not leave a rule with two owners, and this article is evidence, not instruction");
+
+        string guide = Guide();
+        guide.Should().Contain("are in `business-rules-details`",
+            because: "a citation that names no article reads as a complete instruction while withholding what it points at");
+        guide.Should().Contain("MUST verify on the environment after creating the pair (Workflow step 8): that a user-authored clearing rule empties the field on an open record page is NOT measured.",
+            because: "the split may not move the check away from the instruction that needs it");
     }
 
     [Test]

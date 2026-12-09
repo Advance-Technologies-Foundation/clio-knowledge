@@ -51,6 +51,7 @@
       "branding",
       "business-rule-filters",
       "business-rules",
+      "business-rules-details",
       "chart-widget",
       "composable-app-e2e-test-implementation",
       "composable-app-repo-bootstrap",
@@ -290,6 +291,7 @@
       "docs://knowledge/com.creatio.clio/branding",
       "docs://knowledge/com.creatio.clio/business-rule-filters",
       "docs://knowledge/com.creatio.clio/business-rules",
+      "docs://knowledge/com.creatio.clio/business-rules-details",
       "docs://knowledge/com.creatio.clio/chart-widget",
       "docs://knowledge/com.creatio.clio/composable-app-e2e-test-implementation",
       "docs://knowledge/com.creatio.clio/composable-app-repo-bootstrap",
@@ -775,6 +777,20 @@
       ],
       "sourcePath": "guidance/mcp/guides/business-rules/business-rules.md",
       "bundlePath": "resources/business-rules.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "business-rules-details",
+      "title": "Business rules: stored shapes and evidence",
+      "description": "Carries what the platform stores for a Freedom UI business rule and how far each claim in the business-rules article has been verified, so the entry article keeps only the rules an agent acts on. Covers the empty-value expression a cleared Lookup is persisted as, why emptiness rides on the expression class, and what is measured, read from source, or still unverified.",
+      "topicId": "creatio.business-rules-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/business-rules-details",
+      "legacyUris": [
+        "docs://mcp/guides/business-rules-details"
+      ],
+      "sourcePath": "guidance/mcp/guides/business-rules/business-rules-details.md",
+      "bundlePath": "resources/business-rules-details.md",
       "mediaType": "text/plain"
     },
     {
