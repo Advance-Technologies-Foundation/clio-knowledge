@@ -2,13 +2,13 @@ clio MCP custom-theme guide
 
 Scope
 Theming is one part of branding a Creatio environment (`get-guidance name=branding` covers the product logos and the shell background image); this guide focuses on the theme itself:
-- Choose the brand colours with guidance — see "Choosing the colours".
-- Create, restyle, or delete a theme on an environment — see "Which flow".
-- Set, change, or remove a theme's own background — see "Theme background".
-- List existing themes — see "List themes".
-- Read an existing theme's content — see "Read a theme's content".
-- Apply a theme to the current user (or reset it) — see "Apply to the current user".
-- Get or set the default theme — see "Get / set the default theme".
+- Choose the brand colours with guidance: see "Choosing the colours".
+- Create, restyle, or delete a theme on an environment: see "Which flow".
+- Set, change, or remove a theme's own background: see "Theme background".
+- List existing themes: see "List themes".
+- Read an existing theme's content: see "Read a theme's content".
+- Apply a theme to the current user (or reset it): see "Apply to the current user".
+- Get or set the default theme: see "Get / set the default theme".
 
 Constraints
 - Theming is supported only on Creatio 10.0.0 or later. `check-theming-access` is the one exception: it reads only rights and licences, so it answers on any Creatio version and is safe as the first step; its `themeServiceMinVersion` field tells you the floor the theme write operations (`create-theme` / `update-theme` / `delete-theme`) still enforce. The version gate applies to those write operations and to `list-themes`. Treat their version result precisely: `version-too-old` means the resolved version is below 10.0.0 — relay it and stop; for a call with a background argument see "Theme background" instead. `version-check-failed` means the environment probe failed, and `version-undeterminable` means the environment was reachable but did not expose a parseable version; neither proves the environment is old. For those two outcomes verify the registered URI, authentication, and runtime routing with `get-info`. If that evidence identifies a specific incorrect or missing registration setting, tell the user what must change and stop; repair or re-register only when the user directs it, supplying the corrected value and preserving every untouched authentication, workspace, runtime, and safety setting. Then retry the theme operation once. If no mismatch is identified, or the version still cannot be established, relay the unresolved probe and stop rather than creating a duplicate registration or bypassing the requirement.
@@ -39,7 +39,7 @@ Building the theme CSS
 - build-theme's own check is the authority: it warns instead of failing. A warning about a family the user already confirmed as local is the expected echo of that confirmation — nothing left to relay. Relay any warning you have not already settled with the user rather than swallowing it — your own check may have used a different spelling or reached the network differently — and once settled, restyle: re-run build-theme (workspace flow) or build again and `update-theme` (no-code flow).
 - If build-theme warns that it could not verify a family (network failure), the `@import` was kept so a Google font keeps working. Tell the user; if the family is actually a local font, restyle once connectivity is back so the import gets suppressed.
 - Ready-made CSS may embed that user-supplied licensed webfont directly with an `@font-face` `data:` URI. This works in both `create-theme` and `update-theme`: the CSS validator accepts the encoded font as ordinary CSS text, so no separate binary-upload endpoint is needed. Base64 adds roughly one third to the file size; keep only the formats and weights the theme actually uses and stay within the tool's 1 MiB UTF-8 CSS limit. Prefer the CLI `--css-content-file` option for a large stylesheet so the encoded font does not have to travel through the model conversation; the MCP contract accepts `css-content`, so use it only when the resulting payload remains practical for the client.
-- The `--crt-*` design-token catalog and advanced hand-authoring beyond the generated palette are out of scope here. Do not invent token names or descriptor rules; stay within the generated palette and the clio tools.
+- The `--crt-*` token catalog (custom components: `custom-components`) and advanced hand-authoring beyond the generated palette are out of scope here. Do not invent token names or descriptor rules; stay within the generated palette and the clio tools.
 
 Which flow
 - Workspace / dev flow — use it when you have a clio workspace/package — see "Workspace / dev flow".

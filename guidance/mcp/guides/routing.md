@@ -80,6 +80,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - assembly package (own csproj/DLL), C# background job (IJobExecutor) -> name=assembly-package
   - backend localizable values, schema ownership, culture fallback, or localization tests -> name=localizable-values; for Freedom UI page resources also read name=page-schema-resources
   - create or test a Freedom UI Angular remote-module project with new-ui-project -> name=ui-project
+  - a custom (remote) Freedom UI component: create, change, style or "make it look native", review, accessibility, Interface Designer icon, eager -> deferred entry -> name=custom-components before the first edit (no UI project yet: name=ui-project first); page code calling `sdk.*` is not a component -> name=page-schema-creatio-devkit-common
   - integration tests / ATF.Repository / Allure / process tests -> name=integration-testing
   - register or read a web service in Studio > Web services -> name=web-service-registration; test-call or change it -> name=web-service-maintenance; for a SOAP service (SOAP 1.1 / 1.2, a WSDL to read with read-wsdl, namespaces, message element, SOAP action, WS-Security header) also name=web-service-soap
   - create, publish, consume, or troubleshoot a custom C# MCP source-code action -> name=custom-mcp-tools; add name=server-to-server-oauth when creating or using OAuth client credentials
