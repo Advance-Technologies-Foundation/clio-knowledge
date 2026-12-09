@@ -120,6 +120,8 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("**Islands, tabs and template containers take their native recipe (pass/fail).**")
             .And.Contain("**One rule for all spacing: objects on one level of nesting have the same space around them (pass/fail on the rendered page).**")
             .And.Contain("never a value off the scale, and never a spacing in `styles` (pass/fail).")
+            .And.Contain("**A grid of fields takes `rowGap: \"none\"` and `columnGap: \"large\"` (pass/fail).** Nothing else spaces fields.")
+            .And.NotContain("a field from its label", because: "the field component draws its own label spacing; nothing on the page sets it")
             .And.Contain("measured on Creatio 10.3.1281")
             .And.Contain("| `small` | 8 px | yes |")
             .And.Contain("| `medium` | 16 px | yes |")

@@ -110,9 +110,8 @@ container take one of these values, or none; no other value appears.
   recipe, and a padding is never invented: an island whose padding differs from its recipe is the defect.
 - **The deeper inside a card, the smaller the step (default).** The largest steps (24-32) separate the cards and
   outer blocks you add (the template's own gaps stay as shipped: its side islands stand 8 px apart, *Balance the
-  page*), the middle ones (16-24) the groups inside a card, the smallest (8-12) a field from its label and from the
-  field above or below it; field columns keep the island recipe's Large column gap, since field rows have no gap
-  between them.
+  page*), the middle ones (16-24) the groups inside a card.
+- **A grid of fields takes `rowGap: "none"` and `columnGap: "large"` (pass/fail).** Nothing else spaces fields.
 - **One rule for all spacing: objects on one level of nesting have the same space around them (pass/fail on the
   rendered page).** Siblings in one container are spaced evenly, and two cards side by side or one under another get
   the same gap.
@@ -205,5 +204,6 @@ Evidence
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
   tied to a version; confirm on the target with `environment-name`.
-- Product decisions of 2026-12-07: every default and heuristic rule above, the spacing scale, panels at full width,
-  one chevron per page, the collapsible island recipe and the 2px alignment tolerance.
+- Product decisions of 2026-12-07: every default and heuristic rule above, the spacing scale, the field grid
+  (`rowGap: "none"`, `columnGap: "large"`), panels at full width, one chevron per page, the collapsible island recipe
+  and the 2px alignment tolerance.
