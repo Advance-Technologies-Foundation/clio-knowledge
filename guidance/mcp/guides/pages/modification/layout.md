@@ -3,18 +3,25 @@ clio MCP page modification layout guide
 This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
 checklist. Read this guide before you add or move an island, a field group, an expansion panel or a spacing on a
 Freedom UI record page, and before you review how a finished page looks. It owns the layout and appearance of a
-record page: what the first screen carries, islands and their recipe, the balance of the left and right areas, the
-spacing grid, expansion panels on a page, native appearance, component alignment, the contextual side panel, the
-article page and the contrast check of every colour behind text. It does not own component contracts: resolve every
-component, its properties and enums with `get-component-info` on the target environment. Where a component is
-inserted is `page-modification-containers`; the page template is chosen in `page-creation`; lookup chip colours are
-`lookup-colors`; widget colours are `widget-color-and-icon`.
+record page: what the first screen carries, islands and their recipe, the balance of the side column and the main
+area, the spacing grid, expansion panels on a page, native appearance, component alignment, the contextual side
+panel, the article page and the contrast check of every colour behind text. It does not own component contracts:
+resolve every component, its properties and enums with `get-component-info` on the target environment. Where a
+component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`; lookup chip
+colours are `lookup-colors`; widget colours are `widget-color-and-icon`.
 
 Rule strength. Where it is not obvious, a rule's lead sentence names it: pass/fail (checkable by a measurement or a
 tool; a miss is a defect), default (do it unless the plan names the reason not to) or heuristic (a signal for
 judgement; name the reasoning in the plan). Every default and heuristic rule, and every pass/fail rule without a
 measurement, is a product decision of 2026-12-07, not observed platform behaviour. A measured value names its
 Creatio version (Evidence).
+
+Precedence. Before the first write, read the stand's conventions and stop at the first source that shows one: this
+page (`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The
+stand owns styles: the panel chevron, the panel header width, the colour, radius and padding of an island, the gaps
+between template islands, the label position, the column count and the tab style. This guide owns sizes and limits:
+the spacing scale, the field grid, balance and alignment. A stand value off the scale is not copied: take the nearest
+step and name it in the plan. With no stand convention, the values below apply.
 
 What the page must do
 - **The template fits the composition (default)**: side profile column, header above tabs, or the progress-bar
@@ -49,10 +56,9 @@ Islands
   - Spacing (padding): Top = Medium, Bottom = Medium, Left = Large, Right = Large
   - Color: White (the card background)
 
-  These are the expected native values. When the stand's own page that sets the convention (this page, else the
-  other pages of the same app or package), else a shipped page on the same template, measures otherwise, the
-  measurement wins. The list names each setting as the Designer shows it: take every property name and value to write
-  from `get-component-info crt.GridContainer`.
+  These are the expected native values; a stand convention wins over them (*Precedence*). The list names each
+  setting as the Designer shows it: take every property name and value to write from
+  `get-component-info crt.GridContainer`.
 - **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses
   (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes
   on the panel. How the panel takes the recipe and what padding it renders: `get-component-info crt.ExpansionPanel`.
@@ -68,16 +74,19 @@ Islands
   widgets' size, never zero (*Spacing grid*).
 
 Balance the page
-**The left and right areas are proportional in length (default, checked on the rendered page).** Test with the first
-tab open: the left column ends roughly level with the bottom of the right area's content; it fails when it ends
-above the right area's middle. Judge the rendered height, not the schema.
-- **Fill the left column with more islands, not one or two extra fields (default).** The record template ships one
-  left island. When the right area is long, add a second (and if needed a third) left island below it with the
-  island recipe (*Islands*) and distribute key stable fields into them until the test passes.
+This section applies to a template with a side column, on the left or on the right. A page whose area sits on top
+has no side column to balance and skips it.
+
+**The side column and the main area are proportional in length (default, checked on the rendered page).** Test with
+the first tab open: the side column ends roughly level with the bottom of the main area's content; it fails when it
+ends above the main area's middle. Judge the rendered height, not the schema.
+- **Fill the side column with more islands, not one or two extra fields (default).** A template with a side column
+  ships one profile island in it. When the main area is long, add a second (and if needed a third) side island below
+  it with the island recipe (*Islands*) and distribute key stable fields into them until the test passes.
 - **Fill it only with what the user needs on this page (heuristic):** key stable fields, a related-record profile, a
   metric that answers the page's question. Every block passes the subtract check: remove it; is anything lost?
   Decorative widgets, a metric that repeats a field and placeholder groups fail it.
-- **With more than two islands in the left column, collapse the longer ones under the profile until every island's
+- **With more than two islands in the side column, collapse the longer ones under the profile until every island's
   title is on the first screen (default).** The first screen is what the browser window shows before any scroll;
   the user folds away what is not needed now and reaches the next island without scrolling. The profile island
   never collapses, and an island of a few lines stays open as a plain titled island: a metrics island of a few
@@ -90,15 +99,17 @@ above the right area's middle. Judge the rendered height, not the schema.
   - Its header takes icon buttons only, and only while the title and the icons fit one line.
   - Stack the islands in a flex column with the template's own gap between them: the side container's default
     `small`, 8 px, measured between the three side islands of the shipped `Tasks_FormPage` on
-    `PageWithTabsFreedomTemplate` (Creatio 10.3.1281); a stand whose template measures otherwise wins. The flex
+    `PageWithTabsFreedomTemplate` (Creatio 10.3.1281); a stand convention wins (*Precedence*). The flex
     column lets a collapsed island give its space back; a grid keeps the collapsed island's slot empty.
-- **Small single-value status islands may stack in the left column**: one metric or status per island, with an icon
+- **Small single-value status islands may stack in the side column**: one metric or status per island, with an icon
   and, where relevant, a state badge, rather than one island of unlabeled numbers.
 - **An empty side column is filled first, then dropped (default).** When the side column holds one or two fields (a
   lone `Name`), move the record's key stable fields into it from the content area (status, owner, key dates, the
   amount the page is about) until it passes the test above. Only when the object has nothing worth moving does the
-  template change: take the one with the profile island on top, above the tabs (resolved with
-  `list-page-templates`).
+  template change, and a template is set when the page is created: the change is a new page on the template with the
+  area on top (`PageWithTopAreaAndTabsFreedomTemplate` where `list-page-templates` lists it, `page-creation`), its
+  body written again and the record pages bound to it (`related-page-binding`). Tell the user that cost and ask
+  before doing it; never patch the existing page toward the other template.
 
 Spacing grid
 **In the containers you add, every spacing is a step of one scale: 8, 12, 16, 24 or 32 px, on a base of 8
@@ -132,7 +143,8 @@ container take one of these values, or none; no other value appears.
   or `padding` (the platform applies a number as pixels) and name it with its reason in the plan; any other pixel
   value is off the scale.
 
-The grid is a product decision, like the layout sizes: a stand whose pages space otherwise does not override it.
+The grid is a product decision, like the layout sizes: a stand whose pages space otherwise does not override it
+(*Precedence*).
 Measure on the rendered page: the computed gap and padding of every container you added.
 
 Expansion panels on a page
@@ -141,7 +153,7 @@ Expansion panels on a page
   fields inside a panel.
 - **Every `crt.ExpansionPanel` sets `toggleType` explicitly, and all panels on a page share one chevron
   (pass/fail).** Field groups, lists and collapsible side islands alike take the same `toggleType` and
-  `togglePosition`: the stand's own chevron when its pages have one, otherwise `"default"`. Two chevron styles on one
+  `togglePosition`: the stand's chevron (*Precedence*), otherwise `"default"`. Two chevron styles on one
   page (an accent square in the content area, a plain arrow on the side islands) read as two different controls.
 
 Native appearance
@@ -197,7 +209,7 @@ Evidence
 - Spacing keywords (`none` 0, `extra-small` 4 px, `small` 8 px, `medium` 16 px, `large` 24 px): the platform's
   container classes, measured on the rendered page, Creatio 10.3.1281. That a number in `gap` or `padding` applies as
   pixels is recorded without a version: confirm it on the target by measuring.
-- The island recipe and the plain-grid values are the expected native values; the stand's measurement wins over
+- The island recipe and the plain-grid values are the expected native values; a stand convention wins over
   them (*Islands*).
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry

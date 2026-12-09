@@ -1481,7 +1481,7 @@
     {
       "itemId": "page-modification-layout",
       "title": "Page modification layout",
-      "description": "Design sub-guide of the page-modification family for Freedom UI record pages: what the first screen carries, islands and the new-island recipe, the collapsible island, balancing the left and right areas, the 8/12/16/24/32 px spacing grid and the gap/padding keywords, expansion panels at full width with one chevron per page, native appearance, component alignment, the contextual side panel, the article page, and the contrast check of every colour behind text with pointers to where each colour is set. Measured values name their Creatio version; default and heuristic rules are product decisions.",
+      "description": "Design sub-guide of the page-modification family for Freedom UI record pages: what the first screen carries, islands and the new-island recipe, the collapsible island, balancing the side column and the main area, which source wins (stand or guide), the 8/12/16/24/32 px spacing grid and the gap/padding keywords, expansion panels at full width with one chevron per page, native appearance, component alignment, the contextual side panel, the article page, and the contrast check of every colour behind text with pointers to where each colour is set. Measured values name their Creatio version; default and heuristic rules are product decisions.",
       "topicId": "creatio.page-modification-layout",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout",
