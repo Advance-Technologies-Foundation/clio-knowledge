@@ -5,10 +5,10 @@ checklist. Read this guide before you add or move an island, a field group, an e
 Freedom UI record page, and before you review how a finished page looks. It owns the layout and appearance of a
 record page: what the first screen carries, islands and their recipe, the balance of the left and right areas, the
 spacing grid, expansion panels on a page, native appearance, component alignment, the contextual side panel, the
-article page and the Creatio colours of tabs, area backgrounds and progress bars. It does not own component
-contracts: resolve every component, its properties and enums with `get-component-info` on the target environment.
-Where a component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`;
-lookup chip colours are `lookup-colors`; widget colours are `widget-color-and-icon`.
+article page and the contrast check of every colour behind text. It does not own component contracts: resolve every
+component, its properties and enums with `get-component-info` on the target environment. Where a component is
+inserted is `page-modification-containers`; the page template is chosen in `page-creation`; lookup chip colours are
+`lookup-colors`; widget colours are `widget-color-and-icon`.
 
 Rule strength. Where it is not obvious, a rule's lead sentence names it: pass/fail (checkable by a measurement or a
 tool; a miss is a defect), default (do it unless the plan names the reason not to) or heuristic (a signal for
@@ -173,37 +173,19 @@ Article page
 updated, author), in the predefined typography presets; no side profile islands.
 
 Creatio colours
-- Pipeline, Sales pipeline, Full pipeline, Doughnut, and Progress bar widgets use preset accessible color sequences
-  and are not user-configurable.
-- Tabs and Area backgrounds require manual validation because text/background combinations can fail contrast.
-
-Tab and title colors. For tabs, configure colors in the Appearance block of the Tabs layout element. Styles include
-"Fully colored," "Partially colored," and "Plain white." Validate all selected/unselected title colors and tab panel
-colors. Recommended tab/title colors, by their palette name; the page config stores the value in brackets:
-- Blue (`#0058EF`)
-- Burnt coral (`#BE1B5A`)
-- Dark turquoise (`#08857E`)
-- Steel blue (`#1566B9`)
-- Vivid purple (`#9641A9`)
-- Cadmium red (`#E00022`)
-- Forest green (`#0B6A32`)
-- Violet (`#7848EE`)
-- Navy blue (`#4F43C2`)
-- Dark blue (`#0D2E4E`)
-
-Do not assume black, gray, red, green, white, or light tones are valid in every tab configuration. Validate the
-exact foreground/background pair (text 4.5:1, large text 3:1).
-
-Area backgrounds
-- Avoid Area background colors behind text or chart values unless contrast is verified.
-- Light and bright colors often reduce readability. Use them only when they satisfy contrast in the actual component
-  context.
-
-Progress bars
-- Progress bar colors are predefined. Darker colors improve stage readability.
-- Recommended progress bar colors, by name, with the value the config stores in brackets: Gray (`#757575`), Blue
-  (`#0058EF`), Green (`#0B8500`), Red (`#B61303`).
-- Avoid light progress bar colors because they reduce stage readability.
+**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,
+large text 3:1, a non-text mark (a stage, a chart segment, a chevron) 3:1 against what is next to it, on tab headers,
+area backgrounds and stage bars alike. Light and bright backgrounds fail most often; no colour, black, gray or white
+included, passes in every component until its pair is measured. This guide owns only that check. Where each colour
+is set, and its allowed values:
+- tabs: the `styleType` (`default`, `partiallyColored`, `fullyColored`), `headerBackgroundColor`,
+  `underlineSelectedTabColor`, `tabTitleColor`, `selectedTabTitleColor` and `bodyBackgroundColor` of `crt.TabPanel`,
+  each with its own token list: `get-component-info crt.TabPanel`. The title colours take theme tokens only;
+- metric and chart colours, and the palette to pick them from: `widget-color-and-icon`; which chart types colour
+  their segments themselves: `chart-widget`;
+- lookup value chips: `lookup-colors`;
+- the stage bar (`crt.EntityStageProgressBar`) has no colour input on the page: each stage arrives with its own colour
+  (`get-component-info crt.EntityStageProgressBar`); the stages themselves: `process-dynamic-case`.
 
 Typical mistakes
 - A new side island holds only `Name` -> *An empty side column is filled first* in *Balance the page*.
@@ -219,7 +201,9 @@ Evidence
   pixels is recorded without a version: confirm it on the target by measuring.
 - The island recipe and the plain-grid values are the expected native values; the stand's measurement wins over
   them (*Islands*).
-- Tab, title and progress-bar colour names and values, and the preset widget sequences: Creatio design guidance first
-  recorded on 2026-06-25 without a cited source; not re-checked on a stand.
+- Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
+- Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
+  (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
+  tied to a version; confirm on the target with `environment-name`.
 - Product decisions of 2026-12-07: every default and heuristic rule above, the spacing scale, panels at full width,
   one chevron per page, the collapsible island recipe and the 2px alignment tolerance.

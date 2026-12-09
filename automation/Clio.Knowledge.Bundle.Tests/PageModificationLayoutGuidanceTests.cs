@@ -128,7 +128,7 @@ public sealed class PageModificationLayoutGuidanceTests
     }
 
     [Test]
-    [Description("Panels, native appearance, alignment and the colour lists are present with their strength labels.")]
+    [Description("Panels, native appearance, alignment and the colour contrast check are present with their strength labels, and colour values are left to their owners.")]
     public void Guide_ShouldKeepPanelAppearanceAlignmentAndColourRules()
     {
         // Act
@@ -141,10 +141,11 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("**A component among fields aligns with them on both axes (pass/fail, measured).**")
             .And.Contain("text top and left edge within 2px of the neighbouring fields")
             .And.Contain("**State is in the first screenful (default)**")
-            .And.Contain("Burnt coral (`#BE1B5A`)")
-            .And.Contain("Dark blue (`#0D2E4E`)")
-            .And.Contain("Gray (`#757575`), Blue (`#0058EF`), Green (`#0B8500`), Red (`#B61303`)")
-            .And.Contain("are not user-configurable");
+            .And.Contain("**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,")
+            .And.Contain("`get-component-info crt.TabPanel`")
+            .And.Contain("palette to pick them from: `widget-color-and-icon`")
+            .And.Contain("lookup value chips: `lookup-colors`")
+            .And.NotContain("#BE1B5A", because: "colour values belong to the component registry and the widget palette guide, not to this guide");
     }
 
     [Test]
