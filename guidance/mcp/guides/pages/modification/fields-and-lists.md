@@ -44,9 +44,8 @@ grid: `page-modification-containers`.
   screen, becomes several groups named by what they hold (*Term and renewal*, *Commercial terms*, *Signature*): a
   long group scrolls its own caption away while the user fills it, and a caption per block lets the user find a field
   without reading the whole list.
-- **A group caption never repeats its tab's name (pass/fail).** A tab *General information* holding a panel *General
-  information* says the same thing twice. Caption each group by its content; a tab that holds one group drops the
-  group caption.
+- **A group caption names its content and never repeats its tab's name (pass/fail);** a tab that holds one group
+  drops the group caption.
 - **The main information block is filled out (default).** The profile island plus the first tab carry the core
   attributes a user expects for the record type: owner, type or status, key dates, not `Name` alone.
 

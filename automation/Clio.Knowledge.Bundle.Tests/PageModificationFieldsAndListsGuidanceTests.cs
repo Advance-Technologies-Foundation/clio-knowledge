@@ -169,7 +169,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("A group with one data-entry field fails (pass/fail), one with two is a warning: merge it with a related group or pull in the rest of its block; two fields may stay if you tell the user why.")
             .And.Contain("The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side island with one field or a single component fails (pass/fail).")
             .And.Contain("A group of more than ten fields, or one taller than the first screen")
-            .And.Contain("**A group caption never repeats its tab's name (pass/fail).**")
+            .And.Contain("**A group caption names its content and never repeats its tab's name (pass/fail);** a tab that holds one group drops the group caption.")
             .And.Contain("not `Name` alone")
             .And.Contain("The rule and the first screen: `page-modification-design` principle 5.")
             .And.Contain("**A required field on a later tab needs a reason (default):**")
