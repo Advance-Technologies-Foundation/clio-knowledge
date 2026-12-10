@@ -86,7 +86,7 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("**A collapsible island takes the same recipe on the panel itself (pass/fail).**")
             .And.Contain("the `crt.ExpansionPanel` is the island, with no container around it")
             .And.Contain("`get-component-info crt.ExpansionPanel`")
-            .And.Contain("Only keywords apply on a panel (Creatio 10.3.1404): a pixel `padding` leaves the panel with no padding at all")
+            .And.Contain("Only keywords apply on a panel (Creatio 10.3.1404): a pixel `padding` in the page code (`12` or `\"12px\"`) renders no padding at all")
             .And.Contain("- Column spacing: Large - Row spacing: None - Border radius: None - Spacing (padding): None on all sides - Color: Transparent (the parent shows through)");
     }
 
