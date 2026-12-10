@@ -17,7 +17,7 @@ page (`get-page`), then the other pages of the same app or package, then a shipp
 stand owns styles: the panel chevron, the panel header width, the colour, radius and padding of an island, the gaps
 between template islands, the label position, the column count and the tab style. This guide owns sizes and limits:
 the spacing scale, the field grid, balance and alignment. A stand value off the scale is not copied: take the nearest
-step and name it in the plan. With no stand convention, the values below apply.
+step and tell the user. With no stand convention, the values below apply.
 
 What the page must do
 - **The template fits the composition (default)**: side profile column, header above tabs, or the progress-bar
@@ -85,11 +85,15 @@ ends above the main area's middle. Judge the rendered height, not the schema.
 - **Fill it only with what the user needs on this page (heuristic):** key stable fields, a related-record profile, a
   metric that answers the page's question. Every block passes the subtract check: remove it; is anything lost?
   Decorative widgets, a metric that repeats a field and placeholder groups fail it.
+- **A Contact or Account field gets that record's profile island in the side column (default)** when it names
+  someone the user reaches (customer, contact, supplier): `crt.ContactCompactProfile` or `crt.AccountCompactProfile`
+  (`CrtCustomer360App`; `get-component-info search='profile'`), captioned for the relationship. The lookup stays in
+  the form; the island shows only when it is filled (pass/fail).
 - **With more than two islands in the side column, collapse the longer ones under the profile until every island's
   title is on the first screen (default).** The first screen is what the browser window shows before any scroll;
-  the user folds away what is not needed now and reaches the next island without scrolling. The profile island
-  never collapses, and an island of a few lines stays open as a plain titled island: a metrics island of a few
-  tiles, or an island of a few key fields.
+  the user folds away what is not needed now and reaches the next island without scrolling. The profile island and
+  an island of a few lines (a metrics island of a few tiles, a few key fields) usually stay open (heuristic): collapse
+  one only when the user does not need it every time on this page, and name the reason.
   - The order is the profile island first, the metrics island directly under it (or above it when its figures are
     the page's answer), then the other islands.
   - The island itself is the collapsible block: one island, one `crt.ExpansionPanel` with the island recipe set on
@@ -141,11 +145,10 @@ container take one of these values, or none; no other value appears.
 
   The steps of 12 and 32 px have no keyword. When a case needs one of them, write the pixel value directly in `gap`
   or `padding` (a number applies as pixels on `crt.GridContainer` and `crt.FlexContainer`, not on
-  `crt.ExpansionPanel`, *Islands*) and name it with its reason in the plan; any other pixel value is off the scale.
+  `crt.ExpansionPanel`, *Islands*) and tell the user why; any other pixel value is off the scale.
 
 The grid is a product decision, like the layout sizes: a stand whose pages space otherwise does not override it
 (*Precedence*).
-Measure on the rendered page: the computed gap and padding of every container you added.
 
 Expansion panels on a page
 - **Expansion panels stack vertically at full width (pass/fail).** A panel spans the full width of its tab or
@@ -211,9 +214,8 @@ Evidence
 - Panel, grid and flex `padding`, `gap` and colour (*Islands*, *Spacing grid*): measured in the side column of
   `Tasks_FormPage`, Creatio 10.3.1404 (Studio, 2026-12-10).
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
-- Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
-  (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
-  tied to a version; confirm on the target with `environment-name`.
+- Tab colour inputs and the stage colour: the component registry, read on 2026-12-10 from the catalog not tied to a
+  version.
 - Product decisions of 2026-12-07: every default and heuristic rule above, the spacing scale, the field grid
   (Row spacing None, Column spacing Large), panels at full width, one chevron per page, the collapsible island recipe
   and the 2px alignment tolerance.

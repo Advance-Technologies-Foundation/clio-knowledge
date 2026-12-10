@@ -104,7 +104,8 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("the key fields move into one island above the tab panel")
             .And.Contain("Every block passes the subtract check")
             .And.Contain("collapse the longer ones under the profile until every island's title is on the first screen (default).")
-            .And.Contain("The profile island never collapses")
+            .And.Contain("usually stay open (heuristic): collapse one only when the user does not need it every time on this page")
+            .And.Contain("A Contact or Account field gets that record's profile island in the side column (default)")
             .And.Contain("The order is the profile island first, the metrics island directly under it")
             .And.Contain("`small`, 8 px, measured between the three side islands of the shipped `Tasks_FormPage` on `PageWithTabsFreedomTemplate` (Creatio 10.3.1281)")
             .And.Contain("**An empty side column is filled first, then dropped (default).**");
