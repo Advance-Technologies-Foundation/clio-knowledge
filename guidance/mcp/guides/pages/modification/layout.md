@@ -57,8 +57,8 @@ Islands
   Other properties: `get-component-info crt.GridContainer`.
 - **A collapsible island takes the same recipe on the panel itself, in keywords only (pass/fail).** When an island
   collapses (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look
-  goes on the panel: the same `borderRadius`, `padding` and `color: "primary"`. How the panel renders each value:
-  `get-component-info crt.ExpansionPanel`.
+  goes on the panel: the same `borderRadius` and `padding`, and no `color` (a panel has no colour setting and renders
+  white). How the panel renders each value: `get-component-info crt.ExpansionPanel`.
 - **Plain grid for inputs (not an island) (default).** A bare `crt.GridContainer` that only lays out inputs inside
   an island, panel or tab has no card chrome: Column spacing Large and Row spacing None
   (`gap: { columnGap: "large", rowGap: "none" }`), Border radius None (`borderRadius: "none"`), no padding

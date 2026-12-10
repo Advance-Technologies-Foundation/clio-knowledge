@@ -88,7 +88,7 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("- Column spacing Large, Row spacing None: `gap: { columnGap: \"large\", rowGap: \"none\" }`")
             .And.Contain("`padding: { top: \"medium\", bottom: \"medium\", left: \"large\", right: \"large\" }`")
             .And.Contain("- Color White (the card background): `color: \"primary\"`")
-            .And.Contain("on the panel: the same `borderRadius`, `padding` and `color: \"primary\"`")
+            .And.Contain("on the panel: the same `borderRadius` and `padding`, and no `color` (a panel has no colour setting and renders white)")
             .And.Contain("**A collapsible island takes the same recipe on the panel itself, in keywords only (pass/fail).**")
             .And.Contain("the `crt.ExpansionPanel` is the island, with no container around it")
             .And.Contain("`get-component-info crt.ExpansionPanel`")
