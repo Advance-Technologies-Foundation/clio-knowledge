@@ -36,10 +36,8 @@ grid: `page-modification-containers`.
   must do*).
 - **A group is a meaningful block (heuristic, except the one-field case).** A group, tab or island holds a coherent
   block of related fields; three or four fields is a signal to check against the page's question, not a quota.
-  - A group with one data-entry field is a defect (pass/fail): merge it or add the fields of its block.
-  - A group with two fields is a warning: combine it with a related group or pull in the rest of its block, or tell
-    the user why it stays.
-  - One business block is never split into groups of one or two fields.
+  - A group with one data-entry field fails (pass/fail), one with two is a warning: merge it with a related group or
+    pull in the rest of its block; two fields may stay if you tell the user why.
   - The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side
     island with one field or a single component fails (pass/fail).
 - **A long group is split by meaning (heuristic).** A group of more than ten fields, or one taller than the first
