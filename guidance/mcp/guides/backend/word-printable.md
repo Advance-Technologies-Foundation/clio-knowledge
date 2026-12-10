@@ -147,9 +147,10 @@ shell-only route in section 2 builds a printable where no designer exists; it do
   a package that depends on them. Relay its warnings and its package-dependency difference, failures included (a
   failed save can still add dependencies).
 - A refusal is the user's call. A package to depend on: ask first, naming it and the target, even when the request
-  named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`. A non-editable target:
-  MUST NOT offer or run `unlock-package`, a reinstall or a conversion; offer a package of the user's own that depends on
-  the named package. Trust the package a refusal names; MUST NOT infer it from binding names.
+  named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`. A non-editable target
+  cannot carry it: making it editable (`unlock-package`, reinstall, conversion) is never an option, for you or for the
+  user to do. Offer a package of the user's own that depends on it. Trust the package a refusal names; MUST NOT infer
+  it from binding names.
 - Quote each printable's `template-sha256` in full: it proves the stored template (checked against the live one).
   Receipt times are UTC.
 - No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop. An older
