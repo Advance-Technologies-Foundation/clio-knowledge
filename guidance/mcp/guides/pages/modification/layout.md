@@ -140,8 +140,8 @@ container take one of these values, or none; no other value appears.
   | `large` | 24 px | yes |
 
   The steps of 12 and 32 px have no keyword. When a case needs one of them, write the pixel value directly in `gap`
-  or `padding` (on `crt.GridContainer` a number applies as pixels; on `crt.ExpansionPanel` it does not, *Islands*)
-  and name it with its reason in the plan; any other pixel value is off the scale.
+  or `padding` (a number applies as pixels on `crt.GridContainer` and `crt.FlexContainer`, not on
+  `crt.ExpansionPanel`, *Islands*) and name it with its reason in the plan; any other pixel value is off the scale.
 
 The grid is a product decision, like the layout sizes: a stand whose pages space otherwise does not override it
 (*Precedence*).
@@ -208,7 +208,7 @@ Evidence
   `Tasks_FormPage` on `PageWithTabsFreedomTemplate`, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
 - Spacing keywords (`none` 0, `extra-small` 4 px, `small` 8 px, `medium` 16 px, `large` 24 px): the platform's
   container classes, measured on the rendered page, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
-- Panel and grid `padding`, `gap` and colour (*Islands*, *Spacing grid*): measured in the side column of
+- Panel, grid and flex `padding`, `gap` and colour (*Islands*, *Spacing grid*): measured in the side column of
   `Tasks_FormPage`, Creatio 10.3.1404 (Studio, 2026-12-10).
 - The island recipe and the plain-grid values are the expected native values; a stand convention wins over
   them (*Islands*).
