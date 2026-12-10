@@ -55,13 +55,13 @@ Islands
 
   These are the expected native values; a stand convention wins over them (*Precedence*). Other properties:
   `get-component-info crt.GridContainer`.
-- **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses (*Balance
-  the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes on the panel:
-  the same `borderRadius`, `padding` and `color: "primary"`. Only keywords apply on a panel (Creatio 10.3.1404): a
-  pixel `padding` in the page code (`12` or `"12px"`) renders no padding at all though the Designer shows it, and a
-  hex colour is ignored (the Designer offers no panel colour). Without the recipe a panel still renders white with an
-  8 px radius, 8 px padding at the top and bottom and 16 px at the sides. Property names and values:
-  `get-component-info crt.ExpansionPanel`.
+- **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses (*Balance the
+  page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes on the panel: the
+  same `borderRadius`, `padding` and `color: "primary"`. Only keywords apply on a panel (Creatio 10.3.1404): a pixel
+  `padding` in the page code (`12` or `"12px"`) renders no padding at all though the Designer shows it, and a hex colour
+  is ignored (the Designer offers no panel colour). Without the recipe a panel still renders white with an 8 px radius,
+  8 px padding at the top and bottom and 16 px at the sides, whatever defaults the registry lists. Property names and
+  values: `get-component-info crt.ExpansionPanel`.
 - **Plain grid for inputs (not an island) (default).** A bare `crt.GridContainer` that only lays out inputs inside
   an island, panel or tab has no card chrome: Column spacing Large and Row spacing None
   (`gap: { columnGap: "large", rowGap: "none" }`), Border radius None (`borderRadius: "none"`), no padding
@@ -86,7 +86,9 @@ ends above the main area's middle. Judge the rendered height, not the schema.
 - **A Contact or Account field gets that record's profile island in the side column (default)** when it names
   someone the user reaches (customer, contact, supplier): `crt.ContactCompactProfile` or `crt.AccountCompactProfile`
   (`CrtCustomer360App`; `get-component-info search='profile'`), captioned for the relationship. The lookup stays in
-  the form; the island shows only when it is filled (pass/fail).
+  the form; the island shows only when it is filled (pass/fail): bind its `visible` to the lookup
+  (`page-schema-converters`). When the search lists neither, the package is not installed: skip the island and tell
+  the user.
 - **With more than two islands in the side column, collapse the longer ones under the profile until every island's
   title is on the first screen (default).** The first screen is what the browser window shows before any scroll;
   the user folds away what is not needed now and reaches the next island without scrolling. The profile island and
@@ -100,15 +102,17 @@ ends above the main area's middle. Judge the rendered height, not the schema.
   - Its header takes icon buttons only, and only while the title and the icons fit one line.
   - Stack the islands in a flex column with the template's own gap between them: the side container's default
     `small`, 8 px, measured between the three side islands of the shipped `Tasks_FormPage` on
-    `PageWithTabsFreedomTemplate` (Creatio 10.3.1281); a stand convention wins (*Precedence*). The flex
-    column lets a collapsed island give its space back; a grid keeps the collapsed island's slot empty.
+    `PageWithTabsFreedomTemplate` (Creatio 10.3.1281); on another template measure the gap first, and a stand
+    convention wins (*Precedence*). The flex column lets a collapsed island give its space back; a grid keeps the
+    collapsed island's slot empty.
 - **An empty side column is filled first, then dropped (default).** When the side column holds one or two fields (a
   lone `Name`), move the record's key stable fields into it from the content area (status, owner, key dates, the
   amount the page is about) until it passes the test above. Only when the object has nothing worth moving does the
   side column go, one of two ways; ask the user, naming the cost of each:
   - redesign this page: the key fields move into one island above the tab panel, in the main-area container that
-    `bundle.json` shows (`page-modification-containers`), and the side column is emptied. Check the rendered page:
-    the island spans the main area above the tabs and no empty side strip is left; otherwise try another container;
+    `bundle.json` shows (`page-modification-containers`), and the side column is emptied. This way is not yet checked on
+    a stand: say so when you offer it. Check the rendered page: the island spans the main area above the tabs and no
+    empty side strip is left; if not, undo the move and offer the other way;
   - a new page on the template with the area on top (`PageWithTopAreaAndTabsFreedomTemplate` where
     `list-page-templates` lists it, `page-creation`), its body written again and the record pages bound to it
     (`related-page-binding`).
@@ -117,9 +121,10 @@ Spacing grid
 **In the containers you add, every spacing is a step of one scale: 8, 12, 16, 24 or 32 px, on a base of 8
 (pass/fail, measured on the rendered page).** The gaps between groups, fields and buttons and the padding of a plain
 container take one of these values, or none; no other value appears.
-- **Islands, tabs and template containers take their native recipe (pass/fail).** A new island takes the island
-  recipe (*Islands*); tab and template containers stay as the template ships them. The grid does not replace a
-  recipe, and a padding is never invented: an island whose padding differs from its recipe is the defect.
+- **Islands, tabs and template containers take their native recipe (pass/fail).** A new island takes the island recipe
+  (*Islands*); tab and template containers stay as the template ships them. The grid does not replace a recipe, and a
+  padding is never invented: an island whose padding differs from its recipe, or from the stand's convention
+  (*Precedence*), is the defect.
 - **The deeper inside a card, the smaller the step (default).** The largest steps (24-32) separate the cards and
   outer blocks you add (the template's own gaps stay as shipped: its side islands stand 8 px apart, *Balance the
   page*), the middle ones (16-24) the groups inside a card.
@@ -153,9 +158,9 @@ Expansion panels on a page
 - **Expansion panels stack vertically at full width (pass/fail).** A panel spans the full width of its tab or
   container, one under another with a gap; never two in one row or in a two-column grid. Two columns apply to the
   fields inside a panel.
-- **Every `crt.ExpansionPanel` sets `toggleType` explicitly, and all panels on a page share one chevron
-  (pass/fail).** Field groups, lists and collapsible side islands alike take the same `toggleType` and
-  `togglePosition`: the stand's chevron (*Precedence*), otherwise `"default"`. Two chevron styles on one
+- **Every `crt.ExpansionPanel` sets `toggleType` explicitly, and all panels on a page share one chevron (pass/fail).**
+  Field groups, lists and collapsible side islands alike take the same `toggleType` and `togglePosition`: the stand's
+  chevron (*Precedence*), otherwise `toggleType: "default"` and `togglePosition: "before"`. Two chevron styles on one
   page (an accent square in the content area, a plain arrow on the side islands) read as two different controls.
 
 Native appearance

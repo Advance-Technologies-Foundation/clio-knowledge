@@ -112,6 +112,12 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("collapse the longer ones under the profile until every island's title is on the first screen (default).")
             .And.Contain("usually stay open (heuristic): collapse one only when the user does not need it every time on this page")
             .And.Contain("A Contact or Account field gets that record's profile island in the side column (default)")
+            .And.Contain("bind its `visible` to the lookup (`page-schema-converters`). When the search lists neither, the package is not installed: skip the island and tell the user.")
+            .And.Contain("This way is not yet checked on a stand: say so when you offer it.")
+            .And.Contain("if not, undo the move and offer the other way;")
+            .And.Contain("on another template measure the gap first")
+            .And.Contain("or from the stand's convention (*Precedence*), is the defect.")
+            .And.Contain("otherwise `toggleType: \"default\"` and `togglePosition: \"before\"`.")
             .And.Contain("The order is the profile island first, the metrics island directly under it")
             .And.Contain("`small`, 8 px, measured between the three side islands of the shipped `Tasks_FormPage` on `PageWithTabsFreedomTemplate` (Creatio 10.3.1281)")
             .And.Contain("**An empty side column is filled first, then dropped (default).**");
