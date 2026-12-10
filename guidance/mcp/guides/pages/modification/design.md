@@ -3,7 +3,7 @@ clio MCP page design guide
 ENTRY card for how a Freedom UI web page looks, read before a visible change or a design review. For every `page-modification-*` guide it owns the rule strengths, the first screen, the principles below and the custom CSS rule. Mobile pages: `mobile-page-modification`.
 
 Rule strength
-pass/fail: checkable by a tool or a measurement; a miss is fixed before the page is done. default: do it unless the plan names why not. heuristic: name your reasoning in the plan. An example in a rule shows one case; the rule is the sentence around it.
+pass/fail: checkable by a tool or a measurement; a miss is fixed before the page is done. default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning. An example in a rule shows one case; the rule is the sentence around it.
 A rule is either a product decision (marked with its date) or a platform fact (what clio refuses, or what the platform does, with its evidence). The user may override a product decision for their task: name what the rule protects, ask, and follow their answer. The user cannot override a platform fact: say what the platform does and offer what is possible.
 First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll. "Two screens of scrolling" is measured in the same window.
 
