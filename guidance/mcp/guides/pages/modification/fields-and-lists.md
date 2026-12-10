@@ -94,9 +94,6 @@ Special and choice controls
   `app-modeling` (date-only field).
 - **A bounded number the user sets by feel is a slider (heuristic)** (`crt.Slider`) showing the range endpoints (a
   confidence level 0-100); a value typed exactly keeps a number input.
-- **The record's display name is composed from its key fields (default)** where a readable title can be derived
-  (`<Need> / <Contact>, <Account>`), by a calculated value or a business rule; it stays editable, and its tooltip
-  names its source.
 - **A switch sets an on/off setting that takes effect as configuration (default)** (*Use contact's timezone*); a
   checkbox records a yes/no value with the record's data (`get-component-info crt.Switch`). Swapping one for the other
   to change the look is a restyle (`page-modification-design` principle 2).
@@ -181,4 +178,5 @@ Evidence
   group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page per
   related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
   Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
-  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder).
+  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display name
+  is not a page rule).
