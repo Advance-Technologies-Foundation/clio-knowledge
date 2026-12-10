@@ -192,6 +192,8 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
             .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation")
             .And.Contain("Only custom CSS asks the user first (principle 3).")
+            .And.Contain("A change reads every row that matches it, and where two of them differ, the guide for the surface (a dashboard, a lookup, a widget) wins")
+            .And.Contain("no custom CSS (`styles` / `classes` / `extraStyles`) the user did not confirm under principle 3, compared with the page before the edit")
             .And.Contain("Colour is never the only signal (pass/fail): a status, an error or a choice also carries text, an icon or a shape (WCAG 2.2 SC 1.4.1).")
             .And.Contain("A text-only change (a caption, placeholder or tooltip) skips principles 1, 4 and 8.")
             .And.Contain("1. Before you create a page, or add, move or regroup its fields, groups or islands, tell the user")

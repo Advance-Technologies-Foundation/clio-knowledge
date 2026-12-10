@@ -5,7 +5,7 @@ ENTRY card for how a Freedom UI web page looks, read before a visible change or 
 Rule strength
 pass/fail: checkable by a tool or a measurement; a miss is fixed before the page is done. default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning. An example in a rule shows one case; the rule is the sentence around it.
 A rule is either a product decision (marked with its date) or a platform fact (what clio refuses, or what the platform does, with its evidence). The user may override a product decision for their task: name what the rule protects, ask, and follow their answer. The user cannot override a platform fact: say what the platform does and offer what is possible.
-How a check runs: what the page code shows is checked with `get-page` every time (spacing keywords and values, the island recipe, `toggleType`, panel width, no `styles` / `classes` / `extraStyles`, filled captions and accessible names, the contrast of two colours you wrote). A check that needs the rendered page (balance, the first screen, alignment, a colour the platform computes) follows the `core-rules` "Verification in browser preference": on automatic, run it; on manual, give the user the list of what to check and report each as not checked, never as passed.
+How a check runs: what the page code shows is checked with `get-page` every time (spacing keywords and values, the island recipe, `toggleType`, panel width, no custom CSS (`styles` / `classes` / `extraStyles`) the user did not confirm under principle 3, compared with the page before the edit, filled captions and accessible names, the contrast of two colours you wrote). A check that needs the rendered page (balance, the first screen, alignment, a colour the platform computes) follows the `core-rules` "Verification in browser preference": on automatic, run it; on manual, give the user the list of what to check and report each as not checked, never as passed.
 First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll. "Two screens of scrolling" is measured in the same window.
 
 Principles every page follows
@@ -20,7 +20,7 @@ Product decisions of 2026-12-09, unless marked otherwise; principles 1, 2 and 7 
 8. When the saved verification preference (`core-rules`, "Verification in browser preference") is automatic, compare the rendered page with a native page on the same template before calling it done; on manual, tell the user what to compare.
 
 Change -> sub-guide
-Every design guide has one row here. A change reads the one row that matches it; a review reads every row whose element is on the page. How a write is made (field binding, component inserts, the save) stays with the GATE of `page-modification`.
+Every design guide has one row here. A change reads every row that matches it, and where two of them differ, the guide for the surface (a dashboard, a lookup, a widget) wins; a review reads every row whose element is on the page. How a write is made (field binding, component inserts, the save) stays with the GATE of `page-modification`.
 | Your change, or what a review looks at | get-guidance name |
 | --- | --- |
 | how a record page is laid out: islands (its metrics and charts too), balance, spacing grid, expansion panels, area colours | `page-modification-layout` |
