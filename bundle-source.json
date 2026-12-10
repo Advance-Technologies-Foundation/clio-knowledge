@@ -1544,7 +1544,7 @@
     {
       "itemId": "page-modification-field-contract",
       "title": "Page modification field contract",
-      "description": "Inserted-field contract sub-guide of the page-modification family: viewModelConfigDiff attribute binding, the label/resource rule, connections, a lookup's dropdown or selection window (simple-lookup on an owned column, mode on an inherited one), static-vs-diff body forms, the canonical NumberInput payload, data-source declaration, and the validation diagnostics emitted on contract violation.",
+      "description": "Inserted-field contract sub-guide of the page-modification family: viewModelConfigDiff attribute binding, the label/resource rule, connections, the clio simple-lookup flag of a lookup column, static-vs-diff body forms, the canonical NumberInput payload, data-source declaration, and the validation diagnostics emitted on contract violation.",
       "topicId": "creatio.page-modification-field-contract",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-field-contract",

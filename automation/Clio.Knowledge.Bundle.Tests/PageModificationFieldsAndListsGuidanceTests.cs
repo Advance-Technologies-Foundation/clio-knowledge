@@ -174,7 +174,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("The rule and the first screen: `page-modification-design` principle 5.")
             .And.Contain("**A required field on a later tab needs a reason (default):**")
             .And.Contain("20 values or fewer")
-            .And.Contain("keeps the selection window. How to set it and which setting wins: `page-modification-field-contract`")
+            .And.Contain("keeps the selection window. Which setting wins: `get-component-info` for `crt.ComboBox` (`mode`); the column flag through clio: `page-modification-field-contract`")
             .And.Contain("Which lookups are status-like, their colours, how to write them and what to confirm with the user first: `lookup-colors`.");
     }
 
@@ -276,19 +276,20 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     }
 
     [Test]
-    [Description("page-modification-field-contract carries the lookup mechanics: mode wins, simple-lookup on an owned column, mode on an inherited one.")]
-    public void FieldContract_ShouldOwnTheLookupMode()
+    [Description("page-modification-field-contract carries only the clio side of the lookup mode; how the mode works is the crt.ComboBox registry entry, not restated here.")]
+    public void FieldContract_ShouldPointToTheRegistryForTheLookupMode()
     {
         // Act
         string contract = Flat(FieldContractPath);
+        string section = contract[contract.IndexOf("Lookup: dropdown or selection window", StringComparison.Ordinal)..];
 
         // Assert
-        contract.Should().Contain("The field's `mode` (`\"List\"` or `\"SelectionWindow\"`, case-sensitive) wins over the column in both directions.")
-            .And.Contain("Without `mode`, the bound column decides: a column with `IsSimpleLookup` opens a dropdown")
-            .And.Contain("the platform does not apply that default")
+        section.Should().Contain("`get-component-info` for `crt.ComboBox`, its `mode` input")
             .And.Contain("`simple-lookup: true` (or `false`) on the column's `add` or `modify` operation (`update-entity-schema`, `update-entity` in `sync-schemas`, or `modify-entity-schema-column`)")
-            .And.Contain("On a column inherited from a base object, which the page cannot change: `mode` on the field.")
             .And.Contain($"`{GuideId}` (*Lookups*)");
+        section.Should().NotContain("wins over the column", "the precedence is owned by the crt.ComboBox registry entry")
+            .And.NotContain("ComboboxPreprocessor", "the platform source is the registry entry's evidence, not this guide's")
+            .And.NotContain("inherited", "where the Designer writes mode is owned by the crt.ComboBox registry entry");
     }
 
     [Test]

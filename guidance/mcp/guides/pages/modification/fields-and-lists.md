@@ -65,8 +65,8 @@ Lookups
 - **A lookup to a small fixed catalogue opens as a dropdown; any other lookup opens the selection window
   (pass/fail).** A small fixed catalogue holds values that admins maintain and users only pick, 20 values or fewer:
   status, type, category, stage, priority. A lookup to records users create (Contact, Account, a parent record), or a
-  catalogue that grows past 20 values, keeps the selection window. How to set it and which setting wins:
-  `page-modification-field-contract` (*Lookup: dropdown or selection window*).
+  catalogue that grows past 20 values, keeps the selection window. Which setting wins: `get-component-info` for `crt.ComboBox` (`mode`); the
+  column flag through clio: `page-modification-field-contract` (*Lookup: dropdown or selection window*).
 - **A lookup is filtered to the relevant values (default)**, such as only the colleagues responsible for this kind of
   record (`business-rules`), with a hint (*Field guidance*) when the label does not say the list is filtered.
 - **A status-like lookup gets coloured chips (default).** Which lookups are status-like, their colours, how to write
@@ -168,8 +168,7 @@ The rules of a section list page (one list, its starting view and sort, counters
 where its filters, actions and dashboards go: `page-modification-fields-and-lists-details`.
 
 Typical mistakes
-- A small-catalogue lookup opens a selection window -> `page-modification-field-contract` (*Lookup: dropdown or
-  selection window*): the field's `mode` first, then the column's `IsSimpleLookup`.
+- A small-catalogue lookup opens a selection window -> *Lookups*.
 - A date field shows a time, or an ordered status is a combo box -> *Special and choice controls*.
 - A non-obvious or read-only field without a tooltip or placeholder -> *Field guidance*.
 - A detail's add button is hidden but its rows still edit inline, or its rows are read-only because inline editing
