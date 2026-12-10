@@ -156,6 +156,8 @@ public sealed class CustomComponentsGuidanceTests
         // Assert
         guide.Should().Contain("MUST NOT change an existing project's dependencies (`package.json`, the lockfile, `npm install <package>@<version>`) without the user's consent, in any row below.")
             .And.Contain("Creatio 10.1 or later, installed `@creatio-devkit/common` 0.1001.0 or later: read the styling and token guides from the project")
+            .And.Contain("- Creatio 10.1 or later, installed `@creatio-devkit/common` 0.1001.0 or later: read the styling and token guides from the project; tokens come from `DESIGN_TOKENS_AI_GUIDE.md` only. A project you just created with `^0.1001.0`: MUST say the step-4 note.",
+                because: "an agent following the 10.1+ row skipped the note that the new project needs Creatio 10.1 or later")
             .And.Contain("Creatio 10.1 or later, older devkit installed")
             .And.Contain("Do not edit `package.json` on your own.")
             .And.Contain("Before the first edit, MUST stop and ask: tell the user that the project's SDK has no AI guides for component styling and design tokens, propose raising `@creatio-devkit/common` and `@creatio/interface-designer` to `^0.1001.0` (it adds both)")
@@ -275,14 +277,14 @@ public sealed class CustomComponentsGuidanceTests
                 because: "the reply must show which sections of each mandatory guide were read")
             .And.Contain("- Each \"SDK note:\" below that applies, on its own line, copied verbatim with only the <...> filled in; do not reword or split it:",
                 because: "agents paraphrased and split the sentence when it was only to be said as written")
-            .And.Contain("  - Creatio 10.0 or earlier, no `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` in `node_modules`: \"SDK note: Your project's SDK (@creatio-devkit/common <installed version>) has no AI guides for component styling, so the component uses only the --crt-* design tokens common to Creatio 8.3.4 and 10.0. No action needed.\"",
-                because: "the note must tell a business user what to do and avoid the jargon 'styling guide'")
-            .And.Contain("  - Creatio 10.0 or earlier with that guide: \"SDK note: The component uses only the --crt-* design tokens common to Creatio 8.3.4 and 10.0. No action needed.\"",
-                because: "a 10.0 project can already have devkit 0.1001.0, whose package has the styling guide")
+            .And.Contain("  - Creatio 10.0 or earlier, whatever devkit is installed: \"SDK note: The full set of --crt-* design tokens needs Creatio 10.1 or later, so on Creatio <target version> the component uses only the tokens common to Creatio 8.3.4 and 10.0; a newer SDK would not change that. No action needed.\"",
+                because: "the short list follows from the Creatio version, not the SDK; a user must not conclude that raising the SDK brings the full token set")
+            .And.Contain("  - A project you created with `^0.1001.0`: \"SDK note: The project targets Creatio 10.1 or later, so the component's package needs Creatio 10.1 or later wherever it is installed.\"",
+                because: "an agent created a 10.1+ project and never told the user it cannot be installed on older Creatio")
             .And.Contain("  - Legacy template: \"SDK note: Your project's SDK (@creatio-devkit/common <installed version>) is older than the AI guides I followed (<version> from unpkg); I checked every SDK call the component makes against your installed version. No action needed.\"",
                 because: "an agent on a legacy project followed the guides but never told the user about the version gap")
             .And.Contain("- Creatio 10.1 or later, older devkit: the raise question, asked before the first edit (step 3).");
-        section.Should().NotContain("styling guide",
+        section.Should().NotContainAny(["styling guide", "has no AI guides for component styling", "Creatio 10.0 or earlier with that guide"],
             because: "the reply is read by business users; the notes name the AI guides for component styling instead");
     }
 
@@ -336,8 +338,14 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("(clio builds after 8.1.0.167)", because: "the overlay is not in clio 8.1.0.167 or earlier")
             .And.Contain("`8.3.4` up to, not including, `10.1` select the current template", because: "10.0.x builds are below 10.1 and keep ^0.1000.3")
             .And.Contain("3. Call `new-ui-project` with the resolved values and, when the target environment is known, its Creatio version as `creatioVersion`.")
-            .And.Contain("if it names `^0.1000.3` (an older clio build), do not raise it yourself: `custom-components` asks the user first.",
+            .And.Contain("on 10.1 or later it names `^0.1001.0`: tell the user that the project targets Creatio 10.1 or later, with the SDK note `custom-components` step 4 gives for a project created with `^0.1001.0`.",
+                because: "the 10.1+ target must not be silent; custom-components step 4 owns the sentence")
+            .And.Contain("With no local package folder it lists the packages of clio's active (default) environment once to see whether the package exists there (no connection counts as not found); it downloads and changes nothing there and does not read the environment's version (see `creatioVersion`).",
+                because: "the tool checks whether the package exists in the default environment, so it does reach out to one")
+            .And.Contain("If it names `^0.1000.3` (an older clio build), do not raise it yourself: `custom-components` asks the user first.",
                 because: "a released clio without the overlay still writes ^0.1000.3 for 10.1+");
+        uiProject.Should().NotContainAny(["The tool never reaches out to a Creatio environment.", "purely local file-system scaffolding"],
+            because: "new-ui-project reads the default environment's package list once");
         uiProject.Should().NotContain("(10.x included) also select the current template",
             because: "10.1 and later get the devkit 0.1001 overlay, not the plain current template");
         theming.Should().Contain("The `--crt-*` token catalog (custom components: `custom-components`)",
