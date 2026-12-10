@@ -22,7 +22,7 @@ Change -> sub-guide
 Every design guide has one row here. A change reads the one row that matches it; a review reads every row whose element is on the page. How a write is made (field binding, component inserts, the save) stays with the GATE of `page-modification`.
 | Your change, or what a review looks at | get-guidance name |
 | --- | --- |
-| how a record page is laid out: islands, balance, spacing grid, expansion panels, area colours | `page-modification-layout` |
+| how a record page is laid out: islands (its metrics and charts too), balance, spacing grid, expansion panels, area colours | `page-modification-layout` |
 | where a component goes: its container (`parentName`) and grid position | `page-modification-containers` |
 | a related list (detail) on a record page | `related-list` |
 | the record Feed or the Attachments list | `page-modification-standard-components` |
@@ -30,8 +30,8 @@ Every design guide has one row here. A change reads the one row that matches it;
 | any caption, title, label, placeholder or tooltip text | `page-schema-resources` |
 | the size of a modal window, popup or mini page | `page-modal-size` |
 | colours of lookup values, status chips | `lookup-colors` |
-| metrics and charts on a record page: sizes, rows, card theme | `dashboard-and-home-page-layout` |
-| a dashboard page and its widgets | `dashboards` |
+| a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
+| creating a dashboard page, or any other dashboard change | `dashboards` |
 | a component's colour, font, size or border | its native inputs from `get-component-info`; custom CSS only as principle 3 says |
 | review, audit or design judgement of a page | for each element on the page, its row in this table, plus the principles; cite the guide in each finding; change nothing unless asked |
 
