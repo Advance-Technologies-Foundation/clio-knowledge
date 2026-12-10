@@ -2,7 +2,7 @@ clio MCP lookup-colors guide
 
 Use this guide when a user asks to make the values of a lookup colorful, to color-code lookup options, or to add a color column to a lookup. It owns the rules for coloring lookup VALUES: which column carries the color, the palette, the meaning colors of status-like lookups, the order colors are picked in, the write tool, and the read-back. `app-modeling-details` owns which schema tools accept the `Color` column type; `data-bindings` owns the binding rules the write inherits (editable package, `binding-name`, transfer to another environment).
 
-Version boundary: writing the color needs clio 8.1.0.118 or later, the first release whose DB-first binding tools are tested on a `Color` column (Evidence); clio 8.1.0.117 and earlier write a cleared color as an empty string and send a number or an object as text. How to tell: `get-tool-contract` does not show this boundary, so read the clio version (the version the clio MCP server reports, or `clio info` in a terminal); when you cannot read it, ask the user. On an older clio, stop before any schema change and tell the user to update clio: the write in step 4 is the only allowed write path, so changing the schema first would leave a half-done change in their package.
+Version boundary: writing the color needs clio 8.1.0.118 or later (Evidence). How to tell: `get-tool-contract` does not show this boundary, so read the clio version (the version the clio MCP server reports, or `clio info` in a terminal); when you cannot read it, ask the user. On an older clio, stop before any schema change and tell the user to update clio: the write in step 4 is the only allowed write path, so changing the schema first would leave a half-done change in their package.
 
 Status and applicability
 - EXPERIMENTAL: page rendering is shown on Creatio 10.2 only (Evidence). Not shown yet: the colors reaching another environment (Open checks). Tell the user the colors are written and read back, not that they were seen on a page, unless you checked one.
@@ -11,7 +11,7 @@ Status and applicability
 Core rule
 - Freedom UI colors a lookup value from the lookup object's color column: the column the object's Color setting points to (Object Designer, object settings, "Color": "Column that stores the color for object records"; the platform's `PrimaryColorColumn`). The platform reads it only when that column's type is `Color` (dataValueType 18); a text column holding hex codes colors nothing, whatever its name. Pages need no change.
 - The column NAME does not decide anything. Read on Creatio 10.2.965: the color column of `ContactType` is a column named `Color` of type `Color`; `CaseStatus` has a text column named `Color`, and its color column is `StatusColor` of type `Color`; `ActivityCategory` has only a text `Color` column and no color column.
-- Read the object's Color setting with `get-entity-schema-properties` (`primary-color-column-name`) and set it with `set-entity-schema-properties` (`primary-color-column`, clio 8.1.0.159 or later): steps 1 and 2. On an older clio the setting is a manual Object Designer step.
+- Read the object's Color setting with `get-entity-schema-properties` (`primary-color-column-name`) and set it with `set-entity-schema-properties` (`primary-color-column`, clio 8.1.0.159 or later): steps 1 and 2.
 
 Which lookups get colors
 - A status-like lookup is one with a small catalog whose values are a state or a level the user scans for: status, stage, priority, health, risk, result. When you build or change an app, color its values as part of the build, without waiting for the user to ask; the confirmation before a schema change (step 2) still applies. The form field, its dropdown and list columns then show them as colored chips with no page change (Evidence). The chip keeps its text, so color is never the only signal.
@@ -44,7 +44,7 @@ Preferred workflow
 5. Verify and report. Read the values back with `execute-esq` (a `Color` column is readable there), compare each with what you wrote, and show the user a table of value -> color. Report the color column you added or set; when the setting was left to the manual Object Designer step, repeat that step in the report.
 
 Palette
-Copied verbatim from Creatio Academy, ["Manage lookup values"](https://academy.creatio.com/docs/8.x/no-code-customization/customization-tools/system-settings-and-lookups/manage-lookup-values) (the 8.x URL serves the page labeled "Version: 10"), read on 2026-11-24. The page sets the recommended selection order as left to right, top to bottom. This is not the section icon palette; do not mix the two.
+Copied verbatim from Creatio Academy, "Manage lookup values" (Evidence), which sets the recommended selection order as left to right, top to bottom. This is not the section icon palette; do not mix the two.
 - Recommended, in order: `#EDF9CC`, `#CCF4DC`, `#D2EED0`, `#FFEECD`, `#FFE7CC`, `#FED6E5`, `#FFE0D6`, `#FFD9D0`, `#F1E5F5`, `#E4DAFC`, `#CCE9FB`, `#CCDEFC`, `#CDEEFD`, `#DCD9F3`, `#CCEAE7`, `#CCF2ED`.
 - Auxiliary, in order: `#A6DE00`, `#00C853`, `#22AC14`, `#FFAC07`, `#FF8800`, `#F9307F`, `#FF6534`, `#FF4013`, `#B87CCF`, `#7848EE`, `#0091EA`, `#0058EF`, `#03A9F4`, `#4F43C2`, `#009688`, `#00BFA5`.
 
@@ -59,11 +59,12 @@ Meaning colors for status-like lookups, all from the recommended set (step 3):
 
 In progress may take the positive green instead; keep one choice across the app. Status-like lookups do not take auxiliary colors.
 
+Chip contrast, a product decision of 2026-12-10: chip text is under 4.5:1 for `#CCF4DC`, `#FFEECD`, `#FFE7CC`, `#F1E5F5` (Evidence). Keep the color the table prescribes; tell the user the ratio (`getComputedStyle` on the rendered chip, or just under 4.5:1) and the more contrasting option, then follow their choice across the app. Positive: the second shade `#D2EED0`. Neutral: the second shade `#DCD9F3`. Needs attention: none, both its shades are under 4.5:1; say so.
+
 Open checks
 Not verified on a stand; state them as unverified when they matter to the user:
 - Which out-of-the-box lookups already have a color column beyond the three named in Core rule, on other products and versions.
 - The colors reaching another environment with the package for a record the target does not have yet, and whether a record written with only `Id` and the color column arrives usable. A record that already exists there does not get the color (step 4).
-- Whether four meaning colors whose chip text is just under 4.5:1 (Evidence) need replacing; the platform draws the chip.
 - Whether an agent judges a status value's meaning from its `Name` correctly.
 
 Evidence
