@@ -106,8 +106,8 @@ Special and choice controls
   with an icon, a short title and a one-line consequence, one selection. An ordinary value pick stays a dropdown.
 
 List columns
-For the section list and every related list, checked on the rendered page with data, in the first-screen window
-(`page-modification-design`).
+For the section list and every related list. Widths and cut values exist only on the rendered page, so these rules
+are checked there only, with data, in the first-screen window (`page-modification-design`).
 - **Nothing is cut (pass/fail).** No value or header ends in an ellipsis; money shows the whole amount with its
   currency. The list's title and its panel's title are not cut either.
 - **Every column has a width (default):** `width` on each column definition. Without it a column takes its type's
