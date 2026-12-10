@@ -184,7 +184,8 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("A field is required only when the record cannot be saved or processed without it")
             .And.Contain("compute the ratio from the rendered colours (`getComputedStyle`)")
             .And.Contain("When the saved verification preference (`core-rules`, \"Verification in browser preference\") is automatic")
-            .And.Contain("on manual, tell the user what to compare");
+            .And.Contain("on manual, tell the user what to compare")
+            .And.Contain("even with its native inputs (`appearance`, colour, font, border), is a restyle: name the component and the change and get the user's confirmation before the write, whatever the plan says");
         guide.Should().NotContain("which own it",
             because: "the tool summary points to an article without the CSS rule, so the card is the owner, not the tool descriptions");
         guide.Should().NotContainAny(["toolkit", "skill", "SKILL.md"]);
