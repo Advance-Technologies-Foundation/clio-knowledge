@@ -187,7 +187,7 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("on manual, tell the user what to compare")
             .And.Contain("tell the user the ratio and a more contrasting option, and let them decide")
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
-            .And.Contain("even with its native inputs (`appearance`, colour, font, border), is a restyle: name the component and the change and get the user's confirmation before the write, whatever the plan says");
+            .And.Contain("even with its native inputs (`appearance`, colour, font, border), is a restyle: name the component and the change and get the user's confirmation before the write, whatever the agent has decided");
         guide.Should().NotContain("which own it",
             because: "the tool summary points to an article without the CSS rule, so the card is the owner, not the tool descriptions");
         guide.Should().NotContainAny(["toolkit", "skill", "SKILL.md"]);
