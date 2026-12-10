@@ -89,7 +89,9 @@ Field guidance
 Special and choice controls
 - **An ordered process state is the stage progress bar (default)** (`crt.EntityStageProgressBar`), not a status
   combo box. Its template is chosen before the page is created (`page-creation`); the stages: `process-dynamic-case`.
-- **A date without a time of day shows no time (pass/fail).** How: `app-modeling` (date-only field).
+- **A value with no time of day (a birthday, a due date, a contract start) gets a date-only picker (pass/fail):** a
+  date column is stored as `DateTime`, so without it the field asks for and shows a time nobody needs. How:
+  `app-modeling` (date-only field).
 - **A bounded number the user sets by feel is a slider (heuristic)** (`crt.Slider`) showing the range endpoints (a
   confidence level 0-100); a value typed exactly keeps a number input.
 - **The record's display name is composed from its key fields (default)** where a readable title can be derived

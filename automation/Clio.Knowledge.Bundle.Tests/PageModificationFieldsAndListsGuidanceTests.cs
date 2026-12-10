@@ -194,7 +194,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**The text is specific and localizable (pass/fail).**")
             .And.Contain("**A read-only or calculated field gets a tooltip (default)**")
             .And.Contain("**An ordered process state is the stage progress bar (default)** (`crt.EntityStageProgressBar`)")
-            .And.Contain("**A date without a time of day shows no time (pass/fail).** How: `app-modeling` (date-only field).")
+            .And.Contain("**A value with no time of day (a birthday, a due date, a contract start) gets a date-only picker (pass/fail):**")
             .And.Contain("**A bounded number the user sets by feel is a slider (heuristic)**")
             .And.Contain("it stays editable, and its tooltip names its source")
             .And.Contain("Swapping one for the other to change the look is a restyle (`page-modification-design` principle 2).")
