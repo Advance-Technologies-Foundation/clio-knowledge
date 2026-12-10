@@ -30,8 +30,8 @@ Scope
 4. Say in your reply
 - One line: "Guides read: <file> from <node_modules or unpkg> (<sections read>); ..." for every guide you read.
 - Each "SDK note:" below that applies, on its own line, copied verbatim with only the <...> filled in; do not reword or split it:
-  - Creatio 10.0 or earlier, no `REMOTE_COMPONENT_STYLING_AI_GUIDE.md` in `node_modules`: "SDK note: Your project's SDK (@creatio-devkit/common <installed version>) has no AI guides for component styling, so the component uses only the --crt-* design tokens common to Creatio 8.3.4 and 10.0. No action needed."
-  - Creatio 10.0 or earlier with that guide: "SDK note: The component uses only the --crt-* design tokens common to Creatio 8.3.4 and 10.0. No action needed."
+  - Creatio 10.0 or earlier, whatever devkit is installed: "SDK note: The full set of --crt-* design tokens needs Creatio 10.1 or later, so on Creatio <target version> the component uses only the tokens common to Creatio 8.3.4 and 10.0; a newer SDK would not change that. No action needed."
+  - A project you created with `^0.1001.0`: "SDK note: The project targets Creatio 10.1 or later, so the component's package needs Creatio 10.1 or later wherever it is installed."
   - Legacy template: "SDK note: Your project's SDK (@creatio-devkit/common <installed version>) is older than the AI guides I followed (<version> from unpkg); I checked every SDK call the component makes against your installed version. No action needed."
 - Creatio 10.1 or later, older devkit: the raise question, asked before the first edit (step 3).
 
