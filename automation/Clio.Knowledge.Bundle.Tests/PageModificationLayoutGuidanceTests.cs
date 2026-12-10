@@ -101,7 +101,7 @@ public sealed class PageModificationLayoutGuidanceTests
         guide.Should().Contain("**The side column and the main area are proportional in length (default, checked on the rendered page).**")
             .And.Contain("it fails when it ends above the main area's middle")
             .And.Contain("**Fill the side column with more islands, not one or two extra fields (default).**")
-            .And.Contain("never patch the existing page toward the other template")
+            .And.Contain("the key fields move into one island above the tab panel")
             .And.Contain("Every block passes the subtract check")
             .And.Contain("collapse the longer ones under the profile until every island's title is on the first screen (default).")
             .And.Contain("The profile island never collapses")

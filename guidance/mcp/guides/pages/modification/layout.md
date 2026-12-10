@@ -105,10 +105,13 @@ ends above the main area's middle. Judge the rendered height, not the schema.
 - **An empty side column is filled first, then dropped (default).** When the side column holds one or two fields (a
   lone `Name`), move the record's key stable fields into it from the content area (status, owner, key dates, the
   amount the page is about) until it passes the test above. Only when the object has nothing worth moving does the
-  template change, and a template is set when the page is created: the change is a new page on the template with the
-  area on top (`PageWithTopAreaAndTabsFreedomTemplate` where `list-page-templates` lists it, `page-creation`), its
-  body written again and the record pages bound to it (`related-page-binding`). Tell the user that cost and ask
-  before doing it; never patch the existing page toward the other template.
+  side column go, one of two ways; ask the user, naming the cost of each:
+  - redesign this page: the key fields move into one island above the tab panel, in the main-area container that
+    `bundle.json` shows (`page-modification-containers`), and the side column is emptied. Check the rendered page:
+    the island spans the main area above the tabs and no empty side strip is left; otherwise try another container;
+  - a new page on the template with the area on top (`PageWithTopAreaAndTabsFreedomTemplate` where
+    `list-page-templates` lists it, `page-creation`), its body written again and the record pages bound to it
+    (`related-page-binding`).
 
 Spacing grid
 **In the containers you add, every spacing is a step of one scale: 8, 12, 16, 24 or 32 px, on a base of 8
@@ -209,8 +212,6 @@ Evidence
   container classes, measured on the rendered page, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
 - Panel, grid and flex `padding`, `gap` and colour (*Islands*, *Spacing grid*): measured in the side column of
   `Tasks_FormPage`, Creatio 10.3.1404 (Studio, 2026-12-10).
-- The island recipe and the plain-grid values are the expected native values; a stand convention wins over
-  them (*Islands*).
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
