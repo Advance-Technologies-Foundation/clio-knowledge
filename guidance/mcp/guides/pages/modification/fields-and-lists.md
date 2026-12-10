@@ -85,9 +85,6 @@ Field guidance
   placeholder, tooltip and description is a resource string (`page-schema-resources`).
 - **A read-only or calculated field gets a tooltip (default)** saying why it is read-only and how and when it is
   filled.
-- **An optional field that stays empty on most records gets a call-to-action placeholder (default)** (`Add revenue`,
-  `Add primary contact`), a lookup too, so the empty field invites the user to fill it instead of looking like missing
-  data. It is the one exception to "a placeholder is a format or a sample".
 
 Special and choice controls
 - **An ordered process state is the stage progress bar (default)** (`crt.EntityStageProgressBar`), not a status
@@ -125,7 +122,6 @@ are checked there only, with data, in the first-screen window (`page-modificatio
   decides by.
 - **Height follows the rows (pass/fail):** no inner scroll, and no fixed height leaving a blank band below a short
   list.
-- **An empty list shows the component's own empty state (`No data`) (default);** do not write your own text for it.
 
 Related lists
 **Every 1:M child object of this record gets a related list on the record page, with a working add flow (default).**
@@ -183,4 +179,4 @@ Evidence
   group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page per
   related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
   Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
-  columns) and 2026-12-11 (no exception for a profile island).
+  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder).

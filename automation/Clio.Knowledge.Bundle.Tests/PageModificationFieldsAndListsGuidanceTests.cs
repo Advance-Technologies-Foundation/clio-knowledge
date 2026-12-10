@@ -177,6 +177,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("keeps the selection window. Which setting wins: `get-component-info` for `crt.ComboBox` (`mode`); the column flag through clio: `page-modification-field-contract`")
             .And.Contain("Which lookups are status-like, their colours, how to write them and what to confirm with the user first: `lookup-colors`.");
         guide.Should().NotContain("except a related-record profile island", "a profile island is no exception to the one-field rule (decision of 2026-12-11)");
+        guide.Should().NotContain("call-to-action placeholder (", "a placeholder is a format or a sample, with no call-to-action exception (decision of 2026-12-11)");
     }
 
     [Test]
@@ -192,7 +193,6 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("Two channels only when format and meaning both need it, never three.")
             .And.Contain("**The text is specific and localizable (pass/fail).**")
             .And.Contain("**A read-only or calculated field gets a tooltip (default)**")
-            .And.Contain("(`Add revenue`, `Add primary contact`)")
             .And.Contain("**An ordered process state is the stage progress bar (default)** (`crt.EntityStageProgressBar`)")
             .And.Contain("**A date without a time of day shows no time (pass/fail).** How: `app-modeling` (date-only field).")
             .And.Contain("**A bounded number the user sets by feel is a slider (heuristic)**")
