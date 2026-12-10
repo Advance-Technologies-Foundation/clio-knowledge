@@ -110,7 +110,7 @@ ends above the main area's middle. Judge the rendered height, not the schema.
   - redesign this page: the key fields move into one island above the tab panel, in the main-area container that
     `bundle.json` shows (`page-modification-containers`), and the side column is emptied. This way is not yet checked on
     a stand: say so when you offer it. Check the rendered page: the island spans the main area above the tabs and no
-    empty side strip is left; if not, undo the move and offer the other way;
+    empty side strip is left; if not, fix the placement; when it cannot be fixed, offer the other way;
   - a new page on the template with the area on top (`PageWithTopAreaAndTabsFreedomTemplate` where
     `list-page-templates` lists it, `page-creation`), its body written again and the record pages bound to it
     (`related-page-binding`).

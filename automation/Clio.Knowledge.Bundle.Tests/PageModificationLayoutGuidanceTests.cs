@@ -115,7 +115,7 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("This guide owns the limits every value must fit, and the values of what you add")
             .And.Contain("bind its `visible` to the lookup (`page-schema-converters`). When the search lists neither, the package is not installed: build the island by hand with the island recipe (*Islands*)")
             .And.Contain("This way is not yet checked on a stand: say so when you offer it.")
-            .And.Contain("if not, undo the move and offer the other way;")
+            .And.Contain("if not, fix the placement; when it cannot be fixed, offer the other way;")
             .And.Contain("on another template measure the gap first")
             .And.Contain("or from the stand's convention (*Precedence*), is the defect.")
             .And.Contain("otherwise `toggleType: \"default\"` and `togglePosition: \"before\"`.")
