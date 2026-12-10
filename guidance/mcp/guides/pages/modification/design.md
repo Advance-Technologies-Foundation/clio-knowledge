@@ -15,7 +15,7 @@ Product decisions of 2026-12-09, unless marked otherwise.
 4. Before calling a page done, recheck the rendered page against *Balance the page*, the island recipe (*Islands*) and the *Spacing grid* in `page-modification-layout`; a failure is fixed or put to the user, never reported as a later improvement (default).
 5. A field is required only when the record cannot be saved or processed without it; every required field is on the first screen of the page opened for a new record (default).
 6. Colour is never the only signal (pass/fail): a status, an error or a choice also carries text, an icon or a shape (WCAG 2.2 SC 1.4.1).
-7. Text contrast is at least 4.5:1, large text at least 3:1 (pass/fail, WCAG 2.2 SC 1.4.3), on custom areas, backgrounds, charts and dialogs too. Every component has an accessible name with a real value, not an empty or default one (pass/fail, WCAG 2.2 SC 4.1.2). Check: compute the ratio from the rendered colours (`getComputedStyle`).
+7. Text contrast is at least 4.5:1, large text at least 3:1 (pass/fail, WCAG 2.2 SC 1.4.3), for text on custom areas, backgrounds, charts and dialogs too; a chart's lines and fills are not text (`widget-color-and-icon`). Every component has an accessible name with a real value, not an empty or default one (pass/fail, WCAG 2.2 SC 4.1.2). Check: compute the ratio from the rendered colours (`getComputedStyle`).
 8. When the saved verification preference (`core-rules`, "Verification in browser preference") is automatic, compare the rendered page with a native page on the same template before calling it done; on manual, tell the user what to compare.
 
 Change -> sub-guide
@@ -32,6 +32,7 @@ Every design guide has one row here. A change reads the one row that matches it;
 | colours of lookup values, status chips | `lookup-colors` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
 | creating a dashboard page, or any other dashboard change | `dashboards` |
+| a widget's colour, a metric's icon | `widget-color-and-icon` |
 | a component's colour, font, size or border | its native inputs from `get-component-info`; custom CSS only as principle 3 says |
 | review, audit or design judgement of a page | for each element on the page, its row in this table, plus the principles; cite the guide in each finding; change nothing unless asked |
 
