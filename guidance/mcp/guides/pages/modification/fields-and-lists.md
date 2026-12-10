@@ -65,8 +65,9 @@ Lookups
 - **A lookup to a small fixed catalogue opens as a dropdown; any other lookup opens the selection window
   (pass/fail).** A small fixed catalogue holds values that admins maintain and users only pick, 20 values or fewer:
   status, type, category, stage, priority. A lookup to records users create (Contact, Account, a parent record), or a
-  catalogue that grows past 20 values, keeps the selection window. Which setting wins: `get-component-info` for `crt.ComboBox` (`mode`); the
-  column flag through clio: `page-modification-field-contract` (*Lookup: dropdown or selection window*).
+  catalogue that grows past 20 values, keeps the selection window. Which setting wins: `get-component-info` for
+  `crt.ComboBox` (`mode`); the column flag through clio: `page-modification-field-contract` (*Lookup: dropdown or
+  selection window*).
 - **A lookup is filtered to the relevant values (default)**, such as only the colleagues responsible for this kind of
   record (`business-rules`), with a hint (*Field guidance*) when the label does not say the list is filtered.
 - **A status-like lookup gets coloured chips (default).** Which lookups are status-like, their colours, how to write
