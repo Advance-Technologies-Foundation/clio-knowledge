@@ -30,7 +30,8 @@ These two rules are for a record page; a mini page or a modal is out of their sc
   when it answers the page's question; where it goes: `page-modification-layout` (*Islands*).
 
 Field groups
-Where a group goes (panel or profile island) and its grid: `page-modification-containers`.
+Which island a group goes in: `page-modification-layout` (*Islands*); its container (panel or profile island) and its
+grid: `page-modification-containers`.
 - **Groups nest at most two levels deep (default).** Tabs for a long page: `page-modification-layout` (*What the page
   must do*).
 - **A group is a meaningful block (heuristic, except the one-field case).** A group, tab or island holds a coherent
