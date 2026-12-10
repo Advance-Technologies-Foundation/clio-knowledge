@@ -16,9 +16,9 @@ Precedence. Before the first write, read the stand's conventions and stop at the
 (`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The stand owns
 the values of what the page already has: the panel chevron and header width, the colour, radius and padding of an
 island, the gap between template islands, the label position, the column count and the tab style. This guide owns the
-limits every value must fit, and the values of what you add: the spacing scale, the field grid, balance and alignment. A
-stand value off the scale is not copied: take the nearest step and tell the user. With no stand convention, the values
-below apply.
+limits every value must fit: the spacing scale, the field grid, balance and alignment. Everything you add takes a
+product size, a step of the scale: the step nearest the stand's own value where the stand shows one (tell the user when
+it differs), otherwise the values below.
 
 What the page must do
 - **The template fits the composition (default)**: side profile column, header above tabs, or the progress-bar
@@ -120,9 +120,8 @@ Spacing grid
 (pass/fail, measured on the rendered page).** The gaps between groups, fields and buttons and the padding of a plain
 container take one of these values, or none; no other value appears.
 - **Islands, tabs and template containers take their native recipe (pass/fail).** A new island takes the island recipe
-  (*Islands*); tab and template containers stay as the template ships them. The grid does not replace a recipe, and a
-  padding is never invented: an island whose padding differs from its recipe, or from the stand's convention
-  (*Precedence*), is the defect.
+  (*Islands*) or the step *Precedence* names; tab and template containers stay as the template ships them. The grid does
+  not replace a recipe, and a padding is never invented: an island whose padding is off the scale is the defect.
 - **The deeper inside a card, the smaller the step (default).** The largest steps (24-32) separate the cards and
   outer blocks you add (the template's own gaps stay as shipped: its side islands stand 8 px apart, *Balance the
   page*), the middle ones (16-24) the groups inside a card.
