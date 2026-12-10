@@ -10,7 +10,7 @@ First screen: what a browser window of about 1470 × 830 px (`window.innerWidth`
 Principles every page follows
 Product decisions of 2026-12-09, unless marked otherwise.
 1. Before the first write, tell the user the page's one question and the order a user fills the page in, and fields and groups follow that order (default).
-2. Native components, the template's containers and spacing (default). Changing a component's look, even with its native inputs (`appearance`, colour, font, border), is a restyle: name the component and the change and get the user's confirmation before the write, whatever the agent has decided; the user's own request for that look is the confirmation. Restyle only that component, never every field of a form. The environment's theme (`theming`) is not a restyle.
+2. Native components, the template's containers and spacing (default): an addition looks like the rest of base Creatio. A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation; change only the component the task needs, never every field of a form to work around one issue. Only custom CSS asks the user first (principle 3). A change for every page is the environment's theme (`theming`).
 3. No-code first, custom CSS last (platform rule, clio 8.1.0.101 or later; the `update-page` / `sync-pages` descriptions carry its summary). A visual requirement is met with a component's native inputs (`get-component-info`) first. A `styles` object, a `classes` / CSS class or an `extraStyles` hook is custom CSS: apply it only after telling the user no native option exists, warning that it is not covered by upgrade compatibility, and getting their explicit confirmation; on a decline, offer the nearest native option. "Just apply" from the user waives the question, never the one-line upgrade-risk warning.
 4. Before calling a page done, recheck the rendered page against *Balance the page*, the island recipe (*Islands*) and the *Spacing grid* in `page-modification-layout`; a failure is fixed or put to the user, never reported as a later improvement (default).
 5. A field is required only when the record cannot be saved or processed without it; every required field is on the first screen of the page opened for a new record (default).
@@ -33,7 +33,7 @@ Every design guide has one row here. A change reads the one row that matches it;
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
 | creating a dashboard page, or any other dashboard change | `dashboards` |
 | a widget's colour, a metric's icon | `widget-color-and-icon` |
-| a component's colour, font, size or border | its native inputs from `get-component-info`, confirmed as principle 2 says; custom CSS only as principle 3 says |
+| a component's colour, font, size or border | its native inputs from `get-component-info` (principle 2); custom CSS only as principle 3 says |
 | review, audit or design judgement of a page | for each element on the page, its row in this table, plus the principles; cite the guide in each finding; change nothing unless asked |
 
 A request that mixes review and change ("check this page and fix it") is a change: `page-modification` and its GATE apply, and the review row decides which sub-guides you read.
