@@ -51,9 +51,6 @@ grid: `page-modification-containers`.
 
 Required fields
 The rule and the first screen: `page-modification-design` principle 5. The detail beyond it:
-- On a record page the first screen holds the header or top island, the side column's profile island and the first
-  tab, as far as the first-screen window shows them. A field below what it shows, such as one in a second island
-  under the profile, is not on the first screen even in the side column or on the first tab.
 - **A required field on a later tab needs a reason (default):** the user meets it only when saving fails, so tell
   the user why it cannot be on the first screen.
 - **A recommended field stays optional (default):** guide it with a default value, a placeholder or a business rule
@@ -181,8 +178,8 @@ Evidence
   measured on a stand.
 - `fitContent`, the `crt.Summaries` binding, `crt.Switch` and `crt.AdvancedRadioGroup`: the component registry,
   read on 2026-12-10 from the catalog not tied to a version.
-- Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field
-  width, group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page
-  per related list, the small-list exception, the summary), 2026-12-06 (the first-screen detail of required fields,
-  list columns, inline editing always on, the Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the
-  thresholds of more than ten fields and three columns) and 2026-12-11 (no exception for a profile island).
+- Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field width,
+  group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page per
+  related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
+  Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
+  columns) and 2026-12-11 (no exception for a profile island).
