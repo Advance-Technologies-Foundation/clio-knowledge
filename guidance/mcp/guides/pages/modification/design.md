@@ -9,7 +9,7 @@ How a check runs: what the page code shows is checked with `get-page` every time
 First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll. "Two screens of scrolling" is measured in the same window.
 
 Principles every page follows
-Product decisions of 2026-12-09, unless marked otherwise.
+Product decisions of 2026-12-09, unless marked otherwise; principles 1, 2 and 7 as amended on 2026-12-10.
 1. Before the first write, tell the user the page's one question and the order a user fills the page in, and fields and groups follow that order (default).
 2. Native components, the template's containers and spacing (default): an addition looks like the rest of base Creatio. A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation; change only the component the task needs, never every field of a form to work around one issue. Only custom CSS asks the user first (principle 3). A change for every page is the environment's theme (`theming`).
 3. No-code first, custom CSS last (platform rule, clio 8.1.0.101 or later; the `update-page` / `sync-pages` descriptions carry its summary). A visual requirement is met with a component's native inputs (`get-component-info`) first. A `styles` object, a `classes` / CSS class or an `extraStyles` hook is custom CSS: apply it only after telling the user no native option exists, warning that it is not covered by upgrade compatibility, and getting their explicit confirmation; on a decline, offer the nearest native option. "Just apply" from the user waives the question, never the one-line upgrade-risk warning.

@@ -162,7 +162,8 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("text top and left edge within 2px of the neighbouring fields")
             .And.Contain("**State is in the first screenful (default)**")
             .And.Contain("Moved to `page-modification-layout-details`: read it before you set or review any colour behind text");
-        Details().Should().Contain("**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,")
+        Details().Should().Contain("**Every colour behind text or a data mark is checked as a pair (pass/fail):** text as principle 7 of")
+            .And.Contain("a non-text mark (a stage, a chart segment, a chevron) 3:1 against what is next to")
             .And.Contain("`get-component-info crt.TabPanel`")
             .And.Contain("palette to pick them from: `widget-color-and-icon`")
             .And.Contain("lookup value chips: `lookup-colors`")

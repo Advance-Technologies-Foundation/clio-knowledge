@@ -176,7 +176,8 @@ public sealed class PageModificationDesignGuidanceTests
 
         // Assert
         guide.Should().Contain("First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll.")
-            .And.Contain("Product decisions of 2026-12-09")
+            .And.Contain("Product decisions of 2026-12-09, unless marked otherwise; principles 1, 2 and 7 as amended on 2026-12-10.")
+            .And.Contain("Text contrast is at least 4.5:1, large text at least 3:1 (pass/fail, WCAG 2.2 SC 1.4.3)")
             .And.Contain("The user may override a product decision")
             .And.Contain("The user cannot override a platform fact")
             .And.Contain("platform rule, clio 8.1.0.101 or later; the `update-page` / `sync-pages` descriptions carry its summary")

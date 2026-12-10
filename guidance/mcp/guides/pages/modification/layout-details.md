@@ -7,11 +7,11 @@ check and the evidence of `page-modification-layout`. It does not own component 
 its properties and enums with `get-component-info` on the target environment.
 
 Creatio colours
-**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,
-large text 3:1, a non-text mark (a stage, a chart segment, a chevron) 3:1 against what is next to it, on tab headers,
-area backgrounds and stage bars alike. Light and bright backgrounds fail most often; no colour, black, gray or white
-included, passes in every component until its pair is measured. This article owns only that check. Where each
-colour is set, and its allowed values:
+**Every colour behind text or a data mark is checked as a pair (pass/fail):** text as principle 7 of
+`page-modification-design` says; a non-text mark (a stage, a chart segment, a chevron) 3:1 against what is next to
+it (WCAG 2.2 SC 1.4.11), on tab headers, area backgrounds and stage bars alike. Light and bright backgrounds fail
+most often; no colour, black, gray or white included, passes in every component until its pair is measured. This
+article owns the non-text check and where each colour is set, with its allowed values:
 - tabs: the `styleType` (`default`, `partiallyColored`, `fullyColored`), `headerBackgroundColor`,
   `underlineSelectedTabColor`, `tabTitleColor`, `selectedTabTitleColor` and `bodyBackgroundColor` of `crt.TabPanel`,
   each with its own token list: `get-component-info crt.TabPanel`. The title colours take theme tokens only;
