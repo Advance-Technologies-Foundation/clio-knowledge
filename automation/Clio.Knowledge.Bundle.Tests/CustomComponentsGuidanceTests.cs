@@ -336,9 +336,9 @@ public sealed class CustomComponentsGuidanceTests
             .And.Contain("(clio builds after 8.1.0.167)", because: "the overlay is not in clio 8.1.0.167 or earlier")
             .And.Contain("`8.3.4` up to, not including, `10.1` select the current template", because: "10.0.x builds are below 10.1 and keep ^0.1000.3")
             .And.Contain("3. Call `new-ui-project` with the resolved values and, when the target environment is known, its Creatio version as `creatioVersion`.")
-            .And.Contain("on 10.1 or later it names `^0.1001.0`: tell the user the project targets Creatio 10.1 or later, so the component's package needs Creatio 10.1 or later wherever it is installed.",
-                because: "the 10.1+ target must not be silent; same wording as the raise question and the step-4 note")
-            .And.Contain("Without a valid local package it lists the packages of clio's default environment once to see whether the package exists there (no connection counts as not found); it downloads and changes nothing there and does not read the environment's version (see `creatioVersion`).",
+            .And.Contain("on 10.1 or later it names `^0.1001.0`: tell the user that the project targets Creatio 10.1 or later, with the SDK note `custom-components` step 4 gives for a project created with `^0.1001.0`.",
+                because: "the 10.1+ target must not be silent; custom-components step 4 owns the sentence")
+            .And.Contain("With no local package folder it lists the packages of clio's active (default) environment once to see whether the package exists there (no connection counts as not found); it downloads and changes nothing there and does not read the environment's version (see `creatioVersion`).",
                 because: "the tool checks whether the package exists in the default environment, so it does reach out to one")
             .And.Contain("If it names `^0.1000.3` (an older clio build), do not raise it yourself: `custom-components` asks the user first.",
                 because: "a released clio without the overlay still writes ^0.1000.3 for 10.1+");
