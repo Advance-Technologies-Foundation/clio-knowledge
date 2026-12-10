@@ -12,12 +12,13 @@ judgement; name the reasoning in the plan). Every default and heuristic rule, an
 measurement, is a product decision of 2026-12-07, not observed platform behaviour. A measured value names its
 Creatio version (Evidence).
 
-Precedence. Before the first write, read the stand's conventions and stop at the first source that shows one: this
-page (`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The
-stand owns styles: the panel chevron, the panel header width, the colour, radius and padding of an island, the gaps
-between template islands, the label position, the column count and the tab style. This guide owns sizes and limits:
-the spacing scale, the field grid, balance and alignment. A stand value off the scale is not copied: take the nearest
-step and tell the user. With no stand convention, the values below apply.
+Precedence. Before the first write, read the stand's conventions and stop at the first source that shows one: this page
+(`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The stand owns
+the values of what the page already has: the panel chevron and header width, the colour, radius and padding of an
+island, the gap between template islands, the label position, the column count and the tab style. This guide owns the
+limits every value must fit, and the values of what you add: the spacing scale, the field grid, balance and alignment. A
+stand value off the scale is not copied: take the nearest step and tell the user. With no stand convention, the values
+below apply.
 
 What the page must do
 - **The template fits the composition (default)**: side profile column, header above tabs, or the progress-bar
