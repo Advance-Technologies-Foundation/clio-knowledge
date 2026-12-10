@@ -100,8 +100,6 @@ ends above the main area's middle. Judge the rendered height, not the schema.
     `small`, 8 px, measured between the three side islands of the shipped `Tasks_FormPage` on
     `PageWithTabsFreedomTemplate` (Creatio 10.3.1281); a stand convention wins (*Precedence*). The flex
     column lets a collapsed island give its space back; a grid keeps the collapsed island's slot empty.
-- **Small single-value status islands may stack in the side column**: one metric or status per island, with an icon
-  and, where relevant, a state badge, rather than one island of unlabeled numbers.
 - **An empty side column is filled first, then dropped (default).** When the side column holds one or two fields (a
   lone `Name`), move the record's key stable fields into it from the content area (status, owner, key dates, the
   amount the page is about) until it passes the test above. Only when the object has nothing worth moving does the
