@@ -53,8 +53,9 @@ Required fields
 The rule and the first screen: `page-modification-design` principle 5. The detail beyond it:
 - **A required field on a later tab needs a reason (default):** the user meets it only when saving fails, so tell
   the user why it cannot be on the first screen.
-- **A recommended field stays optional (default):** guide it with a default value, a placeholder or a business rule
-  instead. Extra required fields block quick creation and invite junk values. Keep the platform's required mark.
+- **A field the business wants filled but the record can be saved without stays optional (default):** nudge the user
+  with a default value, a placeholder or a business rule instead. Extra required fields block quick creation and
+  invite junk values. A required field shows the platform's own required mark.
 
 Lookups
 - **A lookup to a small fixed catalogue opens as a dropdown; any other lookup opens the selection window
