@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.325",
+  "libraryVersion": "1.15.328",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -102,6 +102,8 @@
       "csharp-platform-checks",
       "page-creation",
       "page-modification",
+      "page-modification-companions-and-dialogs",
+      "page-modification-companions-and-dialogs-details",
       "page-modification-components",
       "page-modification-containers",
       "page-modification-design",
@@ -344,6 +346,8 @@
       "docs://knowledge/com.creatio.clio/csharp-platform-checks",
       "docs://knowledge/com.creatio.clio/page-creation",
       "docs://knowledge/com.creatio.clio/page-modification",
+      "docs://knowledge/com.creatio.clio/page-modification-companions-and-dialogs",
+      "docs://knowledge/com.creatio.clio/page-modification-companions-and-dialogs-details",
       "docs://knowledge/com.creatio.clio/page-modification-components",
       "docs://knowledge/com.creatio.clio/page-modification-containers",
       "docs://knowledge/com.creatio.clio/page-modification-design",
@@ -1502,6 +1506,28 @@
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "sourcePath": "guidance/mcp/guides/pages/modification/layout-details.md",
       "bundlePath": "resources/page-modification-layout-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-companions-and-dialogs",
+      "title": "Page modification companions and dialogs",
+      "description": "Design sub-guide of the page-modification family for Freedom UI pages: what goes beside a deadline (a timer), a business Contact or Account (what its profile island holds) and an amount (analytics only for a question the page asks); mini pages (template title, defining fields, valid prefilled values, one column); label position on mini pages and modals (explicit labelPosition, above on S and M); dialogs and modals (snackbar or modal, action parameters, a business rule explained once, side panels); text-heavy modals (structure, labelType typography, muted token, spacing keywords); and step-by-step pages (when a stepper, one frame, steps are page content, a wizard configures). Sources, unverified claims and decision dates are in page-modification-companions-and-dialogs-details.",
+      "topicId": "creatio.page-modification-companions-and-dialogs",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-companions-and-dialogs",
+      "sourcePath": "guidance/mcp/guides/pages/modification/companions-and-dialogs.md",
+      "bundlePath": "resources/page-modification-companions-and-dialogs.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-companions-and-dialogs-details",
+      "title": "Page modification companions and dialogs details",
+      "description": "Details of page-modification-companions-and-dialogs, split out of it: the evidence of that guide, with the source and version of each registry or measured value (labelPosition and auto, appearance, labelType and labelColor, the muted and disabled text tokens, crt.Timer, crt.Stepper, crt.AdvancedRadioGroup, the save message of crt.SaveRecordRequest), the claims not verified, and the date of every product decision.",
+      "topicId": "creatio.page-modification-companions-and-dialogs-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-companions-and-dialogs-details",
+      "sourcePath": "guidance/mcp/guides/pages/modification/companions-and-dialogs-details.md",
+      "bundlePath": "resources/page-modification-companions-and-dialogs-details.md",
       "mediaType": "text/plain"
     },
     {
