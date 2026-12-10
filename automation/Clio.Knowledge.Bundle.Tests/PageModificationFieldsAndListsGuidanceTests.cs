@@ -31,16 +31,30 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         "get-component-info", "get-request-info", "edit-row-action",
     ];
 
-    // Every "(*Section*)" pointer the two articles make into another guide: the guide must hold that section heading.
-    private static readonly (string Guide, string Section)[] SectionPointers =
+    // A pointer breaks from either side, so the guides that point into these two are checked as well.
+    private static readonly string[] PointingArticles =
+        [GuidePath, DetailsPath, FieldContractPath, ContainersPath, RelatedListPath];
+
+    // The articles cite a section in three word orders; a pointer in a fourth goes unchecked until it is added here.
+    private const string GuideName = "`(?<guide>[a-z][a-z0-9]*(?:-[a-z0-9]+)+)`";
+    private static readonly Regex[] PointerForms =
     [
-        (LayoutPath, "Islands"),
-        (LayoutPath, "Balance the page"),
-        (LayoutPath, "What the page must do"),
-        (LayoutPath, "Expansion panels on a page"),
-        (FieldContractPath, "Lookup: dropdown or selection window"),
-        (ContainersPath, "List page slots"),
-        (GuidePath, "List columns"),
+        new(GuideName + @" \(\*(?<section>[^*]+)\*\)"),
+        new(@"\(" + GuideName + @", \*(?<section>[^*]+)\*\)"),
+        new(@"\*(?<section>[^*]+)\* in " + GuideName),
+    ];
+
+    // Pointers the regexes must find, so a change of pointer form cannot leave the check with nothing to check.
+    private static readonly (string Guide, string Section)[] ExpectedPointers =
+    [
+        ("page-modification-layout", "Balance the page"),
+        ("page-modification-layout", "Precedence"),
+        ("page-modification-design", "How a check runs"),
+        ("page-modification-field-contract", "Lookup: dropdown or selection window"),
+        ("page-modification-containers", "List page slots"),
+        (GuideId, "List columns"),
+        (GuideId, "Lookups"),
+        (GuideId, "Related lists"),
     ];
 
     private static string ReadRaw(string path) => ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), path);
@@ -134,21 +148,31 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     }
 
     [Test]
-    [Description("Every section the two guides cite in another guide exists there as a section heading.")]
+    [Description("Every section that the two guides, or the guides around them, cite in another guide exists there: as a heading, which may carry its strength label, or as a paragraph that opens with its name.")]
     public void SectionPointers_ShouldNameExistingSections()
     {
         // Arrange
-        string articles = Flat(GuidePath) + " " + Flat(DetailsPath);
+        using JsonDocument source = JsonDocument.Parse(
+            File.ReadAllBytes(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "bundle-source.json")));
+        Dictionary<string, string> sourcePaths = source.RootElement.GetProperty("resources").EnumerateArray()
+            .ToDictionary(item => item.GetProperty("itemId").GetString()!, item => item.GetProperty("sourcePath").GetString()!);
 
-        foreach ((string guide, string section) in SectionPointers)
+        // Act
+        (string Guide, string Section)[] pointers = [.. PointingArticles
+            .SelectMany(article => PointerForms.SelectMany(form => form.Matches(Flat(article))))
+            .Select(match => (match.Groups["guide"].Value, match.Groups["section"].Value))
+            .Distinct()];
+
+        // Assert
+        pointers.Should().Contain(ExpectedPointers, because: "the pointer forms must keep finding the pointers the articles make");
+        foreach ((string guide, string section) in pointers)
         {
-            // Act
-            string[] headings = ReadRaw(guide).Split('\n');
-
-            // Assert
-            articles.Should().Contain($"*{section}*", because: $"the pointer list must match what the articles cite ({section})");
-            headings.Should().Contain(line => line == section || line.StartsWith(section + " (", StringComparison.Ordinal),
-                because: $"the articles send the agent to *{section}* in {guide}; a heading may carry its strength label");
+            sourcePaths.Should().ContainKey(guide, because: $"*{section}* is cited in `{guide}`, which the library must serve");
+            string[] lines = ReadRaw(sourcePaths[guide]).Split('\n');
+            lines.Should().Contain(
+                line => line == section || line.StartsWith(section + " (", StringComparison.Ordinal)
+                    || line.StartsWith(section + ".", StringComparison.Ordinal) || line.StartsWith(section + ":", StringComparison.Ordinal),
+                because: $"the articles send the agent to *{section}* in `{guide}`");
         }
     }
 
@@ -165,10 +189,10 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("A group of short fields each on a full-width row, with the values using less than half of it, fails.")
             .And.Contain("**A checkbox comes after the inputs it relates to (default)**")
             .And.Contain("**Groups nest at most two levels deep (default).**")
-            .And.Contain("A group with one data-entry field fails (pass/fail), one with two is a warning: merge it with a related group or pull in the rest of its block; two fields may stay if you tell the user why.")
+            .And.Contain("A group with one data-entry field fails (pass/fail), one with two is a warning: merge it with a related group or pull in the rest of its block; two fields may stay if you tell the user why. One business block is never split into groups of one or two fields.")
             .And.Contain("The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side island with one field or a single component fails (pass/fail).")
             .And.Contain("A group of more than ten fields, or one taller than the first screen")
-            .And.Contain("**A group caption names its content and never repeats its tab's name (pass/fail);** a tab that holds one group drops the group caption.")
+            .And.Contain("**A group caption names its content and never repeats its tab's name (pass/fail):** a tab *General information* holding a panel *General information* says the same thing twice. A tab that holds one group drops the group caption.")
             .And.Contain("not `Name` alone")
             .And.Contain("The rule and the first screen: `page-modification-design` principle 5.")
             .And.Contain("**A required field on a later tab needs a reason (default):**")
@@ -209,7 +233,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
 
         // Assert
         guide.Should().Contain("**Nothing is cut (pass/fail).**")
-            .And.Contain("text 250 px, lookup and date-time 200, number and time 120, date 100, boolean 76")
+            .And.Contain("default (unverified: platform UI source, not measured; *Evidence*): text 250 px, lookup and date-time 200, number and time 120, date 100, boolean 76")
             .And.Contain("**The columns fill the list's width (pass/fail):** measured, not judged by eye")
             .And.Contain("`fitContent: false` on `crt.DataGrid`")
             .And.Contain("**A horizontal scroll is the last resort (default).**")
@@ -217,6 +241,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**Height follows the rows (pass/fail):**")
             .And.Contain("**Every 1:M child object of this record gets a related list on the record page, with a working add flow (default).**")
             .And.Contain("**Inline adding and editing, always on (default).**")
+            .And.Contain("Turn inline off only when the user names that restriction; the page then adds and edits. A list the user asks to be read-only follows *Read-only detail*.")
             .And.Contain("**Plus a page for adding and editing (default).**")
             .And.Contain("**Only a small list skips the pages (heuristic):** three columns or fewer")
             .And.Contain("**The list's panel looks like the one the Designer drops (pass/fail on the rendered page):**")
@@ -249,14 +274,16 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
 
     [TestCase(GuidePath)]
     [TestCase(DetailsPath)]
-    [Description("Checks on the rendered page follow the core-rules browser preference, and the card's rules are pointed to, not restated.")]
+    [Description("Checks on the rendered page point to the card's *How a check runs*, and the card's rules are pointed to, not restated.")]
     public void Guide_ShouldFollowCoreRulesAndNotRestateTheCard(string sourcePath)
     {
         // Act
         string guide = Flat(sourcePath);
 
         // Assert
-        guide.Should().Contain("A check \"on the rendered page\" follows `core-rules` (\"Verification in browser preference\"): on automatic, run it in the browser; on manual, tell the user what to check, and never report it as passed.");
+        guide.Should().Contain("A check \"on the rendered page\" runs as *How a check runs* in `page-modification-design` says.");
+        guide.Should().NotContain("never report it as passed",
+            because: "how a rendered-page check runs, on automatic and on manual, is owned by the card's *How a check runs*");
         guide.Should().NotContainAny(["1470", "4.5:1", "pass/fail: checkable", "A field is required only when", "extraStyles"],
             because: "the first screen, the contrast threshold, the legend, principle 5 and the custom CSS rule belong to page-modification-design");
     }
@@ -313,7 +340,9 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("Example: template children at rows 1 and 3 and a new element at row 2 give it `index: 1`, not 2.")
             .And.Contain("`ActionButtonsContainer`")
             .And.Contain("`DashboardsTabContainer`")
-            .And.Contain("Additional filters go in the filter row `LeftFilterContainerInner` (inside `LeftFilterContainer`)")
+            .And.Contain("Additional filters go in the filter row `LeftFilterContainerInner` (inside `LeftFilterContainer`; unverified: the Page Designer source, not measured)")
+            .And.Contain("leaves its slot empty (unverified: follows from the registry's row sizing, not measured)")
+            .And.Contain("`row` runs from 1 to the last row with no skips")
             .And.Contain("Insert ahead of `SearchFilter`")
             .And.Contain("`RightFilterContainer` holds the list's own tools (summaries, refresh, view switch), not filters.");
     }

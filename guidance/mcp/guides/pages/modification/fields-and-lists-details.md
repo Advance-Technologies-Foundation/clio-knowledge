@@ -1,9 +1,8 @@
 clio MCP page modification fields and lists details guide
 
 This guide continues `page-modification-fields-and-lists`; read that guide first. It holds the rules of a section list
-page. Rule strengths and the principles: `page-modification-design`. A check "on the rendered page" follows
-`core-rules` ("Verification in browser preference"): on automatic, run it in the browser; on manual, tell the user
-what to check, and never report it as passed.
+page. Rule strengths and the principles: `page-modification-design`. A check "on the rendered page" runs as *How a
+check runs* in `page-modification-design` says.
 
 Section list page
 List columns: `page-modification-fields-and-lists` (*List columns*).

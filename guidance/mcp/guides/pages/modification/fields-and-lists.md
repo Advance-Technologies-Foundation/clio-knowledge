@@ -7,9 +7,8 @@ review them. Rule strengths, the first screen and principles 1-8: `page-modifica
 `page-modification-field-contract`; its container and grid position: `page-modification-containers`; how a related
 list is wired: `related-list`. Every component, its inputs and values: `get-component-info` on the target environment.
 
-A check "on the rendered page" follows `core-rules` ("Verification in browser preference"): on automatic, run it in
-the browser; on manual, tell the user what to check, and never report it as passed. Dates of the product decisions
-and the evidence for platform facts: *Evidence*.
+A check "on the rendered page" runs as *How a check runs* in `page-modification-design` says. Dates of the product
+decisions and the evidence for platform facts: *Evidence*.
 
 Field layout and order
 These two rules are for a record page; a mini page or a modal is out of their scope.
@@ -37,15 +36,16 @@ grid: `page-modification-containers`.
 - **A group is a meaningful block (heuristic, except the one-field case).** A group, tab or island holds a coherent
   block of related fields; three or four fields is a signal to check against the page's question, not a quota.
   - A group with one data-entry field fails (pass/fail), one with two is a warning: merge it with a related group or
-    pull in the rest of its block; two fields may stay if you tell the user why.
+    pull in the rest of its block; two fields may stay if you tell the user why. One business block is never split
+    into groups of one or two fields.
   - The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side
     island with one field or a single component fails (pass/fail).
 - **A long group is split by meaning (heuristic).** A group of more than ten fields, or one taller than the first
   screen, becomes several groups named by what they hold (*Term and renewal*, *Commercial terms*, *Signature*): a
   long group scrolls its own caption away while the user fills it, and a caption per block lets the user find a field
   without reading the whole list.
-- **A group caption names its content and never repeats its tab's name (pass/fail);** a tab that holds one group
-  drops the group caption.
+- **A group caption names its content and never repeats its tab's name (pass/fail):** a tab *General information*
+  holding a panel *General information* says the same thing twice. A tab that holds one group drops the group caption.
 - **The main information block is filled out (default).** The profile island plus the first tab carry the core
   attributes a user expects for the record type: owner, type or status, key dates, not `Name` alone.
 
@@ -108,9 +108,10 @@ are checked there only, with data, in the first-screen window (`page-modificatio
 - **Nothing is cut (pass/fail).** No value or header ends in an ellipsis; money shows the whole amount with its
   currency. The list's title and its panel's title are not cut either.
 - **Every column has a width (default):** `width` on each column definition. Without it a column takes its type's
-  default (*Evidence*): text 250 px, lookup and date-time 200, number and time 120, date 100, boolean 76, so six text
-  or lookup columns need 1,200 px or more. A date, a code, a count or a checkbox is narrow; a name or a description
-  is wide. Shorten a caption rather than cut it (*Overdue*, not *Is overdue*).
+  default (unverified: platform UI source, not measured; *Evidence*): text 250 px, lookup and date-time 200, number
+  and time 120, date 100, boolean 76, so six text or lookup columns need 1,200 px or more. A date, a code, a count or
+  a checkbox is narrow; a name or a description is wide. Shorten a caption rather than cut it (*Overdue*, not *Is
+  overdue*).
 - **The columns fill the list's width (pass/fail):** measured, not judged by eye, the columns end at the list's right
   edge with no empty band. Spare width goes to names, descriptions and accounts; a list missing a column its user
   needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true` hugs the content).
@@ -128,8 +129,8 @@ Related lists
 Do not omit a list because the app is simple. A list whose records cannot be created, or whose add opens a page not
 registered for the object, is a defect (pass/fail). The default is two layers together:
 - **Inline adding and editing, always on (default).** The user adds and edits rows in place, with the master link
-  pre-set (`related-list`, Mechanism B). Turn inline off only when the user names that restriction, and then follow
-  *Read-only detail*.
+  pre-set (`related-list`, Mechanism B). Turn inline off only when the user names that restriction; the page then
+  adds and edits. A list the user asks to be read-only follows *Read-only detail*.
 - **Plus a page for adding and editing (default).** Any one of three is right: a mini page for both, a full page for
   both, or a mini page with the starter fields for adding and the full page for opening and editing. Register the
   pages for the child's object, the adding page as add page and the opening page as default and edit page, also when
@@ -189,9 +190,9 @@ Evidence
 - `fitContent`, `features.editable` and `rowToolbarItems` on `crt.DataGrid`, the `crt.Summaries` binding,
   `crt.Switch`, `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry, read on 2026-12-10 from the
   catalog not tied to a version.
-- Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field width,
-  group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page per
-  related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
+- Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field
+  width, group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page
+  per related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
   Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
-  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display name
-  is not a page rule).
+  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display
+  name is not a page rule; with inline editing off, the page adds and edits).

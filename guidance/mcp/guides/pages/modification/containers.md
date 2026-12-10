@@ -88,8 +88,9 @@ Containers for a field group (default)
 
 Flex or grid (default)
 Choose by whether the content changes while the user works. A `crt.GridContainer` pins each item to fixed
-`row` / `column` coordinates, so a hidden field or a collapsing panel leaves its slot empty; a
-`crt.FlexContainer` has no fixed slots, and the siblings close the gap.
+`row` / `column` coordinates, so a hidden field or a collapsing panel leaves its slot empty (unverified: follows
+from the registry's row sizing, not measured); a `crt.FlexContainer` has no fixed slots, and the siblings close
+the gap.
 - A group with a field that a business rule can hide or show goes in a flex.
 - Collapsible panels, and whatever follows them, stack in a flex.
 - Buttons go in a flex, because they resize to their label.
@@ -109,9 +110,9 @@ Grid coordinates (pass/fail, checked in the body before saving)
   list of row tracks or an oversized `rowSpan`. The registry's default is `"minmax(max-content, 32px)"`, which
   also keeps an empty grid usable; `"auto"` sizes to content too but lets an empty grid collapse. One titled
   group is one container; groups stack with `gap`, not with empty rows.
-- Before saving, in each container: `row` runs 1..N with no skips, every `column` / `colSpan` is within the
-  column count, every field's `parentName` is its real group container, and the order in `items` matches row,
-  then column.
+- Before saving, in each container: `row` runs from 1 to the last row with no skips, every `column` / `colSpan` is
+  within the column count, every field's `parentName` is its real group container, and the order in `items`
+  matches row, then column.
 
 Insertion index (pass/fail)
 - An insert's `index` counts the children the parent already has, the template's included, not only the
@@ -131,11 +132,11 @@ A section list page has its own slots; confirm each name in `bundle.containers` 
 - Additional list actions go in `ActionButtonsContainer` (top right).
 - Analytics and dashboards go in the Dashboard component (`crt.Dashboards`, `dashboards`), or in
   `DashboardsTabContainer` when you are unsure how to configure it; never in the grid or the filter areas.
-- Additional filters go in the filter row `LeftFilterContainerInner` (inside `LeftFilterContainer`): folder
-  actions, the filter menu, the quick filters, `SearchFilter` last. Insert ahead of `SearchFilter`, reading the
-  row's children in the bundle to set the `index`; anything after the search field moves while the user types.
-  `RightFilterContainer` holds the list's own tools (summaries, refresh, view switch), not filters. No filter
-  goes inline in the grid.
+- Additional filters go in the filter row `LeftFilterContainerInner` (inside `LeftFilterContainer`; unverified:
+  the Page Designer source, not measured): folder actions, the filter menu, the quick filters, `SearchFilter`
+  last. Insert ahead of `SearchFilter`, reading the row's children in the bundle to set the `index`; anything
+  after the search field moves while the user types. `RightFilterContainer` holds the list's own tools (summaries,
+  refresh, view switch), not filters. No filter goes inline in the grid.
 
 Evidence
 - `columns` and `rows` of `crt.GridContainer`: the component registry, read on 2026-12-10 from the catalog not
