@@ -1,0 +1,231 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using FluentAssertions;
+using NUnit.Framework;
+
+namespace Clio.Knowledge.Bundle.Tests;
+
+/// <summary>
+/// Pins the page design entry card: it is declared and fits one inline reply, the page-modification GATE and both
+/// routing rows (create/edit and review) lead to it, and its "Change -> sub-guide" table is the one map of design
+/// guides, kept in step with page-modification by an explicit design / non-design classification.
+/// </summary>
+[TestFixture]
+public sealed class PageModificationDesignGuidanceTests
+{
+    private const string GuideId = "page-modification-design";
+    private const string GuidePath = "guidance/mcp/guides/pages/modification/design.md";
+    private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
+
+    // Guides that decide how a page looks or where something goes on it: each has one row in the card's table.
+    private static readonly string[] DesignGuides =
+    [
+        "page-modification-layout", "page-modification-containers", "related-list",
+        "page-modification-standard-components", "page-modification-template-supplied-parts", "page-schema-resources",
+        "page-modal-size", "lookup-colors", "dashboard-and-home-page-layout", "dashboards", "widget-color-and-icon",
+    ];
+
+    // Guides page-modification names that govern how a write is made, not how the page looks: reached through its GATE only.
+    private static readonly string[] NonDesignGuides =
+    [
+        "page-modification-overview", "page-modification-field-contract", "page-modification-components", "list-widget",
+        "business-rules", "page-schema-converters", "page-schema-handlers", "page-schema-handlers-dispatch",
+        "when-to-use-requests", "page-schema-validators", "page-schema-creatio-devkit-common", "esq-filters-frontend",
+    ];
+
+    [Test]
+    [Description("The card is a declared guidance resource, listed in the requirements, and its source file exists.")]
+    public void Manifest_ShouldDeclareTheCard_AsGuidance()
+    {
+        // Arrange
+        string root = ProcessGuideSet.FindRepositoryRoot();
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "bundle-source.json")));
+        JsonElement manifestRoot = manifest.RootElement;
+
+        // Act
+        JsonElement resource = manifestRoot.GetProperty("resources").EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == GuideId);
+        string[] itemIds = [.. manifestRoot.GetProperty("requirements").GetProperty("itemIds").EnumerateArray()
+            .Select(item => item.GetString()!)];
+        string[] resourceUris = [.. manifestRoot.GetProperty("requirements").GetProperty("resourceUris").EnumerateArray()
+            .Select(item => item.GetString()!)];
+
+        // Assert
+        resource.GetProperty("role").GetString().Should().Be("guidance",
+            because: "get-guidance resolves a bare name only for the guidance role");
+        resource.GetProperty("sourcePath").GetString().Should().Be(GuidePath);
+        resource.GetProperty("uri").GetString().Should().Be($"docs://knowledge/com.creatio.clio/{GuideId}");
+        File.Exists(Path.Combine(root, GuidePath)).Should().BeTrue();
+        itemIds.Should().Contain(GuideId);
+        resourceUris.Should().Contain($"docs://knowledge/com.creatio.clio/{GuideId}");
+    }
+
+    [Test]
+    [Description("The card answers get-guidance inline: well inside the reply budget, as a routing card should be.")]
+    public void Card_ShouldFitTheInlineReplyBudget()
+    {
+        // Arrange
+        string guide = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), GuidePath);
+
+        // Act
+        int replyBytes = GuidanceInlineReplyBudgetTests.ReplyBytes(guide);
+
+        // Assert
+        replyBytes.Should().BeLessThan(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes / 2,
+            because: "the card holds principles, rule strength and a routing table only; detailed rules belong to its sub-guides");
+    }
+
+    [Test]
+    [Description("page-modification has exactly one GATE row naming the card, matching a visible change and a review of how a page looks.")]
+    public void PageModificationGate_ShouldHaveOneRow_LeadingToTheCard()
+    {
+        // Arrange
+        string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
+
+        // Act
+        string[] rows = [.. entry.Split('\n')
+            .Where(line => line.StartsWith("| ", StringComparison.Ordinal)
+                && line.Contains($"`{GuideId}`", StringComparison.Ordinal))];
+
+        // Assert
+        rows.Should().ContainSingle(because: "one GATE row leads to the card; the card's own table picks the sub-guide");
+        rows[0].Should().Contain("adding, moving or restyling anything the user sees on a page")
+            .And.Contain("reviewing how a page looks");
+    }
+
+    [Test]
+    [Description("routing names the card on the Pages create/edit row and on a row of its own for review, audit or design judgement.")]
+    public void Routing_ShouldNameTheCard_ForChangesAndForReviews()
+    {
+        // Arrange
+        string[] lines = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), ProcessGuideSet.RoutingPath).Split('\n');
+
+        // Act
+        string createEdit = lines.Single(line => line.StartsWith("- Pages (Freedom UI): create/edit", StringComparison.Ordinal));
+        string review = lines.Single(line => line.Contains("review, audit or judge the design of a page", StringComparison.Ordinal));
+
+        // Assert
+        createEdit.Should().Contain("+ name=page-modification + name=page-modification-design",
+            because: "a page change reads the entry with its GATE and the design card");
+        review.Should().StartWith("- Pages (Freedom UI):")
+            .And.EndWith($"-> name={GuideId}",
+                because: "a review changes nothing, so it never passes the GATE of page-modification and must be routed to the card directly");
+    }
+
+    [Test]
+    [Description("The card's 'Change -> sub-guide' table is the one full map of design guides: one row per guide, exactly the DesignGuides list, every one declared.")]
+    public void ChangeTable_ShouldListEveryDesignGuide_OneRowEach()
+    {
+        // Arrange
+        string root = ProcessGuideSet.FindRepositoryRoot();
+        string guide = ProcessGuideSet.Read(root, GuidePath);
+        HashSet<string> declared = ProcessGuideSet.DeclaredItemIds(root);
+        string section = guide[guide.IndexOf("Change -> sub-guide\n", StringComparison.Ordinal)..];
+
+        // Act
+        string[][] rowTargets = [.. section.Split('\n')
+            .Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal))
+            .Skip(1)
+            .Select(line => GuideNames(line.Split('|', StringSplitOptions.RemoveEmptyEntries)[^1])
+                .Where(name => name != "page-modification").ToArray())
+            .Where(names => names.Length > 0)];
+        string[] targets = [.. rowTargets.SelectMany(names => names)];
+
+        // Assert
+        rowTargets.Should().OnlyContain(names => names.Length == 1,
+            because: "a change reads one row, so a row names one guide");
+        targets.Should().OnlyHaveUniqueItems(because: "a guide split across rows sends a change to two rows");
+        targets.Should().BeEquivalentTo(DesignGuides,
+            because: "the card is the one map of design guides; a guide joins or leaves the table together with the DesignGuides list");
+        DesignGuides.Except(declared).Should().BeEmpty(
+            because: "a guide the library does not serve sends the agent to a not-found reply");
+        GuideNames(section).Except(declared).Should().BeEmpty();
+    }
+
+    [Test]
+    [Description("Every guide page-modification names in its sub-guide list or GATE table is classified as a design guide or as write mechanics, so a new row forces a decision about the card.")]
+    public void PageModificationTargets_ShouldEachBeClassified_AsDesignOrNot()
+    {
+        // Arrange
+        string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
+        string subGuideList = entry[..entry.IndexOf("PRE-EDIT GUIDANCE CHECKLIST", StringComparison.Ordinal)];
+
+        // Act
+        IEnumerable<string> subGuides = subGuideList.Split('\n')
+            .Where(line => line.StartsWith("- ", StringComparison.Ordinal) && line.Contains(" -> `", StringComparison.Ordinal))
+            .SelectMany(line => GuideNames(line[line.LastIndexOf(" -> ", StringComparison.Ordinal)..]));
+        IEnumerable<string> gateTargets = entry.Split('\n')
+            .Where(line => line.StartsWith("| ", StringComparison.Ordinal) && !line.StartsWith("| ---", StringComparison.Ordinal)
+                && !line.StartsWith("| Requirement pattern", StringComparison.Ordinal))
+            .SelectMany(line => GuideNames(line.Split('|')[2]));
+        string[] targets = [.. subGuides.Concat(gateTargets).Distinct().Where(name => name != GuideId)];
+
+        // Assert
+        targets.Should().NotBeEmpty();
+        DesignGuides.Intersect(NonDesignGuides).Should().BeEmpty();
+        targets.Except(DesignGuides).Except(NonDesignGuides).Should().BeEmpty(
+            because: "a new page-modification target is either a design guide (add a card row) or write mechanics (add it to NonDesignGuides)");
+    }
+
+    [Test]
+    [Description("The card defines the first screen, owns the custom CSS rule, dates its principles, and defers the browser check to core-rules.")]
+    public void Card_ShouldOwnFamilyWideRules()
+    {
+        // Arrange
+        string guide = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), GuidePath);
+
+        // Assert
+        guide.Should().Contain("First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll.")
+            .And.Contain("Product decisions of 2026-12-09, unless marked otherwise; principles 1, 2 and 7 as amended on 2026-12-10.")
+            .And.Contain("Text contrast is at least 4.5:1, large text at least 3:1 (pass/fail, WCAG 2.2 SC 1.4.3)")
+            .And.Contain("The user may override a product decision")
+            .And.Contain("The user cannot override a platform fact")
+            .And.Contain("clio policy, clio 8.1.0.101 or later; the `update-page` / `sync-pages` descriptions carry its summary")
+            .And.Contain("\"Just apply\" from the user waives the question, never the one-line upgrade-risk warning (product decision of 2026-12-09).")
+            .And.Contain("A field is required only when the record cannot be saved or processed without it")
+            .And.Contain("otherwise from the rendered colours (`getComputedStyle`) as *How a check runs* allows")
+            .And.Contain("A check that needs the rendered page (balance, the first screen, alignment, a colour the platform computes) follows the `core-rules` \"Verification in browser preference\"")
+            .And.Contain("on manual, give the user the list of what to check and report each as not checked, never as passed.")
+            .And.Contain("When the saved verification preference (`core-rules`, \"Verification in browser preference\") is automatic")
+            .And.Contain("on manual, tell the user what to compare")
+            .And.Contain("tell the user the ratio and a more contrasting option, and let them decide")
+            .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
+            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation")
+            .And.Contain("Only custom CSS asks the user first (principle 3).")
+            .And.Contain("A change reads every row that matches it, and where two of them differ, the guide for the surface (a dashboard, a lookup, a widget) wins")
+            .And.Contain("no custom CSS (`styles` / `classes` / `extraStyles`) the user did not confirm under principle 3, compared with the page before the edit")
+            .And.Contain("Colour is never the only signal (pass/fail): a status, an error or a choice also carries text, an icon or a shape (WCAG 2.2 SC 1.4.1).")
+            .And.Contain("A text-only change (a caption, placeholder or tooltip) skips principles 1, 4 and 8.")
+            .And.Contain("1. Before you create a page, or add, move or regroup its fields, groups or islands, tell the user")
+            .And.Contain("(its caption or `title`, or the accessible-name property `get-component-info` lists)")
+            .And.Contain("for every guide that points here for them (today `page-modification-layout`)");
+        guide.Should().NotContain("which own it",
+            because: "the tool summary points to an article without the CSS rule, so the card is the owner, not the tool descriptions");
+        foreach (string forbidden in new[] { "toolkit", "skill", "SKILL.md" })
+        {
+            guide.Should().NotContainEquivalentOf(forbidden, because: "the card names no toolkit or skill, in any letter case");
+        }
+    }
+
+    [Test]
+    [Description("page-modification-layout points to the card for rule strengths, the first screen, the native look and custom CSS instead of restating them.")]
+    public void LayoutGuide_ShouldPointToTheCard_ForFamilyWideRules()
+    {
+        // Arrange
+        string layout = Regex.Replace(
+            ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), "guidance/mcp/guides/pages/modification/layout.md"), @"\s+", " ");
+
+        // Assert
+        layout.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.")
+            .And.Contain("The first screen is defined in `page-modification-design`")
+            .And.Contain("A spacing in `styles` is custom CSS, governed by principle 3 of `page-modification-design`.");
+        layout.Should().NotContainAny(["Native appearance", "A dense or overloaded layout", "Rule strength. Where it is not obvious"],
+            because: "the card owns these; a second copy in the sub-guide drifts");
+    }
+
+    private static IEnumerable<string> GuideNames(string text) =>
+        Regex.Matches(text, "`([a-z][a-z0-9-]+)`")
+            .Select(match => match.Groups[1].Value)
+            .Where(name => name != "get-component-info")
+            .Distinct();
+}

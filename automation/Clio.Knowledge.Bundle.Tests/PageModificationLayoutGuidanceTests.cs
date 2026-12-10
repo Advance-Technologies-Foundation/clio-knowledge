@@ -148,7 +148,7 @@ public sealed class PageModificationLayoutGuidanceTests
     }
 
     [Test]
-    [Description("Panels, native appearance, alignment and the colour contrast check are present with their strength labels, and colour values are left to their owners.")]
+    [Description("Panels, alignment and the colour contrast check are present with their strength labels, and colour values are left to their owners; the native look is page-modification-design principle 2.")]
     public void Guide_ShouldKeepPanelAppearanceAlignmentAndColourRules()
     {
         // Act
@@ -157,12 +157,13 @@ public sealed class PageModificationLayoutGuidanceTests
         // Assert
         guide.Should().Contain("**Expansion panels stack vertically at full width (pass/fail).**")
             .And.Contain("**Every `crt.ExpansionPanel` sets `toggleType` explicitly, and all panels on a page share one chevron (pass/fail).**")
-            .And.Contain("**Custom additions do not stand out from the base product (default).**")
+            .And.Contain("`page-modification-design` principle 2")
             .And.Contain("**A component among fields aligns with them on both axes (pass/fail, checked on the rendered page).**")
             .And.Contain("text top and left edge within 2px of the neighbouring fields")
             .And.Contain("**State is in the first screenful (default)**")
             .And.Contain("Moved to `page-modification-layout-details`: read it before you set or review any colour behind text");
-        Details().Should().Contain("**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,")
+        Details().Should().Contain("**Every colour behind text or a data mark is checked as a pair (pass/fail):** text as principle 7 of")
+            .And.Contain("a non-text mark (a stage, a chart segment, a chevron) 3:1 against what is next to")
             .And.Contain("`get-component-info crt.TabPanel`")
             .And.Contain("palette to pick them from: `widget-color-and-icon`")
             .And.Contain("lookup value chips: `lookup-colors`")
@@ -201,7 +202,8 @@ public sealed class PageModificationLayoutGuidanceTests
         string guide = ReadRaw(GuidePath);
 
         // Assert
-        guide.Should().Contain("is a product decision of 2026-12-07, not observed platform behaviour");
+        guide.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.")
+            .And.Contain("date from 2026-12-07, except those of 2026-12-10 that `page-modification-layout-details` (Evidence) lists.");
         foreach (string article in new[] { guide, ReadRaw(DetailsPath) })
         {
             foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })

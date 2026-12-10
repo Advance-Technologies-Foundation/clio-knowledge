@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.324",
+  "libraryVersion": "1.15.325",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -104,6 +104,7 @@
       "page-modification",
       "page-modification-components",
       "page-modification-containers",
+      "page-modification-design",
       "page-modification-field-contract",
       "page-modification-layout",
       "page-modification-layout-details",
@@ -345,6 +346,7 @@
       "docs://knowledge/com.creatio.clio/page-modification",
       "docs://knowledge/com.creatio.clio/page-modification-components",
       "docs://knowledge/com.creatio.clio/page-modification-containers",
+      "docs://knowledge/com.creatio.clio/page-modification-design",
       "docs://knowledge/com.creatio.clio/page-modification-field-contract",
       "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-layout-details",
@@ -1483,7 +1485,7 @@
     {
       "itemId": "page-modification-layout",
       "title": "Page modification layout",
-      "description": "Design sub-guide of the page-modification family for Freedom UI record pages: what the first screen carries, islands and the new-island recipe, the collapsible island, balancing the side column and the main area, which source wins (stand or guide), the 8/12/16/24/32 px spacing grid and the gap/padding keywords, expansion panels at full width with one chevron per page, native appearance, component alignment, the contextual side panel, and the article page. The colour contrast check and the evidence are in page-modification-layout-details. Measured values name their Creatio version; default and heuristic rules are product decisions.",
+      "description": "Design sub-guide of the page-modification family for Freedom UI record pages: what the first screen carries, islands and the new-island recipe, the collapsible island, balancing the side column and the main area, which source wins (stand or guide), the 8/12/16/24/32 px spacing grid and the gap/padding keywords, expansion panels at full width with one chevron per page, component alignment, the contextual side panel, and the article page. The colour contrast check and the evidence are in page-modification-layout-details. Measured values name their Creatio version; default and heuristic rules are product decisions.",
       "topicId": "creatio.page-modification-layout",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout",
@@ -1494,12 +1496,23 @@
     {
       "itemId": "page-modification-layout-details",
       "title": "Page modification layout details",
-      "description": "Details of page-modification-layout, split out of it: owns the contrast check of every colour behind text or a data mark on a Freedom UI page (text 4.5:1, large text and non-text marks 3:1, on tab headers, area backgrounds and stage bars) with pointers to where each colour is set (crt.TabPanel, widget-color-and-icon, chart-widget, lookup-colors, crt.EntityStageProgressBar); and the evidence of page-modification-layout: where and on which Creatio version each value was measured (template gap, spacing keywords, panel, grid and flex padding, gap and colour) and the date of every product decision.",
+      "description": "Details of page-modification-layout, split out of it: owns the contrast check of every colour behind text or a data mark on a Freedom UI page (text thresholds from page-modification-design principle 7; non-text marks 3:1, on tab headers, area backgrounds and stage bars) with pointers to where each colour is set (crt.TabPanel, widget-color-and-icon, chart-widget, lookup-colors, crt.EntityStageProgressBar); and the evidence of page-modification-layout: where and on which Creatio version each value was measured (template gap, spacing keywords, panel, grid and flex padding, gap and colour) and the date of every product decision.",
       "topicId": "creatio.page-modification-layout-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "sourcePath": "guidance/mcp/guides/pages/modification/layout-details.md",
       "bundlePath": "resources/page-modification-layout-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-design",
+      "title": "Page design",
+      "description": "Entry card for how a Freedom UI web page looks: the principles every page follows (native look, no-code first and custom CSS last, density, required fields on the first screen, colour never the only signal, contrast and accessible names), what pass/fail, default and heuristic mean, product decisions versus platform facts, and the table from a page change, or a review of a page, to the ONE design sub-guide to read.",
+      "topicId": "creatio.page-modification-design",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-design",
+      "sourcePath": "guidance/mcp/guides/pages/modification/design.md",
+      "bundlePath": "resources/page-modification-design.md",
       "mediaType": "text/plain"
     },
     {

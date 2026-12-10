@@ -6,11 +6,9 @@ Freedom UI record page, and before you review how a finished page looks. It does
 resolve every component, its properties and enums with `get-component-info` on the target environment. Where a
 component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`.
 
-Rule strength. Where it is not obvious, a rule's lead sentence names it: pass/fail (checkable by a measurement or a
-tool; a miss is a defect), default (do it unless the plan names the reason not to) or heuristic (a signal for
-judgement; name the reasoning in the plan). Every default and heuristic rule, and every pass/fail rule without a
-measurement, is a product decision of 2026-12-07, not observed platform behaviour. A measured value names its
-Creatio version (Evidence).
+Rule strengths and what a product decision means: `page-modification-design`. The product decisions in this guide
+date from 2026-12-07, except those of 2026-12-10 that `page-modification-layout-details` (Evidence) lists. A
+measured value names its Creatio version (`page-modification-layout-details`, Evidence).
 
 Precedence. Before the first write, read the stand's conventions and stop at the first source that shows one: this page
 (`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The stand owns
@@ -23,7 +21,7 @@ it differs), otherwise the values below.
 What the page must do
 - **The template fits the composition (default)**: side profile column, header above tabs, or the progress-bar
   template for a staged record. The template is chosen before the page is created (`page-creation`). Native shapes
-  and the island look: *Native appearance* and *Islands*.
+  and the island look: `page-modification-design` principle 2 and *Islands*.
 - **The header carries the decision (default).** If the page exists to make a decision (Approve, Escalate), that
   decision is in its header buttons for the record's current state, both outcomes of a two-outcome decision
   included. An action on the record may instead sit in the profile island that shows it.
@@ -37,9 +35,6 @@ What the page must do
 Page composition
 - Use ready page templates; they carry standard spacing and alignment. Spacing: *Spacing grid*.
 - Put controls in proper containers, not loose on a grid where alignment breaks.
-- **A dense or overloaded layout is a fix or a question for the user, never an optional refinement (default).**
-  Before calling a page done, reread the rendered page against *Balance the page*, the spacing of the island recipe
-  (*Islands*) and its field groups.
 
 Islands
 - On a complex record page, prefer islands: record header; profile island for key stable data; metrics, widgets and
@@ -89,7 +84,7 @@ ends above the main area's middle. Judge the rendered height, not the schema.
   (*Islands*), the person's name and key contact fields (phone, email) read-only from the linked record, under the same
   visibility rule, and tell the user.
 - **With more than two islands in the side column, collapse the longer ones under the profile until every island's
-  title is on the first screen (default).** The first screen is what the browser window shows before any scroll;
+  title is on the first screen (default).** The first screen is defined in `page-modification-design`;
   the user folds away what is not needed now and reaches the next island without scrolling. The profile island and
   an island of a few lines (a metrics island of a few tiles, a few key fields) usually stay open (heuristic): collapse
   one only when the user does not need it every time on this page, and name the reason.
@@ -131,8 +126,8 @@ container take one of these values, or none; no other value appears.
   rendered page).** Siblings in one container are spaced evenly, and two cards side by side or one under another get
   the same gap.
 - **Write the `gap` and `padding` keywords (default); never a value off the scale, and never a spacing in `styles`
-  (pass/fail).** A spacing in `styles` is custom CSS, which the custom CSS policy of the `update-page` and
-  `sync-pages` tool descriptions governs. Each keyword renders a fixed step, the platform's container classes,
+  (pass/fail).** A spacing in `styles` is custom CSS, governed by principle 3 of
+  `page-modification-design`. Each keyword renders a fixed step, the platform's container classes,
   measured on Creatio 10.3.1281; on another version confirm a step by measuring the rendered gap or padding before
   relying on it:
 
@@ -161,14 +156,6 @@ Expansion panels on a page
   chevron (*Precedence*), otherwise `toggleType: "default"` and `togglePosition: "before"`. Two chevron styles on one
   page (an accent square in the content area, a plain arrow on the side islands) read as two different controls.
 
-Native appearance
-- **Custom additions do not stand out from the base product (default).** Keep the default component appearance,
-  typography, colors, spacing and borders. A customization that makes the page look different from base Creatio,
-  even "nicer", is a defect. Deviate only for a business priority, as a deliberate, scoped and confirmed decision.
-- **Do not restyle components to fix a small nuance or satisfy another rule (default).** Switching every `crt.Input`
-  to `appearance: "outline"`, or changing fonts, borders or colors across a form to work around one issue, makes the
-  whole form deviate. Fix only the specific field when truly needed.
-
 Component alignment
 **A component among fields aligns with them on both axes (pass/fail, checked on the rendered page).** A timer, badge,
 button or read-only value in a field group takes a field's anatomy: caption in the label column, value in the value
@@ -195,7 +182,7 @@ Typical mistakes
 - A new side island holds only `Name` -> *An empty side column is filled first* in *Balance the page*.
 - Fields in schema order instead of the order the user fills them in.
 - A tab strip with one meaningful tab, or two tabs showing the same grid of fields -> *What the page must do*.
-- Borders, shadows or backgrounds drawn on islands to separate them -> *Native appearance*.
+- Borders, shadows or backgrounds drawn on islands to separate them -> `page-modification-design` principle 2.
 
 Evidence
 Moved to `page-modification-layout-details`: where each measured value was measured, on which Creatio version, and
