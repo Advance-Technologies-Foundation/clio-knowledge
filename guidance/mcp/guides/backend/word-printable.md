@@ -16,9 +16,9 @@ rows (table parts), its .docx template, where it is offered, and how it reaches 
   so; nothing here applies to them. The Process file element generates MS Word printables only: for a process step,
   offer a Word printable and MUST NOT suggest building a FastReport or DevExpress report for it.
 
-Applicability: read in the configuration source of Creatio 10.2.444 and 10.3.1152 (the generator, design service
-and report service are identical in both) and measured on a 10.3.1152 .NET Framework / MSSQL environment. Creatio 8.x
-behaviour is not verified; .NET 8 is expected to match (same configuration code) but was not measured.
+Applicability: read in the configuration source of Creatio 10.2.444 and 10.3.1152 (the generator, design service and
+report service are identical in both) and measured on a 10.3.1152 .NET Framework / MSSQL environment. Creatio 8.x
+behaviour is not verified; on .NET 8 only shipping and the clio printable tools were measured (10.1.38).
 
 == What a printable is ==
 One `SysModuleReport` row (Type = MS Word, `8bc259ef-4276-4906-b7a6-23dc59be7fe2`), zero or more
@@ -59,19 +59,20 @@ Read before you change anything, and keep what you read as the baseline and the 
    body, which `clio call-service` shows as no output at all with exit code 0 (clio 8.1.0.130, measured): empty output
    means a wrong id, so take it from `list-printables`. Without the CLI, do not skip it: the field list is the
    `caption` / `metaPathCaption` values of the `MacrosSettings` rows read in step 2.
-4. The template: `GET /0/rest/WordReportingDesignService/DownloadReportTemplate/<templateId>` returns `File` as
-   `<Caption>.docx`. MUST NOT download it with `clio call-service`: it decodes the body as text and the saved file is
-   not a valid .docx (measured). Use an HTTP client from a shell, or ask the user to click Download template in the
-   designer. Prefer a session from the clio MCP tool `get-browser-session` (forms login only): it returns a
-   storageState file path, never cookie values. A script reads its cookies at run time, sends `BPMCSRF` as a header,
-   and keeps the session cookies (`BPMSESSIONID`, `CRT_SESSIONID`) the first response sets: the file has none, and
-   the `CreateReport` key lives in the session (download, generation, file read measured on clio 8.1.0.160, Creatio
-   10.3.1152, 2026-12-02). Without that tool (an older clio, no MCP) and with a login and password
-   in the registration, log in through `ServiceModel/AuthService.svc/Login`: run the login from a script that reads
-   the registered clio environment settings at run time, never from the conversation or a command line that carries
-   the password. OAuth-only (no password; `get-browser-session` answers `success=false`): no scripted session (a
-   bearer token on these endpoints is not measured), so ask the user to download the template or print the report
-   and share the file; MUST NOT look for a password. Never print or store the password, session cookies or `BPMCSRF`.
+4. The template: `download-printable-template` (clio 8.1.0.168 and later). On an older clio, `GET
+   /0/rest/WordReportingDesignService/DownloadReportTemplate/<templateId>` returns `File` as `<Caption>.docx`. MUST
+   NOT download it with `clio call-service`: it decodes the body as text and the saved file is not a valid .docx
+   (measured). Use an HTTP client from a shell, or ask the user to click Download template in the designer. Prefer a
+   session from the clio MCP tool `get-browser-session` (forms login only): it returns a storageState file path, never
+   cookie values. A script reads its cookies at run time, sends `BPMCSRF` as a header, and keeps the session cookies
+   (`BPMSESSIONID`, `CRT_SESSIONID`) the first response sets: the file has none, and the `CreateReport` key lives in
+   the session (download, generation, file read measured on clio 8.1.0.160, Creatio 10.3.1152, 2026-12-02). Without
+   that tool (an older clio, no MCP) and with a login and password in the registration, log in through
+   `ServiceModel/AuthService.svc/Login`: run the login from a script that reads the registered clio environment
+   settings at run time, never from the conversation or a command line that carries the password. OAuth-only (no
+   password; `get-browser-session` answers `success=false`): no scripted session (a bearer token on these endpoints is
+   not measured), so ask the user to download the template or print the report and share the file; MUST NOT look for a
+   password. Never print or store the password, session cookies or `BPMCSRF`.
 5. Whether a package already ships the row: `execute-esq` on `SysPackageSchemaData` filtered by `Name` starting with
    `SysModuleReport` (product printables ship as `SysModuleReport_<Name>` / `SysModuleReportTable_<Name>`).
 
@@ -96,22 +97,20 @@ Without a designer (shell only, measured on 10.3.1152): when no user can open th
 client, a printable can be created and filled by API. Use it only then, and say that you did.
 1. Column UIds: `clio call-service -e <env> --service-path DataService/json/SyncReply/RuntimeEntitySchemaRequest -b
    '{"Name":"<Object>"}'` (CLI) -> `schema.columns.Items[*].uId` (clio 8.1.0.130, measured). clio has no MCP tool that
-   returns column UIds. The upload, the download and the generation below still need your own HTTP client (binary
-   bodies).
+   returns column UIds.
 2. The row: `odata-create` on `SysModuleReport` with `Caption`, `TypeId` (Word), `SysEntitySchemaId` (the object's
    UId), `ShowInCard` / `ShowInSection`, and `MacrosSettings` with one entry per column:
    `{"caption":"<Caption>","metaPath":"<colUId>[.<colUId>]","metaPathCaption":"<Caption>","aggregationType":"None",
    "dataValueType":"Text"}`. `caption` and `metaPathCaption` are both required. A sum or count of a detail is an
    aggregate entry; a table part's filter and sort live in its own row (`word-printable-patterns`).
-3. The template: `POST /0/rest/WordReportingDesignService/UploadReportTemplate` with the raw .docx as the body,
-   headers `BPMCSRF`, `Content-Type: application/octet-stream` and `Content-Range: bytes 0-<length-1>/<length>`, and
-   the query `reportId=<templateId>`, `fileId=<new GUID>`, `entitySchemaName=SysReportTemplate`, `columnName=File`,
+3. The template: `upload-printable-template` (clio 8.1.0.168 and later; forms login only). On an older clio, `POST
+   /0/rest/WordReportingDesignService/UploadReportTemplate` with the raw .docx as the body, headers `BPMCSRF`,
+   `Content-Type: application/octet-stream` and `Content-Range: bytes 0-<length-1>/<length>`, and the query
+   `reportId=<templateId>`, `fileId=<new GUID>`, `entitySchemaName=SysReportTemplate`, `columnName=File`,
    `parentColumnName=Id`, `parentColumnValue=<the same fileId>`, `fileName`, `totalFileLength`,
    `additionalParams={"ReportId":"<templateId>"}`. Success is HTTP 201 with `{"success":true}`. Without
-   `Content-Range` it answers HTTP 500 with `errorInfo.errorCode` 405. Errors come back as HTTP 500 with the reason in
-   `errorInfo.errorCode` (404 = row missing or not found as MS Word), so read the body, not only the status. The upload
-   also deletes the temporary upload rows of other users from the last day: do not run it while someone else uploads.
-   The size limit is system setting `FileImportMaxFileSize` (MB).
+   `Content-Range` it answers HTTP 500 with `errorInfo.errorCode` 405 (other errors: `word-printable-troubleshooting`).
+   The upload deletes other users' temporary upload rows of the last day: do not run it while someone else uploads.
 4. Read it back: download the template and compare the bytes, then generate once (Prove it, below).
 The designer opens such a row unchanged; saving it there rewrites `MacrosSettings` in its own format and sets
 `SysModule` from the object, and the report still generates (measured).
@@ -127,8 +126,6 @@ silently: a field without a switch prints blank; binding is exact and case-sensi
   for the browser session: reload the page after adding or changing a printable. `TypeColumnValue` is ignored.
 - Classic UI: the card and section print menus list Word printables found by the type **name** `MS Word`, narrowed
   by `TypeColumnValue`, and cached per object in the browser.
-- Product printables (Invoice, Contract, Quotation) ship with both Show flags off, so "it is not offered" can be the
-  shipped state rather than a defect.
 - A condition on WHEN users may print ("only in stage X and only if approved") is not a printable setting: it is the
   visibility of the page's print button (`get-guidance name=business-rules`).
 - Every generation reads with the generating user's rights, so a user without read on `SysModuleReport` sees no
@@ -138,50 +135,51 @@ silently: a field without a switch prints blank; binding is exact and case-sensi
 The designer and the upload write the environment only; nothing is added to a package. Ship a printable as data
 bindings, the way the product ships its own (`SysModuleReport_Invoice` and others). Moving a printable to another
 environment IS shipping it: MUST NOT recreate the row on the target with `odata-create` and an upload (the
-shell-only route in section 2 builds a printable where no designer exists; it does not move one). If nobody can create
-the binding, give the user the column list below and stop.
-- clio cannot generate this binding today. On clio 8.1.0.160 `create-data-binding-db` binds `Type`,
-  `SysEntitySchema`, `Caption` and the flags from the live row, but drops `File`: asked for it, it answers "Done" and
-  `read-data-binding-db` lists no `File`, with no warning (measured 2026-12-01). Such a package installs a printable
-  with NO template. The local `create-data-binding` has no binary type and writes every column with
-  `IsForceUpdate: false`.
-- So the binding is made in the Configuration section: open the package, Add -> Data, object `SysModuleReport`, bind
-  the printable's row with these columns: `Id` (key), `Caption`, `Type`, `SysEntitySchema` (or `SysModule` when that
-  is the source), `ShowInCard`, `ShowInSection`, `ConvertInPDF`, `MacrosSettings`, `File`, plus `TypeColumnValue` if
-  set. Mark `File` and `MacrosSettings` as force-update when later template edits must reach environments that
-  already have the row. Bind the table parts the same way in a second binding on `SysModuleReportTable` (all columns
-  of its rows, with the columns you will change marked force-update). If you cannot drive that UI, give the user this
-  column list and ask them to create it.
-- What the install does (measured with `push-pkg` on 10.3.1152):
-  - a row that does not exist is inserted with every bound column, the template included (it travels as base64 in
-    `data.json`; `Caption` travels in the binding's `Localization` files);
-  - a row that exists takes ONLY the force-update columns: without force, a changed template and changed columns
-    never reach it; with `File` and `MacrosSettings` forced, those two are replaced and `Caption` / Show flags edited
-    on the target are kept;
+shell-only route in section 2 builds a printable where no designer exists; it does not move one).
+- Bind it with `bind-printable` (clio 8.1.0.168 and later): `package-name`, and `printable-id` (array) or
+  `entity-name`. Per entity it saves `SysModuleReport_<Entity>` and `SysModuleReportTable_<Entity>` (key `Id`,
+  InstallType 0) with the row, its table parts and the template, every column but `Id` and the report's `Caption`
+  force-updated. A re-run adds ids and never drops one. Bind many in several calls (MCP stops a call at 120 s).
+- Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable
+  package or only in non-editable packages the target does not depend on, a schema or column defined only outside its
+  dependencies, an unbound module row and an empty template; each refusal names the package. `entity-name` skips a
+  printable bound only in non-editable packages; to ship a changed product printable, name it in `printable-id` from
+  a package that depends on them. Relay its warnings and its package-dependency difference, failures included (a
+  failed save can still add dependencies).
+- A refusal is the user's call. A package to depend on: ask first, naming it and the target, even when the request
+  named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`. A non-editable target
+  cannot carry it: making it editable (`unlock-package`, reinstall, conversion) is never an option, for you or for the
+  user to do. Offer a package of the user's own that depends on it. Trust the package a refusal names; MUST NOT infer
+  it from binding names.
+- Quote each printable's `template-sha256` in full: it proves the stored template (checked against the live one).
+  Receipt times are UTC.
+- No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop. An older
+  `create-data-binding-db` drops `File` silently (8.1.0.160, measured): the package installs with NO template.
+- Refresh: the package export carries the binding's copy as of its last save, not the current `File` (measured). After
+  every template upload or column change, re-run `bind-printable` with the same ids (it also binds a new table part)
+  or `create-data-binding-db` with `refresh` on each changed binding, or the next install puts the old template back.
+- Removal: `delete-data-binding-db` on both bindings (never a live record), then `bind-printable` with the ids to
+  keep; targets keep what they have (install never deletes rows). MUST NOT use `remove-data-binding-row-db`: it
+  deletes the live printable and leaves its table parts bound.
+- The install (`push-pkg`, measured on .NET Framework and .NET 8; more in `word-printable-troubleshooting`):
+  - a row that exists takes ONLY the force-update columns: the new template, fields and table parts arrive, and a
+    caption edited on the target is kept;
   - an archive whose binding has the same `ModifiedOnUtc` as the installed one applies nothing, forced or not;
-  - on an environment where that binding was edited locally, the install skips it with the warning `Unable to install
-    SchemaData "<name>" … the element has been modified locally` and reports success.
-  The general rules (force update, `ModifiedOnUtc`, apply routes, `pkg-to-db`) are owned by
-  `get-guidance name=data-bindings`; read it before changing the binding.
-- `InstallType` of the binding: 0 (Install) is what you want. `FirstInstall` (1) does nothing once the package exists
-  on the target, and `InstallIfNotExists` never updates an existing row (read in source; one product printable
-  binding uses `FirstInstall`).
-- The template lives twice: on the environment and in the binding. The package export carries the binding's copy as
-  of its last save, not the current `File` (measured). After every template upload, open the binding in the
-  Configuration section and save it again (this refreshes the row values and advances `ModifiedOnUtc`), or the next
-  forced install puts the old template back.
+  - a product printable bound this way kept the user's template after a product re-install (.NET Framework;
+    parallel schema-data installation not measured).
+  General rules (force update, `ModifiedOnUtc`, file system mode): `get-guidance name=data-bindings`.
 - `MacrosSettings` holds column UIds. A column recreated with a new UId on the target breaks the printable there.
 
 == 6. Prove it ==
 - Generate it for a real record and open the file: every field filled, one table row per detail record, images in
-  place, PDF when PDF was asked for. By API: `POST /0/rest/ReportService/CreateReport` with `templateId` and
-  `recordId` (other string members empty) returns a key; `GET /0/rest/ReportService/GetReportFile/<key>` returns the
-  file once (the key lives in the session and is removed on first read; session: step 1.4; measured on 10.3.1152,
-  clio 8.1.0.160). Without an HTTP client, or on an OAuth-only environment, ask the user to print it.
+  place, PDF when PDF was asked for. By API: `generate-printable` (clio 8.1.0.168 and later). On an older clio, `POST
+  /0/rest/ReportService/CreateReport` with `templateId` and `recordId` (other string members empty) returns a key;
+  `GET /0/rest/ReportService/GetReportFile/<key>` returns the file once (the key lives in the session and is removed
+  on first read; session: step 1.4; measured on 10.3.1152, clio 8.1.0.160). Without an HTTP client, or on an
+  OAuth-only environment, ask the user to print it.
 - Generate it as a user who will print, not only as an administrator: the generator reads with that user's rights.
   How to do that without that user's password is owned by `word-printable-troubleshooting` (Reproduce first).
-- On the target after delivery, download the template (or read `SysModuleReport.ModifiedOn` and the downloaded size)
-  before calling the new template delivered.
+- On the target after delivery, download the template before calling the new template delivered.
 
 == Hazards ==
 - The type name `MS Word`: Classic print menus, the template design service and process generation find Word

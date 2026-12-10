@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.320",
+  "libraryVersion": "1.15.324",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -1045,7 +1045,7 @@
     {
       "itemId": "data-bindings-details",
       "title": "Data bindings details",
-      "description": "Owns writing one database binding to disk in file system mode: what create-data-binding with from-environment writes into descriptor.json, data.json and Localization, with its MSSQL and PostgreSQL evidence; and the steps, traps and evidence of the by-hand route (read-data-binding-db, create-data-binding, the descriptor UId, add-data-binding-row) for a clio without from-environment. Split out of data-bindings.",
+      "description": "Owns writing one database binding to disk in file system mode: what create-data-binding with from-environment writes into descriptor.json, data.json and Localization, with its MSSQL and PostgreSQL evidence; the steps, traps and evidence of the by-hand route (read-data-binding-db, create-data-binding, the descriptor UId, add-data-binding-row) for a clio without from-environment; setting update-on-install marks with force-update-columns and refresh; binary and File columns in a binding (kept on re-save, null on the DB path, base64 in data.json, the File type); and unbinding rows while keeping the records (delete-data-binding-db, then re-bind). Split out of data-bindings.",
       "topicId": "creatio.data-bindings-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/data-bindings-details",
@@ -3225,7 +3225,7 @@
     {
       "itemId": "word-printable",
       "title": "MS Word printable: build, change, show and ship",
-      "description": "Building and changing an MS Word printable (SysModuleReport / SysModuleReportTable and its .docx template): reading what exists, configuring columns in the Report setup designer, the shell-only API route, offering it on Freedom UI and Classic pages, shipping it as data bindings with force-updated File and MacrosSettings, and proving it as the printing user.",
+      "description": "Building and changing an MS Word printable (SysModuleReport / SysModuleReportTable and its .docx template): reading what exists, configuring columns in the Report setup designer, the shell-only API route, offering it on Freedom UI and Classic pages, shipping it with bind-printable (refresh after a template upload, removal from a package), downloading, uploading and generating with the clio printable tools (raw HTTP on an older clio), and proving it as the printing user.",
       "topicId": "creatio.word-printable",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/word-printable",
