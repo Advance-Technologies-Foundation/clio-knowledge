@@ -21,7 +21,8 @@ public sealed class PageModificationDesignGuidanceTests
     private static readonly string[] DesignGuides =
     [
         "page-modification-layout", "page-modification-containers", "related-list",
-        "page-modification-standard-components", "page-modification-template-supplied-parts", "page-schema-resources",
+        "page-modification-standard-components", "page-modification-template-supplied-parts",
+        "page-modification-labels-and-text", "page-schema-resources",
         "page-modal-size", "lookup-colors", "dashboard-and-home-page-layout", "dashboards", "widget-color-and-icon",
     ];
 
@@ -198,7 +199,7 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("A text-only change (a caption, placeholder or tooltip) skips principles 1, 4 and 8.")
             .And.Contain("1. Before you create a page, or add, move or regroup its fields, groups or islands, tell the user")
             .And.Contain("(its caption or `title`, or the accessible-name property `get-component-info` lists)")
-            .And.Contain("for every guide that points here for them (today `page-modification-layout`)");
+            .And.Contain("for every guide that points here for them (today `page-modification-layout` and `page-modification-labels-and-text`)");
         guide.Should().NotContain("which own it",
             because: "the tool summary points to an article without the CSS rule, so the card is the owner, not the tool descriptions");
         foreach (string forbidden in new[] { "toolkit", "skill", "SKILL.md" })

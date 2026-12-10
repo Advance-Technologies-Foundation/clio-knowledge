@@ -1,6 +1,6 @@
 clio MCP page design guide
 
-ENTRY card for how a Freedom UI web page looks, read before a visible change or a design review. It owns the principles below and the custom CSS rule for every page, and the rule strengths and the first screen for every guide that points here for them (today `page-modification-layout`). Mobile pages: `mobile-page-modification`.
+ENTRY card for how a Freedom UI web page looks, read before a visible change or a design review. It owns the principles below and the custom CSS rule for every page, and the rule strengths and the first screen for every guide that points here for them (today `page-modification-layout` and `page-modification-labels-and-text`). Mobile pages: `mobile-page-modification`.
 
 Rule strength
 pass/fail: checkable by a tool or a measurement; a miss is fixed before the page is done. default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning. An example in a rule shows one case; the rule is the sentence around it.
@@ -28,7 +28,8 @@ Every design guide has one row here. A change reads every row that matches it, a
 | a related list (detail) on a record page | `related-list` |
 | the record Feed or the Attachments list | `page-modification-standard-components` |
 | what the template already shows (tab containers, the attachments toolbar), tag chips | `page-modification-template-supplied-parts` |
-| any caption, title, label, placeholder or tooltip text | `page-schema-resources` |
+| what any caption, title, label, placeholder, tooltip or step name says: wording, terms, case, writing for translation | `page-modification-labels-and-text` |
+| how any caption, title, label, placeholder or tooltip text is bound and registered as a resource | `page-schema-resources` |
 | the size of a modal window, popup or mini page | `page-modal-size` |
 | colours of lookup values, status chips | `lookup-colors` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
