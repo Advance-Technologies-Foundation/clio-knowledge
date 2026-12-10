@@ -107,12 +107,11 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     }
 
     [Test]
-    [Description("The main guide hands the read-only recipe and the section list page to -details, which points back.")]
+    [Description("The main guide hands the section list page to -details, which points back.")]
     public void Guides_ShouldPointToEachOther()
     {
         // Assert
-        Flat(GuidePath).Should().Contain($"The three steps on a `crt.DataGrid` and their trap: `{DetailsId}`.")
-            .And.Contain($"where its filters, actions and dashboards go: `{DetailsId}`.");
+        Flat(GuidePath).Should().Contain($"where its filters, actions and dashboards go: `{DetailsId}`.");
         Flat(DetailsPath).Should().Contain($"This guide continues `{GuideId}`; read that guide first.");
     }
 
@@ -227,18 +226,21 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     }
 
     [Test]
-    [Description("-details keeps the read-only recipe with its trap marked unverified, and the section list page rules.")]
-    public void Details_ShouldKeepTheReadOnlyRecipeAndTheListPage()
+    [Description("The read-only recipe and its trap, marked unverified, sit in the main guide only; -details keeps the section list page rules.")]
+    public void ReadOnlyRecipe_ShouldBeInTheMainGuideAndTheListPageInDetails()
     {
         // Act
+        string guide = Flat(GuidePath);
         string details = Flat(DetailsPath);
 
         // Assert
-        details.Should().Contain("2. Set `features.editable` to `{ enable: false, itemsCreation: false }`.")
+        guide.Should().Contain("2. Set `features.editable` to `{ enable: false, itemsCreation: false }`.")
             .And.Contain("`icon: \"edit-row-action\"`")
             .And.Contain("`\"$<Items>.PrimaryModelMode | crt.IsEqual : 'create'\"`")
-            .And.Contain("The trap (unverified: read from out-of-the-box pages, not measured on a named version;")
-            .And.Contain("**One list fills the work area (default)**")
+            .And.Contain("The trap (unverified: read from out-of-the-box pages, not measured on a named version;");
+        details.Should().NotContain("A read-only detail is read-only", "one rule has one owner: the main guide")
+            .And.NotContain("features.editable", "the read-only recipe lives in the main guide");
+        details.Should().Contain("**One list fills the work area (default)**")
             .And.Contain("A list of 200 records or more gets a default folder")
             .And.Contain("**Each quick filter has its own icon (pass/fail)**")
             .And.Contain("**Dropdown filters first, then checkbox filters, then the search (default):**")
