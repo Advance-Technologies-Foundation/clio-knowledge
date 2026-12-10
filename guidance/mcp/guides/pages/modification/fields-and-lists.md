@@ -85,9 +85,9 @@ Field guidance
   placeholder, tooltip and description is a resource string (`page-schema-resources`).
 - **A read-only or calculated field gets a tooltip (default)** saying why it is read-only and how and when it is
   filled.
-- **An empty optional field reads as an invitation (default).** The one exception to "a placeholder is a format or a
-  sample", lookups included: an optional field that stays empty on most saved records gets a call-to-action
-  placeholder (`Add revenue`, `Add primary contact`). A list's empty state (`No data`) is the component's own.
+- **An optional field that stays empty on most records gets a call-to-action placeholder (default)** (`Add revenue`,
+  `Add primary contact`), a lookup too, so the empty field invites the user to fill it instead of looking like missing
+  data. It is the one exception to "a placeholder is a format or a sample".
 
 Special and choice controls
 - **An ordered process state is the stage progress bar (default)** (`crt.EntityStageProgressBar`), not a status
@@ -125,6 +125,7 @@ are checked there only, with data, in the first-screen window (`page-modificatio
   decides by.
 - **Height follows the rows (pass/fail):** no inner scroll, and no fixed height leaving a blank band below a short
   list.
+- **An empty list shows the component's own empty state (`No data`) (default);** do not write your own text for it.
 
 Related lists
 **Every 1:M child object of this record gets a related list on the record page, with a working add flow (default).**
