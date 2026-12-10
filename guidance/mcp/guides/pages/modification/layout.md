@@ -45,29 +45,27 @@ Islands
   charts; related record profiles; progress bar; tabs and collapsible expansion panels for secondary information.
 - Avoid mixing one-column and two-column fields in one group unless it improves reading flow.
 - **A new island takes the island recipe, not the Designer defaults.** A new island (a `crt.GridContainer` or a
-  card-style group):
-  - Column spacing: Large
-  - Row spacing: None
-  - Border radius: Medium
-  - Spacing (padding): Top = Medium, Bottom = Medium, Left = Large, Right = Large
-  - Color: White (the card background)
+  card-style group), as the Designer names each setting and as the page code writes it:
+  - Column spacing Large, Row spacing None: `gap: { columnGap: "large", rowGap: "none" }`
+  - Border radius Medium: `borderRadius: "medium"`
+  - Spacing (padding) Medium at the top and bottom, Large at the sides:
+    `padding: { top: "medium", bottom: "medium", left: "large", right: "large" }`
+  - Color White (the card background): `color: "primary"`, as the side islands of the shipped `Tasks_FormPage`
+    write it (renders white, Creatio 10.3.1404)
 
-  These are the expected native values; a stand convention wins over them (*Precedence*). The list names each
-  setting as the Designer shows it: take every property name and value to write from
+  These are the expected native values; a stand convention wins over them (*Precedence*). Other properties:
   `get-component-info crt.GridContainer`.
-- **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses
-  (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes
-  on the panel. Only keywords apply on a panel (Creatio 10.3.1404): a pixel `padding` in the page code (`12` or
-  `"12px"`) renders no padding at all though the Designer shows it, and a hex colour is ignored (the Designer offers
-  no panel colour). Without the recipe a panel still renders white with an 8 px radius, 8 px padding at the top and
-  bottom and 16 px at the sides. Property names and values: `get-component-info crt.ExpansionPanel`.
+- **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses (*Balance
+  the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes on the panel:
+  the same `borderRadius`, `padding` and `color: "primary"`. Only keywords apply on a panel (Creatio 10.3.1404): a
+  pixel `padding` in the page code (`12` or `"12px"`) renders no padding at all though the Designer shows it, and a
+  hex colour is ignored (the Designer offers no panel colour). Without the recipe a panel still renders white with an
+  8 px radius, 8 px padding at the top and bottom and 16 px at the sides. Property names and values:
+  `get-component-info crt.ExpansionPanel`.
 - **Plain grid for inputs (not an island) (default).** A bare `crt.GridContainer` that only lays out inputs inside
-  an island, panel or tab has no card chrome (property names and values: `get-component-info crt.GridContainer`):
-  - Column spacing: Large
-  - Row spacing: None
-  - Border radius: None
-  - Spacing (padding): None on all sides
-  - Color: Transparent (the parent shows through)
+  an island, panel or tab has no card chrome: Column spacing Large and Row spacing None
+  (`gap: { columnGap: "large", rowGap: "none" }`), Border radius None (`borderRadius: "none"`), no padding
+  (`padding` `"none"` on every side), Color Transparent (`color: "transparent"`, the parent shows through).
 - **Spacing fits the content (default).** Inputs: no row spacing, column spacing kept so the columns do not touch.
   Widgets, charts and metrics: proportional row and column spacing, consistent with each other and with the
   widgets' size, never zero (*Spacing grid*).
@@ -149,6 +147,7 @@ container take one of these values, or none; no other value appears.
 
 The grid is a product decision, like the layout sizes: a stand whose pages space otherwise does not override it
 (*Precedence*).
+Measure on the rendered page: the computed gap and padding of every container you added.
 
 Expansion panels on a page
 - **Expansion panels stack vertically at full width (pass/fail).** A panel spans the full width of its tab or
@@ -186,19 +185,8 @@ Article page
 updated, author), in the predefined typography presets; no side profile islands.
 
 Creatio colours
-**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,
-large text 3:1, a non-text mark (a stage, a chart segment, a chevron) 3:1 against what is next to it, on tab headers,
-area backgrounds and stage bars alike. Light and bright backgrounds fail most often; no colour, black, gray or white
-included, passes in every component until its pair is measured. This guide owns only that check. Where each colour
-is set, and its allowed values:
-- tabs: the `styleType` (`default`, `partiallyColored`, `fullyColored`), `headerBackgroundColor`,
-  `underlineSelectedTabColor`, `tabTitleColor`, `selectedTabTitleColor` and `bodyBackgroundColor` of `crt.TabPanel`,
-  each with its own token list: `get-component-info crt.TabPanel`. The title colours take theme tokens only;
-- metric and chart colours, and the palette to pick them from: `widget-color-and-icon`; which chart types colour
-  their segments themselves: `chart-widget`;
-- lookup value chips: `lookup-colors`;
-- the stage bar (`crt.EntityStageProgressBar`) has no colour input on the page: each stage arrives with its own colour
-  (`get-component-info crt.EntityStageProgressBar`); the stages themselves: `process-dynamic-case`.
+Moved to `page-modification-layout-details`: read it before you set or review any colour behind text or a data
+mark (tab headers, area backgrounds, stage bars, metric and chart colours). It owns the contrast check (pass/fail).
 
 Typical mistakes
 - A new side island holds only `Name` -> *An empty side column is filled first* in *Balance the page*.
@@ -207,15 +195,5 @@ Typical mistakes
 - Borders, shadows or backgrounds drawn on islands to separate them -> *Native appearance*.
 
 Evidence
-- Template gap between side islands, 8 px (`small`): measured between the three side islands of the shipped
-  `Tasks_FormPage` on `PageWithTabsFreedomTemplate`, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
-- Spacing keywords (`none` 0, `extra-small` 4 px, `small` 8 px, `medium` 16 px, `large` 24 px): the platform's
-  container classes, measured on the rendered page, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
-- Panel, grid and flex `padding`, `gap` and colour (*Islands*, *Spacing grid*): measured in the side column of
-  `Tasks_FormPage`, Creatio 10.3.1404 (Studio, 2026-12-10).
-- Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
-- Tab colour inputs and the stage colour: the component registry, read on 2026-12-10 from the catalog not tied to a
-  version.
-- Product decisions of 2026-12-07: every default and heuristic rule above, the spacing scale, the field grid
-  (Row spacing None, Column spacing Large), panels at full width, one chevron per page, the collapsible island recipe
-  and the 2px alignment tolerance.
+Moved to `page-modification-layout-details`: where each measured value was measured, on which Creatio version, and
+the date of every product decision in this guide.

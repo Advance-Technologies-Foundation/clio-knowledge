@@ -91,7 +91,8 @@ public sealed class GuidanceMigrationTests
         "word-printable-patterns",
         "csharp-platform-checks",
         "custom-components",
-        "page-modification-layout"
+        "page-modification-layout",
+        "page-modification-layout-details"
     ];
 
     /// <summary>Legacy routes a resource declares; 0 when the property is absent. A METHOD because the

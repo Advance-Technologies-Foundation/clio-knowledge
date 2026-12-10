@@ -22,6 +22,10 @@ public sealed class PageModificationLayoutGuidanceTests
 
     private static string Guide() => Regex.Replace(ReadRaw(GuidePath), @"\s+", " ");
 
+    private const string DetailsPath = "guidance/mcp/guides/pages/modification/layout-details.md";
+
+    private static string Details() => Regex.Replace(ReadRaw(DetailsPath), @"\s+", " ");
+
     [Test]
     [Description("The guide is declared as guidance at its canonical uri and required by the manifest, so get-guidance name=page-modification-layout resolves on every consumer.")]
     public void Guide_ShouldBeDeclaredInTheManifest()
@@ -81,13 +85,15 @@ public sealed class PageModificationLayoutGuidanceTests
 
         // Assert
         guide.Should().Contain("**A new island takes the island recipe, not the Designer defaults.**")
-            .And.Contain("- Column spacing: Large - Row spacing: None - Border radius: Medium - Spacing (padding): Top = Medium, Bottom = Medium, Left = Large, Right = Large - Color: White (the card background)")
-            .And.Contain("take every property name and value to write from `get-component-info crt.GridContainer`")
+            .And.Contain("- Column spacing Large, Row spacing None: `gap: { columnGap: \"large\", rowGap: \"none\" }`")
+            .And.Contain("`padding: { top: \"medium\", bottom: \"medium\", left: \"large\", right: \"large\" }`")
+            .And.Contain("- Color White (the card background): `color: \"primary\"`")
+            .And.Contain("on the panel: the same `borderRadius`, `padding` and `color: \"primary\"`")
             .And.Contain("**A collapsible island takes the same recipe on the panel itself (pass/fail).**")
             .And.Contain("the `crt.ExpansionPanel` is the island, with no container around it")
             .And.Contain("`get-component-info crt.ExpansionPanel`")
             .And.Contain("Only keywords apply on a panel (Creatio 10.3.1404): a pixel `padding` in the page code (`12` or `\"12px\"`) renders no padding at all")
-            .And.Contain("- Column spacing: Large - Row spacing: None - Border radius: None - Spacing (padding): None on all sides - Color: Transparent (the parent shows through)");
+            .And.Contain("Border radius None (`borderRadius: \"none\"`), no padding (`padding` `\"none\"` on every side), Color Transparent (`color: \"transparent\"`, the parent shows through).");
     }
 
     [Test]
@@ -146,11 +152,36 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("**A component among fields aligns with them on both axes (pass/fail, measured).**")
             .And.Contain("text top and left edge within 2px of the neighbouring fields")
             .And.Contain("**State is in the first screenful (default)**")
-            .And.Contain("**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,")
+            .And.Contain("Moved to `page-modification-layout-details`: read it before you set or review any colour behind text");
+        Details().Should().Contain("**Every colour behind text or a data mark is checked as a pair on the rendered component (pass/fail):** text 4.5:1,")
             .And.Contain("`get-component-info crt.TabPanel`")
             .And.Contain("palette to pick them from: `widget-color-and-icon`")
             .And.Contain("lookup value chips: `lookup-colors`")
             .And.NotContain("#BE1B5A", because: "colour values belong to the component registry and the widget palette guide, not to this guide");
+    }
+
+    [Test]
+    [Description("The details article is in the catalog, fits the budget and keeps the evidence with versions and decision dates.")]
+    public void Details_ShouldResolveFitAndKeepTheEvidence()
+    {
+        // Arrange
+        using JsonDocument source = JsonDocument.Parse(
+            File.ReadAllBytes(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "bundle-source.json")));
+
+        // Act
+        JsonElement resource = source.RootElement.GetProperty("resources").EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == "page-modification-layout-details");
+        int replyBytes = GuidanceInlineReplyBudgetTests.ReplyBytes(ReadRaw(DetailsPath));
+
+        // Assert
+        resource.GetProperty("sourcePath").GetString().Should().Be(DetailsPath);
+        replyBytes.Should().BeLessThanOrEqualTo(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes);
+        Details().Should().Contain("Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10)")
+            .And.Contain("rendered 0 on every side although the Designer's Spacing fields showed it")
+            .And.Contain("write `color: \"primary\"`, rendered white on Creatio 10.3.1404")
+            .And.Contain("confirm on the target with `environment-name`")
+            .And.Contain("Product decisions of 2026-12-07:")
+            .And.Contain("Product decisions of 2026-12-10:");
     }
 
     [Test]
