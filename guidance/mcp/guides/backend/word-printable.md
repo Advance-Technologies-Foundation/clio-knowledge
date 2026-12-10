@@ -109,10 +109,8 @@ client, a printable can be created and filled by API. Use it only then, and say 
    `reportId=<templateId>`, `fileId=<new GUID>`, `entitySchemaName=SysReportTemplate`, `columnName=File`,
    `parentColumnName=Id`, `parentColumnValue=<the same fileId>`, `fileName`, `totalFileLength`,
    `additionalParams={"ReportId":"<templateId>"}`. Success is HTTP 201 with `{"success":true}`. Without
-   `Content-Range` it answers HTTP 500 with `errorInfo.errorCode` 405. Errors come back as HTTP 500 with the reason in
-   `errorInfo.errorCode` (404 = row missing or not found as MS Word), so read the body, not only the status. The
-   upload also deletes the temporary upload rows of other users from the last day: do not run it while someone else
-   uploads. The size limit is system setting `FileImportMaxFileSize` (MB).
+   `Content-Range` it answers HTTP 500 with `errorInfo.errorCode` 405 (other errors: `word-printable-troubleshooting`).
+   The upload deletes other users' temporary upload rows of the last day: do not run it while someone else uploads.
 4. Read it back: download the template and compare the bytes, then generate once (Prove it, below).
 The designer opens such a row unchanged; saving it there rewrites `MacrosSettings` in its own format and sets
 `SysModule` from the object, and the report still generates (measured).
@@ -128,8 +126,6 @@ silently: a field without a switch prints blank; binding is exact and case-sensi
   for the browser session: reload the page after adding or changing a printable. `TypeColumnValue` is ignored.
 - Classic UI: the card and section print menus list Word printables found by the type **name** `MS Word`, narrowed
   by `TypeColumnValue`, and cached per object in the browser.
-- Product printables (Invoice, Contract, Quotation) ship with both Show flags off, so "it is not offered" can be the
-  shipped state rather than a defect.
 - A condition on WHEN users may print ("only in stage X and only if approved") is not a printable setting: it is the
   visibility of the page's print button (`get-guidance name=business-rules`).
 - Every generation reads with the generating user's rights, so a user without read on `SysModuleReport` sees no
@@ -145,11 +141,17 @@ shell-only route in section 2 builds a printable where no designer exists; it do
   InstallType 0) with the row, its table parts and the template, every column but `Id` and the report's `Caption`
   force-updated. A re-run adds ids and never drops one. Bind many in several calls (MCP stops a call at 120 s).
 - Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable
-  package (named), a schema or column defined only outside its dependencies (it names the package to add: add it after
-  the user's yes), an unbound module row and an empty template. `entity-name` skips a printable bound only in
-  non-editable packages; to ship a changed product printable, name it in `printable-id` from a package that depends on
-  them. Relay its warnings and its package-dependency difference, failures included (a failed save can still add
-  dependencies).
+  package or only in non-editable packages the target does not depend on, a schema or column defined only outside its
+  dependencies, an unbound module row and an empty template; each refusal names the package. `entity-name` skips a
+  printable bound only in non-editable packages; to ship a changed product printable, name it in `printable-id` from
+  a package that depends on them. Relay its warnings and its package-dependency difference, failures included (a
+  failed save can still add dependencies).
+- A refusal is the user's call. A package to depend on: ask first, naming it and the target, even when the request
+  named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`. A non-editable target:
+  MUST NOT offer or run `unlock-package`, a reinstall or a conversion; offer a package of the user's own that depends on
+  the named package. Trust the package a refusal names; MUST NOT infer it from binding names.
+- Quote each printable's `template-sha256` in full: it proves the stored template (checked against the live one).
+  Receipt times are UTC.
 - No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop. An older
   `create-data-binding-db` drops `File` silently (8.1.0.160, measured): the package installs with NO template.
 - Refresh: the package export carries the binding's copy as of its last save, not the current `File` (measured). After
@@ -158,15 +160,10 @@ shell-only route in section 2 builds a printable where no designer exists; it do
 - Removal: `delete-data-binding-db` on both bindings (never a live record), then `bind-printable` with the ids to
   keep; targets keep what they have (install never deletes rows). MUST NOT use `remove-data-binding-row-db`: it
   deletes the live printable and leaves its table parts bound.
-- The install (`push-pkg`; 10.3.1152, and with `bind-printable` 10.3.1363 .NET Framework and 10.1.38 .NET 8 on
-  2026-12-10, all measured):
-  - a missing row is inserted with every bound column, the template byte for byte (base64 in `data.json`;
-    `Caption` in the binding's `Localization` files);
+- The install (`push-pkg`, measured on .NET Framework and .NET 8; more in `word-printable-troubleshooting`):
   - a row that exists takes ONLY the force-update columns: the new template, fields and table parts arrive, and a
     caption edited on the target is kept;
   - an archive whose binding has the same `ModifiedOnUtc` as the installed one applies nothing, forced or not;
-  - a binding edited locally on the target is skipped with the warning `Unable to install SchemaData "<name>" … the
-    element has been modified locally`, and the install reports success;
   - a product printable bound this way kept the user's template after a product re-install (.NET Framework;
     parallel schema-data installation not measured).
   General rules (force update, `ModifiedOnUtc`, file system mode): `get-guidance name=data-bindings`.

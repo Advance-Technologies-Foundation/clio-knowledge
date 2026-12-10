@@ -254,7 +254,7 @@ public sealed class WordPrintableGuidanceTests
             "Bind it with `bind-printable` (clio 8.1.0.168 and later): `package-name`, and `printable-id` (array) or `entity-name`.",
             "Per entity it saves `SysModuleReport_<Entity>` and `SysModuleReportTable_<Entity>` (key `Id`, InstallType 0) with the row, its table parts and the template, every column but `Id` and the report's `Caption` force-updated.",
             "A re-run adds ids and never drops one.",
-            "Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable package (named), a schema or column defined only outside its dependencies (it names the package to add: add it after the user's yes), an unbound module row and an empty template.",
+            "Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable package or only in non-editable packages the target does not depend on, a schema or column defined only outside its dependencies, an unbound module row and an empty template; each refusal names the package.",
             "`entity-name` skips a printable bound only in non-editable packages; to ship a changed product printable, name it in `printable-id` from a package that depends on them.",
             "Relay its warnings and its package-dependency difference, failures included (a failed save can still add dependencies).",
             "No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop.",
@@ -273,6 +273,30 @@ public sealed class WordPrintableGuidanceTests
             because: "the hand-built binding in the Configuration section was the route before bind-printable and must not come back as an alternative");
         guide.Should().NotContain("clio cannot generate this binding",
             because: "clio 8.1.0.168 generates the binding; the old claim would send the agent to stop or to a hand-built binding");
+    }
+
+    [Test]
+    [Description("A bind-printable refusal is answered by the user, not by the agent: a dependency is added only after a yes, a non-editable target is never unlocked or converted, the refusal's package is trusted over binding names, and the receipt's template hash is quoted.")]
+    public void Entry_ShouldLeaveBindPrintableRefusalsToTheUser()
+    {
+        // Arrange
+        string guide = ReadCollapsed(EntryPath);
+
+        // Act
+        string[] clauses =
+        [
+            "A refusal is the user's call. A package to depend on: ask first, naming it and the target, even when the request named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`.",
+            "A non-editable target: MUST NOT offer or run `unlock-package`, a reinstall or a conversion; offer a package of the user's own that depends on the named package.",
+            "Trust the package a refusal names; MUST NOT infer it from binding names.",
+            "Quote each printable's `template-sha256` in full: it proves the stored template (checked against the live one). Receipt times are UTC."
+        ];
+
+        // Assert
+        foreach (string clause in clauses)
+        {
+            guide.Should().Contain(clause,
+                because: "in isolated runs one agent added a dependency without asking, another offered to unlock a product package and named the wrong owner from binding names, and none could prove the template was stored");
+        }
     }
 
     [Test]
@@ -390,7 +414,9 @@ public sealed class WordPrintableGuidanceTests
             "| a table is missing from the document | `IsEmptyTableHide` is on and the table part found no record the user can read |",
             "| the printable arrived on the target without its template | the binding has no `File`: clio 8.1.0.167 and earlier drop it from a `create-data-binding-db` save with no warning | bind it with `bind-printable` (Ship it in a package in `word-printable`) and install again |",
             "the binding was not refreshed after the upload, so it carries the old copy",
-            "re-run `bind-printable` after the upload and install again"
+            "re-run `bind-printable` after the upload and install again",
+            "the element has been modified locally`; or the archive's binding has the same `ModifiedOnUtc` as the installed one",
+            "the reason is in the body's `errorInfo.errorCode`, not the status: 404 = row missing or not found as MS Word"
         ];
 
         // Assert
