@@ -156,6 +156,8 @@ public sealed class CustomComponentsGuidanceTests
         // Assert
         guide.Should().Contain("MUST NOT change an existing project's dependencies (`package.json`, the lockfile, `npm install <package>@<version>`) without the user's consent, in any row below.")
             .And.Contain("Creatio 10.1 or later, installed `@creatio-devkit/common` 0.1001.0 or later: read the styling and token guides from the project")
+            .And.Contain("- Creatio 10.1 or later, installed `@creatio-devkit/common` 0.1001.0 or later: read the styling and token guides from the project; tokens come from `DESIGN_TOKENS_AI_GUIDE.md` only. A project you just created with `^0.1001.0`: MUST say the step-4 note.",
+                because: "an agent following the 10.1+ row skipped the note that the new project needs Creatio 10.1 or later")
             .And.Contain("Creatio 10.1 or later, older devkit installed")
             .And.Contain("Do not edit `package.json` on your own.")
             .And.Contain("Before the first edit, MUST stop and ask: tell the user that the project's SDK has no AI guides for component styling and design tokens, propose raising `@creatio-devkit/common` and `@creatio/interface-designer` to `^0.1001.0` (it adds both)")
