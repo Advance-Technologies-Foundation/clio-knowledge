@@ -103,6 +103,33 @@ public sealed class LookupColorsGuidanceTests
     }
 
     [Test]
+    [Description("A meaning color whose chip text is under 4.5:1 stays prescribed; the user hears the ratio and the more contrasting option.")]
+    public void LookupColorsGuide_ShouldLeaveLowContrastMeaningColorsToTheUser()
+    {
+        // Arrange
+        string[] requiredFacts =
+        [
+            "Chip contrast, a product decision of 2026-12-10: chip text is under 4.5:1 for `#CCF4DC`, `#FFEECD`, `#FFE7CC`, `#F1E5F5` (Evidence)",
+            "Before writing one of them, picked or reused, tell the user the ratio",
+            "and the more contrasting option, then write their choice, or the picked color if they choose none; keep it across the app",
+            "Then apply Chip contrast (Palette) before step 4",
+            "Positive: the second shade `#D2EED0`",
+            "Neutral: the second shade `#DCD9F3`",
+            "Needs attention: none, both its shades are under 4.5:1",
+            "under 4.5:1 for `#FFEECD`, `#CCF4DC`, `#FFE7CC`, `#F1E5F5`"
+        ];
+
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().ContainAll(requiredFacts,
+            because: "page-modification-design leaves a prescribed color under 4.5:1 to the user, and lookup-colors must agree");
+        guide.Should().NotContain("need replacing; the platform draws the chip",
+            because: "the 2026-12-10 decision answers the open check");
+    }
+
+    [Test]
     [Description("The guide reads and sets the object's Color setting through clio instead of sending the user to the Object Designer.")]
     public void LookupColorsGuide_ShouldSetTheColorColumnWithClio()
     {
