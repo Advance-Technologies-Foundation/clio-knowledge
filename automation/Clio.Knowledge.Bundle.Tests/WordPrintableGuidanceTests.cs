@@ -7,13 +7,16 @@ namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
 /// Pins the MS Word printable guides: <c>word-printable</c> (rows, designer, display, shipping),
-/// <c>word-printable-template</c> (fields, macros, converters) and <c>word-printable-troubleshooting</c>.
+/// <c>word-printable-template</c> (fields, macros, converters) and <c>word-printable-troubleshooting</c>, and the
+/// binding rules the shipping route relies on in <c>data-bindings</c> / <c>data-bindings-details</c>.
 /// </summary>
 /// <remarks>
 /// TRIM ALARMS: each pinned clause is a fact measured on a 10.3.1152 stand or read in the 10.2.444 / 10.3.1152
 /// configuration source. Shortening one into a weaker or stronger claim changes what an agent builds: a field
 /// without a switch prints nothing, a converter outside <c>Terrasoft.Configuration</c> or returning null fails the
-/// whole document, and an existing printable on a target takes only force-updated binding columns.
+/// whole document, and an existing printable on a target takes only force-updated binding columns. The shipping
+/// route (<c>bind-printable</c>, its refresh and removal) was measured on 10.3.1363 .NET Framework and 10.1.38 .NET 8
+/// stands on 2026-12-09/10 with the clio change that ships in 8.1.0.168.
 /// </remarks>
 [TestFixture]
 public sealed class WordPrintableGuidanceTests
@@ -25,6 +28,10 @@ public sealed class WordPrintableGuidanceTests
     private const string TroubleshootingPath = "guidance/mcp/guides/backend/word-printable-troubleshooting.md";
 
     private const string PatternsPath = "guidance/mcp/guides/backend/word-printable-patterns.md";
+
+    private const string DataBindingsPath = "guidance/mcp/guides/pages/data-bindings.md";
+
+    private const string DataBindingsDetailsPath = "guidance/mcp/guides/pages/data-bindings-details.md";
 
     private static readonly (string ItemId, string Path)[] Articles =
     [
@@ -195,7 +202,7 @@ public sealed class WordPrintableGuidanceTests
     }
 
     [Test]
-    [Description("Shipping measured with push-pkg: clio's DB-first binding is incomplete, an existing row takes only forced columns, and the binding carries the template as of its last save.")]
+    [Description("Shipping measured with push-pkg: an existing row takes only forced columns, the binding carries the template as of its last save, and an older clio's DB-first binding drops the template.")]
     public void Entry_ShouldStateTheMeasuredShippingRules()
     {
         // Arrange
@@ -204,13 +211,12 @@ public sealed class WordPrintableGuidanceTests
         // Act
         string[] clauses =
         [
-            "On clio 8.1.0.160 `create-data-binding-db` binds `Type`, `SysEntitySchema`, `Caption` and the flags from the live row, but drops `File`",
-            "Such a package installs a printable with NO template.",
+            "An older `create-data-binding-db` drops `File` silently (8.1.0.160, measured): the package installs with NO template.",
             "`get-guidance name=word-printable-patterns`",
             "it is the visibility of the page's print button (`get-guidance name=business-rules`).",
             "a row that exists takes ONLY the force-update columns",
             "an archive whose binding has the same `ModifiedOnUtc` as the installed one applies nothing, forced or not;",
-            "The package export carries the binding's copy as of its last save, not the current `File` (measured).",
+            "Refresh: the package export carries the binding's copy as of its last save, not the current `File` (measured).",
             "MUST NOT download it with `clio call-service`",
             "FastReport (`SysModuleReport.Type` `8def0f6d-…`) and DevExpress (`32f72c9c-…`) are different engines. Stop and say so; nothing here applies to them.",
             "run the login from a script that reads the registered clio environment settings at run time, never from the conversation or a command line that carries the password.",
@@ -232,6 +238,144 @@ public sealed class WordPrintableGuidanceTests
         {
             guide.Should().Contain(clause,
                 because: "an agent that misses one of these delivers a printable without its type, or an old template");
+        }
+    }
+
+    [Test]
+    [Description("Shipping goes through bind-printable from clio 8.1.0.168: what it binds, that a re-run only adds, what it refuses before any save, and that an older clio stops instead of building the binding by hand.")]
+    public void Entry_ShouldShipThroughBindPrintable()
+    {
+        // Arrange
+        string guide = ReadCollapsed(EntryPath);
+
+        // Act
+        string[] clauses =
+        [
+            "Bind it with `bind-printable` (clio 8.1.0.168 and later): `package-name`, and `printable-id` (array) or `entity-name`.",
+            "Per entity it saves `SysModuleReport_<Entity>` and `SysModuleReportTable_<Entity>` (key `Id`, InstallType 0) with the row, its table parts and the template, every column but `Id` and the report's `Caption` force-updated.",
+            "A re-run adds ids and never drops one.",
+            "Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable package or only in non-editable packages the target does not depend on, a schema or column defined only outside its dependencies, an unbound module row and an empty template; each refusal names the package.",
+            "`entity-name` skips a printable bound only in non-editable packages; to ship a changed product printable, name it in `printable-id` from a package that depends on them.",
+            "Relay its warnings and its package-dependency difference, failures included (a failed save can still add dependencies).",
+            "No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop.",
+            "a row that exists takes ONLY the force-update columns: the new template, fields and table parts arrive, and a caption edited on the target is kept;",
+            "a product printable bound this way kept the user's template after a product re-install (.NET Framework; parallel schema-data installation not measured)."
+        ];
+
+        // Assert
+        foreach (string clause in clauses)
+        {
+            guide.Should().Contain(clause,
+                because: "bind-printable is the only route that ships the template, the fields and the table parts together; a missed refusal or a hand-built binding ships a printable without its template");
+        }
+
+        guide.Should().NotContain("Configuration section",
+            because: "the hand-built binding in the Configuration section was the route before bind-printable and must not come back as an alternative");
+        guide.Should().NotContain("clio cannot generate this binding",
+            because: "clio 8.1.0.168 generates the binding; the old claim would send the agent to stop or to a hand-built binding");
+    }
+
+    [Test]
+    [Description("A bind-printable refusal is answered by the user, not by the agent: a dependency is added only after a yes, a non-editable target is never unlocked or converted, the refusal's package is trusted over binding names, and the receipt's template hash is quoted.")]
+    public void Entry_ShouldLeaveBindPrintableRefusalsToTheUser()
+    {
+        // Arrange
+        string guide = ReadCollapsed(EntryPath);
+
+        // Act
+        string[] clauses =
+        [
+            "A refusal is the user's call. A package to depend on: ask first, naming it and the target, even when the request named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`.",
+            "A non-editable target cannot carry it: making it editable (`unlock-package`, reinstall, conversion) is never an option, for you or for the user to do. Offer a package of the user's own that depends on it.",
+            "Trust the package a refusal names; MUST NOT infer it from binding names.",
+            "Quote each printable's `template-sha256` in full: it proves the stored template (checked against the live one). Receipt times are UTC."
+        ];
+
+        // Assert
+        foreach (string clause in clauses)
+        {
+            guide.Should().Contain(clause,
+                because: "in isolated runs one agent added a dependency without asking, another offered to unlock a product package and named the wrong owner from binding names, and none could prove the template was stored");
+        }
+    }
+
+    [Test]
+    [Description("The binding keeps the template as of its last save, so every template upload is followed by a refresh; removal deletes the bindings and re-binds, never deletes a live printable.")]
+    public void Entry_ShouldStateTheRefreshAndRemovalRoutes()
+    {
+        // Arrange
+        string guide = ReadCollapsed(EntryPath);
+
+        // Act
+        string[] clauses =
+        [
+            "After every template upload or column change, re-run `bind-printable` with the same ids (it also binds a new table part) or `create-data-binding-db` with `refresh` on each changed binding, or the next install puts the old template back.",
+            "Removal: `delete-data-binding-db` on both bindings (never a live record), then `bind-printable` with the ids to keep; targets keep what they have (install never deletes rows).",
+            "MUST NOT use `remove-data-binding-row-db`: it deletes the live printable and leaves its table parts bound."
+        ];
+
+        // Assert
+        foreach (string clause in clauses)
+        {
+            guide.Should().Contain(clause,
+                because: "an unrefreshed binding re-delivers the old template on the next install, and the wrong removal tool deletes the printable on the source");
+        }
+    }
+
+    [Test]
+    [Description("Download, upload and generation go through the clio printable tools from clio 8.1.0.168, and the raw HTTP routes stay for an older clio.")]
+    public void Entry_ShouldPreferTheClioPrintableToolsOverRawHttp()
+    {
+        // Arrange
+        string guide = ReadCollapsed(EntryPath);
+
+        // Act
+        string[] clauses =
+        [
+            "4. The template: `download-printable-template` (clio 8.1.0.168 and later). On an older clio, `GET /0/rest/WordReportingDesignService/DownloadReportTemplate/<templateId>`",
+            "3. The template: `upload-printable-template` (clio 8.1.0.168 and later; forms login only). On an older clio, `POST /0/rest/WordReportingDesignService/UploadReportTemplate`",
+            "By API: `generate-printable` (clio 8.1.0.168 and later). On an older clio, `POST /0/rest/ReportService/CreateReport`"
+        ];
+
+        // Assert
+        foreach (string clause in clauses)
+        {
+            guide.Should().Contain(clause,
+                because: "the clio tools check the file and never print its content, while the HTTP route is the only one an older clio has");
+        }
+    }
+
+    [Test]
+    [Description("data-bindings points to data-bindings-details, which owns the force-update marks, refresh, binary columns and unbinding rows while keeping the records.")]
+    public void DataBindings_ShouldOwnTheMarksBinaryColumnsAndUnbindRules()
+    {
+        // Arrange
+        string entry = ReadCollapsed(DataBindingsPath);
+        string details = ReadCollapsed(DataBindingsDetailsPath);
+
+        // Act
+        string[] detailClauses =
+        [
+            "the COMPLETE set of columns an install overwrites on an environment that already has the row. It replaces the stored marks",
+            "`\"\"` (MCP: an empty array) clears every mark, and a warning names the cleared columns. Omitted, a re-save keeps the stored marks.",
+            "`create-data-binding-db` with `refresh` (CLI `--refresh`) re-saves an existing binding as it is stored",
+            "keeps every column the binding already stores, with its stored type, a `File` or `Binary` column included.",
+            "On the DB path a row names a binary column only with `null`",
+            "In the package the value travels as base64 in `data.json`.",
+            "File (`ba40cfc5-f554-4c26-8f57-1bb29cf43c4e`) when it says File, otherwise Binary",
+            "To stop shipping rows and keep the records: `delete-data-binding-db`",
+            "A new binding marks no column, so pass `force-update-columns` again where the old binding had marks."
+        ];
+
+        // Assert
+        entry.Should().Contain("Setting marks (`force-update-columns`), `refresh`, binary columns and the package-owned record exception: `data-bindings-details`.",
+            because: "the entry owns the IsForceUpdate default and must route to the article that owns how to change it");
+        entry.Should().Contain("to unbind rows and keep the records: `data-bindings-details`.",
+            because: "remove-data-binding-row-db deletes the live record, so the agent needs the route that keeps it");
+        foreach (string clause in detailClauses)
+        {
+            details.Should().Contain(clause,
+                because: "these rules decide whether a binary value ships, whether a target's edits survive an install, and whether a record survives an unbind");
         }
     }
 
@@ -268,7 +412,11 @@ public sealed class WordPrintableGuidanceTests
             "the proof is that run's `Count of records for table part with Entity <TableCaption> is 0` line",
             "MUST generate the report BEFORE answering, even when the data already shows the cause: generating only reads (it changes no record, setting or template), so it needs no yes.",
             "| a table is missing from the document | `IsEmptyTableHide` is on and the table part found no record the user can read |",
-            "| the printable arrived on the target without its template | the binding has no `File` | bind `File` in the Configuration section (Ship it in a package in `word-printable`) |"
+            "| the printable arrived on the target without its template | the binding has no `File`: clio 8.1.0.167 and earlier drop it from a `create-data-binding-db` save with no warning | bind it with `bind-printable` (Ship it in a package in `word-printable`) and install again |",
+            "the binding was not refreshed after the upload, so it carries the old copy",
+            "re-run `bind-printable` after the upload and install again",
+            "the element has been modified locally`; or the archive's binding has the same `ModifiedOnUtc` as the installed one",
+            "the reason is in the body's `errorInfo.errorCode`, not the status: 404 = row missing or not found as MS Word"
         ];
 
         // Assert

@@ -110,8 +110,9 @@ public sealed class LookupColorsGuidanceTests
         string[] requiredFacts =
         [
             "Chip contrast, a product decision of 2026-12-10: chip text is under 4.5:1 for `#CCF4DC`, `#FFEECD`, `#FFE7CC`, `#F1E5F5` (Evidence)",
-            "Keep the color the table prescribes; tell the user the ratio",
-            "and the more contrasting option, then follow their choice across the app",
+            "Before writing one of them, picked or reused, tell the user the ratio",
+            "and the more contrasting option, then write their choice, or the picked color if they choose none; keep it across the app",
+            "Then apply Chip contrast (Palette) before step 4",
             "Positive: the second shade `#D2EED0`",
             "Neutral: the second shade `#DCD9F3`",
             "Needs attention: none, both its shades are under 4.5:1",
