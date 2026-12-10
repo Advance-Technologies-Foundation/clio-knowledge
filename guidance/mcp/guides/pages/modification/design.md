@@ -31,6 +31,7 @@ Every design guide has one row here. A change reads every row that matches it, a
 | any caption, title, label, placeholder or tooltip text | `page-schema-resources` |
 | the size of a modal window, popup or mini page | `page-modal-size` |
 | colours of lookup values, status chips | `lookup-colors` |
+| a metric, gauge, chart or list widget on a record page: where it goes, the side column, charts on a data tab, metric rows | `page-modification-widgets` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
 | creating a dashboard page, or any other dashboard change | `dashboards` |
 | a widget's colour, a metric's icon | `widget-color-and-icon` |

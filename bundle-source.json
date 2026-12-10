@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.325",
+  "libraryVersion": "1.15.327",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -111,6 +111,7 @@
       "page-modification-overview",
       "page-modification-standard-components",
       "page-modification-template-supplied-parts",
+      "page-modification-widgets",
       "page-modal-size",
       "page-schema-converters",
       "page-schema-creatio-devkit-common",
@@ -353,6 +354,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-overview",
       "docs://knowledge/com.creatio.clio/page-modification-standard-components",
       "docs://knowledge/com.creatio.clio/page-modification-template-supplied-parts",
+      "docs://knowledge/com.creatio.clio/page-modification-widgets",
       "docs://knowledge/com.creatio.clio/page-modal-size",
       "docs://knowledge/com.creatio.clio/page-schema-converters",
       "docs://knowledge/com.creatio.clio/page-schema-creatio-devkit-common",
@@ -1502,6 +1504,17 @@
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "sourcePath": "guidance/mcp/guides/pages/modification/layout-details.md",
       "bundlePath": "resources/page-modification-layout-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-widgets",
+      "title": "Page modification widgets",
+      "description": "Design sub-guide of the page-modification family for metrics, gauges, charts and list widgets on a Freedom UI record page: where widgets go (their own island in the side column or first in the tab of their data, the one field-grid exception), the side column's small tiles and when a gauge belongs there, charts on a data tab (a named question, values told apart, field number format, beside their data, an Analytics tab only from four charts, at most 6 grid rows, one series for several measures, an expansion panel for a chart with a legend), and metric rows (one size, one-line titles, full rows, values never cut). Default and heuristic rules are dated product decisions; dashboard sizes, widget colours and widget payloads stay with their own guides.",
+      "topicId": "creatio.page-modification-widgets",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-widgets",
+      "sourcePath": "guidance/mcp/guides/pages/modification/widgets.md",
+      "bundlePath": "resources/page-modification-widgets.md",
       "mediaType": "text/plain"
     },
     {
