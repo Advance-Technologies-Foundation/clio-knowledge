@@ -54,8 +54,7 @@ Islands
   - Color White (the card background): `color: "primary"`, as the side islands of the shipped `Tasks_FormPage`
     write it (renders white, Creatio 10.3.1404)
 
-  These are the expected native values; a stand convention wins over them (*Precedence*). Other properties:
-  `get-component-info crt.GridContainer`.
+  Other properties: `get-component-info crt.GridContainer`.
 - **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses (*Balance the
   page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes on the panel: the
   same `borderRadius`, `padding` and `color: "primary"`. Only keywords apply on a panel (Creatio 10.3.1404): a pixel

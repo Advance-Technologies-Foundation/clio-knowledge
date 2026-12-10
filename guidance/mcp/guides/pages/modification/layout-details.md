@@ -36,8 +36,6 @@ Section names in this list are sections of `page-modification-layout`.
   padding.
 - Island colour (*Islands*): the side islands of the shipped `Tasks_FormPage` write `color: "primary"`, rendered
   white on Creatio 10.3.1404 (2026-12-10); a colour picked in the Designer's colour field is written as a hex value.
-- The island recipe and the plain-grid values are the expected native values; a stand convention wins over them
-  (*Islands*, *Precedence*).
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
