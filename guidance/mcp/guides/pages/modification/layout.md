@@ -80,12 +80,13 @@ ends above the main area's middle. Judge the rendered height, not the schema.
 - **Fill it only with what the user needs on this page (heuristic):** key stable fields, a related-record profile, a
   metric that answers the page's question. Every block passes the subtract check: remove it; is anything lost?
   Decorative widgets, a metric that repeats a field and placeholder groups fail it.
-- **A Contact or Account field gets that record's profile island in the side column (default)** when it names
-  someone the user reaches (customer, contact, supplier): `crt.ContactCompactProfile` or `crt.AccountCompactProfile`
-  (`CrtCustomer360App`; `get-component-info search='profile'`), captioned for the relationship. The lookup stays in
-  the form; the island shows only when it is filled (pass/fail): bind its `visible` to the lookup
-  (`page-schema-converters`). When the search lists neither, the package is not installed: skip the island and tell
-  the user.
+- **A Contact or Account field gets that record's profile island in the side column (default)** when it names someone
+  the user reaches (customer, contact, supplier): `crt.ContactCompactProfile` or `crt.AccountCompactProfile`
+  (`CrtCustomer360App`; `get-component-info search='profile'`), captioned for the relationship. The lookup stays in the
+  form; the island shows only when it is filled (pass/fail): bind its `visible` to the lookup
+  (`page-schema-converters`). When the search lists neither, the package is not installed: build the island by hand with
+  the island recipe (*Islands*), the person's name and key contact fields (phone, email) read-only from the linked
+  record, under the same visibility rule, and tell the user.
 - **With more than two islands in the side column, collapse the longer ones under the profile until every island's
   title is on the first screen (default).** The first screen is what the browser window shows before any scroll;
   the user folds away what is not needed now and reaches the next island without scrolling. The profile island and

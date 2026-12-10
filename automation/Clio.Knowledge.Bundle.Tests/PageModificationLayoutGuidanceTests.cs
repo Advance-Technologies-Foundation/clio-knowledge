@@ -113,7 +113,7 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("usually stay open (heuristic): collapse one only when the user does not need it every time on this page")
             .And.Contain("A Contact or Account field gets that record's profile island in the side column (default)")
             .And.Contain("This guide owns the limits every value must fit, and the values of what you add")
-            .And.Contain("bind its `visible` to the lookup (`page-schema-converters`). When the search lists neither, the package is not installed: skip the island and tell the user.")
+            .And.Contain("bind its `visible` to the lookup (`page-schema-converters`). When the search lists neither, the package is not installed: build the island by hand with the island recipe (*Islands*)")
             .And.Contain("This way is not yet checked on a stand: say so when you offer it.")
             .And.Contain("if not, undo the move and offer the other way;")
             .And.Contain("on another template measure the gap first")
