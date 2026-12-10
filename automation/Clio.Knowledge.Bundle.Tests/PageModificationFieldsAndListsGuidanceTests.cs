@@ -168,6 +168,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**Groups nest at most two levels deep (default).**")
             .And.Contain("A group with one data-entry field is a defect (pass/fail)")
             .And.Contain("A group with two fields is a warning")
+            .And.Contain("The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side island with one field or a single component fails (pass/fail).")
             .And.Contain("A group of more than ten fields, or one taller than the first screen")
             .And.Contain("**A group caption never repeats its tab's name (pass/fail).**")
             .And.Contain("not `Name` alone")
@@ -176,6 +177,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("20 values or fewer")
             .And.Contain("keeps the selection window. Which setting wins: `get-component-info` for `crt.ComboBox` (`mode`); the column flag through clio: `page-modification-field-contract`")
             .And.Contain("Which lookups are status-like, their colours, how to write them and what to confirm with the user first: `lookup-colors`.");
+        guide.Should().NotContain("except a related-record profile island", "a profile island is no exception to the one-field rule (decision of 2026-12-11)");
     }
 
     [Test]

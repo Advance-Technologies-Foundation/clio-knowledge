@@ -40,8 +40,8 @@ grid: `page-modification-containers`.
   - A group with two fields is a warning: combine it with a related group or pull in the rest of its block, or tell
     the user why it stays.
   - One business block is never split into groups of one or two fields.
-  - The same holds for an island: a side island with one field fails, except a related-record profile island
-    (`page-modification-layout`, *Balance the page*), which shows the record's profile, not only its lookup.
+  - The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side
+    island with one field or a single component fails (pass/fail).
 - **A long group is split by meaning (heuristic).** A group of more than ten fields, or one taller than the first
   screen, becomes several groups named by what they hold (*Term and renewal*, *Commercial terms*, *Signature*): a
   long group scrolls its own caption away while the user fills it, and a caption per block lets the user find a field
@@ -187,5 +187,5 @@ Evidence
 - Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field
   width, group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page
   per related list, the small-list exception, the summary), 2026-12-06 (the first-screen detail of required fields,
-  list columns, inline editing always on, the Designer panel, the `+`), 2026-12-07 (lookups) and 2026-12-10 (the
-  thresholds of more than ten fields and three columns).
+  list columns, inline editing always on, the Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the
+  thresholds of more than ten fields and three columns) and 2026-12-11 (no exception for a profile island).
