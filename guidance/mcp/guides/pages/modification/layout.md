@@ -2,13 +2,9 @@ clio MCP page modification layout guide
 
 This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
 checklist. Read this guide before you add or move an island, a field group, an expansion panel or a spacing on a
-Freedom UI record page, and before you review how a finished page looks. It owns the layout and appearance of a
-record page: what the first screen carries, islands and their recipe, the balance of the side column and the main
-area, the spacing grid, expansion panels on a page, native appearance, component alignment, the contextual side
-panel, the article page and the contrast check of every colour behind text. It does not own component contracts:
+Freedom UI record page, and before you review how a finished page looks. It does not own component contracts:
 resolve every component, its properties and enums with `get-component-info` on the target environment. Where a
-component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`; lookup chip
-colours are `lookup-colors`; widget colours are `widget-color-and-icon`.
+component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`.
 
 Rule strength. Where it is not obvious, a rule's lead sentence names it: pass/fail (checkable by a measurement or a
 tool; a miss is a defect), default (do it unless the plan names the reason not to) or heuristic (a signal for
@@ -61,7 +57,11 @@ Islands
   `get-component-info crt.GridContainer`.
 - **A collapsible island takes the same recipe on the panel itself (pass/fail).** When an island collapses
   (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look goes
-  on the panel. How the panel takes the recipe and what padding it renders: `get-component-info crt.ExpansionPanel`.
+  on the panel. Only keywords apply on a panel (Creatio 10.3.1404): a pixel `padding` leaves the panel with no
+  padding at all, its content touching the edge, and a hex or named colour is ignored. So the 12 and 32 px steps of
+  *Spacing grid* are not available on a panel: take the nearest keyword. Without the recipe a panel still renders
+  white with an 8 px radius, with 8 px padding at the top and bottom and 16 px at the sides. Property names and
+  values: `get-component-info crt.ExpansionPanel`.
 - **Plain grid for inputs (not an island) (default).** A bare `crt.GridContainer` that only lays out inputs inside
   an island, panel or tab has no card chrome (property names and values: `get-component-info crt.GridContainer`):
   - Column spacing: Large
@@ -140,8 +140,8 @@ container take one of these values, or none; no other value appears.
   | `large` | 24 px | yes |
 
   The steps of 12 and 32 px have no keyword. When a case needs one of them, write the pixel value directly in `gap`
-  or `padding` (the platform applies a number as pixels) and name it with its reason in the plan; any other pixel
-  value is off the scale.
+  or `padding` (on `crt.GridContainer` a number applies as pixels; on `crt.ExpansionPanel` it does not, *Islands*)
+  and name it with its reason in the plan; any other pixel value is off the scale.
 
 The grid is a product decision, like the layout sizes: a stand whose pages space otherwise does not override it
 (*Precedence*).
@@ -205,10 +205,11 @@ Typical mistakes
 
 Evidence
 - Template gap between side islands, 8 px (`small`): measured between the three side islands of the shipped
-  `Tasks_FormPage` on `PageWithTabsFreedomTemplate`, Creatio 10.3.1281.
+  `Tasks_FormPage` on `PageWithTabsFreedomTemplate`, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
 - Spacing keywords (`none` 0, `extra-small` 4 px, `small` 8 px, `medium` 16 px, `large` 24 px): the platform's
-  container classes, measured on the rendered page, Creatio 10.3.1281. That a number in `gap` or `padding` applies as
-  pixels is recorded without a version: confirm it on the target by measuring.
+  container classes, measured on the rendered page, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
+- Panel and grid `padding`, `gap` and colour (*Islands*, *Spacing grid*): measured in the side column of
+  `Tasks_FormPage`, Creatio 10.3.1404 (Studio, 2026-12-10).
 - The island recipe and the plain-grid values are the expected native values; a stand convention wins over
   them (*Islands*).
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
