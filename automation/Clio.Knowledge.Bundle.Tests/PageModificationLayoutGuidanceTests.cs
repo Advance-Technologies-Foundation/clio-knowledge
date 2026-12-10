@@ -123,7 +123,7 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("otherwise `toggleType: \"default\"` and `togglePosition: \"before\"`.")
             .And.Contain("The order is the profile island first, the metrics island directly under it")
             .And.Contain("`small`, 8 px, measured between the three side islands of the shipped `Tasks_FormPage` on `PageWithTabsFreedomTemplate` (Creatio 10.3.1281)")
-            .And.Contain("**An empty side column is filled first, then dropped (default).**");
+            .And.Contain("**An empty side column is filled first; only then does it go (default).**");
     }
 
     [Test]
@@ -158,7 +158,7 @@ public sealed class PageModificationLayoutGuidanceTests
         guide.Should().Contain("**Expansion panels stack vertically at full width (pass/fail).**")
             .And.Contain("**Every `crt.ExpansionPanel` sets `toggleType` explicitly, and all panels on a page share one chevron (pass/fail).**")
             .And.Contain("**Custom additions do not stand out from the base product (default).**")
-            .And.Contain("**A component among fields aligns with them on both axes (pass/fail, measured).**")
+            .And.Contain("**A component among fields aligns with them on both axes (pass/fail, checked on the rendered page).**")
             .And.Contain("text top and left edge within 2px of the neighbouring fields")
             .And.Contain("**State is in the first screenful (default)**")
             .And.Contain("Moved to `page-modification-layout-details`: read it before you set or review any colour behind text");
@@ -202,10 +202,13 @@ public sealed class PageModificationLayoutGuidanceTests
 
         // Assert
         guide.Should().Contain("is a product decision of 2026-12-07, not observed platform behaviour");
-        foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })
+        foreach (string article in new[] { guide, ReadRaw(DetailsPath) })
         {
-            guide.Should().NotContainEquivalentOf(forbidden,
-                because: "a clio-knowledge article states criteria any method can check, without naming another product's helpers");
+            foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })
+            {
+                article.Should().NotContainEquivalentOf(forbidden,
+                    because: "a clio-knowledge article, the details piece included, states criteria any method can check, without naming another product's helpers");
+            }
         }
     }
 }

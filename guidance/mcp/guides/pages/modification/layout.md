@@ -104,10 +104,10 @@ ends above the main area's middle. Judge the rendered height, not the schema.
     `PageWithTabsFreedomTemplate` (Creatio 10.3.1281); on another template measure the gap first, and a stand
     convention wins (*Precedence*). The flex column lets a collapsed island give its space back; a grid keeps the
     collapsed island's slot empty.
-- **An empty side column is filled first, then dropped (default).** When the side column holds one or two fields (a
-  lone `Name`), move the record's key stable fields into it from the content area (status, owner, key dates, the
-  amount the page is about) until it passes the test above. Only when the object has nothing worth moving does the
-  side column go, one of two ways; ask the user, naming the cost of each:
+- **An empty side column is filled first; only then does it go (default).** When the side column holds one or two fields
+  (a lone `Name`), move the record's key stable fields into it from the content area (status, owner, key dates, the
+  amount the page is about) until it passes the test above. Only when the object has nothing worth moving does the side
+  column go, one of two ways; ask the user, naming the cost of each:
   - redesign this page: the key fields move into one island above the tab panel, in the main-area container that
     `bundle.json` shows (`page-modification-containers`), and the side column is emptied. This way is not yet checked on
     a stand: say so when you offer it. Check the rendered page: the island spans the main area above the tabs and no
@@ -170,10 +170,10 @@ Native appearance
   whole form deviate. Fix only the specific field when truly needed.
 
 Component alignment
-**A component among fields aligns with them on both axes (pass/fail, measured).** A timer, badge, button or
-read-only value in a field group takes a field's anatomy: caption in the label column, value in the value column.
-Its left edge lines up with the field values (or with the labels, when its caption sits in the label column), never
-starting under a label. It takes a whole grid row, its text on the same line as the fields' text in that row; a
+**A component among fields aligns with them on both axes (pass/fail, checked on the rendered page).** A timer, badge,
+button or read-only value in a field group takes a field's anatomy: caption in the label column, value in the value
+column. Its left edge lines up with the field values (or with the labels, when its caption sits in the label column),
+never starting under a label. It takes a whole grid row, its text on the same line as the fields' text in that row; a
 component shorter than a field row does not ride up against the field above or leave a gap below. Measure on the
 rendered page: text top and left edge within 2px of the neighbouring fields.
 
