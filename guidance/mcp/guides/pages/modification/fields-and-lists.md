@@ -67,8 +67,7 @@ Lookups
 - **A lookup is filtered to the relevant values (default)**, such as only the colleagues responsible for this kind of
   record (`business-rules`), with a hint (*Field guidance*) when the label does not say the list is filtered.
 - **A status-like lookup gets coloured chips (default).** Which lookups are status-like, their colours, how to write
-  them and what to confirm with the user first: `lookup-colors`. Then check on the rendered page that the chips show
-  on the form and in a list.
+  them and what to confirm with the user first: `lookup-colors`.
 
 Field guidance
 - **A field that is not self-explanatory gets guidance (default).** Test: a new user could not fill it in correctly
