@@ -20,7 +20,7 @@ public sealed class PageModificationDesignGuidanceTests
     // Guides that decide how a page looks or where something goes on it: each has one row in the card's table.
     private static readonly string[] DesignGuides =
     [
-        "page-modification-layout", "page-modification-containers", "related-list",
+        "page-modification-layout", "page-modification-containers", "page-modification-fields-and-lists", "related-list",
         "page-modification-standard-components", "page-modification-template-supplied-parts", "page-schema-resources",
         "page-modal-size", "lookup-colors", "dashboard-and-home-page-layout", "dashboards", "widget-color-and-icon",
     ];

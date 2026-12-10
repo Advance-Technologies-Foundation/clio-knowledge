@@ -2,9 +2,11 @@ clio MCP page modification containers guide
 
 This is a focused sub-guide of `page-modification`. Read `page-modification` FIRST and follow its
 pre-edit GATE checklist. This guide owns CONTAINER DISCOVERY — how to read the bundle returned by
-`get-page`, walk it with jq, and pick the `parentName` a new component is inserted into. For the
-viewConfigDiff insert rules (operation, type verification, index, propertyName) read
-`page-modification-components`; for adding a related/child list (a "detail") read `related-list`.
+`get-page`, walk it with jq, and pick the `parentName` a new component is inserted into, the container a
+field group goes in, its grid coordinates, the insert `index` and the slots of a section list page. For the
+viewConfigDiff insert rules (operation, type verification, propertyName) read
+`page-modification-components`; for adding a related/child list (a "detail") read `related-list`. How fields
+and groups are laid out and why: `page-modification-fields-and-lists`.
 
 bundle.json shape (top-level keys)
 - `name` — string, the page schema name.
@@ -75,3 +77,70 @@ When the SAME diff inserts a NEW container (ANY `crt.*` container type), that co
 
 For the data-bound `items` property on `crt.ListWidget` / `crt.DataGrid`, MUST read
 `list-widget` before applying any container-slot rule; that guide owns the distinction.
+
+Containers for a field group (default)
+- A field group goes in a `crt.ExpansionPanel` or in the profile island. A panel is a titled, collapsible
+  field group (the same component wraps a list to form a detail); the profile island
+  (`SideAreaProfileContainer`, or `TopAreaProfileContainer` on a template with a top profile) holds key
+  stable data. Inside either, lay the fields out in a `crt.GridContainer` or a `crt.FlexContainer` (below).
+  Prefer a panel over a bare grid when a group needs a title or must collapse. Panels at full width, one
+  chevron per page, the island and plain-grid recipes: `page-modification-layout`.
+
+Flex or grid (default)
+Choose by whether the content changes while the user works. A `crt.GridContainer` pins each item to fixed
+`row` / `column` coordinates, so a hidden field or a collapsing panel leaves its slot empty; a
+`crt.FlexContainer` has no fixed slots, and the siblings close the gap.
+- A group with a field that a business rule can hide or show goes in a flex.
+- Collapsible panels, and whatever follows them, stack in a flex.
+- Buttons go in a flex, because they resize to their label.
+- A grid is for a static layout whose visible items do not change at runtime.
+
+Grid coordinates (pass/fail, checked in the body before saving)
+- Read the container's column count `N` before placing fields: the length of its `columns` track list
+  (`get-component-info crt.GridContainer`). Full width is `colSpan: N` at `column: 1`; a two-column row is
+  `column: 1` and `column: N/2 + 1`, each `colSpan: N/2`. Never assume 12, 6 or another count.
+- `layoutConfig` is relative to the immediate parent, and rows and columns restart at 1 in each nested
+  container. In a container that already has children (a template container) those children keep the rows they
+  declare, and a new child takes the row its place in the layout needs: a free row between them (row 2 between
+  template children at rows 1 and 3) or the next row after them. A field at `row: 3` while `row: 2` is empty
+  leaves a blank row; a `column` / `colSpan` beyond the column count wraps to a new row and leaves a blank half.
+- Rows are numbered per container, never with global numbers reused across groups.
+- A container sizes to its content (default): `rows` is one sizing function applied to every row, never a fixed
+  list of row tracks or an oversized `rowSpan`. The registry's default is `"minmax(max-content, 32px)"`, which
+  also keeps an empty grid usable; `"auto"` sizes to content too but lets an empty grid collapse. One titled
+  group is one container; groups stack with `gap`, not with empty rows.
+- Before saving, in each container: `row` runs 1..N with no skips, every `column` / `colSpan` is within the
+  column count, every field's `parentName` is its real group container, and the order in `items` matches row,
+  then column.
+
+Insertion index (pass/fail)
+- An insert's `index` counts the children the parent already has, the template's included, not only the
+  inserts you emit. Read them from the parent's node in the `get-page` bundle (`bundle.viewConfig`;
+  `childCount` in `bundle.containers` gives the count). Example: on `PageWithAreaFreedomTemplate`,
+  `CardContentWrapper` already holds the template's `TopAreaProfileContainer` at `row: 1`, so an island
+  inserted into it at `row: 2` gets `index: 1`; `index: 0` would put it ahead of the profile container in
+  `items`. In a grid container the order in `items` follows `layoutConfig` row, then column. The grid still
+  renders by `layoutConfig`, so a wrong `index` does not show on the page, but the Designer and every later
+  insert that relies on the order see the mismatch.
+- Several inserts into one parent in one diff: each insert's `index` is its position, by row then column, among
+  the template's children and the other inserts of the diff that land before it, not necessarily the end of
+  `items`. Example: template children at rows 1 and 3 and a new element at row 2 give it `index: 1`, not 2.
+
+List page slots (pass/fail)
+A section list page has its own slots; confirm each name in `bundle.containers` before inserting.
+- Additional list actions go in `ActionButtonsContainer` (top right).
+- Analytics and dashboards go in the Dashboard component (`crt.Dashboards`, `dashboards`), or in
+  `DashboardsTabContainer` when you are unsure how to configure it; never in the grid or the filter areas.
+- Additional filters go in the filter row `LeftFilterContainerInner` (inside `LeftFilterContainer`): folder
+  actions, the filter menu, the quick filters, `SearchFilter` last. Insert ahead of `SearchFilter`, reading the
+  row's children in the bundle to set the `index`; anything after the search field moves while the user types.
+  `RightFilterContainer` holds the list's own tools (summaries, refresh, view switch), not filters. No filter
+  goes inline in the grid.
+
+Evidence
+- `columns` and `rows` of `crt.GridContainer`: the component registry, read on 2026-12-10 from the catalog not
+  tied to a version.
+- The filter row and `SearchFilter` inside `LeftFilterContainer`: the platform UI source of the Page Designer,
+  read on 2026-12-10.
+- Product decisions of 2026-11-28 (the container of a field group, flex or grid) and of 2026-12-03 (the list
+  page slots).
