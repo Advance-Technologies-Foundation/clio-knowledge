@@ -9,7 +9,7 @@ Scope
 What `new-ui-project` does
 - Scaffolds an Angular project (Freedom UI remote module template) at `<workspaceDirectory>/projects/<projectName>`.
 - Ensures a hosting package exists under `<workspaceDirectory>/packages/<packageName>` and links the project to it through the project's template files (vendor prefix, dist path, project name placeholders are substituted into `.json`, `.js`, `.ts`, `.conf`, `.config`, `.scss`, `.css`).
-- Runs in silent mode through the MCP wrapper: the underlying CLI's interactive "download package?" prompt is auto-answered "no". The tool never reaches out to a Creatio environment.
+- Runs in silent mode through the MCP wrapper: the underlying CLI's interactive "download package?" prompt is auto-answered "no". With no local package folder it lists the packages of clio's active (default) environment once to see whether the package exists there (no connection counts as not found); it downloads and changes nothing there and does not read the environment's version (see `creatioVersion`).
 
 Hard prerequisite — the workspace must already exist
 - The supplied `workspaceDirectory` MUST be an absolute path to an existing directory that contains `.clio/workspaceSettings.json`. The tool refuses to run otherwise. There is no auto-create fallback.
@@ -35,7 +35,7 @@ Where the files land
 Typical workflow
 1. Confirm or pick the workspace directory. If it does not already exist as a clio workspace, call `create-workspace` first.
 2. Decide on a snake_case `projectName`, a PascalCase `packageName`, and a lowercase `vendorPrefix`. Translate any user input that does not match these shapes (e.g., user says "RssReader" → `projectName: rss_reader`).
-3. Call `new-ui-project` with the resolved values and, when the target environment is known, its Creatio version as `creatioVersion`. Read the template line of the output: on 10.1 or later it names `^0.1001.0`; if it names `^0.1000.3` (an older clio build), do not raise it yourself: `custom-components` asks the user first. Treat a non-zero `exit-code` as failure and surface `execution-log-messages[*].value` to the user.
+3. Call `new-ui-project` with the resolved values and, when the target environment is known, its Creatio version as `creatioVersion`. Read the template line of the output: on 10.1 or later it names `^0.1001.0`: tell the user that the project targets Creatio 10.1 or later, with the SDK note `custom-components` step 4 gives for a project created with `^0.1001.0`. If it names `^0.1000.3` (an older clio build), do not raise it yourself: `custom-components` asks the user first. Treat a non-zero `exit-code` as failure and surface `execution-log-messages[*].value` to the user.
 4. (Optional) After the project is scaffolded, normal Angular workflows apply inside `projects/<projectName>` — install dependencies and run `ng build`; clio does not manage Node tooling.
    Before writing or styling a component in the project, read `custom-components`: it names the `@creatio-devkit/common` AI guides to read first and the version rule for the installed SDK.
 5. Before testing, inspect the generated `package.json` test script, `angular.json` test builder, and locked builder/preset versions. On the reported Angular 19 stack with `@angular-builders/jest` 19.x and `jest-preset-angular` 14.x, the builder owns Angular test-environment initialization. If `setup-jest.ts` also imports and calls `setupZoneTestEnv`, `npm test` / `ng test` fails before specs with `Cannot set base providers because it has already been called`. Remove that import and call while keeping `import '@angular/compiler'`. Run specs through `npm test` or `ng test`, not a direct `jest` invocation that bypasses the builder.
@@ -46,5 +46,5 @@ Common mistakes to avoid
 - Do NOT call `new-ui-project` against an arbitrary current working directory. The MCP wrapper pins `workspaceDirectory` precisely to avoid scaffolding files in unexpected locations.
 - Do NOT pass a `projectName` with uppercase letters, hyphens, or spaces. Always translate the user's chosen name into snake_case before calling the tool.
 - Do NOT pass a `vendorPrefix` containing uppercase letters or digits. Lowercase only.
-- Do NOT confuse this tool with `create-app` — `new-ui-project` is purely local file-system scaffolding inside a workspace. It does not install anything into a Creatio environment and does not need an `environment-name` argument.
+- Do NOT confuse this tool with `create-app` — `new-ui-project` scaffolds local files inside a workspace. It does not install anything into a Creatio environment and does not need an `environment-name` argument.
 - Do NOT call this tool to add Freedom UI pages or sections to an existing app — use `create-page`, `create-app-section`, or `update-page` for those workflows.
