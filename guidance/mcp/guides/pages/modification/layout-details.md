@@ -27,13 +27,9 @@ Section names in this list are sections of `page-modification-layout`.
   `Tasks_FormPage` on `PageWithTabsFreedomTemplate`, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
 - Spacing keywords (`none` 0, `extra-small` 4 px, `small` 8 px, `medium` 16 px, `large` 24 px): the platform's
   container classes, measured on the rendered page, Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10).
-- Panel, grid and flex `padding`, `gap` and colour (*Islands*, *Spacing grid*): measured in the side column of
-  `Tasks_FormPage`, Creatio 10.3.1404 (Studio, 2026-12-10). On `crt.GridContainer` and `crt.FlexContainer` a number
-  in `padding` and `gap` rendered as pixels (12 and 32 px) and a hex colour applied. On `crt.ExpansionPanel` the
-  keyword recipe rendered 16 px at the top and bottom and 24 px at the sides on white; a pixel `padding`, written as
-  `12` or `"12px"`, rendered 0 on every side although the Designer's Spacing fields showed it; a hex colour did not
-  apply, and the Designer offers no panel colour; a panel without the recipe rendered white, 8 px radius, 8/16 px
-  padding.
+- Grid and flex `padding`, `gap` and colour (*Spacing grid*): measured in the side column of `Tasks_FormPage`, Creatio
+  10.3.1404 (Studio, 2026-12-10). On `crt.GridContainer` and `crt.FlexContainer` a number in `padding` and `gap`
+  rendered as pixels (12 and 32 px) and a hex colour applied.
 - Island colour (*Islands*): the side islands of the shipped `Tasks_FormPage` write `color: "primary"`, rendered
   white on Creatio 10.3.1404 (2026-12-10); a colour picked in the Designer's colour field is written as a hex value.
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).

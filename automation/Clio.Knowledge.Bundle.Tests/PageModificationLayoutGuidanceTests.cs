@@ -89,10 +89,10 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("`padding: { top: \"medium\", bottom: \"medium\", left: \"large\", right: \"large\" }`")
             .And.Contain("- Color White (the card background): `color: \"primary\"`")
             .And.Contain("on the panel: the same `borderRadius`, `padding` and `color: \"primary\"`")
-            .And.Contain("**A collapsible island takes the same recipe on the panel itself (pass/fail).**")
+            .And.Contain("**A collapsible island takes the same recipe on the panel itself, in keywords only (pass/fail).**")
             .And.Contain("the `crt.ExpansionPanel` is the island, with no container around it")
             .And.Contain("`get-component-info crt.ExpansionPanel`")
-            .And.Contain("Only keywords apply on a panel (Creatio 10.3.1404): a pixel `padding` in the page code (`12` or `\"12px\"`) renders no padding at all")
+            .And.Contain("How the panel renders each value: `get-component-info crt.ExpansionPanel`.")
             .And.Contain("Border radius None (`borderRadius: \"none\"`), no padding (`padding` `\"none\"` on every side), Color Transparent (`color: \"transparent\"`, the parent shows through).");
     }
 
@@ -184,7 +184,7 @@ public sealed class PageModificationLayoutGuidanceTests
         resource.GetProperty("sourcePath").GetString().Should().Be(DetailsPath);
         replyBytes.Should().BeLessThanOrEqualTo(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes);
         Details().Should().Contain("Creatio 10.3.1281, and again on 10.3.1404 (2026-12-10)")
-            .And.Contain("rendered 0 on every side although the Designer's Spacing fields showed it")
+            .And.Contain("a number in `padding` and `gap` rendered as pixels (12 and 32 px)")
             .And.Contain("write `color: \"primary\"`, rendered white on Creatio 10.3.1404")
             .And.Contain("confirm on the target with `environment-name`")
             .And.Contain("Product decisions of 2026-12-07:")
