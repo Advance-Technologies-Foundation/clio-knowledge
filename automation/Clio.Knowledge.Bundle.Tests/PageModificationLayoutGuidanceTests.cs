@@ -203,7 +203,7 @@ public sealed class PageModificationLayoutGuidanceTests
 
         // Assert
         guide.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.")
-            .And.Contain("date from 2026-12-07.");
+            .And.Contain("date from 2026-12-07, except those of 2026-12-10 that `page-modification-layout-details` (Evidence) lists.");
         foreach (string article in new[] { guide, ReadRaw(DetailsPath) })
         {
             foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })

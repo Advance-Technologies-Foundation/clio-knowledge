@@ -7,7 +7,8 @@ resolve every component, its properties and enums with `get-component-info` on t
 component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`.
 
 Rule strengths and what a product decision means: `page-modification-design`. The product decisions in this guide
-date from 2026-12-07. A measured value names its Creatio version (Evidence).
+date from 2026-12-07, except those of 2026-12-10 that `page-modification-layout-details` (Evidence) lists. A
+measured value names its Creatio version (`page-modification-layout-details`, Evidence).
 
 Precedence. Before the first write, read the stand's conventions and stop at the first source that shows one: this page
 (`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The stand owns
