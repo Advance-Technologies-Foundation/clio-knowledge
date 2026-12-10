@@ -197,7 +197,8 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**A value with no time of day (a birthday, a due date, a contract start) gets a date-only picker (pass/fail):**")
             .And.Contain("**A bounded number the user sets by feel is a slider (heuristic)**")
             .And.Contain("Swapping one for the other to change the look is a restyle (`page-modification-design` principle 2).")
-            .And.Contain("(`crt.AdvancedRadioGroup`)");
+            .And.Contain("**A consequential choice of two or three options is a radio group, not a dropdown (heuristic):**")
+            .And.Contain("(`crt.AdvancedRadioGroup`), or plain radio buttons (`crt.RadioGroup`); tell the user which and why.");
     }
 
     [Test]

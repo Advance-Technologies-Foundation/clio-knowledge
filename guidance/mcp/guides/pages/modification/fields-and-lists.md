@@ -97,9 +97,10 @@ Special and choice controls
 - **A switch sets an on/off setting that takes effect as configuration (default)** (*Use contact's timezone*); a
   checkbox records a yes/no value with the record's data (`get-component-info crt.Switch`). Swapping one for the other
   to change the look is a restyle (`page-modification-design` principle 2).
-- **A consequential choice of two or three options is card options, not a dropdown (heuristic)**
-  (`crt.AdvancedRadioGroup`): when each option changes what happens next (send now, schedule, smart send), show cards
-  with an icon, a short title and a one-line consequence, one selection. An ordinary value pick stays a dropdown.
+- **A consequential choice of two or three options is a radio group, not a dropdown (heuristic):** when each option
+  changes what happens next (send now, schedule, smart send), show every option at once, one selection. By the page's
+  context: cards with an icon, a short title and a one-line consequence (`crt.AdvancedRadioGroup`), or plain radio
+  buttons (`crt.RadioGroup`); tell the user which and why. An ordinary value pick stays a dropdown.
 
 List columns
 For the section list and every related list. Widths and cut values exist only on the rendered page, so these rules
@@ -172,7 +173,7 @@ Typical mistakes
 Evidence
 - Column default widths: the data table's width constants in the platform UI source, read on 2026-12-10; not
   measured on a stand.
-- `fitContent`, the `crt.Summaries` binding, `crt.Switch` and `crt.AdvancedRadioGroup`: the component registry,
+- `fitContent`, the `crt.Summaries` binding, `crt.Switch`, `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry,
   read on 2026-12-10 from the catalog not tied to a version.
 - Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field width,
   group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page per
