@@ -87,6 +87,26 @@ public sealed class SetValuesClearLookupGuidanceTests
     }
 
     [Test]
+    [Description("The readback shape is stated as the tool actually answers it: a Const with the value member omitted.")]
+    public void Guide_States_The_Readback_Shape_As_Measured()
+    {
+        Guide().Should().Contain(
+            "returns a cleared item as a `Const` with no value — measured on a stand, the `value` member is OMITTED rather than null",
+            because: "the serializer that drops a null on the way in drops it on the way out, so promising a literal null describes a reply nobody receives");
+        Details().Should().Contain("a `Const` whose `value` member is OMITTED, not null",
+            because: "the details article explains the readback, and a second spelling of it there would contradict the entry");
+    }
+
+    [Test]
+    [Description("Workflow step 5 cites the clearing section instead of sending every lookup value to odata-read.")]
+    public void Workflow_Step_Five_Excludes_The_Clearing_Item()
+    {
+        Guide().Should().Contain(
+            "with `odata-read` or `execute-esq` (a clearing item resolves none — \"Clearing a Lookup with set-values\")",
+            because: "an agent walking the Workflow reaches step 5 without the section, and step 5 otherwise sends it after an Id that cannot exist");
+    }
+
+    [Test]
     [Description("Clearing is bounded to Lookup targets, and the bound is not promised away.")]
     public void Guide_Bounds_Clearing_To_Lookup_Targets()
     {
@@ -95,7 +115,9 @@ public sealed class SetValuesClearLookupGuidanceTests
         guide.Should().Contain("Lookup targets ONLY.",
             because: "every other target type is refused by validation today");
         guide.Should().Contain("do NOT promise the user a cleared Text, Date, Number or Boolean column",
-            because: "widening waits on a live-stand check that such a target really empties at runtime");
+            because: "no other target type is accepted, and a stand check did not open them");
+        Details().Should().Contain("what was refused is not yet known",
+            because: "the stand check failed without explaining itself, and a boundary justified by an unexplained refusal must say so rather than read as a verdict on clearing");
         guide.Should().Contain("Against a text target the all-zeros GUID is an ordinary string constant, not a clear.",
             because: "the all-zeros spelling means empty only against a Lookup target");
     }
@@ -122,16 +144,18 @@ public sealed class SetValuesClearLookupGuidanceTests
             because: "the empty marker is the expression class, which is what a readback shows");
         details.Should().Contain("Emptiness rides on the expression CLASS, not on an empty value",
             because: "clio's serializer drops a null, so the value itself cannot carry emptiness");
-        details.Should().Contain("NOT measured: an open record page emptying the field from a USER-AUTHORED clearing rule",
-            because: "an unverified runtime claim must be labelled rather than implied");
+        details.Should().Contain("Measured at runtime: on Creatio 10.3.1408 (2026-12-10)",
+            because: "a runtime claim carries where and when it was observed, since no unit test reaches a path the page evaluates");
         details.Should().Contain("It owns NO instruction of its own",
             because: "a split may not leave a rule with two owners, and this article is evidence, not instruction");
 
         string guide = Guide();
         guide.Should().Contain("are in `business-rules-details`",
             because: "a citation that names no article reads as a complete instruction while withholding what it points at");
-        guide.Should().Contain("MUST verify on the environment after creating the pair (Workflow step 8): that a user-authored clearing rule empties the field on an open record page is NOT measured.",
+        guide.Should().Contain("MUST verify on the environment after creating the pair (Workflow step 8).",
             because: "the split may not move the check away from the instruction that needs it");
+        guide.Should().Contain("that run proves the mechanism, not your condition, your target column or your package",
+            because: "a measured mechanism is not a measured rule, and the check stays required for the reader's own rule");
     }
 
     [Test]
