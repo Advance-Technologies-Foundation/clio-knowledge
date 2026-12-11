@@ -91,9 +91,8 @@ Creatio or disk. The guide contains:
     from here, never build them from a name pattern), with ALL of the tab's top-level content
     (expansion panels included) already retargeted into the Area and stacked in web order. Both
     layers are ORDINARY viewConfigDiff inserts placed right after the tab's own entry —
-    nothing separate to apply. This structure is MANDATORY (a team standard), NOT a proposal: state
-    it in the conversion plan so the user knows what the tab bodies look like, but never offer to skip
-    or replace it. Null when the converter creates no tab, or every converted tab is empty (an empty tab
+    nothing separate to apply. This structure is MANDATORY (a team standard), NOT a proposal: a
+    converted tab always has it, and it is never skipped or replaced. Null when the converter creates no tab, or every converted tab is empty (an empty tab
     gets no layers, so an empty Area is never created in the first place).
   - normalizations — ONE SECTION PER STANDARD the converter NORMALIZED to, keyed by the standard's
     group. Each section is ENTRIES ONLY — no summary sentence: `normalized[]`, one entry per element with
@@ -111,17 +110,16 @@ Creatio or disk. The guide contains:
     known one. A merging standard rewrites ONLY the leaves it reports and leaves the sibling subtrees of
     what it stamps in place, so never rebuild a stamped object from its reported keys alone — doing that
     to a metric drops config.data, the aggregation subtree without which the widget renders nothing.
-    Merge twins the mobile template provides are untouched. SILENT — never a decision for the
-    developer: state EACH section in the plan and the final report as ONE aggregated line. Never restore
-    the web value. Null only when no standard normalized or skipped anything at all.
+    Merge twins the mobile template provides are untouched. A normalized value is the page's final
+    value, never a decision for the developer: never restore the web value. Null only when no standard normalized or skipped anything at all.
   - propertyPruneApplied — whether undeclared properties were removed. BRANCH ON THIS: false means the
     registry served for this version is not the runtime-derived one, so a property mobile does not
     declare SURVIVING is expected, not a defect. True with no prunedProperties means the page carried
     nothing undeclared.
   - prunedProperties — per element, the TOP-LEVEL properties removed because the target mobile type does
     not declare them; nested keys are never pruned. Already applied in viewConfigDiff[].values. Never re-add
-    one — an undeclared grid `rows` collapses the row track and the fields inside it never render. SILENT,
-    one aggregated line, EXCEPT `bindings`, which carried an ACTION: report one as LOST only where
+    one — an undeclared grid `rows` collapses the row track and the fields inside it never render. A
+    pruned `bindings` carried an ACTION: the page lost that action only where
     requestConversions.droppedRequests also names it. On a merge, and when no request record claimed it,
     clio files nothing there and neither should you.
   - resourceStrings — every localized string the SOURCE PAGE DECLARES for the tokens the converted body
@@ -169,7 +167,7 @@ Creatio or disk. The guide contains:
     wins (if the page's value must win, edit that entry in the diff by hand before pasting), while
     `nameless-changed-in-place` drops NOTHING — the page's element is inserted and will DUPLICATE the
     template's own at runtime, so remove one of the two. Treating them as one warning sends you to the
-    wrong fix. The conversion plan reports every conflict.
+    wrong fix.
   THERE IS NO `diagnostics` FIELD, and none of its four codes survives — do not look for it, and do not
   read its absence as "nothing to weigh". Each went somewhere:
     - a twin with no prebuilt delta → read the ENTRY. An EMPTY `values` object (`{}`) on a `merge`
@@ -321,10 +319,10 @@ The developer resolves unsupported / requiresManualDecision items before the pag
    A single-column grid gets no adaptive. Do NOT emit a separate merge for the container's adaptive.
    A grid whose rows differ in column structure is cut into bands: it becomes ["1fr"], and each multi-column
    band is a synthesized insert `<container>_TabletBand<N>` (no source name) before its children, which take
-   it as parentName. Apply in order; never move them back. REPORT it as a FACT ("fields in <container> stack
-   on the phone and sit in <n> columns on a tablet", <n> = length of columnsByBreakpoint.medium). A group
-   listing a band grid is reported through its bands ("<fields> sit side by side in <n> columns"); a 1-column
-   result "takes the full tablet width". Do NOT ask whether to apply it — changing it means hand-editing values.
+   it as parentName. Apply in order; never move them back. The result: fields in <container> stack on the
+   phone and sit in <n> columns on a tablet (<n> = length of columnsByBreakpoint.medium); a 1-column band
+   takes the full tablet width. It is part of the pasted values, not an option — changing it means
+   hand-editing values.
 - **Rule 5 — Tab body + Area.** When guide.tabAreaLayers is present, every tab the CONVERTER creates
    already carries its synthesized inserts in viewConfigDiff — the tab-body grid, then its Area card — because on
    mobile a tab's content lives in an Area card, not directly in the tab body. Each of that tab's
@@ -539,20 +537,18 @@ HARD MOBILE RULES (see also get-guidance `mobile-page-modification`)
   would shadow the native element. A page-AUTHORED element (above the web-template baseline) is not
   chrome and DOES convert.
 - ADAPTIVE LAYOUT (multi-column crt.GridContainer) is two-sided and both sides are baked into values for
-  you. THE CONVERTED PAGE, rule 4 has the mechanics and the reporting rule. Paste values verbatim and never hand-build
+  you. THE CONVERTED PAGE, rule 4 has the mechanics. Paste values verbatim and never hand-build
   adaptive.
   Supported canvases: phone portrait (`small`) and tablet (`medium` = `large`, from 600 dp, so a phone in
-  landscape gets them too). The conversion plan states the known tablet limits. Rows in neighbouring columns do not
+  landscape gets them too). Known tablet limits: rows in neighbouring columns do not
   line up, and a grid that cannot be banded (template grid or child, a child covering another's start column, a
   rowSpan across bands, >12 start columns) keeps one column set for all rows.
 - TAB BODY + AREA for every tab the CONVERTER creates is baked into viewConfigDiff. The tab body + Area
-  card are the REQUIRED mobile structure for a converted tab. The conversion plan states it as a fact,
-  never as a decision. See the tabAreaLayers field above and THE CONVERTED PAGE, rule 5.
+  card are the REQUIRED mobile structure for a converted tab, never optional. See the tabAreaLayers field above and THE CONVERTED PAGE, rule 5.
 - SOME PROPERTIES ARE NORMALIZED, NOT CONVERTED: for certain element types the converter writes the
   mobile standard instead of translating the web page's own value. Do NOT restore the web value and do
-  NOT treat the difference from the web page as a defect. The plan and the final report state EACH
-  standard as ONE aggregated line, with a separate callout for anything the standard could NOT be applied to, which keeps its web
-  values. WHICH standards ran, WHICH elements and WHICH properties took part is converter configuration,
+  NOT treat the difference from the web page as a defect. An element a standard could NOT be applied to
+  keeps its web values. WHICH standards ran, WHICH elements and WHICH properties took part is converter configuration,
   read per conversion from guide.normalizations — described once in the normalizations field entry above.
 - NEVER drop a property the mobile component supports. The guide already prebuilds each insert's
   values (viewConfigDiff[].values) by carrying every source property valid on mobile (per the
