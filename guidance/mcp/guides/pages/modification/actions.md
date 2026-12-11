@@ -14,7 +14,7 @@ row cut on screen needs the rendered page and follows *How a check runs* in `pag
 product decisions and the evidence for measured values: *Evidence*.
 
 Where an action goes
-**Every action has one place, chosen by what it belongs to (default).** Tell the user the place and the reason for
+**Every action has its place, chosen by what it belongs to (default).** Tell the user the place and the reason for
 each action before the write. The three places:
 
 1. **A header button.** **Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)** (save,
@@ -71,11 +71,11 @@ group buttons go by priority, highest first.
   (`warn`) for its negative outcome (*Reject* beside *Approve*), Focus (`accent`) for a positive alternative to it
   (*Escalate* beside *Approve*). The second action may also stay Plain.
 - **The other content actions are Plain buttons, like Close, at most three (pass/fail).** When there are more than
-  three, all of them go into the text button *Actions*, whose menu lists the separate actions; it is the last button
-  of the group, so it stands right before Close. Actions on the whole record that are outside the main flow of its
-  current state (*Pause*, *Copy*) are items of that menu too. It is not a split button: a `crt.Button` with its items
-  in `menuItems` (`crt.MenuItem`) and `clickMode: "menu"`, so the whole button opens the menu (`get-component-info
-  crt.Button`).
+  three, all of them go into the text button *Actions*, whose menu lists the separate actions; it is Plain, counts
+  toward no limit and is the last button of the group, so it stands right before Close. Actions on the whole record
+  that are outside the main flow of its current state (*Pause*, *Copy*) are items of that menu too. It is not a split
+  button: a `crt.Button` with its items in `menuItems` (`crt.MenuItem`) and `clickMode: "menu"`, so the whole button
+  opens the menu (`get-component-info crt.Button`).
 - **Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than these
   limits allow, every other working action goes to *Actions*, next to what it acts on or onto its list (*Where an
   action goes*). Removing an action is a separate decision for the user to make, not a side effect of the layout; tell
@@ -162,7 +162,7 @@ Primary and coloured buttons in any context
 - **At most one Focus button per context, and a dialog's buttons follow the header's colour logic (pass/fail):** the
   Focus one is a positive action beside the primary, in the record page header only as the coloured second action; in
   a dialog the main action is the one primary (*Select*, *Save*), and when it needs one more positive action, that one
-  may be Focus. Neutral actions, and a dialog's close and cancel, are Plain, within the header's limit.
+  may be Focus. Neutral actions, and a dialog's close and cancel, are Plain.
 - **A dialog uses the same action captions as the rest of the app (default):** *Save*, *Cancel*, or a verb naming the
   result.
 - **A primary action with close variants is a split button (default)** (Save / Save and new / Save and close) in a
@@ -170,7 +170,7 @@ Primary and coloured buttons in any context
   single primary. The record page header has none (*The record page header*).
 
 Icons
-- **An icon matches its action unambiguously, and every icon button has a tooltip and an accessible name
+- **An icon matches its action unambiguously (default); every icon button has a tooltip and an accessible name
   (pass/fail).** The accessible name: principle 7 of `page-modification-design`. An icon-only `crt.Button` shows its
   `title`, or else its `caption`, as the tooltip and uses it as the accessible name unless `ariaLabel` is set: read in
   the component's source, not yet in its registry document (unverified on a stand). The icon is a registered name from
@@ -201,7 +201,7 @@ Evidence
   `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
   2026-12-04).
 - Product decisions of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
-  2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves
+  2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: a place per action. Of 2026-12-02: trimming moves
   actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per
   context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel
   header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut, a panel-header button's
