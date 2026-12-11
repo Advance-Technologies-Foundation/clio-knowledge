@@ -84,8 +84,8 @@ Creatio or disk. The guide contains:
     1 column and stacks; tablet columns are derived from the web grid). BOTH sides are already baked into
     values (the container's adaptive columns into its own values, each child's placement into
     viewConfigDiff[].values.layoutConfig.adaptive) — nothing separate to apply. It is a READABLE INDEX
-    of what the conversion did, not a switch (THE CONVERTED PAGE, rule 5b). Null when there is no
-    multi-column grid container. Tablet band grids are groups of their own (rule 5b).
+    of what the conversion did, not a switch (THE CONVERTED PAGE, rule 4). Null when there is no
+    multi-column grid container. Tablet band grids are groups of their own (rule 4).
   - tabAreaLayers — the mobile designer's two-layer body synthesized inside every tab the CONVERTER
     creates: a tab-body grid holding the tab's Area card (the guide gives you both names — take them
     from here, never build them from a name pattern), with ALL of the tab's top-level content
@@ -199,24 +199,25 @@ WHAT THIS ARTICLE COVERS
 get-mobile-page-conversion-guide is advisory and writes nothing to Creatio or disk. This article
 describes the required mobile page and how the guide's fields map onto it. The procedure that runs
 the conversion owns the work order and the developer's decisions before the page is written and
-before a section is registered.
+before it is registered for the Mobile client.
 A converted page is written only after the developer approved its conversion plan, and registered
-as a section only after the developer decided on the registration; the request that started the
-conversion is not that decision.
+for the Mobile client (as a section — SysModule, in a workplace — SysModuleInWorkplace / SysWorkplace,
+or as the default mobile edit page — create-related-page-addon) only after the developer decided on
+the registration; the request that started the conversion is not that decision.
 
 ─────────────────────────────────────────────────────────────
 THE CONVERTED PAGE — what must be true
 ─────────────────────────────────────────────────────────────
 The developer resolves unsupported / requiresManualDecision items before the page is written.
 
-- **Rule 3 — Target schema.** The mobile page is created with create-page from
+- **Rule 1 — Target schema.** The mobile page is created with create-page from
    recommendedMobileTemplate, confirmed by list-page-templates with schema-type "mobile".
    It has one Scaffold root, provided by the template. The schemaUId from create-page identifies
    the schema for every update-page (see THE CONVERTED PAGE, rule 7). Without it, when the chosen
    package differs from the app's design package, update-page writes a REPLACING schema in the
    design package and leaves the mobile schema EMPTY. The Mobile app loads the empty schema and crashes.
    create-page returns willCreateReplacingInDesignPackage + designPackageUId when this split would happen.
-- **Rule 4 — Body.** The mobile body is plain JSON with viewConfigDiff / viewModelConfigDiff /
+- **Rule 2 — Body.** The mobile body is plain JSON with viewConfigDiff / viewModelConfigDiff /
    modelConfigDiff. Its viewConfigDiff is guide.viewConfigDiff applied in order. Each entry IS
    an applier operation — paste it, do not rebuild it or rename its fields.
    - merge — the element is provided by the mobile template (a "twin", e.g. Tabs→Tabs,
@@ -310,11 +311,11 @@ The developer resolves unsupported / requiresManualDecision items before the pag
    POSITIONAL exclusion — the same type outside that position converts normally, so seeing it dropped in
    one place and kept in another on the same page is correct). WHICH types are excluded from WHICH hosts
    is converter configuration, not a fixed list — read the codes rather than assuming one.)
-- **Rule 5 — Data sections.** The page uses guide.modelConfigDiff and guide.viewModelConfigDiff
+- **Rule 3 — Data sections.** The page uses guide.modelConfigDiff and guide.viewModelConfigDiff
    VERBATIM as its modelConfigDiff / viewModelConfigDiff (see DATA SECTIONS below). Do NOT rebuild
    them by hand, and NEVER copy the data-source section from a pre-existing / reference body.
-- **Rule 5b — Adaptive layout.** When guide.adaptiveLayout is present, for every MULTI-column
-   crt.GridContainer the guide has ALREADY baked both sides into values (THE CONVERTED PAGE, rule 4).
+- **Rule 4 — Adaptive layout.** When guide.adaptiveLayout is present, for every MULTI-column
+   crt.GridContainer the guide has ALREADY baked both sides into values (THE CONVERTED PAGE, rule 2).
    These are the container's columns per breakpoint (small = 1, medium = large = columnsByBreakpoint.medium)
    and each child's layoutConfig.adaptive.
    A single-column grid gets no adaptive. Do NOT emit a separate merge for the container's adaptive.
@@ -324,7 +325,7 @@ The developer resolves unsupported / requiresManualDecision items before the pag
    on the phone and sit in <n> columns on a tablet", <n> = length of columnsByBreakpoint.medium). A group
    listing a band grid is reported through its bands ("<fields> sit side by side in <n> columns"); a 1-column
    result "takes the full tablet width". Do NOT ask whether to apply it — changing it means hand-editing values.
-- **Rule 5c — Tab body + Area.** When guide.tabAreaLayers is present, every tab the CONVERTER creates
+- **Rule 5 — Tab body + Area.** When guide.tabAreaLayers is present, every tab the CONVERTER creates
    already carries its synthesized inserts in viewConfigDiff — the tab-body grid, then its Area card — because on
    mobile a tab's content lives in an Area card, not directly in the tab body. Each of that tab's
    top-level components (expansion panels included — a panel is an ordinary component here) already has
@@ -538,7 +539,7 @@ HARD MOBILE RULES (see also get-guidance `mobile-page-modification`)
   would shadow the native element. A page-AUTHORED element (above the web-template baseline) is not
   chrome and DOES convert.
 - ADAPTIVE LAYOUT (multi-column crt.GridContainer) is two-sided and both sides are baked into values for
-  you. THE CONVERTED PAGE, rule 5b has the mechanics and the reporting rule. Paste values verbatim and never hand-build
+  you. THE CONVERTED PAGE, rule 4 has the mechanics and the reporting rule. Paste values verbatim and never hand-build
   adaptive.
   Supported canvases: phone portrait (`small`) and tablet (`medium` = `large`, from 600 dp, so a phone in
   landscape gets them too). The conversion plan states the known tablet limits. Rows in neighbouring columns do not
@@ -546,7 +547,7 @@ HARD MOBILE RULES (see also get-guidance `mobile-page-modification`)
   rowSpan across bands, >12 start columns) keeps one column set for all rows.
 - TAB BODY + AREA for every tab the CONVERTER creates is baked into viewConfigDiff. The tab body + Area
   card are the REQUIRED mobile structure for a converted tab. The conversion plan states it as a fact,
-  never as a decision. See the tabAreaLayers field above and THE CONVERTED PAGE, rule 5c.
+  never as a decision. See the tabAreaLayers field above and THE CONVERTED PAGE, rule 5.
 - SOME PROPERTIES ARE NORMALIZED, NOT CONVERTED: for certain element types the converter writes the
   mobile standard instead of translating the web page's own value. Do NOT restore the web value and do
   NOT treat the difference from the web page as a defect. The plan and the final report state EACH

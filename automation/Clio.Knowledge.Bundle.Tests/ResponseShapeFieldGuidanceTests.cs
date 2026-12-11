@@ -315,8 +315,18 @@ public sealed class ResponseShapeFieldGuidanceTests
     {
         string guide = ReadGuide(OwnerGuide);
 
-        guide.Should().NotMatchRegex(@"(?i)\b(?:Gate\s+[MS]\b|HARD\s+STOPS?\b|END\s+THE\s+TURN\b|GATES\s+—)");
-        guide.Should().NotMatchRegex(@"(?im)^(?:[ \t]*(?:#{1,6}[ \t]+)?FLOW\b|[0-9]+[a-z]?[.)][ \t]+)");
+        guide.Should().NotMatchRegex(@"(?i)\b(?:Gate\s+[MS]\b|HARD\s+STOPS?\b|END\s+THE\s+TURN\b|GATES\s+—)",
+            because: "the gates and stops moved to the conversion skill as its decision points");
+        guide.Should().NotMatchRegex(@"(?im)^[ \t]*(?:#{1,6}[ \t]+)?FLOW\b",
+            because: "the numbered FLOW moved to the conversion skill");
+
+        int coversStart = guide.IndexOf("WHAT THIS ARTICLE COVERS", StringComparison.Ordinal);
+        int classificationStart = guide.IndexOf("COMPONENT CLASSIFICATION", StringComparison.Ordinal);
+        coversStart.Should().BeGreaterThanOrEqualTo(0);
+        classificationStart.Should().BeGreaterThan(coversStart);
+        string pageRules = guide[coversStart..classificationStart];
+        pageRules.Should().NotMatchRegex(@"(?m)^[ \t]*[0-9]+[a-z]?[.)][ \t]+",
+            because: "the page rules state results, not numbered procedure steps; numbered lists elsewhere in the article are not procedure");
         Normalize(guide).Should().Contain("written only after the developer approved its conversion plan",
             because: "an agent routed here without the skill still needs the developer's approval before any write");
     }
