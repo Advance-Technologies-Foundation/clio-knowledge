@@ -27,7 +27,6 @@ title already names, cut it.
 | account list | Run reconciliation | Reconcile | one verb says it |
 | dialog "Delete 3 invoices?" | OK | OK (keep) | it answers the question above it |
 | approval page, no question on it | OK | Approve | nothing around it says what *OK* agrees to |
-| last step of a stepper | Finish | Create | says what completing the steps does |
 
 - **Keep it to one or two words (heuristic):** a verb, and its object only when the act is unclear without it. Do
   not repeat what the page already shows: *Submit* on a request, not *Submit for approval*; *Add request*, not *New
@@ -40,9 +39,6 @@ title already names, cut it.
   outcome captions for the buttons you add.
 - **Two different acts get two captions (default).** When a page has *Save* and also an action that sends, publishes
   or posts the record, caption the second by its outcome (*Send*, *Post*), never a second *Save*.
-- **Step navigation stays generic; the button that commits does not (default).** *Previous* and *Next* between the
-  steps of a stepper are navigation and stay the same on every step; the button that finally creates, sends or
-  submits says what it creates or sends (`page-modification-labels-and-text-details`).
 - **An icon-only button's tooltip is its caption (default)** and follows the same rule: *Add contact*, *Refresh
   balance*, never *Button 1* or the icon's name. On a `crt.Button` with `iconPosition: "only-icon"` the caption is
   hidden and the text goes in `title` (`get-component-info crt.Button`; the registry does not say how `title`
@@ -200,5 +196,4 @@ Typical mistakes
 - A label overridden on one page instead of on the column caption -> *Set the word on the object*.
 - A tab captioned *Details* or *Other* -> *Tabs and groups are named by what they hold*.
 - *"You have " + n + " items"* built in a handler -> *Writing for localisation*.
-- *Next* or *Finish* on the last step, *Fill in the fields* as a step header ->
-  `page-modification-labels-and-text-details`.
+- *Fill in the fields* as a step header -> `page-modification-labels-and-text-details`.
