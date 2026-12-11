@@ -7,12 +7,14 @@ own component contracts: resolve every component, its properties and enums with 
 environment.
 
 Step header and captions
-This section holds for a page with a `crt.Stepper`. The stepper's parts, slots, navigation and the typography of its
-header: `get-component-info crt.Stepper`.
+This section holds for a page with a `crt.Stepper`. The stepper's parts, slots and navigation:
+`get-component-info crt.Stepper`.
 - **The step header says what to do on this step (default).** The step's `tools` slot is its header; the stepper adds
   no counter of its own, and a stepper dropped in the Designer puts the "Step N of M:" label and a title there as
-  ordinary labels (`get-component-info crt.Stepper`). Under the title, add one or two short sentences, each a
-  `crt.Label` in `tools` after the row with the counter and title, each with its own localizable string:
+  two `crt.Label`s, both `labelType: "headline-3"`, the counter in `var(--crt-color-text-muted)` and the title in
+  `var(--crt-color-text-heading)` (measured in the Designer on Creatio 10.3.1395 on 2026-12-11). Under the title, add
+  one or two short sentences, each a `crt.Label` in `tools` after the row with the counter and title, each with its own
+  localizable string:
   - what to do on this step, as an action (*Add the products the customer orders; you can change quantities later in
     the quote*);
   - what happens next or what the result is used for, when that is not obvious (*Recommended products are picked from
