@@ -91,8 +91,8 @@ Creatio or disk. The guide contains:
     from here, never build them from a name pattern), with ALL of the tab's top-level content
     (expansion panels included) already retargeted into the Area and stacked in web order. Both
     layers are ORDINARY viewConfigDiff inserts placed right after the tab's own entry —
-    nothing separate to apply. This structure is MANDATORY (a team standard), NOT a proposal: a
-    converted tab always has it, and it is never skipped or replaced. Null when the converter creates no tab, or every converted tab is empty (an empty tab
+    nothing separate to apply. This structure is MANDATORY (a team standard), NOT a proposal: every
+    non-empty converted tab has it, and it is never skipped or replaced. Null when the converter creates no tab, or every converted tab is empty (an empty tab
     gets no layers, so an empty Area is never created in the first place).
   - normalizations — ONE SECTION PER STANDARD the converter NORMALIZED to, keyed by the standard's
     group. Each section is ENTRIES ONLY — no summary sentence: `normalized[]`, one entry per element with
@@ -334,8 +334,7 @@ The developer resolves unsupported / requiresManualDecision items before the pag
    template provides (it arrives as a merge twin and gets no layers). A synthesized layer has no source
    counterpart at all, so its name appears in NEITHER `nameMap` nor `sourceStructure` — that absence is
    how you recognise one; there is no field on the operation that says so. This structure is
-   MANDATORY. The plain-language plan states it as a fact ("the content of <tab> goes into one Area
-   card, stacked in the web order").
+   MANDATORY: the content of each such tab sits in one Area card, stacked in the web order.
 - **Rule 6 — Validation.** The page passes validate-page with findings resolved, including any binding
    whose attribute was undeclared.
 - **Rule 7 — Persistence and business rules.** Every update-page passes

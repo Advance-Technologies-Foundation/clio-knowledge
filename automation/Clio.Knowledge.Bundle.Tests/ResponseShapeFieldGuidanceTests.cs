@@ -319,7 +319,7 @@ public sealed class ResponseShapeFieldGuidanceTests
             because: "the gates and stops moved to the conversion skill as its decision points");
         guide.Should().NotMatchRegex(@"(?im)^[ \t]*(?:#{1,6}[ \t]+)?FLOW\b",
             because: "the numbered FLOW moved to the conversion skill");
-        guide.Should().NotMatchRegex(@"(?i)\b(?:conversion\s+plan\s+(?:states|reports)|final\s+report|aggregated\s+line|reporting\s+rule)\b",
+        guide.Should().NotMatchRegex(@"(?i)\b(?:(?:conversion|plain-language)\s+plan\s+(?:states|reports)|final\s+report|aggregated\s+line|reporting\s+rule)\b",
             because: "what the plan and the report say about the page is the conversion skill's rule; the article states the page");
 
         int coversStart = guide.IndexOf("WHAT THIS ARTICLE COVERS", StringComparison.Ordinal);
