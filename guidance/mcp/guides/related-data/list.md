@@ -162,8 +162,8 @@ Wiring rules
   adds a handler for the ADD action, not for the filter — the scoping itself stays handler-free either way.
 - The grid `items` binding and the panel/grid `viewConfigDiff` inserts are normal page edits — fetch
   the structure with `get-component-info composite="Expanded list"` (the canonical recipe), and see
-  `page-modification-components` for `parentName`/`propertyName`/`index` placement and `get-component-info` for
-  `columns`, `features`, and toolbar slots.
+  `page-modification-components` for `parentName`/`propertyName`, `page-modification-containers` (*Insertion
+  index*) for `index`, and `get-component-info` for `columns`, `features`, and toolbar slots.
 
 Adding records to the detail — three mechanisms
 This guide owns only the MECHANICS of each add mechanism. WHICH ones a list gets is a design default owned by

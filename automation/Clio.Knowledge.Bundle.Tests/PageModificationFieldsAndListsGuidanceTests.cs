@@ -24,6 +24,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     private const string ContainersPath = Folder + "containers.md";
     private const string LayoutPath = Folder + "layout.md";
     private const string RelatedListPath = "guidance/mcp/guides/related-data/list.md";
+    private const string ComponentsPath = Folder + "components.md";
 
     // Backticked kebab-case tokens in the two articles that are not guide names: values, icons, tools and options.
     private static readonly string[] NonGuideTokens =
@@ -33,7 +34,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
 
     // A pointer breaks from either side, so the guides that point into these two are checked as well.
     private static readonly string[] PointingArticles =
-        [GuidePath, DetailsPath, FieldContractPath, ContainersPath, RelatedListPath];
+        [GuidePath, DetailsPath, FieldContractPath, ContainersPath, RelatedListPath, ComponentsPath];
 
     // The articles cite a section in three word orders; a pointer in a fourth goes unchecked until it is added here.
     private const string GuideName = "`(?<guide>[a-z][a-z0-9]*(?:-[a-z0-9]+)+)`";
@@ -52,6 +53,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         ("page-modification-design", "How a check runs"),
         ("page-modification-field-contract", "Lookup: dropdown or selection window"),
         ("page-modification-containers", "List page slots"),
+        ("page-modification-containers", "Insertion index"),
         (GuideId, "List columns"),
         (GuideId, "Lookups"),
         (GuideId, "Related lists"),
