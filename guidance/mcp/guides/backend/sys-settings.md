@@ -4,22 +4,33 @@ Core contract
 - Resolve the exact tool shape through `get-tool-contract` before the first invocation in a sys-setting workflow.
 - Use `get-guidance` with `name` set to `sys-settings` to recall the rules below; do not copy schemas from consumer-repo docs.
 - Shipping a setting with a package (the `SysSettings_<Code>` / `SysSettingsValue_<Code>` binding pair, setting the value before binding it, the bound-`Id` check, `SecureText` and Lookup values, changing a setting that already shipped) is owned by `get-guidance name=sys-settings-shipping`; read it before any `create-data-binding-db` for a setting.
-- Sys-settings expose four MCP tools: `list-sys-settings`, `get-sys-setting`, `create-sys-setting`, `update-sys-setting`. All operate on the All-Users default; per-user overrides are out of scope for this surface.
+- Sys-settings expose these MCP tools: `list-sys-settings`, `get-sys-setting`, `create-sys-setting`, `update-sys-setting` and `update-sys-setting-definition` (clio 8.1.0.<CLIO-SYSSET-DEF-TBD> or later, see "Changing a setting's properties" below). The value tools operate on the All-Users default; per-user overrides are out of scope for this surface. `update-sys-setting-definition` changes a setting's properties, never its value.
 - All tools accept named JSON arguments wrapped under `args`. Do not pass positional CLI-style arguments.
-- None of the four are advertised in `tools/list` — they are long-tail tools discoverable through `get-tool-contract` (each carries a `resident: false` flag); their absence from `tools/list` is expected, not a blocker.
-- Invoke the read-only tools (`list-sys-settings`, `get-sys-setting`) through the `clio-run` executor: `{"command": "list-sys-settings", "args": { …target args… }}`. Invoke the destructive tools (`create-sys-setting`, `update-sys-setting`) through `clio-run` with the same shape (`clio-run-destructive` is a deprecated alias of it). Do not call any of the four by bare name — strict/HTTP MCP clients cannot dispatch an unadvertised bare name.
+- None of them is advertised in `tools/list` — they are long-tail tools discoverable through `get-tool-contract` (each carries a `resident: false` flag); their absence from `tools/list` is expected, not a blocker.
+- Invoke the read-only tools (`list-sys-settings`, `get-sys-setting`) through the `clio-run` executor: `{"command": "list-sys-settings", "args": { …target args… }}`. Invoke the destructive tools (`create-sys-setting`, `update-sys-setting`, `update-sys-setting-definition`) through `clio-run` with the same shape (`clio-run-destructive` is a deprecated alias of it). Do not call any of them by bare name — strict/HTTP MCP clients cannot dispatch an unadvertised bare name.
 
 Tool call shapes (the `args` payload below goes inside the executor's own `args` field unchanged)
 - `list-sys-settings` — `{ "args": { "environment-name": "<env>" } }`
 - `get-sys-setting` — `{ "args": { "environment-name": "<env>", "code": "<setting code>" } }`
 - `update-sys-setting` — `{ "args": { "environment-name": "<env>", "code": "<setting code>", "value": "<new value>" } }` (optional `value-type-name` fallback when the setting cannot be located on the environment). For `Binary` settings pass `value-file-path` (a local file path) instead of `value`.
 - `create-sys-setting` — `{ "args": { "environment-name": "<env>", "code": "<setting code>", "name": "<display name>", "value-type-name": "<type>", "value": "<initial>", "reference-schema-name": "<entity>" } }` (`value` and `reference-schema-name` are optional except where noted below)
+- `update-sys-setting-definition` — `{ "args": { "environment-name": "<env>", "code": "<setting code>", "name": "<new name>" } }`: pass only the properties the user asked to change, any of `name`, `description` (`""` clears it), `is-cacheable`, `is-personal`; `dry-run: true` previews without writing.
 
 Preferred workflows
 - Discover then read: `list-sys-settings` → `get-sys-setting` when the code is unknown.
 - Read then mutate: `get-sys-setting` → `update-sys-setting` for existing settings.
+- Change properties: `get-sys-setting` → `update-sys-setting-definition` with only the properties the user asked for → read `changed`, `after` and `warnings` → when `package-bindings` is not empty, follow "After a definition change" in `get-guidance name=sys-settings-shipping`.
 - Provision: `create-sys-setting`. When `value` is supplied, clio internally invokes `update-sys-setting` so the response already carries the read-back value.
 - Provision for a package: `create-sys-setting` (with `value`, or then `update-sys-setting`) → read the two row ids → `create-data-binding-db` for `SysSettings` → `create-data-binding-db` for `SysSettingsValue` → `read-data-binding-db` for both. See `get-guidance name=sys-settings-shipping`, which owns that procedure.
+
+Changing a setting's properties (clio 8.1.0.<CLIO-SYSSET-DEF-TBD> or later)
+- Boundary: if `get-tool-contract` has no `update-sys-setting-definition`, or `clio-run` answers `unknown tool` for it, stop and tell the user to update clio. Do NOT change a definition through OData, data, `call-service` or SQL tools instead.
+- The tool changes ONLY `name`, `description`, `is-cacheable` and `is-personal` of an existing setting found by `code`, and never the value: set the value with `update-sys-setting`. When every property you pass already has that value it answers `no-change` and writes nothing.
+- It refuses to change the code or the value type, because the access rights stay on the old code and the stored values stay in the old type's column. It also refuses a Lookup's target schema and the portal flag. To change the code or the type, create a new setting with `create-sys-setting`, move every reader to its code, then stop using the old setting and tell the user. Do not delete the old setting through OData, SQL or `call-service`: deleting a setting needs its own confirmed operation.
+- The name and the description are written in the connected user's profile culture only (the profile-culture rule in `core-rules`); other languages keep their text. Tell the user which culture was used.
+- Caching: the tool refuses to turn caching on for `Binary`, `LongText`, `MaxSizeText`, `SecureText`, `Date`, `Time` and `DateTime`; when such a setting is already cacheable it warns `cacheable-type`, and `is-cacheable: false` turns it off. After any caching change, users with open sessions may need to log in again before they see the change.
+- Personal flag: existing user and role values stay. With the flag on, a user's own value wins; with it off, the most recently added role or user value wins. When `user-or-role-value-count` is above 0, preview with `dry-run: true` and tell the user before the change. With the flag on, a value saved in the Creatio system settings card becomes the saving user's own value, not the default: set the default with `update-sys-setting`.
+- Verify with `get-sys-setting`. When `package-bindings` is not empty, follow "After a definition change" in `get-guidance name=sys-settings-shipping` before you report the change as done.
 
 Supported value-type-name
 - Text family: `Text`, `ShortText` (Text 50), `MediumText` (Text 250), `LongText` (Text 500), `MaxSizeText` (Unlimited), `SecureText` (Encrypted string).

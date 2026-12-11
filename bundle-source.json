@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.327",
+  "libraryVersion": "1.15.328",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -3252,7 +3252,7 @@
     {
       "itemId": "sys-settings",
       "title": "System settings MCP operations",
-      "description": "Canonical MCP guidance for the Creatio sys-settings CRU surface: tool order, supported value-type-names and aliases, Lookup resolution, SecureText masking, Date/Time TZ caveat, and Binary file upload and exact-byte readback through clio-run when the download contract is available. Indexes sys-settings-shipping, which owns shipping a setting with its package.",
+      "description": "Canonical MCP guidance for the Creatio sys-settings surface (read, create, change the value or the properties): tool order, changing a setting's name, description, caching or personal flag with update-sys-setting-definition, supported value-type-names and aliases, Lookup resolution, SecureText masking, Date/Time TZ caveat, and Binary file upload and exact-byte readback through clio-run when the download contract is available. Indexes sys-settings-shipping, which owns shipping a setting with its package and re-binding it after a definition change.",
       "topicId": "creatio.sys-settings",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/sys-settings",
@@ -3266,7 +3266,7 @@
     {
       "itemId": "sys-settings-shipping",
       "title": "Shipping a system setting with a package",
-      "description": "Owns shipping a system setting with the package that reads it as the SysSettings_<Code> / SysSettingsValue_<Code> binding pair: the row columns and the typed value column, setting the value before binding it, reading the row ids, the bound-Id check against the Name-first match, SecureText and Lookup values, changing a setting that already shipped, and the file system mode rule. Split out of sys-settings.",
+      "description": "Owns shipping a system setting with the package that reads it as the SysSettings_<Code> / SysSettingsValue_<Code> binding pair: the row columns and the typed value column, setting the value before binding it, reading the row ids, the bound-Id check against the Name-first match, SecureText and Lookup values, changing a setting that already shipped, re-binding the definition after a definition change (and what targets keep), and the file system mode rule. Split out of sys-settings.",
       "topicId": "creatio.sys-settings-shipping",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/sys-settings-shipping",
