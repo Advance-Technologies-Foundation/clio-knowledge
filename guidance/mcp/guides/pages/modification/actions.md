@@ -54,8 +54,8 @@ tell the user where each moved action went, in the plan before the write and in 
    *The record page header*.
 2. **The header's *Actions* menu**: the record's other actions once there are more than three of them, and, as its
    items, actions on the whole record that are outside the main flow of its current state (*Pause*, *Copy*). One text
-   button *Actions* with a caret, last in the content group, right before Close; in that group it is preferred over
-   an icon `⋯`.
+   button *Actions* whose menu lists the separate actions, last in the content group, right before Close; in that
+   group it is preferred over an icon `⋯`.
 3. **Next to the block it acts on**: an action performed in the context of one island or field group, in that block's
    header or under its fields, as the context decides (*Request inspection* by the inspection data, *Open case* in the
    island about that case); how a block's header takes it: *Actions in a panel header*. An action on the record a
