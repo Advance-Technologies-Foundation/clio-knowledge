@@ -90,7 +90,7 @@ name and type. Bind an input through the ordinary mapping surface (`process-para
 - Branch on the OUTCOME with the activity-result dialect (`process-activity-result-branches`): `flows[].results` on
   create, `setFlowResults` on modify. They take the codes `ExecutedSuccessfully`, `FailedToExecute`,
   `CantGenerateGoodResponse`, `InsufficientPermissions`, `ResponseParsingFailed`, `IntentNotFound`, `WrongIntentMode`,
-  `InactiveIntent` (case ignored, the same on every culture), or the designer's English captions as aliases (Success,
+  `InactiveIntent` (case ignored, on every culture), or the designer's English captions as aliases (Success,
   Execution Error, No Response, No Permissions, Parsing Error, Not Found, Unsupported, Inactive), or the outcome id.
   Anything else is refused, listing the codes. describe returns the codes.
   { "source": "SummarizeContacts", "target": "SaveSummary", "kind": "conditional", "results": ["ExecutedSuccessfully"], "label": "Success" },
@@ -110,22 +110,22 @@ free one: read the slot names back before another element reads a slot.
   (`process-send-email-attachments`, == The entry ==), named by zero-based position (`creatioAi.files[0]` is the first):
   `processParameter`, `sourceElement` + `sourceElementParameter` or `expression`; `value` is refused; so is a Process
   file element's `Files` input; more than 1000 entries are refused. Unlike there, a multi-instance element is not
-  refused, and nothing checks that a Process file source is SCOPED: give it its record or filter yourself, or the
-  Sub-agent gets every file it selects. Nothing checks that the source runs BEFORE this element: make
-  sure it does.
+  refused. An unscoped Process file source is REFUSED as for an email, naming this element. On `create-business-process`
+  the source element, and every element a formula entry reads, must be declared EARLIER in `elements[]` (forward
+  reference); modify does not judge order.
 - A file COLLECTION (a Process file output such as `ObjectFiles` or `ReportFiles`, a FileCollection) binds the slot
   to the collection and its `Files<N>FileLocator` item to the collection's file.
 - A SINGLE File (a File process parameter or a single-file output), or an `expression`, binds only the item (the
   designer's form). A single File builds with a notice, and it is a hazard: when that file is EMPTY at run time the
   PROCESS fails on this element (a platform defect, measured). Make sure the source always holds a file, or pass a
   collection; an `expression` must yield one file.
-- Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) onto `Files<N>` or its item
-  is refused. A Formula element's result onto one is not refused, but it skips every file check: do not.
-  Unlike Send email attachments, no notice flags two entries reading the same files, files a sub-process returns, an
-  `expression` entry, or a removed slot.
+- Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result
+  onto `Files<N>` or its item (any case) is refused. Unlike Send email attachments, no notice flags two entries
+  reading the same files, files a sub-process returns, or an `expression` entry.
 - `setElement` with `files` REPLACES the slots: a slot whose stored binding matches an entry is kept, every other
-  slot is removed, new entries get new slots; `[]` removes them all; omitted, they are untouched. Describe right before sending and
-  send the whole list. Removing a slot something reads is refused, naming the readers; the check reads the process as
+  slot is removed, new entries get new slots; `[]` removes them all; omitted, they are untouched. A notice names the removed slots
+  (not their sources): describe right before sending and send the whole list. Removing a slot something reads or a
+  Formula element writes into is refused, naming them; the check reads the process as
   the request found it: remove those readers in a SEPARATE, earlier call. A retarget or a re-sync never touches the
   slots.
 

@@ -203,15 +203,16 @@ public sealed class CallCreatioAiGuidanceTests
             "The answer warns only when the request also builds, adds or `setElement`s the element: after a branch-only modify, check the coverage yourself.",
             "`Files<N>` slots included: never branch on it being empty",
             "An entry is written as an `email.attachments` entry and takes the same sources and per-entry refusals",
-            "Unlike there, a multi-instance element is not refused, and nothing checks that a Process file source is SCOPED",
+            "Unlike there, a multi-instance element is not refused. An unscoped Process file source is REFUSED as for an email, naming this element.",
             "On `setElement` a kept slot keeps its number and a new entry takes the lowest free one",
             "`value` is refused; so is a Process file element's `Files` input; more than 1000 entries are refused.",
-            "Nothing checks that the source runs BEFORE this element: make sure it does.",
+            "On `create-business-process` the source element, and every element a formula entry reads, must be declared EARLIER in `elements[]` (forward reference); modify does not judge order.",
             "A single File builds with a notice, and it is a hazard: when that file is EMPTY at run time the PROCESS fails on this element (a platform defect, measured).",
-            "Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) onto `Files<N>` or its item is refused. A Formula element's result onto one is not refused, but it skips every file check: do not.",
-            "Unlike Send email attachments, no notice flags two entries reading the same files, files a sub-process returns, an `expression` entry, or a removed slot.",
+            "Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result onto `Files<N>` or its item (any case) is refused.",
+            "Unlike Send email attachments, no notice flags two entries reading the same files, files a sub-process returns, or an `expression` entry.",
+            "A notice names the removed slots (not their sources): describe right before sending and send the whole list.",
             "`setElement` with `files` REPLACES the slots:",
-            "Removing a slot something reads is refused, naming the readers; the check reads the process as the request found it: remove those readers in a SEPARATE, earlier call. A retarget or a re-sync never touches the slots."
+            "Removing a slot something reads or a Formula element writes into is refused, naming them; the check reads the process as the request found it: remove those readers in a SEPARATE, earlier call. A retarget or a re-sync never touches the slots."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
 
