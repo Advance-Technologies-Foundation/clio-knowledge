@@ -32,6 +32,10 @@ Section names in this list are sections of `page-modification-layout`.
   rendered as pixels (12 and 32 px) and a hex colour applied.
 - Island colour (*Islands*): the side islands of the shipped `Tasks_FormPage` write `color: "primary"`, rendered
   white on Creatio 10.3.1404 (2026-12-10); a colour picked in the Designer's colour field is written as a hex value.
+- Profile components (*Balance the page*): `crt.ContactCompactProfile` and `crt.AccountCompactProfile` show the
+  photo, name, country, city and time zone, no phone, email or job title, and need `CrtCustomer360App`: the component
+  registry (`get-component-info search='profile'`), read on 2026-12-11 from the catalog that is not tied to a version;
+  confirm on the target with `environment-name`.
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
@@ -44,3 +48,6 @@ Section names in this list are sections of `page-modification-layout`.
   open (heuristic); a Contact or Account field gets that record's profile island; an empty side column goes by an
   in-place redesign or a new page, the user choosing; two tabs never show the same fields; colours reduced to the
   contrast check with pointers to their owners; a step or value off the scale is told to the user.
+- Product decisions of 2026-12-11: a related-record profile island holds the profile component and three or more key
+  fields of the linked record, read-only (one field or none fails, two are told to the user), and so does the island
+  built by hand when `CrtCustomer360App` is not installed.
