@@ -156,7 +156,9 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
         // Assert
         guide.Should().Contain("**A button caption says what the button does (default).** The test: read the caption with only the page title or the")
             .And.Contain("| invoice page | Delete invoice | Delete | the page already says which invoice |")
-            .And.Contain("| order page with a contacts list | Add | Add contact | the object is not the page's, so name it |")
+            .And.Contain("| account list | Run reconciliation | Reconcile | one verb says it |")
+            .And.Contain("| dialog \"Delete 3 invoices?\" | OK | OK (keep) | it answers the question above it |")
+            .And.Contain("a short one (*OK*) is judged by the page or dialog around it.")
             .And.Contain("**Keep it to one or two words (heuristic):**")
             .And.Contain("A caption of three words or more is a sign to cut, not a hard limit.")
             .And.Contain("**Keep the platform's own captions (pass/fail).**")

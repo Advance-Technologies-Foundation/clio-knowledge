@@ -10,8 +10,8 @@ environment.
 
 Rule strengths and what a product decision means: `page-modification-design`. Every rule here is a product decision
 of 2026-12-10 unless it names a platform fact and its evidence. The through-line: **say what will happen, in the words
-the business already uses.** A button captioned *OK* or *Process* is a defect in the same way a gap in the layout is,
-even though the page saves and renders.
+the business already uses.** A caption that hides the act in many words (*Click here to start the recalculation*) is a
+defect even though the page saves and renders; a short one (*OK*) is judged by the page or dialog around it.
 
 Buttons and actions
 This section is about the caption itself; it holds for the buttons and menu items you add.
@@ -21,12 +21,12 @@ title already names, cut it.
 
 | Where | Before | After | Why |
 |---|---|---|---|
+| invoice page | Click here to start the recalculation | Recalculate | the act in one verb |
 | invoice page | Delete invoice | Delete | the page already says which invoice |
-| invoice page | Process | Recalculate | "process" is not something anyone does |
+| invoice page | Process | Recalculate | on an invoice, "process" may mean pay, post or recalculate |
 | account list | Run reconciliation | Reconcile | one verb says it |
-| dialog "Delete 3 invoices?" | OK | Delete | says what the user agrees to; the question names the object |
-| order page with a contacts list | Add | Add contact | the object is not the page's, so name it |
-| dialog "Cancel this order?" | Yes / No | Cancel order / Keep order | a bare *Cancel* reads as closing the dialog |
+| dialog "Delete 3 invoices?" | OK | OK (keep) | it answers the question above it |
+| approval page, no question on it | OK | Approve | nothing around it says what *OK* agrees to |
 | last step of a stepper | Finish | Create | says what completing the steps does |
 
 - **Keep it to one or two words (heuristic):** a verb, and its object only when the act is unclear without it. Do
@@ -193,7 +193,8 @@ and the template's own keys unchanged. What only the rendered page shows (a capt
 off in a longer culture) follows *How a check runs* in `page-modification-design`.
 
 Typical mistakes
-- *OK*, *Yes* / *No* or *Process* on a button you added -> *Buttons and actions*.
+- A long caption that narrates (*Click here to…*), or *OK* where no question says what it agrees to -> *Buttons and
+  actions*.
 - *Delete invoice* on an invoice page: the caption repeats what the page names -> *Buttons and actions*.
 - *Is critical?* on a checkbox, *Status:* with a colon, *(required)* in a caption -> *Field labels and helper text*.
 - A label overridden on one page instead of on the column caption -> *Set the word on the object*.
