@@ -57,6 +57,8 @@ PAIRED EXAMPLES — same field, opposite handling depending on the page
 - Page C does not declare `PDS_UsrStatus` at all:
   ✅ `resources: '{"PDS_UsrStatus": "Status"}'` — required; platform has nothing to auto-provide.
 
+KEY NAMING for a key you register yourself (not a data-bound label) — default, a product decision of 2026-12-10; the platform accepts any key: name it after its role, not its wording — `DiscountField_tooltip`, not a key built from the sentence it holds — so rewording the text does not leave a misleading key.
+
 ─────────────────────────────────────────────────────────────
 DECISION TABLE
 ─────────────────────────────────────────────────────────────

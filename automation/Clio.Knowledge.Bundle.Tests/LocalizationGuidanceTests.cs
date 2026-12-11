@@ -142,6 +142,33 @@ public sealed class LocalizationGuidanceTests
     }
 
     [Test]
+    [Description("Pins the default naming rule for a resource key the agent registers itself, next to the data-bound KEY NAMING rule.")]
+    public void PageSchemaResourcesGuide_ShouldNameASelfRegisteredKeyAfterItsRole()
+    {
+        // Arrange
+        string repositoryRoot = FindRepositoryRoot();
+        string pageResources = File.ReadAllText(Path.Combine(repositoryRoot,
+            "guidance", "mcp", "guides", "page-schema", "resources.md"));
+        const string rule = "KEY NAMING for a key you register yourself (not a data-bound label) — default, "
+            + "a product decision of 2026-12-10; the platform accepts any key: name it after its role, not its "
+            + "wording — `DiscountField_tooltip`, not a key built from the sentence it holds — so rewording the "
+            + "text does not leave a misleading key.";
+
+        // Act
+        int dataBoundRule = pageResources.IndexOf("KEY NAMING for data-bound controls", StringComparison.Ordinal);
+        int selfRegisteredRule = pageResources.IndexOf(rule, StringComparison.Ordinal);
+        int decisionTable = pageResources.IndexOf("DECISION TABLE", StringComparison.Ordinal);
+
+        // Assert
+        selfRegisteredRule.Should().BeGreaterThan(-1,
+            because: "the article that owns resource registration must also own how a self-registered key is named");
+        selfRegisteredRule.Should().BeGreaterThan(dataBoundRule,
+            because: "the rule sits after the data-bound KEY NAMING rule and its paired examples");
+        selfRegisteredRule.Should().BeLessThan(decisionTable,
+            because: "the rule belongs to the key-naming part of the decision algorithm, before the decision table");
+    }
+
+    [Test]
     [Description("Pins the page-translation safety rules, their single owner, and the route that reaches them.")]
     public void PageTranslationGuide_ShouldPublishSafetyRulesOwnerAndRoute()
     {
