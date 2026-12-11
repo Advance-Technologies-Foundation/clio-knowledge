@@ -176,6 +176,8 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**A primary action with close variants is a split button (default)**")
             .And.Contain("`clickMode: \"default\"`. It counts as the single primary.")
             .And.Contain("**An icon matches its action unambiguously (default); every icon button has a tooltip and an accessible name (pass/fail).**")
+            .And.Contain("shows its `caption` as the tooltip and the accessible name")
+            .And.NotContain("unverified on a stand")
             .And.Contain("**A set of related actions or menu items gets distinct, fitting icons (default)**");
     }
 

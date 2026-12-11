@@ -167,10 +167,10 @@ Primary and coloured buttons in any context
 
 Icons
 - **An icon matches its action unambiguously (default); every icon button has a tooltip and an accessible name
-  (pass/fail).** The accessible name: principle 7 of `page-modification-design`. An icon-only `crt.Button` shows its
-  `title`, or else its `caption`, as the tooltip and uses it as the accessible name unless `ariaLabel` is set: read in
-  the component's source, not yet in its registry document (unverified on a stand). The icon is a registered name from
-  the `ButtonIcon` list of `get-component-info crt.Button`; an unregistered name renders nothing.
+  (pass/fail).** The accessible name: principle 7 of `page-modification-design`. An icon-only `crt.Button`
+  (`iconPosition: "only-icon"`) shows its `caption` as the tooltip and the accessible name (*Evidence*), so the
+  tooltip is written in `caption`. The icon is a registered name from the `ButtonIcon` list of
+  `get-component-info crt.Button`; an unregistered name renders nothing.
 - **A set of related actions or menu items gets distinct, fitting icons (default)** from the Freedom UI library, in one
   style, so the items are told apart at a glance.
 
@@ -190,6 +190,8 @@ Evidence
   flex containers as the recipe gives them, the button `color: "outline"`.
 - With `fullWidthHeader: false` the platform ignores `titleWidth`: the title is as wide as its text and the tools
   start 5 px after it (the Participants panel of `Tasks_FormPage`, Creatio 10.3.1281, 2026-12-04).
+- An icon-only button's tooltip and accessible name: with `iconPosition: "only-icon"` the rendered `crt.Button`
+  carries its `caption` in its title and ARIA label attributes (Creatio 10.3.1395, 2026-12-11).
 - The page group the templates ship: Save, Cancel, Close and the lock (`SetRecordRightsButton`) in the headers of
   `BasePageFreedomTemplate`, `PageWithTabsFreedomTemplate`, `PageWithAreaFreedomTemplate`,
   `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
