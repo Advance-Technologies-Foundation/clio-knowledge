@@ -4,7 +4,7 @@ Scope
 This guide owns the `creatioAi` block of the Call Creatio.ai element (`ExecuteIntentUserTask`, package CrtCopilot),
 which the Process Designer palette names "Sub-agent". `process-parameters` owns mappings, `process-activity-result-branches`
 the result-branch dialect, `process-send-email-attachments` the file-source entry, `process-files` the Process file element.
-Needs CrtProcessBuilder 1.6.6.266 or later on the environment. The default create contract lists
+Needs CrtProcessBuilder 1.6.6.267 or later on the environment. The default create contract lists
 `creatioAi (callCreatioAi)`; a clio without it refuses the block before sending. Always read the element back.
 
 == When to use it, and when not ==
@@ -42,7 +42,7 @@ that right ends `InactiveIntent`; activate it before the process goes live).
 REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use = Prompt agents
 (`Chat` in the refusal and in describe's `agentMode`),
 Deactivated, In development without the right. Also refused: a name matching no Sub-agent; a caption shared by
-several (the refusal lists their codes: send one); `agent` and `agentUId` naming two; a Sub-agent that cannot be
+several (the refusal lists their codes: send one); codes differing only in case (send `agentUId`); `agent` and `agentUId` naming two; a Sub-agent that cannot be
 read; a Sub-agent parameter named like one of the element's own (`IntentSchemaUId`, `ExecutionStatus`,
 `ExecutionStatusId`, `ErrorMessage`, `WarningMessage`, `ResponseText`, `CopilotSessionId`, `CopilotRootSessionId`) or
 a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.
@@ -79,7 +79,7 @@ name and type. Bind an input through the ordinary mapping surface (`process-para
 - REFUSED too: any mapping onto an output (fixed or the Sub-agent's: the Sub-agent fills it; read it downstream), and a
   raw mapping onto `IntentSchemaUId` (send `creatioAi.agent`).
 - `CopilotRootSessionId` is bound for you to the process parameter `CopilotWorkflowRootSessionId` when the process
-  has one and the input is unbound, as the designer does, when `agent` or `resync` selects the Sub-agent.
+  has one and the input is unbound, as the designer does, when the block selects, re-syncs or changes `files`.
 
 == Outputs and status branches ==
 - Read outputs with `sourceElement` + `sourceElementParameter`: the Sub-agent's own outputs by name, and the fixed
@@ -97,7 +97,8 @@ name and type. Bind an input through the ordinary mapping surface (`process-para
   { "source": "SummarizeContacts", "target": "SaveSummary", "kind": "conditional", "results": ["ExecutedSuccessfully"], "label": "Success" },
   { "source": "SummarizeContacts", "target": "NotifyFailure", "kind": "default", "label": "Failed" }
 - A status branch created without `label` (`flows[].results`, `addFlow`) takes the designer's: the ticked captions
-  joined by ", "; changing a branch's results keeps its label.
+  joined by ", "; changing its results refreshes an empty or default label and keeps a written one. A
+  branch whose generated flow name has a twin stays unlabelled.
 - Status branches with no default flow leave some outcomes uncovered: the process STOPS at the element on one of
   those. Add a `default` flow unless that stop is intended. The answer warns only when the request also builds, adds,
   `setElement`s or maps onto the element: after a branch-only modify, check the coverage yourself.
@@ -124,7 +125,8 @@ free one: read the slot names back before another element reads a slot.
   onto `Files<N>` or its item (any case) is refused. Unlike Send email attachments, no notice flags two entries
   reading the same files, files a sub-process returns, or an `expression` entry.
 - `setElement` with `files` REPLACES the slots: a slot whose stored binding matches an entry is kept, every other
-  slot is removed, new entries get new slots; `[]` removes them all; omitted, they are untouched. A notice names the removed slots
+  slot is removed, new entries get new slots; `[]` removes them all; omitted, they are untouched. A slot spelled in another case (`files1`), never read at run
+  time, is replaced. A notice names the removed slots
   (not their sources): describe right before sending and send the whole list. Removing a slot something reads or a
   Formula element writes into is refused, naming them; the check reads the process as
   the request found it: remove those readers in a SEPARATE, earlier call. A retarget or a re-sync never touches the
@@ -134,28 +136,25 @@ free one: read the slot names back before another element reads a slot.
 `setElement` with `elementName` and `elementUpdate.creatioAi`. A block naming nothing (no `agent`, `agentUId`,
 `files` or `resync: true`) is refused; `resync: false` opts out of nothing.
 - ANOTHER Sub-agent (`agent` or `agentUId`): a RETARGET, checked for eligibility as on create:
-  * a parameter of the same name is KEPT with its id, binding and readers (and re-tagged for the new Sub-agent); one
-    whose type or direction changed loses its value; one the new Sub-agent lacks is REMOVED with its binding; new
-    ones are added. No notice lists the dropped bindings: read the element back;
-  * REFUSED, nothing written, while anything reads a parameter the switch removes or retypes; the refusal names each
-    reader. Remove or re-point those uses in a SEPARATE, earlier call: the check reads the process as the request
-    found it, so the same batch does not help;
+  * a parameter of the same name is KEPT with its id, binding and readers (re-tagged); one whose type or direction
+    changed loses its value; one the new Sub-agent lacks is REMOVED with its binding, with no notice: read back;
+  * REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader.
+    Remove or re-point those uses in a SEPARATE, earlier call: the check reads the process as the request found it;
   * the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).
 - The SAME Sub-agent (a described block sent back): not judged for eligibility again, so one deactivated since is
-  kept; an element in sync keeps its parameters, bindings and readers (captions and tags are refreshed, no notice), a
-  drifted one is re-synced as `resync` does.
-- `resync: true`: re-reads the stored Sub-agent and brings the element in line with it, under the same reader guard,
-  and the answer lists what was added, removed or retyped. Refused when the element calls no Sub-agent or its
-  Sub-agent is not found here: select one with `agent`.
-- ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too, because the
-  designer re-syncs on every open: a Sub-agent changed since the build is applied, with a notice. When that would
-  remove or retype a parameter something reads, or the Sub-agent is gone or unreadable, it is skipped with a notice,
-  never refused.
-- Parameters with no Sub-agent tag that the Sub-agent does not declare are kept (a retarget or `resync` names them
-  in a notice): their inputs are still sent at run time. Remove them if they are stale.
+  kept; an element in sync keeps its parameters, bindings and readers (captions and tags refreshed), a drifted one
+  is re-synced. Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.
+- `resync: true`: re-reads the stored Sub-agent under the same reader guard; the answer lists what was added,
+  removed or retyped. Refused when the element calls no Sub-agent or it is not found or unreadable: select one with
+  `agent`.
+- ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too, as the designer
+  does on every open, with a notice. When that would remove or retype a parameter something reads, or the Sub-agent
+  is gone or unreadable, it is skipped with a notice, never refused.
+- Parameters with no Sub-agent tag whose name the Sub-agent does not declare are kept, with a notice: their inputs
+  are still sent at run time. Remove them if they are stale.
 
 == Notices (warnings: the process saves) ==
-Tell the user each notice named above, and this one: the process package does not depend on CrtCopilot or on the
+Tell the user each notice named above, and this one: the package the process is saved into does not depend on CrtCopilot or on the
 Sub-agent's package (a designer save adds it, this tool does not: add it, or an install elsewhere may lack the
 Sub-agent).
 
@@ -169,7 +168,7 @@ Sub-agent).
   process takes the matching branch (measured: `FailedToExecute` when the service refused the call; `InactiveIntent`
   for a deactivated Sub-agent).
 - A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound`
-  branch is taken (measured); describe: `found: false`.
+  branch is taken (measured).
 - The call may answer later: the element then waits, and only a successful late answer completes it; a late failure
   leaves it waiting with no status written; a cancel from the Creatio.ai chat
   that started the process fails the process (read from the source, not measured).
@@ -178,16 +177,15 @@ Sub-agent).
 `describe-business-process` (`element=<name>` or `mode=full`) returns the `creatioAi` block: `agent` (the code; the
 raw stored UId when not found), `agentUId`, `files` (each slot in the entry form plus describe-only members such as
 `slot`), and the describe-only `agentCaption`, `agentType`, `agentMode`, `agentStatus`, `found`, `selectable`,
-`inputs` (name, type, `bound`), `outputs`, `results`,
-`inSync` with `drift` (`missing`, `extra`, `retyped`; `inSync` absent when the Sub-agent is not found or unreadable)
-and `foreign` (the element's parameters with no Sub-agent tag, files slots excluded: still sent at run time). One
-tagged for another Sub-agent is never foreign: adopted if this Sub-agent declares its name, else in `drift.extra`. The outputs are also in the generic `parameters`
-(`isOutput: true`). To resubmit, send `agent` and, per `files` entry, only its source members; drop every
-describe-only member. An entry with no source member (an empty slot, or a designer formula on the collection) is
-refused when sent back: drop it. With `found: false`, `agent` holds the raw UId, which is refused: select a
-Sub-agent. `inSync: false`: run `resync`.
+`inputs` (name, type, `bound`), `outputs`, `results`, `inSync` (absent when the Sub-agent is not found or
+unreadable), `drift` (`missing`, `extra`, `retyped`) and `foreign`. `foreign`: untagged parameters whose name the
+Sub-agent does not declare (every untagged one when it is not found), never a files slot; still sent at run time.
+`drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is
+neither, whatever its tag: a re-sync adopts it. The outputs are also in the generic `parameters` (`isOutput: true`).
+To resubmit, send `agent` and, per `files` entry, only its source members; drop every describe-only member. An
+entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.
 
-Evidence: the build-time rules are the CrtProcessBuilder 1.6.6.266 contract. Measured on Creatio 10.3.1422.0 (.NET
+Evidence: the build-time rules are the CrtProcessBuilder 1.6.6.267 contract. Measured on Creatio 10.3.1422.0 (.NET
 Framework) in December 2026, designer saves compared with built elements: the stored shape, the single-file slot, the
 dependency a designer save adds; run time without a working Creatio.ai service: `FailedToExecute` on a refused call,
 `InactiveIntent` for a deactivated Sub-agent, a deleted Sub-agent and an empty single file failing the process. From

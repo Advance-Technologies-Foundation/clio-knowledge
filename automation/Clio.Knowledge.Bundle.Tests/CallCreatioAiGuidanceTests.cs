@@ -233,11 +233,12 @@ public sealed class CallCreatioAiGuidanceTests
         [
             "A block naming nothing (no `agent`, `agentUId`, `files` or `resync: true`) is refused; `resync: false` opts out of nothing.",
             "a parameter of the same name is KEPT with its id, binding and readers",
-            "No notice lists the dropped bindings: read the element back;",
-            "REFUSED, nothing written, while anything reads a parameter the switch removes or retypes; the refusal names each reader. Remove or re-point those uses in a SEPARATE, earlier call",
+            "one the new Sub-agent lacks is REMOVED with its binding, with no notice: read back;",
+            "REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader. Remove or re-point those uses in a SEPARATE, earlier call",
             "the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).",
             "The SAME Sub-agent (a described block sent back): not judged for eligibility again",
-            "Refused when the element calls no Sub-agent or its Sub-agent is not found here",
+            "Refused when the element calls no Sub-agent or it is not found or unreadable",
+            "Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.",
             "ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too",
             "it is skipped with a notice, never refused.",
             "their inputs are still sent at run time. Remove them if they are stale.",
@@ -246,9 +247,12 @@ public sealed class CallCreatioAiGuidanceTests
             "Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.",
             "a late failure leaves it waiting with no status written; a cancel from the Creatio.ai chat that started the process fails the process",
             "A failed call is an OUTCOME, not an error:",
-            "An entry with no source member (an empty slot, or a designer formula on the collection) is refused when sent back: drop it.",
-            "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured);",
-            "`foreign` (the element's parameters with no Sub-agent tag, files slots excluded: still sent at run time). One tagged for another Sub-agent is never foreign: adopted if this Sub-agent declares its name, else in `drift.extra`.",
+            "An entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.",
+            "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured).",
+            "`foreign`: untagged parameters whose name the Sub-agent does not declare (every untagged one when it is not found), never a files slot; still sent at run time. `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is neither, whatever its tag: a re-sync adopts it.",
+            "changing its results refreshes an empty or default label and keeps a written one. A branch whose generated flow name has a twin stays unlabelled.",
+            "codes differing only in case (send `agentUId`);",
+            "A slot spelled in another case (`files1`), never read at run time, is replaced.",
             "To resubmit, send `agent` and, per `files` entry, only its source members; drop every describe-only member."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];

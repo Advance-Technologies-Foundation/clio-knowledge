@@ -144,7 +144,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
 - `sendChatMessage` (Send chat message), from CrtProcessBuilder **1.6.6.186**; the default create contract
   lists `chatMessage (sendChatMessage)`, and a clio without it refuses the block: one message to one contact through a chat
   channel; `process-send-chat-message` owns its `chatMessage` block.
-- `callCreatioAi` (Call Creatio.ai), from CrtProcessBuilder **1.6.6.266**; the default create contract
+- `callCreatioAi` (Call Creatio.ai), from CrtProcessBuilder **1.6.6.267**; the default create contract
   lists `creatioAi (callCreatioAi)`, and a clio without it refuses the block; `process-call-creatio-ai` owns its
   `creatioAi` block.
 - NOT yet buildable — each of these is UNSUPPORTED through `create-business-process` and MUST NOT be put
@@ -176,7 +176,7 @@ target, and it is REFUSED. `WebServiceUserTask` ("Call web service" in list-user
 REFUSED too: build `webService` (`process-web-service`). `SendChatMessageUserTask` (Send chat message): from
 CrtProcessBuilder **1.6.6.186** REFUSED on create; on an older package do not build it on the
 generic route either: it cannot carry the template or the chat column values: build `sendChatMessage`.
-`ExecuteIntentUserTask`: from CrtProcessBuilder **1.6.6.266** REFUSED on create: build `callCreatioAi`.)
+`ExecuteIntentUserTask`: from CrtProcessBuilder **1.6.6.267** REFUSED on create: build `callCreatioAi`.)
 - Custom user-task compile rule: a CUSTOM user task is a `ProcessUserTask` SCHEMA, not a process element —
   its own C# methods are generated into the package assembly (it has no `IsInterpretable`; that property
   exists only on `ProcessSchema`), so CREATING or CHANGING one needs a compile before any process can use

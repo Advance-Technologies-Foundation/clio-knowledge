@@ -89,7 +89,7 @@ User actions: `activityUserTask` Perform task, `userQuestionUserTask` User dialo
   SendStatusDetails; BUILDABLE from CrtProcessBuilder **1.6.6.186** via
   `type:"sendChatMessage"` with a `chatMessage` block, which the default create contract lists;
   `process-send-chat-message` owns it), `executeIntentUserTask` Call Creatio.ai (runs one Sub-agent: its inputs and
-  files go in, its outputs and an outcome code come out; BUILDABLE from CrtProcessBuilder **1.6.6.266** via
+  files go in, its outputs and an outcome code come out; BUILDABLE from CrtProcessBuilder **1.6.6.267** via
   `type:"callCreatioAi"` with a `creatioAi` block, which the default create contract lists;
   `process-call-creatio-ai` owns it).
   Seven of these ENUMERATE RESULTS, which changes how a branch leaving them is authored: Perform task, User
