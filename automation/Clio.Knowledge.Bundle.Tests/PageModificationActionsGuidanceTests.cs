@@ -105,7 +105,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**Trimming the header moves actions, it never removes them (pass/fail).**")
             .And.Contain("Removing an action is a separate decision for the user to make")
             .And.Contain("tell the user where each moved action went")
-            .And.Contain("**State data that runs no process is not an action (default):** it is a checkbox field");
+            .And.Contain("**A yes/no fact about the record that runs no process is a checkbox field, not an action (default):**");
     }
 
     [Test]
