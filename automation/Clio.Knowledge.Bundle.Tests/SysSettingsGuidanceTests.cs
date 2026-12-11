@@ -53,6 +53,8 @@ public sealed class SysSettingsGuidanceTests
         TestName = "SysSettings_ShouldStopOnAnOlderClio")]
     [TestCase("the tool refuses to turn caching on for `Binary`, `LongText`, `MaxSizeText`, `SecureText`, `Date`, `Time` and `DateTime`",
         TestName = "SysSettings_ShouldStateTheNonCacheableTypes")]
+    [TestCase("passing `is-cacheable: true` to such a setting that is already cacheable answers `no-change` with the `cacheable-type` warning",
+        TestName = "SysSettings_ShouldStateWhenTheCacheableTypeWarningIsGiven")]
     [TestCase("When `user-or-role-value-count` is above 0, preview with `dry-run: true` and tell the user before the change.",
         TestName = "SysSettings_ShouldRequireTellingTheUserAboutPrecedence")]
     [TestCase("follow \"After a definition change\" in `get-guidance name=sys-settings-shipping`",
@@ -69,6 +71,8 @@ public sealed class SysSettingsGuidanceTests
 
     [TestCase("run `create-data-binding-db` for `SysSettings_<Code>` again in that package, with the row from the tool's `after`: its `Id` (the tool's `id`), its `Code` and the NEW `Name`. Then read it with `read-data-binding-db`: the binding MUST hold exactly one row, and its `Id` MUST be the tool's `id`.",
         TestName = "SysSettingsShipping_ShouldReBindTheDefinitionAndCheckTheBoundId")]
+    [TestCase("When the tool warns `bindings-not-checked` (no `package-bindings` in the result), or a binding is `unverified: true`, check the package's `SysSettings_<Code>` binding with `read-data-binding-db` before deciding.",
+        TestName = "SysSettingsShipping_ShouldReadTheBindingWhenTheScanIsIncomplete")]
     [TestCase("Package not editable here: tell the user that package keeps shipping the old properties.",
         TestName = "SysSettingsShipping_ShouldReportAPackageThatIsNotEditable")]
     [TestCase("Do NOT re-run `create-data-binding-db` for `SysSettingsValue_<Code>` for a definition change: it re-snapshots the current value, and the package would ship it.",
