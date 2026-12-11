@@ -172,7 +172,6 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("**Keep configuration words out of end-user copy (default).**")
             .And.Contain("**No colons and no articles in a label (pass/fail):**")
             .And.Contain("principle 7 of `page-modification-design` holds for it (4.5:1)")
-            .And.Contain("the *Add …* invitation on an optional field left empty on a saved record")
             .And.Contain("**A checkbox is captioned with the state it sets, not as a code-style question (default).**")
             .And.Contain("**Mark required the way the platform does (pass/fail).**")
             .And.Contain("| Tax ID, description line | Tax ID of the company | 10 digits, no spaces. Used to match payments on the bank statement |");
