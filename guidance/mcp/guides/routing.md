@@ -69,8 +69,8 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - DataService UpdateQuery with IsUpsert, update-or-insert, external-key matching, or duplicate-key handling -> name=dataservice-upsert
   - lookup seeding / data bindings -> name=data-bindings; lookup value colors -> name=lookup-colors
   - create, change, or SHIP a system setting (sys-setting) -> name=sys-settings; a setting that package
-    code, pages or processes read must ship with that package as a binding pair, which sys-settings owns;
-    add name=data-bindings for the binding mechanics
+    code, pages or processes read must ship with that package as a binding pair, which sys-settings-shipping
+    owns (read name=sys-settings first); add name=data-bindings for the binding mechanics
 - Sales engagement: sequence definitions, steps, enrollment, lifecycle, scheduling or sequence packaging -> name=sequences
 - Creatio.ai add-in for Microsoft 365 (Outlook/Teams CRM panel): add or remove an object in the panel, choose or order the fields on its record page, list item or Create popup, order its tabs, search tabs or Create menu, or ship that configuration in a package -> name=m365-addin-customization
 - Printables (SysModuleReport: MS Word; FastReport, DevExpress) -> name=word-printable
