@@ -64,9 +64,9 @@ The record page header
 lock, and when needed others such as full screen), rightmost. Buttons that look alike stand together, and within a
 group buttons go by priority, highest first.
 - **The content group: text buttons, exactly one of them primary when the state has an action (pass/fail):** the
-  page's main action in the record's current state, first in the group. In edit mode Save is that primary, so the
-  content group's primary waits until the record is saved. A header never has two primaries; a state with nothing to
-  do has none.
+  page's main action in the record's current state, first in the group. In edit mode Save is that primary; it counts
+  toward none of the content group's limits, and the content group's primary waits until the record is saved. A header
+  never has two primaries; a state with nothing to do has none.
 - **At most one coloured second action, and only of the same decision (pass/fail)**, right after the primary: Warning
   (`warn`) for its negative outcome (*Reject* beside *Approve*), Focus (`accent`) for a positive alternative to it
   (*Escalate* beside *Approve*). The second action may also stay Plain.
