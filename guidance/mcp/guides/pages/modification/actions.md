@@ -187,7 +187,6 @@ Typical mistakes
 - A button glued to a group's title, or a group header switched to `fullWidthHeader: true` -> *Actions in a panel
   header*.
 - `⋯` in the content group, or two of them -> *The record page header*.
-- A button or menu item per report -> the Print rule in *The record page header*.
 - A list's main row action only in the row menu -> *Lists*.
 
 Evidence
