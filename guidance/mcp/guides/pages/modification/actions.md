@@ -87,10 +87,11 @@ group buttons go by priority, highest first.
 - **At most one `⋯` in the header, and only in the page group (pass/fail);** a header with none is better: the
   content group's extra actions go into *Actions*, not `⋯`.
 - **Reports print through one Print button with the platform's *Print report* action (pass/fail):** a `crt.Button`
-  whose `clicked` is `crt.PrintablesRequest` (*Evidence*). It offers the printables
-  set up for the object, so a new report is a new printable, not another button or menu item. It stands in the page
-  group, after Close and left of its system icon buttons, counts toward none of the content group's limits and is
-  never hidden in a menu.
+  whose `clicked` is `crt.PrintablesRequest` in its menu mode, as the Interface Designer writes it
+  (`get-request-info crt.PrintablesRequest`). The platform turns it into a menu of the printables set up for the
+  object, so a new report is a new printable, not another button or menu item. It stands in the page group, after
+  Close and left of its system icon buttons, counts toward none of the content group's limits and is never hidden in a
+  menu.
 
 **The limits count the first row only (default).** The second row holds the buttons that open panels (Feed,
 Attachments, Next steps, Playbook): they are not actions, they count toward no limit, and no action goes into that
@@ -196,9 +197,6 @@ Evidence
   `BasePageFreedomTemplate`, `PageWithTabsFreedomTemplate`, `PageWithAreaFreedomTemplate`,
   `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
   2026-12-04).
-- Print: the *Print report* action (`crt.PrintablesRequest`) in the Button component reference on Creatio Academy,
-  and printing reports for any object in Freedom UI since Creatio 8.1.1 (its release notes); not yet in the registry
-  document of `crt.Button` and not checked on a stand.
 - Product decisions of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
   2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves
   actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per

@@ -207,7 +207,7 @@ public sealed class PageModificationActionsGuidanceTests
         string root = ProcessGuideSet.FindRepositoryRoot();
         HashSet<string> declared = ProcessGuideSet.DeclaredItemIds(root);
         string raw = ReadRaw(GuidePath);
-        string[] notGuides = ["get-component-info", "get-page"];
+        string[] notGuides = ["get-component-info", "get-page", "get-request-info"];
 
         // Act
         string[] cited = [.. Regex.Matches(raw, "`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`")
