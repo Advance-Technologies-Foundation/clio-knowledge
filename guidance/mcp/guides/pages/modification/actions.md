@@ -205,4 +205,5 @@ Evidence
   2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves
   actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per
   context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel
-  header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut, a panel-header button's look.
+  header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut, a panel-header button's
+  look.
