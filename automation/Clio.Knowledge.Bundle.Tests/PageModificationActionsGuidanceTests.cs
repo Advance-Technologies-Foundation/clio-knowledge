@@ -84,7 +84,7 @@ public sealed class PageModificationActionsGuidanceTests
     }
 
     [Test]
-    [Description("Button placement and one place per action keep their rules and strength, and trimming the header never removes an action.")]
+    [Description("Where an action goes keeps its four places, the button and field rules with their strength, and trimming the header never removes an action.")]
     public void Guide_ShouldKeepPlacementRules()
     {
         // Act
