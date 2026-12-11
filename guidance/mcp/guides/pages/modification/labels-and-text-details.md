@@ -23,8 +23,7 @@ header: `get-component-info crt.Stepper`.
   of each `crt.StepperItem`, a localizable string. A step needs one: the indicator shows it, and on a row too short for
   the captions shows it as the marker's tooltip; the step header does not show it (`get-component-info crt.Stepper`).
 - **The final button names the result (default)**: *Create* or *Send*, not *Next* or *Finish*. It is the footer button
-  that sends `crt.StepperFinishRequest`; *Previous* and *Next* stay generic (*Buttons and actions* in
-  `page-modification-labels-and-text`).
+  that sends `crt.StepperFinishRequest`.
 - **Finished steps show a done state (default).** In linear mode the steps before the open one are Done; in non-linear
   mode only the steps in the generated `<StepperName>_DoneSteps` attribute are, and the default handler of
   `crt.StepperGoToStepRequest` writes it. So move between steps with that request (the Next button, the indicator),

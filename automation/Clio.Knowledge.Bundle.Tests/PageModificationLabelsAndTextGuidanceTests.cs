@@ -110,8 +110,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
         // Assert
         Flat(GuidePath).Should().Contain(
             $"Step header and captions Moved to `{DetailsId}`: read it before you write the step header, a step caption or the final button of a page with a `crt.Stepper`.");
-        Flat(DetailsPath).Should().Contain($"This guide continues `{GuideId}`; read that guide first.")
-            .And.Contain($"(*Buttons and actions* in `{GuideId}`)");
+        Flat(DetailsPath).Should().Contain($"This guide continues `{GuideId}`; read that guide first.");
     }
 
     [TestCase(GuidePath)]
