@@ -424,6 +424,8 @@ public sealed class ObjectRightsGuidanceTests
         TestName = "ObjectRights_ShouldStateThatAPlainEnablingGrantRestrictsNothing")]
     [TestCase("is kept as a DENY row, not deleted",
         TestName = "ObjectRights_ShouldStateThatExclusiveKeepsOtherRowsAsDeny")]
+    [TestCase("If the call fails because operation permissions read back OFF, stop and report it to the developer: the role's row may be saved while the object is not yet restricted. Do not re-run the grant or retry the switch alone.",
+        TestName = "ObjectRights_ShouldStopAndReportASwitchThatReadsBackOff")]
     [TestCase("On a clio older than 8.1.0.172",
         TestName = "ObjectRights_ShouldKeepTheManualExclusivePathForAnOlderClio")]
     [Description("object-rights carries the one-role recipe: exclusive with its version boundary, the preview call, the All employees id as text, the stop-and-report rule when the switch and the schema flag disagree, the warning that a plain enabling grant restricts nothing, and the manual path for an older clio.")]

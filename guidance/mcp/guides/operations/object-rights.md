@@ -334,7 +334,9 @@ Needs clio 8.1.0.172 or later (exclusive); on an older clio use the manual path 
    operations=read,create,edit,delete enable-operation-permissions=true exclusive=true preview=true
    (name only the operations the scenario needs). Show the developer the rows after: [0] must be the role
    with the operations, and All employees must hold none of them.
-4. With the developer's yes, make the same call without preview.
+4. With the developer's yes, make the same call without preview. If the call fails because operation
+   permissions read back OFF, stop and report it to the developer: the role's row may be saved while the
+   object is not yet restricted. Do not re-run the grant or retry the switch alone.
 5. Verify: get-object-rights again. The object must read as administered by operation permissions (switch
    ON), with [0] the role holding the operations and no row above it granting them. If the switch reads
    OFF while get-entity-schema-properties shows administrated-by-operations true, stop and report it to
