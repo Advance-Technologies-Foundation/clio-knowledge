@@ -33,6 +33,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
         ("guidance/mcp/guides/applications/app-modeling.md", "captions in `title-localizations`"),
         ("guidance/mcp/guides/page-schema/translation.md", "list those labels and ASK the user before editing them"),
         ("guidance/mcp/guides/core-rules.md", "Captions use the connected user's profile culture"),
+        ("guidance/mcp/guides/page-schema/resources.md", "preserve omitted `localizableStrings` entries (platform entries like `SaveButton`, `CancelButton`"),
         (CardPath, "How a check runs:"),
         (CardPath, "5. A field is required only when"),
         (CardPath, "7. Text contrast is at least 4.5:1"),
@@ -161,6 +162,8 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("**Keep the platform's own captions (pass/fail).**")
             .And.Contain("the values of the template's keys (`SaveButton`, `CancelButton`) in `bundle.resources.strings` are the same as before the edit")
             .And.Contain("**Two different acts get two captions (default).**")
+            .And.Contain("**A caption that names an act starts with its verb (default); drop the article (pass/fail):**")
+            .And.Contain("*Cancel* closes without saving (platform behaviour, not measured for this guide)")
             .And.Contain("the rendered button carries the caption as `title` and `aria-label`")
             .And.Contain("**Set the word on the object (default).**")
             .And.Contain("Before you change a column of another package's object, ask the user")
@@ -169,7 +172,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("never a second bare *Cancel*")
             .And.Contain("**Keep configuration words out of end-user copy (default).**")
             .And.Contain("**No colons and no articles in a label (pass/fail):**")
-            .And.Contain("principle 7 of `page-modification-design` holds for it (4.5:1)")
+            .And.Contain("principle 7 of `page-modification-design` holds for it.")
             .And.Contain("**A checkbox is captioned with the state it sets, not as a code-style question (default).**")
             .And.Contain("**Mark required the way the platform does (pass/fail).**")
             .And.Contain("| Tax ID, description line | Tax ID of the company | 10 digits, no spaces. Used to match payments on the bank statement |");
@@ -192,6 +195,8 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("the theme defines the variable, `#606060` in the light theme, and the label renders in it")
             .And.Contain("Non-obvious: the title alone does not tell a new user what the area does.")
             .And.Contain("**No emoji (pass/fail)**")
+            .And.Contain("a label: no colon, no article; every string: sentence case, no emoji, no concatenated pieces")
+            .And.Contain("Read `page-modification` FIRST and follow its pre-edit GATE checklist.")
             .And.Contain("Every rule here is a product decision of 2026-12-10 unless it names a platform fact and its evidence.");
     }
 
@@ -204,8 +209,9 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
 
         // Assert
         details.Should().Contain("**The step header says what to do on this step (default).** The step's `tools` slot is its header")
-            .And.Contain("each a `crt.Label` in `tools` after the row with the counter and title, each with its own localizable string")
+            .And.Contain("each a `crt.Label` in `tools` after the row with the counter and title, with")
             .And.Contain("never a generic *Fill in the fields*")
+            .And.Contain("with `labelType: \"caption\"` and `labelColor: \"var(--crt-color-text-muted)\"`, each with its own localizable string")
             .And.Contain("two `crt.Label`s, both `labelType: \"headline-3\"`, the counter in `var(--crt-color-text-muted)` and the title in `var(--crt-color-text-heading)`")
             .And.Contain("**Step captions are short sentence-case nouns (default)**")
             .And.Contain("the `caption` of each `crt.StepperItem`")

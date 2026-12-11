@@ -1,7 +1,7 @@
 clio MCP page modification labels and text guide
 
-This is a design sub-guide of `page-modification`, reached through the `page-modification-design` card. Read it
-before you write or change any string a user sees on a Freedom UI page: a button or menu caption, a field label, a
+This is a design sub-guide of `page-modification`, reached through the `page-modification-design` card. Read
+`page-modification` FIRST and follow its pre-edit GATE checklist. Read this guide before you write or change any string a user sees on a Freedom UI page: a button or menu caption, a field label, a
 placeholder, a tooltip, a description or helper line, a tab or group caption, a step title or a step caption. It owns
 what the string says. How a string is bound and registered as a resource is `page-schema-resources`; the language a
 caption is written in is `core-rules` (profile culture); another culture is `page-schema-translation`. It does not own
@@ -32,7 +32,8 @@ title already names, cut it.
 - **Keep it to one or two words (heuristic):** a verb, and its object only when the act is unclear without it. Do
   not repeat what the page already shows: *Submit* on a request, not *Submit for approval*; *Add request*, not *New
   purchase request*. A caption of three words or more is a sign to cut, not a hard limit.
-- **Start with a verb and drop the article (pass/fail):** *Add contact*, not *Add a contact*.
+- **A caption that names an act starts with its verb (default); drop the article (pass/fail):** *Add contact*, not
+  *Add a contact*.
 - **Keep the platform's own captions (pass/fail).** Buttons and actions the template or the platform provides
   (*Save*, *Cancel*, *Close*, the standard delete, *Print*) keep their standard caption, so the same function has the
   same name on every page (consistent identification, WCAG 2.2 SC 3.2.4). Check with `get-page`: the values of the
@@ -44,8 +45,8 @@ title already names, cut it.
   icon's name. Write it in `caption`: with `iconPosition: "only-icon"` the button shows it as its tooltip and accessible
   name (measured on Creatio 10.3.1395 on 2026-12-11: the rendered button carries the caption as `title` and
   `aria-label`).
-- **Menu items follow the same verb-plus-object rule and do not repeat the menu's own word (default):** under
-  *Actions*, write *Archive*, not *Action: archive*.
+- **A menu item is captioned like a button and does not repeat the menu's own word (default):** under *Actions*,
+  write *Archive*, not *Action: archive*.
 - Author every caption you add as a localizable string (*Writing for localisation*).
 
 Terminology
@@ -54,7 +55,8 @@ This section is about which word to use; the case and the wording style are in *
   name is `UsrReimbursementRequest`, every caption says *Claim*. A code name is for the schema (`app-modeling`); the
   caption the user reads is a separate, localizable value, written for the user.
 - **Set the word on the object (default).** A field's label comes from the column caption (`title-localizations`,
-  `app-modeling`), and lists, filters and exports reuse it, so fix a wrong word there. Change the label on one page
+  `app-modeling`), and lists, filters and exports reuse it (platform behaviour, not measured for this guide), so fix
+  a wrong word there. Change the label on one page
   only when that page needs its own word. Before you change a column of another package's object, ask the user
   (`page-schema-translation`).
 - **Labels name things; they never narrate (default).** A caption is what the application would call the field, not
@@ -82,7 +84,8 @@ This section is about which word to use; the case and the wording style are in *
   - **Remove**: taken out of this list or link; the record still exists elsewhere (removing a contact from an
     opportunity's contact list).
   - **Archive / deactivate**: out of the way, recoverable.
-  - **Cancel**: on Creatio dialogs and mini pages *Cancel* closes without saving; keep that platform meaning. A
+  - **Cancel**: on Creatio dialogs and mini pages *Cancel* closes without saving (platform behaviour, not measured for
+    this guide); keep that platform meaning. A
     business action that cancels an order, a booking or a subscription is captioned with its object (*Cancel order*),
     and its counterpart is *Keep order* or *Close*, never a second bare *Cancel*.
 - **Do not invent business terminology (default).** If the page needs a term the business does not use, ask the user
@@ -100,7 +103,7 @@ This section is how to word a field's label and guidance; the property that carr
 - **No colons and no articles in a label (pass/fail):** *Status*, not *Status:*; *Account*, not *The account*. The
   case is in *Style basics*.
 - **A placeholder is not a label (default).** It disappears when typing starts and it is quieter than the label, but it
-  is still text: principle 7 of `page-modification-design` holds for it (4.5:1). Never hide a label and let the
+  is still text: principle 7 of `page-modification-design` holds for it. Never hide a label and let the
   placeholder stand in for it. Use the placeholder for a format or a sample value, with the label present.
 - **State the rule before it is broken (default).** A tooltip or description line that says the limit up front beats a
   validation message afterwards.
@@ -136,16 +139,16 @@ Writing for localisation
 - **Never build a sentence by concatenation (pass/fail).** *"You have " + n + " item(s)"* breaks in every language
   with grammatical number. Keep each sentence one whole string, and keep a value that changes out of it: word the
   text so it holds for any number and show the value beside it (*Selected: 12*, *Invoices to post: 240*).
-- **Leave room (default).** Translations commonly run a third longer than English, and some much more. Never shorten
+- **Leave room (default).** Translations commonly run a third longer than English. Never shorten
   the English to make a fixed width fit, and never give an element that holds a caption a fixed width.
 - **No idiom, wordplay or humour (default).** It has no translation and reads badly in a business system.
 - **Do not put meaning in word order a translator cannot keep (default)**, for example a sentence split across a label
   and the field after it.
-- **Keep sentences short and single-clause (default)**: easier to read, easier to translate, better for people
+- **Keep sentences single-clause (default)**: easier to read, easier to translate, better for people
   working in a second language.
 - **Dates, numbers and currency are never written into a string by hand (pass/fail).** Show them in a field of their
   type, which the platform formats from the user's culture (platform behaviour, not measured for this guide). A date
-  field with the date picker gets no format placeholder; a field that takes typed text in a format shows, in its hint,
+  field with the date picker usually needs no format placeholder; a field that takes typed text in a format shows, in its hint,
   the format of the user's culture.
 
 Style basics
@@ -153,10 +156,8 @@ Style basics
   a proper noun requires otherwise. No Title Case or all-caps headings, on fields, groups, tabs, lists and dialogs. A
   multi-word caption that arrives in Title Case, from the platform or from a column title, is rewritten (a column title
   on the object: *Set the word on the object*).
-- **No full stop after the last sentence of helper text, a caption, a button or dialog copy (default)**, unless the
+- **No full stop after the last sentence of helper text, button or dialog copy (default)**, unless the
   environment's own style guide requires one.
-- **Typical wording (default).** Short, result-oriented button captions in the words existing Creatio interfaces use
-  (*Submit*, not *Click here*).
 - **A non-obvious section or tab gets one short helper line under its heading (default):** one sentence before the
   controls saying what the area does, as a localizable string, in muted body text: a `crt.Label` with
   `labelType: "body"` and `labelColor: "var(--crt-color-text-muted)"` (measured on Creatio 10.3.1395 on 2026-12-11:
@@ -176,8 +177,9 @@ Style basics
 - **No emoji (pass/fail)** in captions, labels, empty states, dialogs or notifications.
 
 How the words are checked
-What `get-page` shows is checked every time: each string you wrote in `bundle.resources.strings` (the cover test, no
-colon, no article, sentence case, no emoji, no concatenated pieces), every user-visible property bound to a resource,
+What `get-page` shows is checked every time: each string you wrote in `bundle.resources.strings` (a button or menu
+caption: read with only the title or the question in view, no article; a label: no colon, no article; every string:
+sentence case, no emoji, no concatenated pieces), every user-visible property bound to a resource,
 and the template's own keys unchanged. What only the rendered page shows (a caption the platform draws, a caption cut
 off in a longer culture) follows *How a check runs* in `page-modification-design`.
 
