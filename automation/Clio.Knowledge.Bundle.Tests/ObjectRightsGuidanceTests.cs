@@ -406,4 +406,44 @@ public sealed class ObjectRightsGuidanceTests
         // Assert
         offending.Should().BeEmpty(because: "include-connected is an argument of get-object-rights, never of set-object-rights");
     }
+
+    // The recipe for "only role X may use the object", as an agent follows it step by step. Each line keeps one
+    // decision the QA-045 run got wrong: a plain enabling grant left All employees with every operation above
+    // the role, so the "HR advisers only" rule restricted nothing.
+    [TestCase("## Make an object usable only by one role",
+        TestName = "ObjectRights_ShouldOwnTheExclusiveRecipe")]
+    [TestCase("exclusive (clio 8.1.0.172 or later)",
+        TestName = "ObjectRights_ShouldListExclusiveWithItsVersionBoundary")]
+    [TestCase("operations=read,create,edit,delete enable-operation-permissions=true exclusive=true preview=true",
+        TestName = "ObjectRights_ShouldPreviewTheExclusiveGrant")]
+    [TestCase("All employees is a29a3ba5-4b0d-de11-9a51-005056c00008",
+        TestName = "ObjectRights_ShouldStateTheAllEmployeesIdInTheRecipe")]
+    [TestCase("If the switch reads OFF while get-entity-schema-properties shows administrated-by-operations true, stop and report it to the developer; do not re-run the grant",
+        TestName = "ObjectRights_ShouldStopAndReportASwitchMismatch")]
+    [TestCase("A plain enabling grant restricts nothing",
+        TestName = "ObjectRights_ShouldStateThatAPlainEnablingGrantRestrictsNothing")]
+    [TestCase("is kept as a DENY row, not deleted",
+        TestName = "ObjectRights_ShouldStateThatExclusiveKeepsOtherRowsAsDeny")]
+    [TestCase("If the call fails because operation permissions read back OFF, stop and report it to the developer: the role's row may be saved while the object is not yet restricted. Do not re-run the grant or retry the switch alone.",
+        TestName = "ObjectRights_ShouldStopAndReportASwitchThatReadsBackOff")]
+    [TestCase("then decides EVERY operation for its members",
+        TestName = "ObjectRights_ShouldStateThatTheExclusiveRowDecidesEveryOperation")]
+    [TestCase("From clio 8.1.0.172 turning operation permissions on or off also saves the object's schema in the package the rows are bound to and publishes the configuration",
+        TestName = "ObjectRights_ShouldStateThatTheSwitchIsStoredInTheSchema")]
+    [TestCase("the running application may already hold the new value until its next reload; tell the developer exactly what the error says was and was not stored",
+        TestName = "ObjectRights_ShouldStateThatAPartialSwitchStoreMayAlreadyApply")]
+    [TestCase("On a clio older than 8.1.0.172",
+        TestName = "ObjectRights_ShouldKeepTheManualExclusivePathForAnOlderClio")]
+    [Description("object-rights carries the one-role recipe: exclusive with its version boundary, the preview call, the All employees id as text, the stop-and-report rule when the switch and the schema flag disagree, the warning that a plain enabling grant restricts nothing, and the manual path for an older clio.")]
+    public void ObjectRights_ShouldStateTheExclusiveRecipeRule(string rule)
+    {
+        // Arrange
+        string guide = File.ReadAllText(Path.Combine(Root(), ObjectRightsPath));
+
+        // Act
+        string normalized = Normalized(guide);
+
+        // Assert
+        normalized.Should().Contain(rule, because: "an agent restricting an object to one role follows this recipe");
+    }
 }
