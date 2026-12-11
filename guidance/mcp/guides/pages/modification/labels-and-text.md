@@ -15,18 +15,19 @@ even though the page saves and renders.
 
 Buttons and actions
 This section is about the caption itself; it holds for the buttons and menu items you add.
-**A button caption says what the button does (default).** The test: read the caption with the rest of the page
-covered. If you cannot tell what happens when it is clicked, rewrite it.
+**A button caption says what the button does (default).** The test: read the caption with only the page title or the
+dialog's question in view. If you cannot tell what happens when it is clicked, rewrite it; if a word repeats what the
+title already names, cut it.
 
-| Before | After | Why |
-|---|---|---|
-| Manage | Edit access | names the verb and the object |
-| Process | Recalculate totals | "process" is not something anyone does |
-| Run | Run reconciliation | names what runs |
-| OK | Delete invoices | says what the user agrees to |
-| Apply | Apply filters | names the object |
-| Yes / No | Cancel order / Keep order | a dialog's buttons answer its question |
-| Finish (last step of a stepper) | Create request | the last step names what completing it creates |
+| Where | Before | After | Why |
+|---|---|---|---|
+| invoice page | Delete invoice | Delete | the page already says which invoice |
+| invoice page | Process | Recalculate | "process" is not something anyone does |
+| account list | Run reconciliation | Reconcile | one verb says it |
+| dialog "Delete 3 invoices?" | OK | Delete | says what the user agrees to; the question names the object |
+| order page with a contacts list | Add | Add contact | the object is not the page's, so name it |
+| dialog "Cancel this order?" | Yes / No | Cancel order / Keep order | a bare *Cancel* reads as closing the dialog |
+| last step of a stepper | Finish | Create | says what completing the steps does |
 
 - **Keep it to one or two words (heuristic):** a verb, and its object only when the act is unclear without it. Do
   not repeat what the page already shows: *Submit* on a request, not *Submit for approval*; *Add request*, not *New
@@ -193,6 +194,7 @@ off in a longer culture) follows *How a check runs* in `page-modification-design
 
 Typical mistakes
 - *OK*, *Yes* / *No* or *Process* on a button you added -> *Buttons and actions*.
+- *Delete invoice* on an invoice page: the caption repeats what the page names -> *Buttons and actions*.
 - *Is critical?* on a checkbox, *Status:* with a colon, *(required)* in a caption -> *Field labels and helper text*.
 - A label overridden on one page instead of on the column caption -> *Set the word on the object*.
 - A tab captioned *Details* or *Other* -> *Tabs and groups are named by what they hold*.
