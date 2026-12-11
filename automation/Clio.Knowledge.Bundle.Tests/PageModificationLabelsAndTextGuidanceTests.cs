@@ -24,7 +24,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
     // Backticked kebab-case tokens in the two articles that are not guide names: tools and tool inputs.
     private static readonly string[] NonGuideTokens =
     [
-        "get-component-info", "get-page", "update-page", "title-localizations",
+        "get-component-info", "get-page", "update-page", "title-localizations", "aria-label",
     ];
 
     // What the articles send the agent to another guide for: the guide must carry it.
@@ -163,10 +163,9 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("**Keep the platform's own captions (pass/fail).**")
             .And.Contain("the values of the template's keys (`SaveButton`, `CancelButton`) in `bundle.resources.strings` are the same as before the edit")
             .And.Contain("**Two different acts get two captions (default).**")
-            .And.Contain("On a `crt.Button` with `iconPosition: \"only-icon\"` the caption is hidden and the text goes in `title`")
-            .And.Contain("that it shows as the tooltip is not verified on a stand")
-            .And.Contain("**Set the word on the object, not on one page (default).**")
-            .And.Contain("list the caption and ask the user before you change it")
+            .And.Contain("the rendered button carries the caption as `title` and `aria-label`")
+            .And.Contain("**Set the word on the object (default).**")
+            .And.Contain("Before you change a column of another package's object, ask the user")
             .And.Contain("Catch-all captions (*Details*, *Other*, *Misc*, *Info*, *Money*, *Additional*) say nothing")
             .And.Contain("**Delete**: the record is gone.")
             .And.Contain("never a second bare *Cancel*")

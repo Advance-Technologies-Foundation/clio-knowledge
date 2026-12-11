@@ -39,11 +39,10 @@ title already names, cut it.
   outcome captions for the buttons you add.
 - **Two different acts get two captions (default).** When a page has *Save* and also an action that sends, publishes
   or posts the record, caption the second by its outcome (*Send*, *Post*), never a second *Save*.
-- **An icon-only button's tooltip is its caption (default)** and follows the same rule: *Add contact*, *Refresh
-  balance*, never *Button 1* or the icon's name. On a `crt.Button` with `iconPosition: "only-icon"` the caption is
-  hidden and the text goes in `title` (`get-component-info crt.Button`; the registry does not say how `title`
-  renders: that it shows as the tooltip is not verified on a stand). That the button has an accessible name at all is
-  principle 7 of `page-modification-design`.
+- **An icon-only button's tooltip is its caption (default):** *Set up access rights*, *Back*, never *Button 1* or the
+  icon's name. Write it in `caption`: with `iconPosition: "only-icon"` the button shows it as its tooltip and accessible
+  name (measured on Creatio 10.3.1395 on 2026-12-11: the rendered button carries the caption as `title` and
+  `aria-label`).
 - **Menu items follow the same verb-plus-object rule and do not repeat the menu's own word (default):** under
   *Actions*, write *Archive*, not *Action: archive*.
 - Author every caption you add as a localizable string (*Writing for localisation*).
@@ -53,12 +52,10 @@ This section is about which word to use; the case and the wording style are in *
 - **Use the business's words, not the schema's (default).** If the organisation says *claim* and the object's code
   name is `UsrReimbursementRequest`, every caption says *Claim*. A code name is for the schema (`app-modeling`); the
   caption the user reads is a separate, localizable value, written for the user.
-- **Set the word on the object, not on one page (default).** A field's label normally comes from the column caption on
-  the object (the auto-provided caption in `page-schema-resources`), and lists, filters, exports and other pages reuse
-  that caption. Fix a wrong word on the column caption, its `title-localizations` (`app-modeling`), so every place
-  that binds it agrees; overriding the label on a single page creates a second word for the same thing. A column of an
-  object from another package changes every page and app that shows it: list the caption and ask the user before you
-  change it, as `page-schema-translation` does for a column title.
+- **Set the word on the object (default).** A field's label comes from the column caption (`title-localizations`,
+  `app-modeling`), and lists, filters and exports reuse it, so fix a wrong word there. Change the label on one page
+  only when that page needs its own word. Before you change a column of another package's object, ask the user
+  (`page-schema-translation`).
 - **Labels name things; they never narrate (default).** A caption is what the application would call the field, not
   a description of what sits under it.
 
@@ -193,7 +190,7 @@ Typical mistakes
   actions*.
 - *Delete invoice* on an invoice page: the caption repeats what the page names -> *Buttons and actions*.
 - *Is critical?* on a checkbox, *Status:* with a colon, *(required)* in a caption -> *Field labels and helper text*.
-- A label overridden on one page instead of on the column caption -> *Set the word on the object*.
+- A wrong word fixed on one page while the column caption keeps it -> *Set the word on the object*.
 - A tab captioned *Details* or *Other* -> *Tabs and groups are named by what they hold*.
 - *"You have " + n + " items"* built in a handler -> *Writing for localisation*.
 - *Fill in the fields* as a step header -> `page-modification-labels-and-text-details`.
