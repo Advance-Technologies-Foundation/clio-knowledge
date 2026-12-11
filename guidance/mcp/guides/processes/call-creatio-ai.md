@@ -156,8 +156,8 @@ free one: read the slot names back before another element reads a slot.
 
 == Notices (warnings: the process saves) ==
 Tell the user each notice named above, and this one: the process package does not depend on CrtCopilot or on the
-Sub-agent's package (the designer's save adds such a dependency, this tool does not: add it, or the package
-installed elsewhere may lack the Sub-agent).
+Sub-agent's package (a designer save adds it, this tool does not: add it, or an install elsewhere may lack the
+Sub-agent).
 
 == Run time ==
 - The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security
@@ -169,7 +169,7 @@ installed elsewhere may lack the Sub-agent).
   process takes the matching branch (measured: `FailedToExecute` when the service refused the call; `InactiveIntent`
   for a deactivated Sub-agent).
 - A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound`
-  branch is taken (measured). describe shows it as `found: false`.
+  branch is taken (measured); describe: `found: false`.
 - The call may answer later: the element then waits, and only a successful late answer completes it; a late failure
   leaves it waiting with no status written; a cancel from the Creatio.ai chat
   that started the process fails the process (read from the source, not measured).
@@ -179,9 +179,9 @@ installed elsewhere may lack the Sub-agent).
 raw stored UId when not found), `agentUId`, `files` (each slot in the entry form plus describe-only members such as
 `slot`), and the describe-only `agentCaption`, `agentType`, `agentMode`, `agentStatus`, `found`, `selectable`,
 `inputs` (name, type, `bound`), `outputs`, `results`,
-`inSync` with `drift` (`missing`, `extra`, `retyped`; `null` when the Sub-agent is not found or unreadable) and
-`foreign` (parameters not tagged for this Sub-agent: inputs still sent at run time; one tagged for another Sub-agent is also
-in `drift.extra` and goes at the next re-sync; untagged ones stay). The outputs are also in the generic `parameters`
+`inSync` with `drift` (`missing`, `extra`, `retyped`; `inSync` absent when the Sub-agent is not found or unreadable)
+and `foreign` (the element's parameters with no Sub-agent tag, files slots excluded: still sent at run time). One
+tagged for another Sub-agent is never foreign: adopted if this Sub-agent declares its name, else in `drift.extra`. The outputs are also in the generic `parameters`
 (`isOutput: true`). To resubmit, send `agent` and, per `files` entry, only its source members; drop every
 describe-only member. An entry with no source member (an empty slot, or a designer formula on the collection) is
 refused when sent back: drop it. With `found: false`, `agent` holds the raw UId, which is refused: select a

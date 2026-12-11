@@ -241,13 +241,14 @@ public sealed class CallCreatioAiGuidanceTests
             "ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too",
             "it is skipped with a notice, never refused.",
             "their inputs are still sent at run time. Remove them if they are stale.",
-            "the designer's save adds such a dependency, this tool does not: add it, or the package installed elsewhere may lack the Sub-agent",
+            "a designer save adds it, this tool does not: add it, or an install elsewhere may lack the Sub-agent",
             "The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security context, which passes every operation check, unless the top-level process uses the user's permissions: then the user needs the `CanRunCreatioAIApi` operation and the right to run the Sub-agent. A failed gate ends `InsufficientPermissions`.",
             "Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.",
             "a late failure leaves it waiting with no status written; a cancel from the Creatio.ai chat that started the process fails the process",
             "A failed call is an OUTCOME, not an error:",
             "An entry with no source member (an empty slot, or a designer formula on the collection) is refused when sent back: drop it.",
-            "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured).",
+            "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured);",
+            "`foreign` (the element's parameters with no Sub-agent tag, files slots excluded: still sent at run time). One tagged for another Sub-agent is never foreign: adopted if this Sub-agent declares its name, else in `drift.extra`.",
             "To resubmit, send `agent` and, per `files` entry, only its source members; drop every describe-only member."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
