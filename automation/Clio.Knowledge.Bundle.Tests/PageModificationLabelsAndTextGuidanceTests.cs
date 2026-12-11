@@ -154,9 +154,9 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
         string guide = Flat(GuidePath);
 
         // Assert
-        guide.Should().Contain("**A button caption says what the button does (default).** The test: read the caption with the rest of the page covered.")
-            .And.Contain("| OK | Delete invoices | says what the user agrees to |")
-            .And.Contain("| Yes / No | Cancel order / Keep order | a dialog's buttons answer its question |")
+        guide.Should().Contain("**A button caption says what the button does (default).** The test: read the caption with only the page title or the")
+            .And.Contain("| invoice page | Delete invoice | Delete | the page already says which invoice |")
+            .And.Contain("| order page with a contacts list | Add | Add contact | the object is not the page's, so name it |")
             .And.Contain("**Keep it to one or two words (heuristic):**")
             .And.Contain("A caption of three words or more is a sign to cut, not a hard limit.")
             .And.Contain("**Keep the platform's own captions (pass/fail).**")
@@ -213,7 +213,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("never a generic *Fill in the fields*")
             .And.Contain("**Step captions are short sentence-case nouns (default)**")
             .And.Contain("the `caption` of each `crt.StepperItem`")
-            .And.Contain("**The final button names the result (default)**: *Create request*, not *Next* or *Finish*.")
+            .And.Contain("**The final button names the result (default)**: *Create* or *Send*, not *Next* or *Finish*.")
             .And.Contain("the footer button that sends `crt.StepperFinishRequest`")
             .And.Contain("only the steps in the generated `<StepperName>_DoneSteps` attribute are")
             .And.Contain("not by writing the attribute bound to `activeStep` from page code")

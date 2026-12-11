@@ -22,7 +22,7 @@ header: `get-component-info crt.Stepper`.
 - **Step captions are short sentence-case nouns (default)** (*Product selection*, *Price configuration*): the `caption`
   of each `crt.StepperItem`, a localizable string. A step needs one: the indicator shows it, and on a row too short for
   the captions shows it as the marker's tooltip; the step header does not show it (`get-component-info crt.Stepper`).
-- **The final button names the result (default)**: *Create request*, not *Next* or *Finish*. It is the footer button
+- **The final button names the result (default)**: *Create* or *Send*, not *Next* or *Finish*. It is the footer button
   that sends `crt.StepperFinishRequest`; *Previous* and *Next* stay generic (*Buttons and actions* in
   `page-modification-labels-and-text`).
 - **Finished steps show a done state (default).** In linear mode the steps before the open one are Done; in non-linear
