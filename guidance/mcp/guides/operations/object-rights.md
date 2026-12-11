@@ -151,8 +151,10 @@ Grant:
   Enable for an external grantee, or when the developer wants that object restricted.
 - EXCLUSIVE access (only the grantee's members): pass exclusive=true with the grant (clio 8.1.0.172 or
   later). The grantee's row moves to position 0 with the named operations; every other row, All employees
-  included, has those operations cleared and is kept as a DENY row, not deleted; operations the call did
-  not name stay; the rows are renumbered. With enable-operation-permissions the All employees row is kept
+  included, has those operations cleared and is kept as a DENY row, not deleted; the rows are renumbered.
+  At position 0 the grantee's row then decides EVERY operation for its members, not only the named ones:
+  the preview states the operations that row will hold, and lists the grantee among the roles whose access
+  changes. Show both to the developer. With enable-operation-permissions the All employees row is kept
   or added as the table above says, minus the named operations. exclusive goes only with a grant: it is
   refused with revoke, a move, a removal or disable-operation-permissions. The recipe is "Make an object
   usable only by one role" below.
@@ -222,6 +224,12 @@ The switch alone (no grantee, no operations, no revoke):
   grant any operation: grant the operations in the same call instead — for internal users to All
   employees, whose row decides before a new row of any other role.
 - A switch call on a switch already in place reports no change.
+- From clio 8.1.0.172 turning operation permissions on or off also saves the object's schema in the package
+  the rows are bound to and publishes the configuration, which can take minutes; no compile or restart is
+  needed beyond that. The platform's own save sets the switch in memory only, so a clio older than
+  8.1.0.172 can report the switch OFF right after enabling it. The call is refused before any write when
+  that package holds no layer of the object's schema (a product object in a locked package): name a
+  package that does with package.
 
 Refused as well: a grantee with more than one row on the object (which one decides depends on the other
 rows) — remove the duplicates in the designer, then re-run.
