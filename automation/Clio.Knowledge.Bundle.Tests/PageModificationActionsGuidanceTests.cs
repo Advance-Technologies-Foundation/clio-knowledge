@@ -102,7 +102,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**Buttons go in a `crt.FlexContainer`, never directly on a grid (pass/fail).**")
             .And.Contain("A button beside an input (*Calculate* beside a value) shares one flex container with it.")
             .And.Contain("**A button is visible and active only when it can be used (default)**")
-            .And.Contain("**Every action has one place, chosen by what it belongs to (default).**")
+            .And.Contain("**Every action has its place, chosen by what it belongs to (default).**")
             .And.Contain("**Trimming the header moves actions, it never removes them (pass/fail).**")
             .And.Contain("Removing an action is a separate decision for the user to make")
             .And.Contain("tell the user where each moved action went")
@@ -175,7 +175,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("a dialog's close and cancel, are Plain")
             .And.Contain("**A primary action with close variants is a split button (default)**")
             .And.Contain("`clickMode: \"default\"`. It counts as the single primary.")
-            .And.Contain("**An icon matches its action unambiguously, and every icon button has a tooltip and an accessible name (pass/fail).**")
+            .And.Contain("**An icon matches its action unambiguously (default); every icon button has a tooltip and an accessible name (pass/fail).**")
             .And.Contain("**A set of related actions or menu items gets distinct, fitting icons (default)**");
     }
 
