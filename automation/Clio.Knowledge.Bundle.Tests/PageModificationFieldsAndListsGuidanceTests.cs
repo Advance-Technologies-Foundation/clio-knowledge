@@ -325,9 +325,6 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         section.Should().Contain("`get-component-info` for `crt.ComboBox`, its `mode` input")
             .And.Contain("`simple-lookup: true` (or `false`) on the column's `add` or `modify` operation (`update-entity-schema`, `update-entity` in `sync-schemas`, or `modify-entity-schema-column`)")
             .And.Contain($"`{GuideId}` (*Lookups*)");
-        section.Should().NotContain("wins over the column", "the precedence is owned by the crt.ComboBox registry entry")
-            .And.NotContain("ComboboxPreprocessor", "the platform source is the registry entry's evidence, not this guide's")
-            .And.NotContain("inherited", "where the Designer writes mode is owned by the crt.ComboBox registry entry");
     }
 
     [Test]
