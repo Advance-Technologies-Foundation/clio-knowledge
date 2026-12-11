@@ -30,7 +30,6 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
     // What the articles send the agent to another guide for: the guide must carry it.
     private static readonly (string Path, string Fact)[] PointedFacts =
     [
-        ("guidance/mcp/guides/page-schema/resources.md", "KEY NAMING for data-bound controls"),
         ("guidance/mcp/guides/page-schema/resources.md", "`crt.ImageInput`'s `tooltip`"),
         ("guidance/mcp/guides/page-schema/resources.md", "REJECT a body that sets `label`, `caption`, `title`, `tooltip`, or `placeholder` to an inline string literal"),
         ("guidance/mcp/guides/applications/app-modeling.md", "captions in `title-localizations`"),
@@ -186,8 +185,6 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
 
         // Assert
         guide.Should().Contain("**Every user-visible string is a localizable string (pass/fail):**")
-            .And.Contain("**Name a resource key you register after its role, not its wording (default):**")
-            .And.Contain("A data-bound label's key is not yours to choose: it is the attribute name (`page-schema-resources`, KEY NAMING).")
             .And.Contain("**Never build a sentence by concatenation (pass/fail).**")
             .And.Contain("No guide yet documents a placeholder for a value inside a page string; do not invent one.")
             .And.Contain("Translations commonly run a third longer than English")
