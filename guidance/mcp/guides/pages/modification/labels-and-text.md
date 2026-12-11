@@ -158,8 +158,8 @@ Style basics
   (*Submit*, not *Click here*).
 - **A non-obvious section or tab gets one short helper line under its heading (default):** one sentence before the
   controls saying what the area does, as a localizable string, in muted body text: a `crt.Label` with
-  `labelType: "body"` and `labelColor: "var(--crt-color-text-muted)"` (the registry lists `labelColor` as a CSS colour
-  or theme token; this variable is not verified on a stand). Non-obvious: the title alone does not tell a new user what
+  `labelType: "body"` and `labelColor: "var(--crt-color-text-muted)"` (measured on Creatio 10.3.1395 on 2026-12-11:
+  the theme defines the variable, `#606060` in the light theme, and the label renders in it). Non-obvious: the title alone does not tell a new user what
   the area does. A self-explanatory section gets none.
 - **Error messages for administrators and regular users can differ (default)**; for a regular user, say what happened
   and how they can solve it themselves.

@@ -188,6 +188,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("**Dates, numbers and currency are never written into a string by hand (pass/fail).**")
             .And.Contain("**Sentence case for labels, captions and headings (default):**")
             .And.Contain("a `crt.Label` with `labelType: \"body\"` and `labelColor: \"var(--crt-color-text-muted)\"`")
+            .And.Contain("the theme defines the variable, `#606060` in the light theme, and the label renders in it")
             .And.Contain("Non-obvious: the title alone does not tell a new user what the area does.")
             .And.Contain("**No emoji (pass/fail)**")
             .And.Contain("Every rule here is a product decision of 2026-12-10 unless it names a platform fact and its evidence.");
@@ -204,6 +205,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
         details.Should().Contain("**The step header says what to do on this step (default).** The step's `tools` slot is its header")
             .And.Contain("each a `crt.Label` in `tools` after the row with the counter and title, each with its own localizable string")
             .And.Contain("never a generic *Fill in the fields*")
+            .And.Contain("two `crt.Label`s, both `labelType: \"headline-3\"`, the counter in `var(--crt-color-text-muted)` and the title in `var(--crt-color-text-heading)`")
             .And.Contain("**Step captions are short sentence-case nouns (default)**")
             .And.Contain("the `caption` of each `crt.StepperItem`")
             .And.Contain("only the steps in the generated `<StepperName>_DoneSteps` attribute are")
