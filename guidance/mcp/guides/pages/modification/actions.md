@@ -15,8 +15,7 @@ product decisions and the evidence for measured values: *Evidence*.
 
 Where an action goes
 **Every action has one place, chosen by what it belongs to (default).** Tell the user the place and the reason for
-each action before the write. An action never appears in two places, except on a list page, where *Lists* gives the
-main row action and a daily action a second way to them. The four places:
+each action before the write. The four places:
 
 1. **A header button.** **Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)** (save,
    refresh, run a process; a process button: `run-process-button`), as buttons or in the *Actions* menu (2). A header
