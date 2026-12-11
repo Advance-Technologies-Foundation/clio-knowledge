@@ -25,7 +25,8 @@ title already names, cut it.
 | invoice page | Delete invoice | Delete | the page already says which invoice |
 | invoice page | Process | Recalculate | on an invoice, "process" may mean pay, post or recalculate |
 | account list | Run reconciliation | Reconcile | one verb says it |
-| dialog "Delete 3 invoices?" | OK | OK (keep) | it answers the question above it |
+| dialog "Delete 3 invoices?" | OK | Delete | a destructive act is named; the question says what is deleted |
+| message "Import finished: 240 records added" | OK | OK (keep) | it only acknowledges; nothing is decided |
 | approval page, no question on it | OK | Approve | nothing around it says what *OK* agrees to |
 
 - **Keep it to one or two words (heuristic):** a verb, and its object only when the act is unclear without it. Do
@@ -181,8 +182,8 @@ and the template's own keys unchanged. What only the rendered page shows (a capt
 off in a longer culture) follows *How a check runs* in `page-modification-design`.
 
 Typical mistakes
-- A long caption that narrates (*Click here to…*), or *OK* where no question says what it agrees to -> *Buttons and
-  actions*.
+- A long caption that narrates (*Click here to…*), or *OK* on a click that decides something (*Delete*, *Approve*) ->
+  *Buttons and actions*.
 - *Delete invoice* on an invoice page: the caption repeats what the page names -> *Buttons and actions*.
 - *Is critical?* on a checkbox, *Status:* with a colon, *(required)* in a caption -> *Field labels and helper text*.
 - A wrong word fixed on one page while the column caption keeps it -> *Set the word on the object*.
