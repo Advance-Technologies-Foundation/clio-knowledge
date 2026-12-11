@@ -34,8 +34,8 @@ Button placement
   length and translation and keeps the buttons' heights aligned. A button beside an input (*Calculate* beside a
   value) shares one flex container with it.
 - **A button is visible and active only when it can be used (default)**, by record state and user rights; an action
-  that no longer applies in the current state is hidden (*Submit* once the record is under approval). Bind its
-  `visible` or `disabled` to the state (`page-schema-converters`), or hide it with a business rule (`business-rules`).
+  that no longer applies in the current state is hidden (*Submit* once the record is under approval). How:
+  `page-schema-converters`, `business-rules`.
 
 Where an action goes
 **Every action has one place, chosen by what it belongs to (default).** Tell the user the place and the reason for
