@@ -36,13 +36,16 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     private static readonly string[] PointingArticles =
         [GuidePath, DetailsPath, FieldContractPath, ContainersPath, RelatedListPath, ComponentsPath];
 
-    // The articles cite a section in three word orders; a pointer in a fourth goes unchecked until it is added here.
+    // The articles cite a section in four word orders; a pointer in a fifth goes unchecked until it is added here.
+    // The last form names no guide: it points into the article it stands in. An example in italics is written
+    // "(for example *...*)", so it never reads as a pointer.
     private const string GuideName = "`(?<guide>[a-z][a-z0-9]*(?:-[a-z0-9]+)+)`";
     private static readonly Regex[] PointerForms =
     [
         new(GuideName + @" \(\*(?<section>[^*]+)\*\)"),
         new(@"\(" + GuideName + @", \*(?<section>[^*]+)\*\)"),
         new(@"\*(?<section>[^*]+)\* in " + GuideName),
+        new(@"(?<!` )\(\*(?<section>[^*]+)\*\)"),
     ];
 
     // Pointers the regexes must find, so a change of pointer form cannot leave the check with nothing to check.
@@ -54,6 +57,10 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         ("page-modification-field-contract", "Lookup: dropdown or selection window"),
         ("page-modification-containers", "List page slots"),
         ("page-modification-containers", "Insertion index"),
+        ("related-list", "Mechanism A"),
+        ("related-list", "Mechanism B"),
+        (GuideId, "Field guidance"),
+        (GuideId, "Read-only detail"),
         (GuideId, "List columns"),
         (GuideId, "Lookups"),
         (GuideId, "Related lists"),
@@ -158,11 +165,13 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             File.ReadAllBytes(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "bundle-source.json")));
         Dictionary<string, string> sourcePaths = source.RootElement.GetProperty("resources").EnumerateArray()
             .ToDictionary(item => item.GetProperty("itemId").GetString()!, item => item.GetProperty("sourcePath").GetString()!);
+        Dictionary<string, string> guideOf = sourcePaths.ToDictionary(pair => pair.Value, pair => pair.Key);
 
         // Act
         (string Guide, string Section)[] pointers = [.. PointingArticles
-            .SelectMany(article => PointerForms.SelectMany(form => form.Matches(Flat(article))))
-            .Select(match => (match.Groups["guide"].Value, match.Groups["section"].Value))
+            .SelectMany(article => PointerForms.SelectMany(form => form.Matches(Flat(article)))
+                .Select(match => (match.Groups["guide"].Success ? match.Groups["guide"].Value : guideOf[article],
+                    match.Groups["section"].Value)))
             .Distinct()];
 
         // Assert
@@ -173,6 +182,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             string[] lines = ReadRaw(sourcePaths[guide]).Split('\n');
             lines.Should().Contain(
                 line => line == section || line.StartsWith(section + " (", StringComparison.Ordinal)
+                    || line.StartsWith(section + " \u2014 ", StringComparison.Ordinal)
                     || line.StartsWith(section + ".", StringComparison.Ordinal) || line.StartsWith(section + ":", StringComparison.Ordinal),
                 because: $"the articles send the agent to *{section}* in `{guide}`");
         }
@@ -191,8 +201,8 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("A group of short fields each on a full-width row, with the values using less than half of it, fails.")
             .And.Contain("**A checkbox comes after the inputs it relates to (default)**")
             .And.Contain("**Groups nest at most two levels deep (default).**")
-            .And.Contain("A group with one data-entry field fails (pass/fail), one with two is a warning: merge it with a related group or pull in the rest of its block; two fields may stay if you tell the user why. One business block is never split into groups of one or two fields.")
-            .And.Contain("The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side island with one field or a single component fails (pass/fail).")
+            .And.Contain("A group with one data-entry field fails (pass/fail); one with two is merged (default): merge it with a related group or pull in the rest of its block; two fields may stay if you tell the user why. One business block is never split into groups of one or two fields.")
+            .And.Contain("The same holds for a side island: one with one field fails (pass/fail). What a related-record profile island holds: `page-modification-layout` (*Balance the page*).")
             .And.Contain("A group of more than ten fields, or one taller than the first screen")
             .And.Contain("**A group caption names its content and never repeats its tab's name (pass/fail):** a tab *General information* holding a panel *General information* says the same thing twice. A tab that holds one group drops the group caption.")
             .And.Contain("not `Name` alone")
@@ -202,6 +212,8 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("keeps the selection window. Which setting wins: `get-component-info` for `crt.ComboBox` (`mode`); the column flag through clio: `page-modification-field-contract`")
             .And.Contain("Which lookups are status-like, their colours, how to write them and what to confirm with the user first: `lookup-colors`.");
         guide.Should().NotContain("except a related-record profile island", "a profile island is no exception to the one-field rule (decision of 2026-12-11)");
+        guide.Should().NotContainAny(["is a warning", "a single component fails"],
+            "a rule has one of the card's strengths, and what a profile island holds is owned by page-modification-layout");
         guide.Should().NotContain("call-to-action placeholder (", "a placeholder is a format or a sample, with no call-to-action exception (decision of 2026-12-11)");
     }
 
@@ -244,6 +256,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**Every 1:M child object of this record gets a related list on the record page, with a working add flow (default).**")
             .And.Contain("**Inline adding and editing, always on (default).**")
             .And.Contain("Turn inline off only when the user names that restriction; the page then adds and edits. A list the user asks to be read-only follows *Read-only detail*.")
+            .And.Contain("A required column the inline row cannot fill leaves the record unsaved: set the list up so the user can fill every required column, or let the page add. Measured for the master link (`related-list`, *Mechanism B*); for another required column it is unverified: not measured.")
             .And.Contain("**Plus a page for adding and editing (default).**")
             .And.Contain("**Only a small list skips the pages (heuristic):** three columns or fewer")
             .And.Contain("**The list's panel looks like the one the Designer drops (pass/fail on the rendered page):**")

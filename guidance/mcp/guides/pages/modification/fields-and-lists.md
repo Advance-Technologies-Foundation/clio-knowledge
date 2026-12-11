@@ -35,11 +35,11 @@ grid: `page-modification-containers`.
   must do*).
 - **A group is a meaningful block (heuristic, except the one-field case).** A group, tab or island holds a coherent
   block of related fields; three or four fields is a signal to check against the page's question, not a quota.
-  - A group with one data-entry field fails (pass/fail), one with two is a warning: merge it with a related group or
-    pull in the rest of its block; two fields may stay if you tell the user why. One business block is never split
-    into groups of one or two fields.
-  - The same holds for an island, a profile island included (`page-modification-layout`, *Balance the page*): a side
-    island with one field or a single component fails (pass/fail).
+  - A group with one data-entry field fails (pass/fail); one with two is merged (default): merge it with a related
+    group or pull in the rest of its block; two fields may stay if you tell the user why. One business block is never
+    split into groups of one or two fields.
+  - The same holds for a side island: one with one field fails (pass/fail). What a related-record profile island
+    holds: `page-modification-layout` (*Balance the page*).
 - **A long group is split by meaning (heuristic).** A group of more than ten fields, or one taller than the first
   screen, becomes several groups named by what they hold (*Term and renewal*, *Commercial terms*, *Signature*): a
   long group scrolls its own caption away while the user fills it, and a caption per block lets the user find a field
@@ -76,7 +76,7 @@ Field guidance
 - **Placeholders go on free-entry inputs whose format or sample helps (default)** (text, number, date, email, phone,
   web). Skip them on self-evident fields, lookups and checkboxes; an unneeded placeholder is as bad as a missing one.
   A date with a picker needs none; a date hint follows the user's culture. **A placeholder is a format or a sample
-  value, never a sentence (pass/fail)** (*250 or -100*); guidance longer than that goes into the tooltip.
+  value, never a sentence (pass/fail)** (for example *250 or -100*); guidance longer than that goes into the tooltip.
 - **The channel follows when the user needs it (heuristic):** placeholder for a format or sample; tooltip (the `i`
   icon) for meaning a sample cannot carry (units, source, the rule behind a calculated value); a muted one-line
   description under the field only for guidance needed on every visit. Two channels only when format and meaning
@@ -94,9 +94,9 @@ Special and choice controls
   `app-modeling` (date-only field).
 - **A bounded number the user sets by feel is a slider (heuristic)** (`crt.Slider`) showing the range endpoints (a
   confidence level 0-100); a value typed exactly keeps a number input.
-- **A switch sets an on/off setting that takes effect as configuration (default)** (*Use contact's timezone*); a
-  checkbox records a yes/no value with the record's data (`get-component-info crt.Switch`). Swapping one for the other
-  to change the look is a restyle (`page-modification-design` principle 2).
+- **A switch sets an on/off setting that takes effect as configuration (default)** (for example *Use contact's
+  timezone*); a checkbox records a yes/no value with the record's data (`get-component-info crt.Switch`). Swapping
+  one for the other to change the look is a restyle (`page-modification-design` principle 2).
 - **A consequential choice of two or three options is a radio group, not a dropdown (heuristic):** when each option
   changes what happens next (send now, schedule, smart send), show every option at once, one selection. By the page's
   context: cards with an icon, a short title and a one-line consequence (`crt.AdvancedRadioGroup`), or plain radio
@@ -130,12 +130,15 @@ Do not omit a list because the app is simple. A list whose records cannot be cre
 registered for the object, is a defect (pass/fail), unless the user asked for a read-only list (*Read-only detail*).
 The default is two layers together:
 - **Inline adding and editing, always on (default).** The user adds and edits rows in place, with the master link
-  pre-set (`related-list`, Mechanism B). Turn inline off only when the user names that restriction; the page then
+  pre-set (`related-list`, *Mechanism B*). Turn inline off only when the user names that restriction; the page then
   adds and edits. A list the user asks to be read-only follows *Read-only detail*.
+  - A required column the inline row cannot fill leaves the record unsaved: set the list up so the user can fill
+    every required column, or let the page add. Measured for the master link (`related-list`, *Mechanism B*); for
+    another required column it is unverified: not measured.
 - **Plus a page for adding and editing (default).** Any one of three is right: a mini page for both, a full page for
   both, or a mini page with the starter fields for adding and the full page for opening and editing. Register the
   pages for the child's object, the adding page as add page and the opening page as default and edit page, also when
-  the child has no section of its own (`related-page-binding`; the add button: `related-list`, Mechanism A).
+  the child has no section of its own (`related-page-binding`; the add button: `related-list` (*Mechanism A*)).
 - **Only a small list skips the pages (heuristic):** three columns or fewer, each a short value (a tag, a date, an
   amount), and no long text. A list with more columns gets a page as well as inline editing.
 
