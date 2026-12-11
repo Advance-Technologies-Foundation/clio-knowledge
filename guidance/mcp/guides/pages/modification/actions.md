@@ -67,9 +67,9 @@ group buttons go by priority, highest first.
   page's main action in the record's current state, first in the group. In edit mode Save is that primary, so the
   content group's primary waits until the record is saved. A header never has two primaries; a state with nothing to
   do has none.
-- **At most one coloured second action, and only of the same decision (pass/fail)**, right after the primary: red for
-  its negative outcome (*Reject* beside *Approve*), green for a positive alternative to it (*Escalate* beside
-  *Approve*). The second action may also stay Plain.
+- **At most one coloured second action, and only of the same decision (pass/fail)**, right after the primary: Warning
+  (`warn`) for its negative outcome (*Reject* beside *Approve*), Focus (`accent`) for a positive alternative to it
+  (*Escalate* beside *Approve*). The second action may also stay Plain.
 - **The other content actions are Plain buttons, like Close, at most three (pass/fail).** When there are more than
   three, all of them go into the text button *Actions*, whose menu lists the separate actions; it is the last button of
   the group, so it stands right before Close. Actions on the whole record that are outside the main flow of its
@@ -157,10 +157,10 @@ On a list page:
 Primary and coloured buttons in any context
 - **One primary button per context (pass/fail)**, for the main action or the active dialog's action: in a record page
   header, the content group's primary (*The record page header*). Save and Apply stay the default primary.
-- **At most one green button per context, and a dialog's buttons follow the header's colour logic (pass/fail):** the
-  green one is a positive action beside the primary, in the record page header only as the coloured second action; in
+- **At most one Focus button per context, and a dialog's buttons follow the header's colour logic (pass/fail):** the
+  Focus one is a positive action beside the primary, in the record page header only as the coloured second action; in
   a dialog the main action is the one primary (*Select*, *Save*), and when it needs one more positive action, that one
-  may be green. Neutral actions, and a dialog's close and cancel, are Plain, within the header's limit.
+  may be Focus. Neutral actions, and a dialog's close and cancel, are Plain, within the header's limit.
 - **A dialog uses the same action captions as the rest of the app (default):** *Save*, *Cancel*, or a verb naming the
   result.
 - **A primary action with close variants is a split button (default)** (Save / Save and new / Save and close) in a
@@ -201,6 +201,6 @@ Evidence
   2026-12-04).
 - Product decisions of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
   2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves
-  actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one green button per
+  actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per
   context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel
   header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut.

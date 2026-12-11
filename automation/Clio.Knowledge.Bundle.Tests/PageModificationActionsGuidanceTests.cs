@@ -158,7 +158,7 @@ public sealed class PageModificationActionsGuidanceTests
     }
 
     [Test]
-    [Description("Lists, dialogs, the one-primary and one-green rules, the split button and icons keep their strength and mechanics.")]
+    [Description("Lists, dialogs, the one-primary and one-Focus rules, the split button and icons keep their strength and mechanics.")]
     public void Guide_ShouldKeepListDialogAndIconRules()
     {
         // Act
@@ -169,7 +169,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("the first item of the grid's `bulkActions`")
             .And.Contain("**An action the user needs every day is visible without a selection (heuristic):** one users take on most visits to the page.")
             .And.Contain("**One primary button per context (pass/fail)**")
-            .And.Contain("**At most one green button per context, and a dialog's buttons follow the header's colour logic (pass/fail):**")
+            .And.Contain("**At most one Focus button per context, and a dialog's buttons follow the header's colour logic (pass/fail):**")
             .And.Contain("a dialog's close and cancel, are Plain")
             .And.Contain("**A primary action with close variants is a split button (default)**")
             .And.Contain("`clickMode: \"default\"`. It counts as the single primary.")
