@@ -5,8 +5,8 @@ This is a design sub-guide of `page-modification`, reached from the table of `pa
 or an action in a panel header on a Freedom UI page, and before you review where a page's actions are. Rule strengths,
 the first screen and principles 1-8: `page-modification-design`. Where a component is inserted (`parentName`,
 `index`): `page-modification-containers`. Every component, its inputs and values: `get-component-info` on the target
-environment; a button's look and the `color` value of each look (blue Primary, green Focus, red Warning, Plain,
-outline): `get-component-info crt.Button`.
+environment; a button's look and the `color` value of each look (Primary, Focus, Warning, Plain, outline):
+`get-component-info crt.Button`.
 
 What the page code shows is checked with `get-page`, the template's own buttons in its `bundle.json`: each button's
 container and order, its `color`, the number of primaries, the *Actions* menu, `fullWidthHeader`. A title or an icon
@@ -31,7 +31,7 @@ each action before the write. The three places:
    panel header*.
    - **An action on the record a profile island shows may sit in that island instead of the header (heuristic)**, in
      the island's header or under its fields in a `crt.FlexContainer` (a side-column panel header takes icon buttons
-     only): *Escalate* in the island of the case it escalates. Either place, never both.
+     only): *Escalate* in the island of the case it escalates. Either place, never both: both are on the first screen.
    - **The island holds one or two such buttons (default)**, the rest in its menu. When the island already has an
      action, communication actions (*Call*, *Send email*) are not more buttons: they come through the platform's
      communication options on the phone and email fields, or the island's menu.
@@ -64,9 +64,9 @@ The record page header
 lock, and when needed others such as full screen), rightmost. Buttons that look alike stand together, and within a
 group buttons go by priority, highest first.
 - **The content group: text buttons, exactly one of them primary when the state has an action (pass/fail):** the
-  page's main action in the record's current state, blue, first in the group. In edit mode Save is that primary, so
-  the content group's primary waits until the record is saved. A header never has two primaries; a state with
-  nothing to do has none.
+  page's main action in the record's current state, first in the group. In edit mode Save is that primary, so the
+  content group's primary waits until the record is saved. A header never has two primaries; a state with nothing to
+  do has none.
 - **At most one coloured second action, and only of the same decision (pass/fail)**, right after the primary: red for
   its negative outcome (*Reject* beside *Approve*), green for a positive alternative to it (*Escalate* beside
   *Approve*). The second action may also stay Plain.
@@ -159,8 +159,8 @@ Primary and coloured buttons in any context
   header, the content group's primary (*The record page header*). Save and Apply stay the default primary.
 - **At most one green button per context, and a dialog's buttons follow the header's colour logic (pass/fail):** the
   green one is a positive action beside the primary, in the record page header only as the coloured second action; in
-  a dialog the main action is the one blue primary (*Select*, *Save*), and when it needs one more positive action,
-  that one may be green. Neutral actions, and a dialog's close and cancel, are Plain, within the header's limit.
+  a dialog the main action is the one primary (*Select*, *Save*), and when it needs one more positive action, that one
+  may be green. Neutral actions, and a dialog's close and cancel, are Plain, within the header's limit.
 - **A dialog uses the same action captions as the rest of the app (default):** *Save*, *Cancel*, or a verb naming the
   result.
 - **A primary action with close variants is a split button (default)** (Save / Save and new / Save and close) in a
