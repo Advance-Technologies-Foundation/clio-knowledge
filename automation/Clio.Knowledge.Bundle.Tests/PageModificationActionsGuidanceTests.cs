@@ -120,7 +120,7 @@ public sealed class PageModificationActionsGuidanceTests
         guide.Should().Contain("**The header's first row holds two groups of buttons, left to right (default):**")
             .And.Contain("**The content group: text buttons, exactly one of them primary when the state has an action (pass/fail):**")
             .And.Contain("In edit mode Save is that primary")
-            .And.Contain("A header never has two primaries")
+            .And.Contain("A state with nothing to do has none.")
             .And.Contain("**At most one coloured second action, and only of the same decision (pass/fail)**")
             .And.Contain("**The other content actions are Plain buttons, like Close, at most three (pass/fail).**")
             .And.Contain("When there are more than three, all of them go into the text button *Actions*")
@@ -154,7 +154,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("a Plain button among the standard icons, before search")
             .And.Contain("**A group's action in the main area goes into its header tools, set apart from the title by a padding (default).**")
             .And.Contain("`padding: { left: \"medium\" }`")
-            .And.Contain("Do not switch the header to `fullWidthHeader: true` for this")
+            .And.Contain("Do not switch the header to `fullWidthHeader: true`:")
             .And.Contain("`SysSettings_FormPage`")
             .And.Contain("Creatio 10.3.1281 (2026-12-04)");
     }

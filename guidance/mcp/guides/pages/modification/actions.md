@@ -30,8 +30,8 @@ each action before the write. The three places:
    the inspection data, *Open case* in the island about that case); how a block's header takes it: *Actions in a
    panel header*.
    - **An action on the record a profile island shows may sit in that island instead of the header (heuristic)**, in
-     the island's header or under its fields in a `crt.FlexContainer` (a side-column panel header takes icon buttons
-     only): *Escalate* in the island of the case it escalates. Either place, never both: both are on the first screen.
+     the island's header or under its fields in a `crt.FlexContainer` (*Actions in a panel header*): *Escalate* in the
+     island of the case it escalates. Either place, never both: both are on the first screen.
    - **The island holds one or two such buttons (default)**, the rest in its menu. When the island already has an
      action, communication actions (*Call*, *Send email*) are not more buttons: they come through the platform's
      communication options on the phone and email fields, or the island's menu.
@@ -60,13 +60,12 @@ How a button stands:
 
 The record page header
 **The header's first row holds two groups of buttons, left to right (default):** the actions on the record's content
-(business actions such as *Approve*, *Submit*, *Renew*), then the actions on the record page itself (Close, Print, the
-lock, and when needed others such as full screen), rightmost. Buttons that look alike stand together, and within a
-group buttons go by priority, highest first.
+(business actions such as *Approve*, *Submit*, *Renew*), then the actions on the record page itself, rightmost.
+Buttons that look alike stand together, and within a group buttons go by priority, highest first.
 - **The content group: text buttons, exactly one of them primary when the state has an action (pass/fail):** the
   page's main action in the record's current state, first in the group. In edit mode Save is that primary; it counts
-  toward none of the content group's limits, and the content group's primary waits until the record is saved. A header
-  never has two primaries; a state with nothing to do has none.
+  toward none of the content group's limits, and the content group's primary waits until the record is saved. A state
+  with nothing to do has none.
 - **At most one coloured second action, and only of the same decision (pass/fail)**, right after the primary: Warning
   (`warn`) for its negative outcome (*Reject* beside *Approve*), Focus (`accent`) for a positive alternative to it
   (*Escalate* beside *Approve*). The second action may also stay Plain.
@@ -84,14 +83,12 @@ group buttons go by priority, highest first.
   button left of the lock or another system icon button. When the first row cannot hold both groups on one line in the
   first-screen window, the page group's icon buttons may fold into one icon button `⋯` right of Close, Print excepted
   **(heuristic)**. The lock may fold in with them or stay visible right of Print; either is right.
-- **At most one `⋯` in the header, and only in the page group (pass/fail);** a header with none is better: the
-  content group's extra actions go into *Actions*, not `⋯`.
+- **At most one `⋯` in the header, and only in the page group (pass/fail);** a header with none is better.
 - **Reports print through one Print button with the platform's *Print report* action (pass/fail):** a `crt.Button`
   whose `clicked` is `crt.PrintablesRequest` in its menu mode, as the Interface Designer writes it
   (`get-request-info crt.PrintablesRequest`). The platform turns it into a menu of the printables set up for the
-  object, so a new report is a new printable, not another button or menu item. It stands in the page group, after
-  Close and left of its system icon buttons, counts toward none of the content group's limits and is never hidden in a
-  menu.
+  object, so a new report is a new printable, not another button or menu item. It counts toward none of the content
+  group's limits and is never hidden in a menu.
 
 **The limits count the first row only (default).** The second row holds the buttons that open panels (Feed,
 Attachments, Next steps, Playbook): they are not actions, they count toward no limit, and no action goes into that
@@ -141,8 +138,7 @@ header keeps `fullWidthHeader: false`: the title takes the width of its own text
 the tools start right after it (*Evidence*), so a button placed there bare reads as part of the title. Put the button
 in a `crt.FlexContainer` with a left padding from the spacing grid (`padding: { left: "medium" }`), inside the one
 `crt.GridContainer` of `tools` (`get-component-info crt.ExpansionPanel`). Do not switch the header to
-`fullWidthHeader: true` for this: the numeric `titleWidth` fixes the title's share, and a longer translation or a zoom
-cuts the title.
+`fullWidthHeader: true`: the title would get a fixed share and could be cut.
 
 Lists
 On a list page:
@@ -179,10 +175,8 @@ Icons
   style, so the items are told apart at a glance.
 
 Typical mistakes
-- Six actions in the header as six buttons -> *The record page header*: one primary, at most one coloured second
-  action, at most three Plain, or all of them in *Actions*.
+- Six actions in the header as six buttons -> *The record page header*.
 - An action left out because the header was full -> *Trimming the header moves actions, it never removes them*.
-- A *Change approver* button beside the *Approver* field -> *Where an action goes*.
 - A text button, or a long title with icons, in a side-column panel header -> *Actions in a panel header*.
 - A button glued to a group's title, or a group header switched to `fullWidthHeader: true` -> *Actions in a panel
   header*.
