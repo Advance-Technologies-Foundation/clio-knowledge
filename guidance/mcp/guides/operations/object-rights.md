@@ -100,7 +100,7 @@ Args: entity-schema-name (required), grantee (optional), include-connected (opti
 ## set-object-rights
 Args: entity-schema-name (always); grantee + operations for a grant or a revoke; revoke; grantee + exactly
 one of position, above, remove-row for a move or a removal (see Move and remove);
-enable-operation-permissions; disable-operation-permissions; package (clio 8.1.0.148 or later); preview.
+enable-operation-permissions; disable-operation-permissions; package (clio 8.1.0.148 or later); exclusive (clio 8.1.0.172 or later); preview.
 - ONE object per call. It never touches the object's lookups: each lookup is its own call.
 - operations=read,create,edit,delete names exactly what is granted or revoked. It is REQUIRED on every
   grant and revoke — nothing is granted by default, and a grant or revoke without it (or with a value
@@ -149,9 +149,18 @@ Grant:
 - For an INTERNAL grantee, do not turn operation permissions on just to grant: while the object is not
   administered its members already reach it, and after the enable the new row sits below All employees.
   Enable for an external grantee, or when the developer wants that object restricted.
-- EXCLUSIVE access (only the grantee's members): narrowing the All employees row while it sits above the
+- EXCLUSIVE access (only the grantee's members): pass exclusive=true with the grant (clio 8.1.0.172 or
+  later). The grantee's row moves to position 0 with the named operations; every other row, All employees
+  included, has those operations cleared and is kept as a DENY row, not deleted; operations the call did
+  not name stay; the rows are renumbered. With enable-operation-permissions the All employees row is kept
+  or added as the table above says, minus the named operations. exclusive goes only with a grant: it is
+  refused with revoke, a move, a removal or disable-operation-permissions. The recipe is "Make an object
+  usable only by one role" below.
+- On a clio older than 8.1.0.172 (no exclusive): narrowing the All employees row while it sits above the
   grantee's row denies the grantee's internal members too. It needs the grantee's row above All employees
   first (a move with above, Move and remove), then a revoke on the All employees row.
+- From clio 8.1.0.172 a grant whose row sits below an All employees row that already grants every named
+  operation warns that it restricts nothing for internal users, naming exclusive and above.
 - enable-operation-permissions goes with a grant or alone; disable-operation-permissions always goes alone;
   neither goes with a revoke.
 
@@ -314,6 +323,29 @@ site. Treat them as the expected outcome and check the target with get-object-ri
 4. Make one set-object-rights call per approved object, each with its own operations — typically the
    scenario's operations on the object itself and read on its lookups.
 5. Verify with the same get-object-rights read.
+
+## Make an object usable only by one role
+Needs clio 8.1.0.172 or later (exclusive); on an older clio use the manual path under Grant.
+1. Resolve the role's SysAdminUnit id (several matches: ask, never pick). All employees is
+   a29a3ba5-4b0d-de11-9a51-005056c00008.
+2. Read: get-object-rights entity-schema-name=<Code> grantee=<roleId>. Note the switch and the rows above
+   the role, and name every row of an external role among them.
+3. Preview: set-object-rights entity-schema-name=<Code> grantee=<roleId>
+   operations=read,create,edit,delete enable-operation-permissions=true exclusive=true preview=true
+   (name only the operations the scenario needs). Show the developer the rows after: [0] must be the role
+   with the operations, and All employees must hold none of them.
+4. With the developer's yes, make the same call without preview.
+5. Verify: get-object-rights again. The object must read as administered by operation permissions (switch
+   ON), with [0] the role holding the operations and no row above it granting them. If the switch reads
+   OFF while get-entity-schema-properties shows administrated-by-operations true, stop and report it to
+   the developer; do not re-run the grant. get-object-rights is authoritative (Where the rights live), and
+   the disagreement is the platform's, not something another call fixes.
+6. A plain enabling grant restricts nothing: without exclusive it keeps All employees with every operation
+   above the role (an object with no stored rows gets that row at position 0), so every internal user
+   still passes. Never stop after one.
+7. Holders of the "…any data" system operations still pass. External users follow only their own rows.
+8. Repeat per lookup object that must be restricted too, one call each, and test as a non-admin member and
+   non-member (Verify the effect).
 
 ## Verify the effect
 - Re-read with get-object-rights. It shows the stored rows, not what a given user can do.
