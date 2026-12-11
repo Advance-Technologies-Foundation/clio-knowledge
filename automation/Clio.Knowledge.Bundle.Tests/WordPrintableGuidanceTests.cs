@@ -202,16 +202,16 @@ public sealed class WordPrintableGuidanceTests
     }
 
     [Test]
-    [Description("Shipping measured with push-pkg: an existing row takes only forced columns, the binding carries the template as of its last save, and an older clio's DB-first binding drops the template.")]
+    [Description("Shipping measured with push-pkg: an existing row takes only forced columns, the binding carries the template as of its last save, and an older clio's DB-first binding drops the template (stated in the troubleshooting guide).")]
     public void Entry_ShouldStateTheMeasuredShippingRules()
     {
         // Arrange
         string guide = ReadCollapsed(EntryPath);
+        string troubleshooting = ReadCollapsed(TroubleshootingPath);
 
         // Act
         string[] clauses =
         [
-            "An older `create-data-binding-db` drops `File` silently (8.1.0.160, measured): the package installs with NO template.",
             "`get-guidance name=word-printable-patterns`",
             "it is the visibility of the page's print button (`get-guidance name=business-rules`).",
             "a row that exists takes ONLY the force-update columns",
@@ -239,6 +239,9 @@ public sealed class WordPrintableGuidanceTests
             guide.Should().Contain(clause,
                 because: "an agent that misses one of these delivers a printable without its type, or an old template");
         }
+        troubleshooting.Should().Contain(
+            "the binding has no `File`: clio 8.1.0.167 and earlier drop it from a `create-data-binding-db` save with no warning",
+            because: "an agent on an older clio that bound a printable by hand learns why it arrived without its template");
     }
 
     [Test]
@@ -254,7 +257,8 @@ public sealed class WordPrintableGuidanceTests
             "Bind it with `bind-printable` (clio 8.1.0.168 and later): `package-name`, and `printable-id` (array) or `entity-name`.",
             "Per entity it saves `SysModuleReport_<Entity>` and `SysModuleReportTable_<Entity>` (key `Id`, InstallType 0) with the row, its table parts and the template, every column but `Id` and the report's `Caption` force-updated.",
             "A re-run adds ids and never drops one.",
-            "Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable package or only in non-editable packages the target does not depend on, a schema or column defined only outside its dependencies, an unbound module row and an empty template; each refusal names the package.",
+            "It re-saves the binding's other printables: relay `carried-printables` if present.",
+            "Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable package or only in non-editable packages the target does not depend on, a schema or column defined only outside its dependencies, an unbound module row and an empty or non-.docx template; each refusal names the package.",
             "`entity-name` skips a printable bound only in non-editable packages; to ship a changed product printable, name it in `printable-id` from a package that depends on them.",
             "Relay its warnings and its package-dependency difference, failures included (a failed save can still add dependencies).",
             "No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop.",
@@ -276,7 +280,7 @@ public sealed class WordPrintableGuidanceTests
     }
 
     [Test]
-    [Description("A bind-printable refusal is answered by the user, not by the agent: a dependency is added only after a yes, a non-editable target is never unlocked or converted, the refusal's package is trusted over binding names, and the receipt's template hash is quoted.")]
+    [Description("A bind-printable refusal is answered by the user, not by the agent: a dependency is added only after a yes, a non-editable target is never unlocked or converted, the refusal's package is trusted over binding names, any other new package dependency is asked for first, and the receipt's template hash is quoted.")]
     public void Entry_ShouldLeaveBindPrintableRefusalsToTheUser()
     {
         // Arrange
@@ -288,6 +292,7 @@ public sealed class WordPrintableGuidanceTests
             "A refusal is the user's call. A package to depend on: ask first, naming it and the target, even when the request named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`.",
             "A non-editable target cannot carry it: making it editable (`unlock-package`, reinstall, conversion) is never an option, for you or for the user to do. Offer a package of the user's own that depends on it.",
             "Trust the package a refusal names; MUST NOT infer it from binding names.",
+            "Any new package dependency is the user's call: ask before a step that adds one (a print button saved on another package's page), and report each one gained.",
             "Quote each printable's `template-sha256` in full: it proves the stored template (checked against the live one). Receipt times are UTC."
         ];
 
