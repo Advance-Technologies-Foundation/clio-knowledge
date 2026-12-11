@@ -331,6 +331,9 @@ public sealed class ResponseShapeFieldGuidanceTests
             because: "the page rules state results, not numbered procedure steps; numbered lists elsewhere in the article are not procedure");
         Normalize(guide).Should().Contain("written only after the developer approved its conversion plan",
             because: "an agent routed here without the skill still needs the developer's approval before any write");
+        Normalize(guide).Should().Contain(
+            "registered for the Mobile client (as a section — SysModule, in a workplace — SysModuleInWorkplace / SysWorkplace, or as the default mobile edit page — create-related-page-addon) only after the developer decided on the registration; the request that started the conversion is not that decision",
+            because: "an agent routed here without the skill still needs the developer's registration decision before any registration write");
     }
 
     private static void AssertAllPresent((string Fragment, string Because)[] clauses, bool caseSensitive)
