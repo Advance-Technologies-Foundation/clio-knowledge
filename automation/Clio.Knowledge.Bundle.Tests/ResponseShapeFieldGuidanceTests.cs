@@ -131,7 +131,7 @@ public sealed class ResponseShapeFieldGuidanceTests
 
     // guide.existingMobilePages and the widened missingTargetPages aggregation clio #1562 added
     // (companion to toolkit #183, ENG-94839). Neither had a pin: existingMobilePages is a brand-new
-    // top-level field a caller must check before Gate M, and missingTargetPages silently went from
+    // top-level field a caller must check before the conversion plan is approved, and missingTargetPages silently went from
     // web-page-only to covering entity-default-mobile-page targets too — a caller that assumed the old
     // web-page-only scope would miss half the queue with no error to notice it by.
     private static readonly (string Fragment, string Because)[] ExistingMobilePagesFields =
@@ -307,6 +307,18 @@ public sealed class ResponseShapeFieldGuidanceTests
             because: "the entry-level renames are part of the mapping and useless without it");
         guide.Should().Contain("empty body because the field you expected is missing",
             because: "the failure mode is silent - an empty viewConfigDiff validates and ships a blank page");
+    }
+
+    [Test]
+    [Description("The conversion article describes the result and leaves the procedure and approval points to its caller.")]
+    public void Guide_ShouldLeaveProcedureAndApprovalPointsToTheCaller()
+    {
+        string guide = ReadGuide(OwnerGuide);
+
+        guide.Should().NotMatchRegex(@"(?i)\b(?:Gate\s+[MS]\b|HARD\s+STOPS?\b|END\s+THE\s+TURN\b|GATES\s+—)");
+        guide.Should().NotMatchRegex(@"(?im)^(?:[ \t]*(?:#{1,6}[ \t]+)?FLOW\b|[0-9]+[a-z]?[.)][ \t]+)");
+        Normalize(guide).Should().Contain("written only after the developer approved its conversion plan",
+            because: "an agent routed here without the skill still needs the developer's approval before any write");
     }
 
     private static void AssertAllPresent((string Fragment, string Because)[] clauses, bool caseSensitive)

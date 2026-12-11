@@ -21,7 +21,7 @@ Creatio or disk. The guide contains:
     where the source tree puts it — do not treat the recommendation as a pair, and review that page in
     the designer more closely. Absent when there is no recommendation at all.
   - containerMap — the web→mobile container-name correspondence the converter has ALREADY APPLIED,
-    for gate narration. REFERENCE ONLY: never derive or override an operation's parentName from it. The
+    for the conversion plan. REFERENCE ONLY: never derive or override an operation's parentName from it. The
     operations already carry the parent, including the tab layers this map does not model.
   - sourceStructure — the full resolved component tree (incl. components inherited from the
     base template), with name / type / parentName / isContainer.
@@ -54,16 +54,16 @@ Creatio or disk. The guide contains:
   - unresolvedParents — inserts whose parent NEITHER the diff nor the mobile template provides. Report and
     stop; see NEVER AUTHOR A PARENT THE DIFF DOES NOT CREATE. Absent in the normal case.
   - sectionRegistration — what the environment says about registering the page for the Mobile client,
-    plus registrationActions: the steps to propose at Gate S, each naming a clio tool and its arguments.
-    READ probeOk FIRST. When it is false the environment could not be queried and every
-    environment-derived flag is ABSENT rather than false — report that nothing was established, and do
+    plus registrationActions, the registration steps to propose to the developer, each naming a clio
+    tool and its arguments. READ probeOk FIRST. When it is false the environment could not be queried
+    and every environment-derived flag is ABSENT rather than false — report that nothing was established, and do
     NOT tell the user the page is unregistered. isFormPage is read from the page itself and is present
     either way.
   - existingMobilePages — mobile page(s) already covering the entity/page (reuse-vs-convert-again fact):
     `section` comes from sectionRegistration's mobile-section state, `entity-default-mobile-page` from
     the bound entity's MobileRelatedPage add-on. Each entry carries schemaName, schemaUId, source; the
-    schema THIS run would create/update is excluded. Ask to reuse or convert again when non-empty; empty
-    means none found, not unprobed.
+    schema THIS run would create/update is excluded. A non-empty list presents a reuse or conversion
+    decision for the developer. An empty list means the check found no existing page.
   - layoutResolution — set ONLY when the source page HAD components and the converted layout came out
     empty. A legitimately layout-less page and a conversion that lost everything look identical without
     it, so treat its presence as a STOP: report it and do not build a body. The usual cause is an
@@ -84,15 +84,16 @@ Creatio or disk. The guide contains:
     1 column and stacks; tablet columns are derived from the web grid). BOTH sides are already baked into
     values (the container's adaptive columns into its own values, each child's placement into
     viewConfigDiff[].values.layoutConfig.adaptive) — nothing separate to apply. It is a READABLE INDEX
-    of what the conversion did, not a switch (step 5b). Null when there is no multi-column grid container. Tablet band grids are groups of their own (step 5b).
+    of what the conversion did, not a switch (THE CONVERTED PAGE, rule 5b). Null when there is no
+    multi-column grid container. Tablet band grids are groups of their own (rule 5b).
   - tabAreaLayers — the mobile designer's two-layer body synthesized inside every tab the CONVERTER
     creates: a tab-body grid holding the tab's Area card (the guide gives you both names — take them
     from here, never build them from a name pattern), with ALL of the tab's top-level content
     (expansion panels included) already retargeted into the Area and stacked in web order. Both
     layers are ORDINARY viewConfigDiff inserts placed right after the tab's own entry —
-    nothing separate to apply. This structure is MANDATORY (a team standard), NOT a proposal: report
-    it at the gate so the user knows what the tab bodies look like, but never offer to skip or
-    replace it. Null when the converter creates no tab, or every converted tab is empty (an empty tab
+    nothing separate to apply. This structure is MANDATORY (a team standard), NOT a proposal: state
+    it in the conversion plan so the user knows what the tab bodies look like, but never offer to skip
+    or replace it. Null when the converter creates no tab, or every converted tab is empty (an empty tab
     gets no layers, so an empty Area is never created in the first place).
   - normalizations — ONE SECTION PER STANDARD the converter NORMALIZED to, keyed by the standard's
     group. Each section is ENTRIES ONLY — no summary sentence: `normalized[]`, one entry per element with
@@ -110,9 +111,9 @@ Creatio or disk. The guide contains:
     known one. A merging standard rewrites ONLY the leaves it reports and leaves the sibling subtrees of
     what it stamps in place, so never rebuild a stamped object from its reported keys alone — doing that
     to a metric drops config.data, the aggregation subtree without which the widget renders nothing.
-    Merge twins the mobile template provides are untouched. SILENT — never a gate question:
-    state EACH section in the plan and the final report as ONE aggregated line. Never restore the web
-    value. Null only when no standard normalized or skipped anything at all.
+    Merge twins the mobile template provides are untouched. SILENT — never a decision for the
+    developer: state EACH section in the plan and the final report as ONE aggregated line. Never restore
+    the web value. Null only when no standard normalized or skipped anything at all.
   - propertyPruneApplied — whether undeclared properties were removed. BRANCH ON THIS: false means the
     registry served for this version is not the runtime-derived one, so a property mobile does not
     declare SURVIVING is expected, not a defect. True with no prunedProperties means the page carried
@@ -155,7 +156,7 @@ Creatio or disk. The guide contains:
   - dataSources — every data-source name the SOURCE page declares, all of them. Mobile carries them all;
     this is not a "mobile supports one" list, and pruning it is how an attribute's path stops resolving
     ("Item with the path … not found"). It is the same set as the keys of `modelConfig.dataSources`,
-    published separately so you can name them at the gate without reading the config.
+    published separately so the conversion plan can name them without reading the config.
   - sourceTemplate — the web template the source page actually derives from, after climbing past
     same-named replacing layers. It is what templateMatch was resolved against.
   - suggestedTargetSchemaName — the mobile schema name to pass to create-page unless the user names
@@ -168,7 +169,7 @@ Creatio or disk. The guide contains:
     wins (if the page's value must win, edit that entry in the diff by hand before pasting), while
     `nameless-changed-in-place` drops NOTHING — the page's element is inserted and will DUPLICATE the
     template's own at runtime, so remove one of the two. Treating them as one warning sends you to the
-    wrong fix. Report them at the gate; none is silently absorbed.
+    wrong fix. The conversion plan reports every conflict.
   THERE IS NO `diagnostics` FIELD, and none of its four codes survives — do not look for it, and do not
   read its absence as "nothing to weigh". Each went somewhere:
     - a twin with no prebuilt delta → read the ENTRY. An EMPTY `values` object (`{}`) on a `merge`
@@ -181,8 +182,7 @@ Creatio or disk. The guide contains:
     - the two rules-file codes → clio's CI, for whoever authored the typo. You get no signal, because
       you could never fix a published rules file from here.
   There is deliberately NO prose section in the guide — no constraints, no diagnostics, no nextSteps.
-  The standing rules are in THIS article and are enforced by validate-page / update-page; the ordered
-  flow is the FLOW section below and the conversion skill's gated steps. The guide carries facts about
+  This article describes the standing rules. The guide carries facts about
   the page in front of you, and nothing that would fire the same way on every conversion. If a guide you
   are handed still has those arrays, it predates this and you may read them — but this article wins.
   The same applies to the field this whole article tells you to paste. The operations live in
@@ -194,61 +194,38 @@ Creatio or disk. The guide contains:
   `viewConfigDiff` is accepted by validate-page and produces a page with nothing on it.
 
 ─────────────────────────────────────────────────────────────
-GATES — MANDATORY HARD STOPS (analysis-first: nothing is written until the developer approves)
+WHAT THIS ARTICLE COVERS
 ─────────────────────────────────────────────────────────────
-This conversion is advisory-first. Running the guide and presenting the plan WRITE NOTHING.
-Persistence and section registration each require the developer's EXPLICIT approval, given as a
-separate response AFTER you show a plain-language plan:
-- Gate M (before ANY write): after running get-mobile-page-conversion-guide, present the
-  plain-language plan (what transfers / is adapted / is unsupported / needs a decision, plus the
-  section-registration intent) and STOP. Do NOT call create-page, update-page, validate-page, or
-  create-page-business-rule until the developer explicitly approves the plan.
-- Gate S (before ANY section/workplace registration): do NOT call odata-update / odata-create
-  (SysModule / SysModuleInWorkplace / SysWorkplace) or create-related-page-addon (schema-type=mobile,
-  the default mobile edit page) until the developer SEPARATELY approves the registration. Registering
-  as a section is always the user's decision.
-- The user's initial request is NOT approval. "convert page X to mobile and register it as a
-  section" states the request, not approval of the plan. Present the plan, then wait for a
-  separate explicit go-ahead.
-- Headless / autonomous mode: never self-approve. Produce the plan, ask for confirmation, and END
-  THE TURN without writing or registering anything.
-These gate rules are SELF-SUFFICIENT and mandatory on their own: running the guide and presenting the
-plan write nothing, and every persistence or registration step needs the developer's explicit approval
-first — never do less than this. A higher-level workflow that invoked the conversion MAY layer a richer
-approval process on top (for example a structured, plan-first review with an explicit approve step
-before any write); follow that when it is present. This article does not depend on any such workflow —
-it stays focused on the conversion itself, and the body-building mechanics are the rest of it below.
+get-mobile-page-conversion-guide is advisory and writes nothing to Creatio or disk. This article
+describes the required mobile page and how the guide's fields map onto it. The procedure that runs
+the conversion owns the work order and the developer's decisions before the page is written and
+before a section is registered.
+A converted page is written only after the developer approved its conversion plan, and registered
+as a section only after the developer decided on the registration; the request that started the
+conversion is not that decision.
 
 ─────────────────────────────────────────────────────────────
-FLOW
+THE CONVERTED PAGE — what must be true
 ─────────────────────────────────────────────────────────────
-1. Run get-mobile-page-conversion-guide with the source page schema-name.
-   - Check the returned sourceType. If it is not "freedom-web" (e.g. a Classic UI page) the
-     tool reports it as not yet supported: convert the page to a Freedom UI WEB page first
-     (classic-web -> freedom-web converter), then run this tool. Explain this to the user.
-2. Read the guide. Present its summary to the user: the recommended template, what maps
-   directly, what has a mobile alternative, what is UNSUPPORTED, and what REQUIRES A MANUAL
-   DECISION. Resolve the unsupported / requiresManualDecision items WITH THE USER.
-   — then STOP at Gate M (see GATES above): present the plain-language plan and do NOT proceed to
-   step 3 until the developer explicitly approves. The user's initial request is not approval.
-3. Create the target mobile page from recommendedMobileTemplate — ONLY after Gate M — (list-page-templates with
-   schema-type "mobile" to confirm; create-page). The template provides the Scaffold root —
-   do NOT add a second Scaffold. CAPTURE the schemaUId from the create-page result and pass it as
-   target-schema-uid on every later update-page (see step 7): otherwise, when the chosen package is not
-   the app's design package, update-page writes a REPLACING schema in the design package and leaves this
-   mobile schema EMPTY — the Mobile app then loads the empty schema and crashes. (create-page returns
-   willCreateReplacingInDesignPackage + designPackageUId when this split would happen.)
-4. Build the mobile body (plain JSON: viewConfigDiff / viewModelConfigDiff / modelConfigDiff)
-   by iterating viewConfigDiff. Each entry IS an applier operation — paste it, do not rebuild it or
-   rename its fields. For each operation:
+The developer resolves unsupported / requiresManualDecision items before the page is written.
+
+- **Rule 3 — Target schema.** The mobile page is created with create-page from
+   recommendedMobileTemplate, confirmed by list-page-templates with schema-type "mobile".
+   It has one Scaffold root, provided by the template. The schemaUId from create-page identifies
+   the schema for every update-page (see THE CONVERTED PAGE, rule 7). Without it, when the chosen
+   package differs from the app's design package, update-page writes a REPLACING schema in the
+   design package and leaves the mobile schema EMPTY. The Mobile app loads the empty schema and crashes.
+   create-page returns willCreateReplacingInDesignPackage + designPackageUId when this split would happen.
+- **Rule 4 — Body.** The mobile body is plain JSON with viewConfigDiff / viewModelConfigDiff /
+   modelConfigDiff. Its viewConfigDiff is guide.viewConfigDiff applied in order. Each entry IS
+   an applier operation — paste it, do not rebuild it or rename its fields.
    - merge — the element is provided by the mobile template (a "twin", e.g. Tabs→Tabs,
      FeedTabContainer→FeedContainer, GeneralInfoTab→GeneralInfoTab,
      GeneralInfoTabContainer→GeneralTabContainer). REUSE the existing
      mobileName; do NOT insert it. (Insert
      vs merge is the #1 mistake — the template already contains these elements.) A merge entry MAY
-     also carry a prebuilt values — paste it onto the merged element verbatim, deterministically,
-     as part of this same step (no separate confirmation beyond Gate M — a mechanical property fill-in,
-     not a new decision). Concretely: EMIT A MERGE OPERATION in viewConfigDiff on that mobileName with
+     also carry prebuilt values, pasted verbatim onto the merged element as a mechanical property
+     fill-in requiring no developer decision. The viewConfigDiff merge on that mobileName carries
      those values. values is NOT an insert-only concern — a merge is the only way some values reach
      the page at all. An anchor the converter moved down a row, to make room for content placed above it,
      arrives this way: its whole new layoutConfig lives only in the merge's values, so skipping
@@ -333,12 +310,13 @@ FLOW
    POSITIONAL exclusion — the same type outside that position converts normally, so seeing it dropped in
    one place and kept in another on the same page is correct). WHICH types are excluded from WHICH hosts
    is converter configuration, not a fixed list — read the codes rather than assuming one.)
-5. Apply the data sections — paste guide.modelConfigDiff and guide.viewModelConfigDiff VERBATIM as
-   the page's modelConfigDiff / viewModelConfigDiff (see DATA SECTIONS below). Do NOT rebuild them
-   by hand, and NEVER copy the data-source section from a pre-existing / reference body.
-5b. Adaptive layout (when guide.adaptiveLayout is present): for every MULTI-column crt.GridContainer the
-   guide has ALREADY baked both sides into values you pasted in step 4 — the container's columns per
-   breakpoint (small = 1; medium = large = columnsByBreakpoint.medium) and each child's layoutConfig.adaptive.
+- **Rule 5 — Data sections.** The page uses guide.modelConfigDiff and guide.viewModelConfigDiff
+   VERBATIM as its modelConfigDiff / viewModelConfigDiff (see DATA SECTIONS below). Do NOT rebuild
+   them by hand, and NEVER copy the data-source section from a pre-existing / reference body.
+- **Rule 5b — Adaptive layout.** When guide.adaptiveLayout is present, for every MULTI-column
+   crt.GridContainer the guide has ALREADY baked both sides into values (THE CONVERTED PAGE, rule 4).
+   These are the container's columns per breakpoint (small = 1, medium = large = columnsByBreakpoint.medium)
+   and each child's layoutConfig.adaptive.
    A single-column grid gets no adaptive. Do NOT emit a separate merge for the container's adaptive.
    A grid whose rows differ in column structure is cut into bands: it becomes ["1fr"], and each multi-column
    band is a synthesized insert `<container>_TabletBand<N>` (no source name) before its children, which take
@@ -346,8 +324,8 @@ FLOW
    on the phone and sit in <n> columns on a tablet", <n> = length of columnsByBreakpoint.medium). A group
    listing a band grid is reported through its bands ("<fields> sit side by side in <n> columns"); a 1-column
    result "takes the full tablet width". Do NOT ask whether to apply it — changing it means hand-editing values.
-5c. Tab body + Area (when guide.tabAreaLayers is present): every tab the CONVERTER creates already carries
-   its synthesized inserts in viewConfigDiff — the tab-body grid, then its Area card — because on
+- **Rule 5c — Tab body + Area.** When guide.tabAreaLayers is present, every tab the CONVERTER creates
+   already carries its synthesized inserts in viewConfigDiff — the tab-body grid, then its Area card — because on
    mobile a tab's content lives in an Area card, not directly in the tab body. Each of that tab's
    top-level components (expansion panels included — a panel is an ordinary component here) already has
    parentName = the Area and a sequential single-column layoutConfig
@@ -356,18 +334,17 @@ FLOW
    reorder or re-place anything yourself, do NOT add an Area of your own, and do NOT touch a tab the mobile
    template provides (it arrives as a merge twin and gets no layers). A synthesized layer has no source
    counterpart at all, so its name appears in NEITHER `nameMap` nor `sourceStructure` — that absence is
-   how you recognise one; there is no field on the operation that says so. This structure is MANDATORY — do NOT ask whether to apply it,
-   do NOT offer to keep the web structure instead, and do NOT treat it as a decision at the gate. STATE it
-   in the plain-language plan as a fact ("the content of <tab> goes into one Area card, stacked in the web
-   order"), the way you state which components transfer.
-6. Validate the body with validate-page; resolve any findings (e.g. a binding whose attribute
-   is not declared) before treating the page as done.
-7. Persist with update-page — pass target-schema-uid=<create-page schemaUId> so the body lands in the
-   created schema, not a replacing schema in the design package. Recreate the page-level business rules: for each
-   guide.pageBusinessRules.convertedRules entry, pass its `rule` VERBATIM to
-   create-page-business-rule on the MOBILE page (after the user approves). Surface any
-   droppedRules to the user (they did not convert). Then tell the user to open the result in
-   Freedom UI Mobile Designer for final layout review.
+   how you recognise one; there is no field on the operation that says so. This structure is
+   MANDATORY. The plain-language plan states it as a fact ("the content of <tab> goes into one Area
+   card, stacked in the web order").
+- **Rule 6 — Validation.** The page passes validate-page with findings resolved, including any binding
+   whose attribute was undeclared.
+- **Rule 7 — Persistence and business rules.** Every update-page passes
+   target-schema-uid=<create-page schemaUId> so the body lands in the created schema.
+   Page-level business rules are recreated on the MOBILE page once it exists, with each
+   guide.pageBusinessRules.convertedRules entry's `rule` passed VERBATIM to create-page-business-rule.
+   Any droppedRules are reported as unconverted. Freedom UI Mobile Designer is where the user
+   reviews the final layout.
 
 ─────────────────────────────────────────────────────────────
 COMPONENT CLASSIFICATION (componentSuggestions.category)
@@ -492,8 +469,7 @@ HARD MOBILE RULES (see also get-guidance `mobile-page-modification`)
   survives only for the referenced elements whose component converts (set-values / apply-filter /
   apply-static-filter do not exist at page level). The condition ALWAYS converts verbatim — every
   operand type is supported in a mobile page-rule condition (attribute, const, formula, system-value,
-  system-setting). Recreate each convertedRules[] entry by
-  passing its `rule` VERBATIM to create-page-business-rule on the MOBILE page (after approval).
+  system-setting). THE CONVERTED PAGE, rule 7 describes how convertedRules[] reach the MOBILE page.
   droppedRules[] did not convert (every referenced element drops) — report them.
   OBJECT-/entity-level business rules are shared across web and mobile — do NOT re-create or touch them.
 - REQUESTS (actions) on component event bindings ARE handled for you. An ACTION-ONLY component
@@ -562,22 +538,19 @@ HARD MOBILE RULES (see also get-guidance `mobile-page-modification`)
   would shadow the native element. A page-AUTHORED element (above the web-template baseline) is not
   chrome and DOES convert.
 - ADAPTIVE LAYOUT (multi-column crt.GridContainer) is two-sided and both sides are baked into values for
-  you; step 5b has the mechanics and the reporting rule. Just paste values verbatim; do not hand-build
+  you. THE CONVERTED PAGE, rule 5b has the mechanics and the reporting rule. Paste values verbatim and never hand-build
   adaptive.
   Supported canvases: phone portrait (`small`) and tablet (`medium` = `large`, from 600 dp, so a phone in
-  landscape gets them too). Known tablet limits, to mention at the gate: rows in neighbouring columns do not
+  landscape gets them too). The conversion plan states the known tablet limits. Rows in neighbouring columns do not
   line up, and a grid that cannot be banded (template grid or child, a child covering another's start column, a
   rowSpan across bands, >12 start columns) keeps one column set for all rows.
-- TAB BODY + AREA for every tab the CONVERTER creates is baked into viewConfigDiff the same way, and is
-  no more a proposal than adaptiveLayout is: the tab body + Area card are the REQUIRED mobile
-  structure for a converted tab — report it at the gate, never put it up for the user's approval, and
-  apply the operations as they are. What the layers are is described once in the tabAreaLayers field entry
-  above; what to do with them, in FLOW step 5c.
+- TAB BODY + AREA for every tab the CONVERTER creates is baked into viewConfigDiff. The tab body + Area
+  card are the REQUIRED mobile structure for a converted tab. The conversion plan states it as a fact,
+  never as a decision. See the tabAreaLayers field above and THE CONVERTED PAGE, rule 5c.
 - SOME PROPERTIES ARE NORMALIZED, NOT CONVERTED: for certain element types the converter writes the
   mobile standard instead of translating the web page's own value. Do NOT restore the web value and do
-  NOT treat the difference from the web page as a defect. Like tabAreaLayers this is NOT a proposal —
-  SILENT, never a gate question: state EACH standard as ONE aggregated line in the plan and the final
-  report, and call out separately anything the standard could NOT be applied to, which keeps its web
+  NOT treat the difference from the web page as a defect. The plan and the final report state EACH
+  standard as ONE aggregated line, with a separate callout for anything the standard could NOT be applied to, which keeps its web
   values. WHICH standards ran, WHICH elements and WHICH properties took part is converter configuration,
   read per conversion from guide.normalizations — described once in the normalizations field entry above.
 - NEVER drop a property the mobile component supports. The guide already prebuilds each insert's
