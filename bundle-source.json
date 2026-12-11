@@ -103,6 +103,7 @@
       "csharp-platform-checks",
       "page-creation",
       "page-modification",
+      "page-modification-actions",
       "page-modification-components",
       "page-modification-containers",
       "page-modification-design",
@@ -346,6 +347,7 @@
       "docs://knowledge/com.creatio.clio/csharp-platform-checks",
       "docs://knowledge/com.creatio.clio/page-creation",
       "docs://knowledge/com.creatio.clio/page-modification",
+      "docs://knowledge/com.creatio.clio/page-modification-actions",
       "docs://knowledge/com.creatio.clio/page-modification-components",
       "docs://knowledge/com.creatio.clio/page-modification-containers",
       "docs://knowledge/com.creatio.clio/page-modification-design",
@@ -1468,6 +1470,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/pages/modification/index.md",
       "bundlePath": "resources/page-modification.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-actions",
+      "title": "Page modification actions",
+      "description": "Design sub-guide of the page-modification family: where every button, menu item and panel-header action goes on a Freedom UI page. Three places for an action (a header button, next to what it acts on, its related list), a one-field change is that field and a yes/no fact a checkbox, buttons in flex containers, the record page header (two groups, one primary, at most one coloured second action, at most three Plain buttons or all of them in the Actions menu, trimming moves actions and never removes them, Close, Print through crt.PrintablesRequest and the lock, at most one more-menu), actions in a side-column or main-area panel header with the right-end recipe (fullWidthHeader, titleWidth, tools grid) and the button look by its neighbours, list selection-bar and daily actions, one primary and at most one Focus button per context, dialogs, the split button, and icons. Measured values name their Creatio version; product decisions carry their dates.",
+      "topicId": "creatio.page-modification-actions",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-actions",
+      "sourcePath": "guidance/mcp/guides/pages/modification/actions.md",
+      "bundlePath": "resources/page-modification-actions.md",
       "mediaType": "text/plain"
     },
     {

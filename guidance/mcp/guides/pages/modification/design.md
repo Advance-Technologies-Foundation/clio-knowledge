@@ -25,6 +25,7 @@ Every design guide has one row here. A change reads every row that matches it, a
 | --- | --- |
 | how a record page is laid out: islands (its metrics and charts too), balance, spacing grid, expansion panels, area colours | `page-modification-layout` |
 | where a component goes: its container (`parentName`) and grid position | `page-modification-containers` |
+| a button, a menu item or a panel-header action: where it goes, the record page header, dialog buttons, icons | `page-modification-actions` |
 | a related list (detail) on a record page | `related-list` |
 | the record Feed or the Attachments list | `page-modification-standard-components` |
 | what the template already shows (tab containers, the attachments toolbar), tag chips | `page-modification-template-supplied-parts` |
