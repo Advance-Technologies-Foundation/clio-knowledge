@@ -27,7 +27,9 @@ Button placement
   buttons: they come through the platform's communication options on the phone and email fields, or the island's
   menu.
 - **An action that changes one field is that field (default)**, editable in the record states where the change is
-  allowed: the *Approver* field, not a *Change approver* button beside it.
+  allowed: the *Approver* field, not a *Change approver* button beside it. A one-click shortcut that sets a value
+  known in advance is a button: *Assign to me* beside *Owner* saves the user opening the lookup, and the field stays
+  editable.
 - **Buttons go in a `crt.FlexContainer`, never directly on a grid (pass/fail).** The flex container adapts to caption
   length and translation and keeps the buttons' heights aligned. A button beside an input (*Calculate* beside a
   value) shares one flex container with it.
@@ -205,4 +207,4 @@ Evidence
   the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves actions,
   *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one green button per context and
   dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel header*. Of
-  2026-12-06: state data is a field.
+  2026-12-06: state data is a field. Of 2026-12-11: the one-click shortcut.
