@@ -71,9 +71,11 @@ group buttons go by priority, highest first.
   (`warn`) for its negative outcome (*Reject* beside *Approve*), Focus (`accent`) for a positive alternative to it
   (*Escalate* beside *Approve*). The second action may also stay Plain.
 - **The other content actions are Plain buttons, like Close, at most three (pass/fail).** When there are more than
-  three, all of them go into the text button *Actions*, whose menu lists the separate actions; it is the last button of
-  the group, so it stands right before Close. Actions on the whole record that are outside the main flow of its
-  current state (*Pause*, *Copy*) are items of that menu too.
+  three, all of them go into the text button *Actions*, whose menu lists the separate actions; it is the last button
+  of the group, so it stands right before Close. Actions on the whole record that are outside the main flow of its
+  current state (*Pause*, *Copy*) are items of that menu too. It is not a split button: a `crt.Button` with its items
+  in `menuItems` (`crt.MenuItem`) and `clickMode: "menu"`, so the whole button opens the menu (`get-component-info
+  crt.Button`).
 - **Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than these
   limits allow, every other working action goes to *Actions*, next to what it acts on or onto its list (*Where an
   action goes*). Removing an action is a separate decision for the user to make, not a side effect of the layout; tell
@@ -84,22 +86,17 @@ group buttons go by priority, highest first.
   **(heuristic)**. The lock may fold in with them or stay visible right of Print; either is right.
 - **At most one `⋯` in the header, and only in the page group (pass/fail);** a header with none is better: the
   content group's extra actions go into *Actions*, not `⋯`.
-- **Reports print through the platform's Print button (pass/fail)**, whose dropdown the platform fills from the
-  reports registered for the object; a hand-built report button or menu drifts out of date. It stands in the page
+- **Reports print through one Print button with the platform's *Print report* action (pass/fail):** a `crt.Button`
+  whose `clicked` is `crt.PrintablesRequest` (*Evidence*). It offers the printables
+  set up for the object, so a new report is a new printable, not another button or menu item. It stands in the page
   group, after Close and left of its system icon buttons, counts toward none of the content group's limits and is
-  never hidden in a menu. The registry has no document for it yet (unverified): copy it from a shipped record page
-  that shows it (`get-page`), and tell the user when none does.
+  never hidden in a menu.
 
-The rest of the header (default):
-- On a read-only page the header is [content actions] · Close · [icon buttons] · the lock.
-- Its second row holds the buttons that open panels (Feed, Attachments, Next steps, Playbook). They are not actions:
-  they count toward no limit, and no action goes into that row.
-- *Actions* is a plain button that opens its menu, not a split button: a `crt.Button` with its `caption`, its items
-  in `menuItems` (`crt.MenuItem`) and `clickMode: "menu"`, so the whole button opens the menu; `clickMode: "default"`
-  would split it into a click and a chevron (`get-component-info crt.Button`).
-- The header limits are limits in the sense of *Precedence* in `page-modification-layout`: a stand whose pages carry
-  more header buttons does not override them.
-- They govern the page header only, not a stepper's footer with its own Next and Finish.
+**The limits count the first row only (default).** The second row holds the buttons that open panels (Feed,
+Attachments, Next steps, Playbook): they are not actions, they count toward no limit, and no action goes into that
+row. The limits are limits in the sense of *Precedence* in `page-modification-layout`: a stand whose pages carry more
+header buttons does not override them. They govern the page header only, not a stepper's footer with its own Next and
+Finish.
 
 Actions in a panel header
 A panel header is the title row of an island, a field group or a related list (`crt.ExpansionPanel`): its title, the
@@ -185,7 +182,7 @@ Typical mistakes
 - A button glued to a group's title, or a group header switched to `fullWidthHeader: true` -> *Actions in a panel
   header*.
 - `⋯` in the content group, or two of them -> *The record page header*.
-- A hand-built report button -> the Print rule in *The record page header*.
+- A button or menu item per report -> the Print rule in *The record page header*.
 - A list's main row action only in the row menu -> *Lists*.
 
 Evidence
@@ -199,6 +196,9 @@ Evidence
   `BasePageFreedomTemplate`, `PageWithTabsFreedomTemplate`, `PageWithAreaFreedomTemplate`,
   `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
   2026-12-04).
+- Print: the *Print report* action (`crt.PrintablesRequest`) in the Button component reference on Creatio Academy,
+  and printing reports for any object in Freedom UI since Creatio 8.1.1 (its release notes); not yet in the registry
+  document of `crt.Button` and not checked on a stand.
 - Product decisions of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
   2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves
   actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per

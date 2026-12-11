@@ -125,7 +125,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("When there are more than three, all of them go into the text button *Actions*")
             .And.Contain("**At most one `⋯` in the header, and only in the page group (pass/fail);**")
             .And.Contain("When the first row cannot hold both groups on one line in the first-screen window")
-            .And.Contain("**Reports print through the platform's Print button (pass/fail)**")
+            .And.Contain("**Reports print through one Print button with the platform's *Print report* action (pass/fail):**")
             .And.Contain("never hidden in a menu")
             .And.Contain("they count toward no limit, and no action goes into that row")
             .And.Contain("`clickMode: \"menu\"`, so the whole button opens the menu")
