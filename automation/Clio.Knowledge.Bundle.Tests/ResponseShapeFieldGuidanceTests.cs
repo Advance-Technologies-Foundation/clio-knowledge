@@ -131,7 +131,7 @@ public sealed class ResponseShapeFieldGuidanceTests
 
     // guide.existingMobilePages and the widened missingTargetPages aggregation clio #1562 added
     // (companion to toolkit #183, ENG-94839). Neither had a pin: existingMobilePages is a brand-new
-    // top-level field a caller must check before Gate M, and missingTargetPages silently went from
+    // top-level field a caller must check before the conversion plan is approved, and missingTargetPages silently went from
     // web-page-only to covering entity-default-mobile-page targets too — a caller that assumed the old
     // web-page-only scope would miss half the queue with no error to notice it by.
     private static readonly (string Fragment, string Because)[] ExistingMobilePagesFields =
@@ -307,6 +307,33 @@ public sealed class ResponseShapeFieldGuidanceTests
             because: "the entry-level renames are part of the mapping and useless without it");
         guide.Should().Contain("empty body because the field you expected is missing",
             because: "the failure mode is silent - an empty viewConfigDiff validates and ships a blank page");
+    }
+
+    [Test]
+    [Description("The conversion article describes the result and leaves the procedure and approval points to its caller.")]
+    public void Guide_ShouldLeaveProcedureAndApprovalPointsToTheCaller()
+    {
+        string guide = ReadGuide(OwnerGuide);
+
+        guide.Should().NotMatchRegex(@"(?i)\b(?:Gate\s+[MS]\b|HARD\s+STOPS?\b|END\s+THE\s+TURN\b|GATES\s+—)",
+            because: "the gates and stops moved to the conversion skill as its decision points");
+        guide.Should().NotMatchRegex(@"(?im)^[ \t]*(?:#{1,6}[ \t]+)?FLOW\b",
+            because: "the numbered FLOW moved to the conversion skill");
+        guide.Should().NotMatchRegex(@"(?i)\b(?:(?:conversion|plain-language)\s+plan\s+(?:states|reports)|final\s+report|aggregated\s+line|reporting\s+rule)\b",
+            because: "what the plan and the report say about the page is the conversion skill's rule; the article states the page");
+
+        int coversStart = guide.IndexOf("WHAT THIS ARTICLE COVERS", StringComparison.Ordinal);
+        int classificationStart = guide.IndexOf("COMPONENT CLASSIFICATION", StringComparison.Ordinal);
+        coversStart.Should().BeGreaterThanOrEqualTo(0);
+        classificationStart.Should().BeGreaterThan(coversStart);
+        string pageRules = guide[coversStart..classificationStart];
+        pageRules.Should().NotMatchRegex(@"(?m)^[ \t]*[0-9]+[a-z]?[.)][ \t]+",
+            because: "the page rules state results, not numbered procedure steps; numbered lists elsewhere in the article are not procedure");
+        Normalize(guide).Should().Contain("written only after the developer approved its conversion plan",
+            because: "an agent routed here without the skill still needs the developer's approval before any write");
+        Normalize(guide).Should().Contain(
+            "registered for the Mobile client (as a section — SysModule, in a workplace — SysModuleInWorkplace / SysWorkplace, or as the default mobile edit page — create-related-page-addon) only after the developer decided on the registration; the request that started the conversion is not that decision",
+            because: "an agent routed here without the skill still needs the developer's registration decision before any registration write");
     }
 
     private static void AssertAllPresent((string Fragment, string Because)[] clauses, bool caseSensitive)
