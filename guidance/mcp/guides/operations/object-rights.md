@@ -229,7 +229,10 @@ The switch alone (no grantee, no operations, no revoke):
   needed beyond that. The platform's own save sets the switch in memory only, so a clio older than
   8.1.0.172 can report the switch OFF right after enabling it. The call is refused before any write when
   that package holds no layer of the object's schema (a product object in a locked package): name a
-  package that does with package.
+  package that does with package. If such a call fails after the rows were saved, the running application
+  may already hold the new value until its next reload; tell the developer exactly what the error says was
+  and was not stored, and stop. On clio 8.1.0.172 or later the same call, re-run only when the developer
+  asks for it, stores and publishes what is missing and reads the switch back.
 
 Refused as well: a grantee with more than one row on the object (which one decides depends on the other
 rows) — remove the duplicates in the designer, then re-run.
