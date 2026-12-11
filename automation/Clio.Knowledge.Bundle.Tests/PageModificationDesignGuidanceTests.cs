@@ -23,6 +23,7 @@ public sealed class PageModificationDesignGuidanceTests
         "page-modification-layout", "page-modification-containers", "related-list",
         "page-modification-standard-components", "page-modification-template-supplied-parts", "page-schema-resources",
         "page-modal-size", "lookup-colors", "dashboard-and-home-page-layout", "dashboards", "widget-color-and-icon",
+        "page-modification-widgets",
     ];
 
     // Guides page-modification names that govern how a write is made, not how the page looks: reached through its GATE only.
