@@ -180,7 +180,7 @@ Icons
 
 Typical mistakes
 - Six actions in the header as six buttons -> *The record page header*: one primary, at most one coloured second
-  action, at most three Plain, the rest in *Actions*.
+  action, at most three Plain, or all of them in *Actions*.
 - An action left out because the header was full -> *Trimming the header moves actions, it never removes them*.
 - A *Change approver* button beside the *Approver* field -> *Where an action goes*.
 - A text button, or a long title with icons, in a side-column panel header -> *Actions in a panel header*.

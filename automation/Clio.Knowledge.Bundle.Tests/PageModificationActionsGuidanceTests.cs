@@ -84,14 +84,15 @@ public sealed class PageModificationActionsGuidanceTests
     }
 
     [Test]
-    [Description("Where an action goes keeps its four places, the button and field rules with their strength, and trimming the header never removes an action.")]
+    [Description("Where an action goes keeps its three places, the button and field rules with their strength, and trimming the header never removes an action.")]
     public void Guide_ShouldKeepPlacementRules()
     {
         // Act
         string guide = Guide();
 
         // Assert
-        guide.Should().Contain("**Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)**")
+        guide.Should().Contain("The three places:")
+            .And.Contain("**Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)**")
             .And.Contain("**A context-specific action goes next to the component that shows its result (default)**")
             .And.Contain("**An action on the record a profile island shows may sit in that island instead of the header (heuristic)**")
             .And.Contain("Either place, never both")
