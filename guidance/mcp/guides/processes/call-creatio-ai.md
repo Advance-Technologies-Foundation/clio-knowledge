@@ -23,11 +23,10 @@ Not this element:
 (`elementUpdate.creatioAi`):
 "elements": [{ "name": "SummarizeContacts", "type": "callCreatioAi", "caption": "Summarize contacts",
   "creatioAi": { "agent": "UsrContactSummarizer" } }]
-- `agent`: the Sub-agent's code or caption (in the calling user's language), case ignored; `agentUId`: its schema UId
-  (a GUID). ONE of them is REQUIRED on
+- `agent`: the Sub-agent's code or caption (in the calling user's language), case ignored; `agentUId`: its schema UId. ONE of them is REQUIRED on
   `create-business-process` and `addElement` (an element with no Sub-agent fails at run time); both only when they
   name the same Sub-agent. `agent` resolves by code, then by caption, then as a UId; the first match decides.
-- `files`: the files handed to the Sub-agent (== Files ==). `resync`: `setElement` only, refused on create.
+- `files`: files for the Sub-agent (== Files ==). `resync`: `setElement` only, refused on create.
 - `type: "callCreatioAi"` without the block, and the block on another type, are refused. Without CrtCopilot the type
   is refused, naming the package.
 - Caption: omitted, it is `<Sub-agent caption> <N>` with the first free N; a sent one is kept.
@@ -42,7 +41,7 @@ that right ends `InactiveIntent`; activate it before the process goes live).
 REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use = Prompt agents
 (`Chat` in the refusal and in describe's `agentMode`),
 Deactivated, In development without the right. Also refused: a name matching no Sub-agent; a caption shared by
-several (the refusal lists their codes: send one); codes differing only in case (send `agentUId`); `agent` and `agentUId` naming two; a Sub-agent that cannot be
+several (the refusal lists their codes: send one); codes differing only in case (send `agentUId` alone, without `agent`); `agent` and `agentUId` naming two; a Sub-agent that cannot be
 read; a Sub-agent parameter named like one of the element's own (`IntentSchemaUId`, `ExecutionStatus`,
 `ExecutionStatusId`, `ErrorMessage`, `WarningMessage`, `ResponseText`, `CopilotSessionId`, `CopilotRootSessionId`) or
 a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.
@@ -144,13 +143,14 @@ free one: read the slot names back before another element reads a slot.
 - The SAME Sub-agent (a described block sent back): not judged for eligibility again, so one deactivated since is
   kept; an element in sync keeps its parameters, bindings and readers (captions and tags refreshed), a drifted one
   is re-synced. Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.
-- `resync: true`: re-reads the stored Sub-agent under the same reader guard; the answer lists what was added,
-  removed or retyped. Refused when the element calls no Sub-agent or it is not found or unreadable: select one with
+- `resync: true`: re-reads the stored Sub-agent under the same reader guard; the answer lists the
+  changes. Refused when the element calls no Sub-agent or it is not found or unreadable: select one with
   `agent`.
 - ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too, as the designer
   does on every open, with a notice. When that would remove or retype a parameter something reads, or the Sub-agent
   is gone or unreadable, it is skipped with a notice, never refused.
-- Parameters with no Sub-agent tag whose name the Sub-agent does not declare are kept, with a notice: their inputs
+- Parameters with no Sub-agent tag whose name the Sub-agent does not declare are kept, with a notice on a `creatioAi`
+  setElement: their inputs
   are still sent at run time. Remove them if they are stale.
 
 == Notices (warnings: the process saves) ==
@@ -179,14 +179,14 @@ raw stored UId when not found), `agentUId`, `files` (each slot in the entry form
 `slot`), and the describe-only `agentCaption`, `agentType`, `agentMode`, `agentStatus`, `found`, `selectable`,
 `inputs` (name, type, `bound`), `outputs`, `results`, `inSync` (absent when the Sub-agent is not found or
 unreadable), `drift` (`missing`, `extra`, `retyped`) and `foreign`. `foreign`: untagged parameters whose name the
-Sub-agent does not declare (every untagged one when it is not found), never a files slot; still sent at run time.
+Sub-agent does not declare (every untagged one when it is not found or cannot be read), never a files slot; still sent at run time.
 `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is
 neither, whatever its tag: a re-sync adopts it. The outputs are also in the generic `parameters` (`isOutput: true`).
 To resubmit, send `agent` and, per `files` entry, only its source members; drop every describe-only member. An
 entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.
 
 Evidence: the build-time rules are the CrtProcessBuilder 1.6.6.267 contract. Measured on Creatio 10.3.1422.0 (.NET
-Framework) in December 2026, designer saves compared with built elements: the stored shape, the single-file slot, the
+Framework) in December 2026, designer saves vs built elements: the stored shape, the single-file slot, the
 dependency a designer save adds; run time without a working Creatio.ai service: `FailedToExecute` on a refused call,
 `InactiveIntent` for a deactivated Sub-agent, a deleted Sub-agent and an empty single file failing the process. From
 the CrtCopilot 7.8.0 and platform source, not measured: the success path, outputs written by name, late and cancelled

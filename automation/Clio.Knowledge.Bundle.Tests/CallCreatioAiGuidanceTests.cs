@@ -249,9 +249,9 @@ public sealed class CallCreatioAiGuidanceTests
             "A failed call is an OUTCOME, not an error:",
             "An entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.",
             "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured).",
-            "`foreign`: untagged parameters whose name the Sub-agent does not declare (every untagged one when it is not found), never a files slot; still sent at run time. `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is neither, whatever its tag: a re-sync adopts it.",
+            "`foreign`: untagged parameters whose name the Sub-agent does not declare (every untagged one when it is not found or cannot be read), never a files slot; still sent at run time. `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is neither, whatever its tag: a re-sync adopts it.",
             "changing its results refreshes an empty or default label and keeps a written one. A branch whose generated flow name has a twin stays unlabelled.",
-            "codes differing only in case (send `agentUId`);",
+            "codes differing only in case (send `agentUId` alone, without `agent`);",
             "A slot spelled in another case (`files1`), never read at run time, is replaced.",
             "To resubmit, send `agent` and, per `files` entry, only its source members; drop every describe-only member."
         ];
