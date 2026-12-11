@@ -83,16 +83,16 @@ group buttons go by priority, highest first.
   three, all of them go into the text button *Actions* (2), the last button of the group, so it stands right before
   Close.
 - **The page group: Close (or Save · Cancel in edit mode), then its icon buttons (default)**, the platform's Print
-  button beside the lock. When the first row cannot hold both groups on one line in the first-screen window, the page
-  group's icon buttons may fold into one icon button `⋯` right of Close, Print excepted **(heuristic)**. The lock may
-  fold in with them or stay visible beside Print; either is right.
+  button left of the lock or another system icon button. When the first row cannot hold both groups on one line in the
+  first-screen window, the page group's icon buttons may fold into one icon button `⋯` right of Close, Print excepted
+  **(heuristic)**. The lock may fold in with them or stay visible right of Print; either is right.
 - **At most one `⋯` in the header, and only in the page group (pass/fail);** a header with none is better: the
   content group's extra actions go into *Actions*, not `⋯`.
 - **Reports print through the platform's Print button (pass/fail)**, whose dropdown the platform fills from the
   reports registered for the object; a hand-built report button or menu drifts out of date. It stands in the page
-  group, after Close and beside the lock, counts toward none of the content group's limits and is never hidden in a
-  menu. The registry has no document for it yet (unverified): copy it from a shipped record page that shows it
-  (`get-page`), and tell the user when none does.
+  group, after Close and left of its system icon buttons, counts toward none of the content group's limits and is
+  never hidden in a menu. The registry has no document for it yet (unverified): copy it from a shipped record page
+  that shows it (`get-page`), and tell the user when none does.
 
 The rest of the header (default):
 - On a read-only page the header is [content actions] · Close · [icon buttons] · the lock.
