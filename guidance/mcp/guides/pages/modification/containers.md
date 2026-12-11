@@ -120,12 +120,12 @@ Grid coordinates (pass/fail, checked in the body before saving)
 Insertion index (pass/fail)
 - An insert's `index` counts the children the parent already has, the template's included, not only the
   inserts you emit. Read them from the parent's node in the `get-page` bundle (`bundle.viewConfig`;
-  `childCount` in `bundle.containers` gives the count). Example: on `PageWithAreaFreedomTemplate`,
+  `childCount` in `bundle.containers` gives the count; unverified: not measured). Example: on `PageWithAreaFreedomTemplate`,
   `CardContentWrapper` already holds the template's `TopAreaProfileContainer` at `row: 1`, so an island
   inserted into it at `row: 2` gets `index: 1`; `index: 0` would put it ahead of the profile container in
   `items`. In a grid container the order in `items` follows `layoutConfig` row, then column. The grid still
   renders by `layoutConfig`, so a wrong `index` does not show on the page, but the Designer and every later
-  insert that relies on the order see the mismatch.
+  insert that relies on the order see the mismatch (unverified: not measured).
 - Several inserts into one parent in one diff: each insert's `index` is its position, by row then column, among
   the template's children and the other inserts of the diff that land before it, not necessarily the end of
   `items`. Example: template children at rows 1 and 3 and a new element at row 2 give it `index: 1`, not 2.
@@ -138,7 +138,7 @@ A section list page has its own slots; confirm each name in `bundle.containers` 
 - Additional filters go in the filter row `LeftFilterContainerInner` (inside `LeftFilterContainer`; unverified:
   the Page Designer source, not measured): folder actions, the filter menu, the quick filters, `SearchFilter`
   last. Insert ahead of `SearchFilter`, reading the row's children in the bundle to set the `index`; anything
-  after the search field moves while the user types. `RightFilterContainer` holds the list's own tools (summaries,
+  after the search field moves while the user types (unverified: not measured). `RightFilterContainer` holds the list's own tools (summaries,
   refresh, view switch), not filters. No filter goes inline in the grid.
 
 Evidence

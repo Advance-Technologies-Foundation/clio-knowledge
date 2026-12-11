@@ -17,9 +17,9 @@ List columns: `page-modification-fields-and-lists` (*List columns*).
   dashboard.
 - **Each quick filter has its own icon (pass/fail)**, distinct and fitting its meaning; filters sharing an icon
   cannot be told apart.
-- **Dropdown filters first, then checkbox filters, then the search (default):** the dropdowns narrow the list by its
-  main attributes, so they stand where the eye starts reading the row. A checkbox filter's caption is one to three
-  words (*Paid and written off*, not *Show paid and written off*).
+- **Dropdown filters before checkbox filters (default):** the dropdowns narrow the list by its main attributes, so
+  they stand where the eye starts reading the row; the search stays last (`page-modification-containers`, *List page
+  slots*). A checkbox filter's caption is one to three words (*Paid, written off*, not *Show paid and written off*).
 - Where the filters, list actions and dashboards go: `page-modification-containers` (*List page slots*).
 
 Typical mistakes

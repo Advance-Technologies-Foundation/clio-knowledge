@@ -274,7 +274,9 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         details.Should().Contain("**One list fills the work area (default)**")
             .And.Contain("A list of 200 records or more gets a default folder")
             .And.Contain("**Each quick filter has its own icon (pass/fail)**")
-            .And.Contain("**Dropdown filters first, then checkbox filters, then the search (default):**")
+            .And.Contain("**Dropdown filters before checkbox filters (default):**")
+            .And.Contain("the search stays last (`page-modification-containers`, *List page slots*).")
+            .And.Contain("(*Paid, written off*, not *Show paid and written off*)")
             .And.Contain("one to three words");
     }
 
