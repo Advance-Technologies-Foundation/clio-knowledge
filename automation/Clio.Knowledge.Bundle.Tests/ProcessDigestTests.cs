@@ -131,7 +131,7 @@ public sealed class ProcessDigestTests
         ("process-element-catalog", "`flows[]` takes `kind` (`sequence` | `conditional` | `default`) and, on a conditional flow, its `condition`."),
         ("process-element-catalog", "`flows[].label` on the build path"),
         ("process-activity-result-branches", "A conditional flow carries its predicate in ONE OF TWO disjoint slots, and the flow's SOURCE decides which"),
-        ("process-activity-result-branches", "Among the elements clio can BUILD, four do: Perform task, Open edit page, Pre-configured page and Approval."),
+        ("process-activity-result-branches", "Among the elements clio can BUILD, five do: Perform task, Open edit page, Pre-configured page, Approval and Call Creatio.ai"),
         ("process-element-catalog", "Routing between the three page elements (Open edit page, Pre-configured page, Auto-generated page) is owned by `process-open-edit-page` — read its ROUTING section before choosing"),
         ("process-element-catalog-details", "`{body, and exactly ONE of resultProcessParameter | elementName + elementParameter}`"),
         ("process-element-catalog-details", "BOTH the body and a target are required when the element is created"),

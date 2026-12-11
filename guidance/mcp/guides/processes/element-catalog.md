@@ -85,16 +85,14 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   element kind — INSERTS the control and so does take the flag; do not confuse it with `SendEmailUserTask`,
   which does not. Do NOT set it on the elements of a signal-started process just because the process is
   signal-started: the start's own default (below) already runs the instance in a background worker up to its first
-  element that waits, and on an ordinary activity the flag changes nothing — the platform inserts a background
-  token only for a start event and a Sub-process (a multi-instance one inside its iteration flow, `process-sub-process`). It matters on an element that WAITS (a task, a page, a catch event, a
+  element that waits, and on an ordinary activity the flag changes nothing - the platform inserts a background
+  token only for a start event and a Sub-process (a multi-instance one only in its iteration flow: `process-sub-process`). It matters on an element that WAITS (a task, a page, a catch event, a
   Sub-process), where it decides whether the work after that element runs inside the request that completes it
-  or is queued; set it there only when the request asks for that. A background run never pops a page open on the
-  user's screen (the platform's `ForbidUserInteractionInBackground`, on by default, skips it; the step still waits
-  in the performer's task list), and an `openEditPage` step with the flag ON was
-  measured not to resume — `process-open-edit-page` owns that rule and `process-open-edit-page-details` the
-  measurement. The designer gates the control on
-  `canUseBackgroundProcessMode()` = the `UseBackgroundProcessMode` feature enabled AND the schema not embedded,
-  so on an environment with that feature off the control is absent everywhere and there is nothing to set;
+  or is queued; set it there only when the request asks for that. A background run by default does not pop a page open on
+  the user's screen (evidence: `process-element-catalog-details`), and an `openEditPage` step with the flag ON was
+  measured not to resume - `process-open-edit-page` owns that rule and `process-open-edit-page-details` the
+  measurement. With the `UseBackgroundProcessMode` feature
+  off the control is absent everywhere and there is nothing to set;
   change it later on an EXISTING element with the `setElement` op
   (`{ "op": "setElement", "elementName": "NotifyAccountOwner", "elementUpdate": { "useBackgroundMode": false } }`):
   `true` runs it asynchronously via the background scheduler, `false` inline. OMIT it to keep the element
@@ -119,9 +117,8 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   before editing one: an empty `label` clears a designer's caption, so the edit route is not
   described here rather than described without its preconditions.
 - `exclusiveGateway` (XOR) and `parallelGateway` (AND) ELEMENTS. A gateway is OPTIONAL for branching —
-  the platform synthesizes one for a conditional flow whose source is an ordinary activity, which is
-  what 485 of the 1 406 conditional flows in the shipped product do — so the element is about the
-  diagram being readable, not about making the branch work. Three rules apply to the flows leaving a
+  the platform synthesizes one for a conditional flow whose source is an ordinary activity, so the
+  element is about the diagram being readable, not about making the branch work. Three rules apply to the flows leaving a
   gateway element, none of them visible in the descriptor schema; `process-branch-conditions` owns
   them.
 - `formulaTask` (Formula), from CrtProcessBuilder **1.6.3.16**. Below that version the type is refused
@@ -147,6 +144,9 @@ code and caption; for a build, name from the Names block of `process-digest`, it
 - `sendChatMessage` (Send chat message), from CrtProcessBuilder **1.6.6.186**; the default create contract
   lists `chatMessage (sendChatMessage)`, and a clio without it refuses the block: one message to one contact through a chat
   channel; `process-send-chat-message` owns its `chatMessage` block.
+- `callCreatioAi` (Call Creatio.ai), from CrtProcessBuilder **1.6.6.266**; the default create contract
+  lists `creatioAi (callCreatioAi)`, and a clio without it refuses the block; `process-call-creatio-ai` owns its
+  `creatioAi` block.
 - NOT yet buildable — each of these is UNSUPPORTED through `create-business-process` and MUST NOT be put
   in a build descriptor: the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated
   page (REFUSED), message start,
@@ -175,7 +175,8 @@ modes, see `process-send-email`, and `process-send-email-template` for the templ
 target, and it is REFUSED. `WebServiceUserTask` ("Call web service" in list-user-tasks) is a legacy SOAP task,
 REFUSED too: build `webService` (`process-web-service`). `SendChatMessageUserTask` (Send chat message): from
 CrtProcessBuilder **1.6.6.186** REFUSED on create; on an older package do not build it on the
-generic route either: it cannot carry the template or the chat column values: build `sendChatMessage`.)
+generic route either: it cannot carry the template or the chat column values: build `sendChatMessage`.
+`ExecuteIntentUserTask`: from CrtProcessBuilder **1.6.6.266** REFUSED on create: build `callCreatioAi`.)
 - Custom user-task compile rule: a CUSTOM user task is a `ProcessUserTask` SCHEMA, not a process element —
   its own C# methods are generated into the package assembly (it has no `IsInterpretable`; that property
   exists only on `ProcessSchema`), so CREATING or CHANGING one needs a compile before any process can use
