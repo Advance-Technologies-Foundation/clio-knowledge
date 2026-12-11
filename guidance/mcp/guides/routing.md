@@ -19,7 +19,8 @@ precondition kept next to the instruction it guards - names that guide as the ow
 
 - Knowledge feedback: observed behavior contradicts or requires deviation from guidance -> name=knowledge-feedback
 
-- Pages (Freedom UI): create/edit -> get-component-info (read resolvedFrom) + name=page-modification
+- Pages (Freedom UI): review, audit or judge the design of a page, or decide how it should look -> name=page-modification-design
+- Pages (Freedom UI): create/edit -> get-component-info (read resolvedFrom) + name=page-modification + name=page-modification-design
   - page-modification is the entry; after its GATE read the ONE matching sub-guide: name=page-modification-overview (save lifecycle), name=page-modification-field-contract (insert a data-bound field), name=page-modification-containers (parentName / bundle.json), name=page-modification-components (button/handler/viewConfigDiff rules)
   - MOBILE pages (schemaType 10: `*_MobileListPage` / `*_MobileFormPage`, anything opened in the Mobile
     Designer) -> name=mobile-page-modification FIRST; it overrides the web page rules, and web rules applied
