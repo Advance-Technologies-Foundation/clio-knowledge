@@ -13,62 +13,60 @@ container and order, its `color`, the number of primaries, the *Actions* menu, `
 row cut on screen needs the rendered page and follows *How a check runs* in `page-modification-design`. Dates of the
 product decisions and the evidence for measured values: *Evidence*.
 
-Button placement
-- **Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)** (save, refresh, run a process);
-  which ones become buttons and which go into the menu: *Where an action goes*. A process button there:
-  `run-process-button`.
-- **A context-specific action goes next to the component that shows its result (default)** (fill a field, run a
-  calculation), so cause and effect connect.
-- **An action on the record a profile island shows may sit in that island instead of the header (heuristic)**, in
-  the island's header or under its fields in a `crt.FlexContainer`, as the context decides (a side-column panel
-  header takes icon buttons only: *Actions in a panel header*): *Escalate* in the island of the case it escalates.
-  Either place, never both (*Where an action goes*). **The island holds one or two such buttons (default)**, the rest
-  in its menu. When the island already has an action, communication actions (*Call*, *Send email*) are not more
-  buttons: they come through the platform's communication options on the phone and email fields, or the island's
-  menu.
-- **An action that changes one field is that field (default)**, editable in the record states where the change is
-  allowed: the *Approver* field, not a *Change approver* button beside it. A one-click shortcut that sets a value
-  known in advance is a button: *Assign to me* beside *Owner* saves the user opening the lookup, and the field stays
-  editable.
-- **Buttons go in a `crt.FlexContainer`, never directly on a grid (pass/fail).** The flex container adapts to caption
-  length and translation and keeps the buttons' heights aligned. A button beside an input (*Calculate* beside a
-  value) shares one flex container with it.
-- **A button is visible and active only when it can be used (default)**, by record state and user rights; an action
-  that no longer applies in the current state is hidden (*Submit* once the record is under approval). How:
-  `page-schema-converters`, `business-rules`.
-
 Where an action goes
 **Every action has one place, chosen by what it belongs to (default).** Tell the user the place and the reason for
 each action before the write. An action never appears in two places, except on a list page, where *Lists* gives the
-main row action and a daily action a second way to them.
+main row action and a daily action a second way to them. The four places:
 
-**Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than its limits
-allow (*The record page header*), every other working action goes to the *Actions* menu (2), beside its block (3) or
-onto its list (4). Removing an action is a separate decision for the user to make, not a side effect of the layout;
-tell the user where each moved action went, in the plan before the write and in the report after it.
-
-1. **A header button**: a key action of the record that must stay reachable from any tab and scroll position, chosen
-   by the record's state: *Submit* on a draft, *Update template* on a rejected one, none once there is nothing to do.
-   A decision with two outcomes (Approve / Reject) takes both; the decision the page exists to make:
+1. **A header button.** **Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)** (save,
+   refresh, run a process; a process button: `run-process-button`), as buttons or in the *Actions* menu (2). A header
+   button is a key action of the record that must stay reachable from any tab and scroll position, chosen by the
+   record's state: *Submit* on a draft, *Update template* on a rejected one, none once there is nothing to do. A
+   decision with two outcomes (Approve / Reject) takes both; the decision the page exists to make:
    *The header carries the decision* in `page-modification-layout`. Their group, number and look:
    *The record page header*.
 2. **The header's *Actions* menu**: the record's other actions once there are more than three of them, and, as its
    items, actions on the whole record that are outside the main flow of its current state (*Pause*, *Copy*). One text
    button *Actions* whose menu lists the separate actions, last in the content group, right before Close; in that
    group it is preferred over an icon `⋯`.
-3. **Next to the block it acts on**: an action performed in the context of one island or field group, in that block's
-   header or under its fields, as the context decides (*Request inspection* by the inspection data, *Open case* in the
-   island about that case); how a block's header takes it: *Actions in a panel header*. An action on the record a
-   profile island shows may sit in that island instead of the header: *Button placement*.
+3. **Next to what it acts on.** **A context-specific action goes next to the component that shows its result
+   (default)** (fill a field, run a calculation), so cause and effect connect. An action in the context of one island
+   or field group goes in that block's header or under its fields, as the context decides (*Request inspection* by
+   the inspection data, *Open case* in the island about that case); how a block's header takes it: *Actions in a
+   panel header*.
+   - **An action on the record a profile island shows may sit in that island instead of the header (heuristic)**, in
+     the island's header or under its fields in a `crt.FlexContainer` (a side-column panel header takes icon buttons
+     only): *Escalate* in the island of the case it escalates. Either place, never both.
+   - **The island holds one or two such buttons (default)**, the rest in its menu. When the island already has an
+     action, communication actions (*Call*, *Send email*) are not more buttons: they come through the platform's
+     communication options on the phone and email fields, or the island's menu.
 4. **On the related list**: an action on a detail. Adding a record is the `+` of its list; an action on the list's
    rows lives in the list panel's header (*Actions in a panel header*) or in its row menu (`rowToolbarItems` of
    `crt.DataGrid`). It is not repeated in the page header.
 
-**A yes/no fact about the record that runs no process is a checkbox field, not an action (default):** *Documents
-received* is a checkbox saved with the record, not a *Mark as received* button or menu item. The checkbox shows the
-current value and is undone with the same click; a button shows neither and takes a place in the header. A change that
-runs a process (an approval mark that sends an email and moves the stage) is an action and follows the rest of this
-section.
+**Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than its limits
+allow (*The record page header*), every other working action goes to the *Actions* menu (2), next to what it acts on
+(3) or onto its list (4). Removing an action is a separate decision for the user to make, not a side effect of the
+layout; tell the user where each moved action went, in the plan before the write and in the report after it.
+
+Not every change is a button:
+- **An action that changes one field is that field (default)**, editable in the record states where the change is
+  allowed: the *Approver* field, not a *Change approver* button beside it. A one-click shortcut that sets a value
+  known in advance is a button: *Assign to me* beside *Owner* saves the user opening the lookup, and the field stays
+  editable.
+- **A yes/no fact about the record that runs no process is a checkbox field, not an action (default):** *Documents
+  received* is a checkbox saved with the record, not a *Mark as received* button or menu item. The checkbox shows the
+  current value and is undone with the same click; a button shows neither and takes a place in the header. A change
+  that runs a process (an approval mark that sends an email and moves the stage) is an action and takes one of the
+  four places.
+
+How a button stands:
+- **Buttons go in a `crt.FlexContainer`, never directly on a grid (pass/fail).** The flex container adapts to caption
+  length and translation and keeps the buttons' heights aligned. A button beside an input (*Calculate* beside a
+  value) shares one flex container with it.
+- **A button is visible and active only when it can be used (default)**, by record state and user rights; an action
+  that no longer applies in the current state is hidden (*Submit* once the record is under approval). How:
+  `page-schema-converters`, `business-rules`.
 
 The record page header
 **The header's first row holds two groups of buttons, left to right (default):** the actions on the record's content
@@ -187,7 +185,7 @@ Typical mistakes
 - Six actions in the header as six buttons -> *The record page header*: one primary, at most one coloured second
   action, at most three Plain, the rest in *Actions*.
 - An action left out because the header was full -> *Trimming the header moves actions, it never removes them*.
-- A *Change approver* button beside the *Approver* field -> *Button placement*.
+- A *Change approver* button beside the *Approver* field -> *Where an action goes*.
 - A text button, or a long title with icons, in a side-column panel header -> *Actions in a panel header*.
 - A button glued to a group's title, or a group header switched to `fullWidthHeader: true` -> *Actions in a panel
   header*.
@@ -206,8 +204,8 @@ Evidence
   `BasePageFreedomTemplate`, `PageWithTabsFreedomTemplate`, `PageWithAreaFreedomTemplate`,
   `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
   2026-12-04).
-- Product decisions of 2026-11-28: the *Button placement* rules not listed below (flex containers since 2026-06-25),
-  the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves actions,
-  *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one green button per context and
-  dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel header*. Of
-  2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut.
+- Product decisions of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
+  2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves
+  actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one green button per
+  context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel
+  header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut.
