@@ -39,12 +39,6 @@ each action before the write. The three places:
    rows lives in the list panel's header (*Actions in a panel header*) or in its row menu (`rowToolbarItems` of
    `crt.DataGrid`). It is not repeated in the page header.
 
-**Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than its limits
-allow (*The record page header*), every other working action goes to the *Actions* menu (*The record page header*),
-next to what it acts on (2) or onto its list (3). Removing an action is a separate decision for the user to make, not
-a side effect of the layout; tell the user where each moved action went, in the plan before the write and in the
-report after it.
-
 Not every change is a button:
 - **An action that changes one field is that field (default)**, editable in the record states where the change is
   allowed: the *Approver* field, not a *Change approver* button beside it. A one-click shortcut that sets a value
@@ -80,6 +74,10 @@ group buttons go by priority, highest first.
   three, all of them go into the text button *Actions*, whose menu lists the separate actions; it is the last button of
   the group, so it stands right before Close. Actions on the whole record that are outside the main flow of its
   current state (*Pause*, *Copy*) are items of that menu too.
+- **Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than these
+  limits allow, every other working action goes to *Actions*, next to what it acts on or onto its list (*Where an
+  action goes*). Removing an action is a separate decision for the user to make, not a side effect of the layout; tell
+  the user where each moved action went, in the plan before the write and in the report after it.
 - **The page group: Close (or Save · Cancel in edit mode), then its icon buttons (default)**, the platform's Print
   button left of the lock or another system icon button. When the first row cannot hold both groups on one line in the
   first-screen window, the page group's icon buttons may fold into one icon button `⋯` right of Close, Print excepted
