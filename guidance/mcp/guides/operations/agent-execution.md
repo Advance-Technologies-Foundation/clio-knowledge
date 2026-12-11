@@ -6,16 +6,23 @@ Scope
 - For canonical app-modeling and page-flow semantics, follow `docs://mcp/guides/app-modeling` and the per-task guides referenced from there.
 - For diagnostic-first behavior in support runs, follow `docs://mcp/guides/support-mode`.
 
+Availability and prerequisites
+- Check that clio MCP is usable once, before the first clio operation, instead of finding a missing or dead server mid-run. It is usable when the host surfaces clio's resident tools as native tool-calls and a call to `get-tool-contract` answers. Another Creatio MCP server that lacks the clio app-modeling tools is not clio.
+- A host that runs clio locally over stdio needs, on the developer's machine: the .NET runtime clio requires; clio itself (`dotnet tool install clio -g`, or the installed binary on PATH or named in the host's MCP server entry); and clio connected to the coding agent as a native stdio MCP server that runs `clio mcp-server`. A host that reaches clio over HTTP needs a reachable, compatible clio MCP endpoint instead.
+- When a prerequisite is missing, or the server is configured but does not answer, report the missing prerequisite to the developer and stop. A target environment that is not registered yet is not a missing prerequisite: once clio answers, resolve it as in Environment targeting. The agent MUST NOT install .NET or clio, change the PowerShell execution policy, edit the host's MCP configuration, register environments without being asked, or start its own `clio mcp-server` to work around a missing native connection: these are the developer's fixes. How a host registers an MCP server differs by host and changes over time, so point to the host's own documentation instead of repeating its steps.
+- On most hosts a newly connected MCP server becomes available only after the session reloads, so the run continues in a new session.
+
 MCP transport rules
-- clio MCP is a stdio MCP server. Use the consumer-repo MCP client wrapper (such as `scripts/mcp_client.py`) instead of raw curl for stdio transport.
-- Respect the `CLIO_CMD` environment variable when a custom clio binary is configured for the run.
+- clio MCP is a stdio MCP server that the host starts and reaches through its native tool-calls. Do not drive it with raw curl or a hand-written stdio client.
+- Prefer a clio MCP tool for any operation that has one; run the local `clio` CLI through a shell only for an operation with no MCP equivalent, and return to MCP on the next call. Do not parse CLI text output where an MCP tool returns the same data as structured fields.
+- On a local stdio host, the native clio MCP and every local `clio` CLI call MUST resolve the same clio binary, so they share one configuration and one list of registered environments. If a native call reports that an environment is not found while the CLI resolves it, reconcile which clio each side runs before going on; do not register a duplicate environment to work around it.
 - Wrap tool arguments under the top-level `args` JSON object exactly as advertised by the tool schema (for example `{"args": {"environment-name": "...", "package-name": "..."}}`). Do not flatten, rename, or hoist canonical fields.
 - Pass boolean MCP parameters as booleans, not strings.
 - Use kebab-case JSON argument names exactly as advertised by the discovered tool contract (for example `environment-name`, `package-name`, `schema-name`).
 - Always read the executable contract through `get-tool-contract` before the first invocation of any MCP tool in a workflow. The contract specifies exact parameter names, aliases, required fields, defaults, and response shapes.
 
 Execution order
-1. Verify MCP reachability through the consumer-repo MCP client wrapper.
+1. Verify MCP reachability with a native call to the resident `get-tool-contract` (see Availability and prerequisites).
 2. Call `tools/list` and verify required tools exist for the planned steps. Long-tail (non-resident) tools such as the DataForge family are intentionally absent from `tools/list`; confirm them through `get-tool-contract` (`resident: false`) instead and invoke them via `clio-run` — do not treat their absence as missing.
 3. Resolve executable contract metadata through `get-tool-contract` for each tool the plan invokes.
 4. Resolve the execution branch (new-app vs existing-app) through the current clio contract and the relevant guidance resources.
@@ -24,6 +31,13 @@ Execution order
 7. If the plan requires page sync, execute the current clio-owned page inspection/write/verify flow.
 8. Validate the final normalized result against the success/failure contract.
 9. Report the implementation summary in conversation, citing only evidence returned by clio MCP.
+
+Environment targeting
+- `environment-name` is the name of a registered clio environment, never a URL. List the registered names with `list-environments`, and register a missing one with `reg-web-app` (through clio MCP, or the CLI where no MCP tool answers), passing the full application URL including its path. Whether a registration needs the developer's confirmation is the consumer workflow's decision.
+- `reg-web-app` detects whether the instance runs on .NET or .NET Framework and stores it in the environment's `IsNetCore` value; do not detect or set it yourself unless detection fails.
+- When several registered environments point at the same normalized URL, the choice is ambiguous: ask which name to use instead of picking one from an earlier run, an active-environment flag, or a familiar alias.
+- If registration or login fails, report the error; do not retry with guessed credentials.
+- Check a registered connection with `clio healthcheck -e <name>`.
 
 Branching rules
 - If `create-app` reports that the app or configuration schema already exists, stop the create flow and switch to the existing-app discovery flow (`list-apps` -> `get-app-info` -> `create-app-section`).

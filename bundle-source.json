@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.325",
+  "libraryVersion": "1.15.326",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -532,7 +532,7 @@
     {
       "itemId": "agent-execution",
       "title": "Agent execution",
-      "description": "Explains how agents execute approved plans through clio MCP, including transport rules, execution order, branching, evidence, and recovery patterns.",
+      "description": "Explains how agents execute approved plans through clio MCP, including the availability check and prerequisites, transport rules and one clio context, environment targeting, execution order, branching, evidence, and recovery patterns.",
       "topicId": "creatio.agent-execution",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/agent-execution",
