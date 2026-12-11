@@ -126,11 +126,15 @@ of two places (heuristic):**
   What `fullWidthHeader` and `titleWidth` do: `get-component-info crt.ExpansionPanel`. A summary is not part of this
   recipe: the panel shows one only where the page needs a count or a total, and then the button stands before it in
   the second column;
-- a transparent button among the standard icons, before search, styled like them (`displayType: "text"`,
+- a Plain button among the standard icons, before search, styled like them (`displayType: "text"`,
   `color: "default"`, as the `tools` example of `get-component-info crt.ExpansionPanel` writes its icon button).
 
 Icon, text, or text with an icon (`iconPosition`), as the context needs. An action on the list that is outside the
 main flow of the page may go into the panel's `⋮` instead.
+
+**A panel-header button takes its look from its neighbours (default):** at the right end, or in a panel header with no
+other buttons, it is `color: "outline"`; beside the standard buttons (`⋮`, search, `+` and the like) it is Plain
+(`color: "default"`), like them.
 
 **A group's action in the main area goes into its header tools, set apart from the title by a padding (default).** The
 header keeps `fullWidthHeader: false`: the title takes the width of its own text in any language and at any zoom, and
@@ -201,4 +205,4 @@ Evidence
   2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves
   actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per
   context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel
-  header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut.
+  header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut, a panel-header button's look.
