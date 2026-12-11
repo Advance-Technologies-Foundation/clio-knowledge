@@ -127,15 +127,14 @@ Moved to `page-modification-labels-and-text-details`: read it before you write t
 final button of a page with a `crt.Stepper`.
 
 Writing for localisation
-- **Every user-visible string is a localizable string (pass/fail):** captions, button and menu labels, tooltips,
-  placeholders, description and helper lines, validator messages, dialog titles, bodies and buttons, empty-state and
-  status text. Column captions are localized on the object (*Set the word on the object*). An inline literal shows the
-  same untranslated text to every culture. How to bind and register each one, which literals `update-page` refuses,
-  and the one property that takes a literal: `page-schema-resources`.
+- **Every user-visible string is a localizable string (pass/fail).** A field's label comes from the column caption,
+  localized on the object (*Set the word on the object*). Every other string (button and menu captions, tooltips,
+  placeholders, description lines, validator messages, dialog texts, empty-state and status text) is a string of the
+  page. An inline literal shows the same untranslated text to every culture. How to bind and register each one:
+  `page-schema-resources`.
 - **Never build a sentence by concatenation (pass/fail).** *"You have " + n + " item(s)"* breaks in every language
   with grammatical number. Keep each sentence one whole string, and keep a value that changes out of it: word the
-  text so it holds for any number and show the value beside it (*Selected: 12*, *Invoices to post: 240*). No guide
-  yet documents a placeholder for a value inside a page string; do not invent one.
+  text so it holds for any number and show the value beside it (*Selected: 12*, *Invoices to post: 240*).
 - **Leave room (default).** Translations commonly run a third longer than English, and some much more. Never shorten
   the English to make a fixed width fit, and never give an element that holds a caption a fixed width.
 - **No idiom, wordplay or humour (default).** It has no translation and reads badly in a business system.
