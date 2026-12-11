@@ -64,8 +64,11 @@ tell the user where each moved action went, in the plan before the write and in 
    rows lives in the list panel's header (*Actions in a panel header*) or in its row menu (`rowToolbarItems` of
    `crt.DataGrid`). It is not repeated in the page header.
 
-**State data that runs no process is not an action (default):** it is a checkbox field saved with the record, not a
-button or a menu item.
+**A yes/no fact about the record that runs no process is a checkbox field, not an action (default):** *Documents
+received* is a checkbox saved with the record, not a *Mark as received* button or menu item. The checkbox shows the
+current value and is undone with the same click; a button shows neither and takes a place in the header. A change that
+runs a process (an approval mark that sends an email and moves the stage) is an action and follows the rest of this
+section.
 
 The record page header
 **The header's first row holds two groups of buttons, left to right (default):** the actions on the record's content
@@ -207,4 +210,4 @@ Evidence
   the split button, Print, *Icons*. Of 2026-11-29: one place per action. Of 2026-12-02: trimming moves actions,
   *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one green button per context and
   dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel header*. Of
-  2026-12-06: state data is a field. Of 2026-12-11: the one-click shortcut.
+  2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut.
