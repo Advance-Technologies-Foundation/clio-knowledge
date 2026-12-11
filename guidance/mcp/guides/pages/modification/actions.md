@@ -15,20 +15,16 @@ product decisions and the evidence for measured values: *Evidence*.
 
 Where an action goes
 **Every action has one place, chosen by what it belongs to (default).** Tell the user the place and the reason for
-each action before the write. The four places:
+each action before the write. The three places:
 
 1. **A header button.** **Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)** (save,
-   refresh, run a process; a process button: `run-process-button`), as buttons or in the *Actions* menu (2). A header
+   refresh, run a process; a process button: `run-process-button`), as buttons or in the *Actions* menu. A header
    button is a key action of the record that must stay reachable from any tab and scroll position, chosen by the
    record's state: *Submit* on a draft, *Update template* on a rejected one, none once there is nothing to do. A
    decision with two outcomes (Approve / Reject) takes both; the decision the page exists to make:
    *The header carries the decision* in `page-modification-layout`. Their group, number and look:
    *The record page header*.
-2. **The header's *Actions* menu**: the record's other actions once there are more than three of them, and, as its
-   items, actions on the whole record that are outside the main flow of its current state (*Pause*, *Copy*). One text
-   button *Actions* whose menu lists the separate actions, last in the content group, right before Close; in that
-   group it is preferred over an icon `⋯`.
-3. **Next to what it acts on.** **A context-specific action goes next to the component that shows its result
+2. **Next to what it acts on.** **A context-specific action goes next to the component that shows its result
    (default)** (fill a field, run a calculation), so cause and effect connect. An action in the context of one island
    or field group goes in that block's header or under its fields, as the context decides (*Request inspection* by
    the inspection data, *Open case* in the island about that case); how a block's header takes it: *Actions in a
@@ -39,14 +35,15 @@ each action before the write. The four places:
    - **The island holds one or two such buttons (default)**, the rest in its menu. When the island already has an
      action, communication actions (*Call*, *Send email*) are not more buttons: they come through the platform's
      communication options on the phone and email fields, or the island's menu.
-4. **On the related list**: an action on a detail. Adding a record is the `+` of its list; an action on the list's
+3. **On the related list**: an action on a detail. Adding a record is the `+` of its list; an action on the list's
    rows lives in the list panel's header (*Actions in a panel header*) or in its row menu (`rowToolbarItems` of
    `crt.DataGrid`). It is not repeated in the page header.
 
 **Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than its limits
-allow (*The record page header*), every other working action goes to the *Actions* menu (2), next to what it acts on
-(3) or onto its list (4). Removing an action is a separate decision for the user to make, not a side effect of the
-layout; tell the user where each moved action went, in the plan before the write and in the report after it.
+allow (*The record page header*), every other working action goes to the *Actions* menu (*The record page header*),
+next to what it acts on (2) or onto its list (3). Removing an action is a separate decision for the user to make, not
+a side effect of the layout; tell the user where each moved action went, in the plan before the write and in the
+report after it.
 
 Not every change is a button:
 - **An action that changes one field is that field (default)**, editable in the record states where the change is
@@ -57,7 +54,7 @@ Not every change is a button:
   received* is a checkbox saved with the record, not a *Mark as received* button or menu item. The checkbox shows the
   current value and is undone with the same click; a button shows neither and takes a place in the header. A change
   that runs a process (an approval mark that sends an email and moves the stage) is an action and takes one of the
-  four places.
+  three places.
 
 How a button stands:
 - **Buttons go in a `crt.FlexContainer`, never directly on a grid (pass/fail).** The flex container adapts to caption
@@ -80,8 +77,9 @@ group buttons go by priority, highest first.
   its negative outcome (*Reject* beside *Approve*), green for a positive alternative to it (*Escalate* beside
   *Approve*). The second action may also stay Plain.
 - **The other content actions are Plain buttons, like Close, at most three (pass/fail).** When there are more than
-  three, all of them go into the text button *Actions* (2), the last button of the group, so it stands right before
-  Close.
+  three, all of them go into the text button *Actions*, whose menu lists the separate actions; it is the last button of
+  the group, so it stands right before Close. Actions on the whole record that are outside the main flow of its
+  current state (*Pause*, *Copy*) are items of that menu too.
 - **The page group: Close (or Save · Cancel in edit mode), then its icon buttons (default)**, the platform's Print
   button left of the lock or another system icon button. When the first row cannot hold both groups on one line in the
   first-screen window, the page group's icon buttons may fold into one icon button `⋯` right of Close, Print excepted
