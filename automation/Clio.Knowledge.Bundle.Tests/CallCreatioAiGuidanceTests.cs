@@ -152,7 +152,7 @@ public sealed class CallCreatioAiGuidanceTests
         [
             "a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process cannot call one;",
             "choosing the LLM model or provider: they belong to the Sub-agent; the element has no model setting;",
-            "a case step: no case step type calls it; a case reaches it through a sub-process step whose process contains it.",
+            "a case step: none calls it; use a sub-process step whose process contains it.",
             "ONE of them is REQUIRED on `create-business-process` and `addElement`",
             "`agent` resolves by code, then by caption, then as a UId; the first match decides.",
             "`resync`: `setElement` only, refused on create.",
@@ -200,7 +200,7 @@ public sealed class CallCreatioAiGuidanceTests
             "`ExecutedSuccessfully`, `FailedToExecute`, `CantGenerateGoodResponse`, `InsufficientPermissions`, `ResponseParsingFailed`, `IntentNotFound`, `WrongIntentMode`, `InactiveIntent`",
             "(Success, Execution Error, No Response, No Permissions, Parsing Error, Not Found, Unsupported, Inactive)",
             "Status branches with no default flow leave some outcomes uncovered: the process STOPS at the element on one of those.",
-            "The answer warns only when the request also builds, adds or `setElement`s the element: after a branch-only modify, check the coverage yourself.",
+            "The answer warns only when the request also builds, adds, `setElement`s or maps onto the element: after a branch-only modify, check the coverage yourself.",
             "`Files<N>` slots included: never branch on it being empty",
             "An entry is written as an `email.attachments` entry and takes the same sources and per-entry refusals",
             "Unlike there, a multi-instance element is not refused. An unscoped Process file source is REFUSED as for an email, naming this element.",

@@ -16,7 +16,7 @@ Not this element:
   cannot call one;
 - creating or changing a Sub-agent (prompt, parameters, model): that is Creatio.ai's designer, not a process tool;
 - choosing the LLM model or provider: they belong to the Sub-agent; the element has no model setting;
-- a case step: no case step type calls it; a case reaches it through a sub-process step whose process contains it.
+- a case step: none calls it; use a sub-process step whose process contains it.
 
 == The block ==
 `creatioAi {agent?, agentUId?, files?, resync?}`, on `create-business-process`, `addElement` and `setElement`
@@ -39,7 +39,8 @@ Not this element:
 SELECTABLE, as in the designer's list: type Skill, Where to use = Workflows, and Active - or In development when the
 CALLING user has the `CanDevelopAISkills` right (built with a notice: a run under the user's permissions without
 that right ends `InactiveIntent`; activate it before the process goes live).
-REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use = Prompt agents,
+REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use = Prompt agents
+(`Chat` in the refusal and in describe's `agentMode`),
 Deactivated, In development without the right. Also refused: a name matching no Sub-agent; a caption shared by
 several (the refusal lists their codes: send one); `agent` and `agentUId` naming two; a Sub-agent that cannot be
 read; a Sub-agent parameter named like one of the element's own (`IntentSchemaUId`, `ExecutionStatus`,
@@ -47,7 +48,7 @@ read; a Sub-agent parameter named like one of the element's own (`IntentSchemaUI
 a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.
 FINDING ONE:
 1. A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU (code and
-   caption, by code, 25 then "and N more"). A create probe needs an unused process name. Pick the one that fits;
+   caption, up to 25). A create probe needs an unused process name. Pick the one that fits;
    when several fit, ASK the user; never guess. None listed: none is callable here.
 2. To browse with status and mode, read every row and filter on Mode (Workflows) and Status YOURSELF: a filter on
    `Code` or `Mode` is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types: add a `Type`
@@ -98,8 +99,8 @@ name and type. Bind an input through the ordinary mapping surface (`process-para
 - A status branch created without `label` (`flows[].results`, `addFlow`) takes the designer's: the ticked captions
   joined by ", "; changing a branch's results keeps its label.
 - Status branches with no default flow leave some outcomes uncovered: the process STOPS at the element on one of
-  those. Add a `default` flow unless that stop is intended. The answer warns only when the request also builds, adds
-  or `setElement`s the element: after a branch-only modify, check the coverage yourself.
+  those. Add a `default` flow unless that stop is intended. The answer warns only when the request also builds, adds,
+  `setElement`s or maps onto the element: after a branch-only modify, check the coverage yourself.
 
 == Files ==
 `files` hands files to the Sub-agent as the designer's "Add files" does: one slot `Files<N>` per entry, `Files1`,
