@@ -1,6 +1,6 @@
 clio MCP page design guide
 
-ENTRY card for how a Freedom UI web page looks, read before a visible change or a design review. It owns the principles below and the custom CSS rule for every page, and the rule strengths and the first screen for every guide that points here for them (today `page-modification-layout`). Mobile pages: `mobile-page-modification`.
+ENTRY card for how a Freedom UI web page looks, read before a visible change or a design review. It owns the principles below and the custom CSS rule for every page, and the rule strengths and the first screen for every guide that points here for them (today `page-modification-layout`, `page-modification-fields-and-lists` and `page-modification-fields-and-lists-details`). Mobile pages: `mobile-page-modification`.
 
 Rule strength
 pass/fail: checkable by a tool or a measurement; a miss is fixed before the page is done. default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning. An example in a rule shows one case; the rule is the sentence around it.
@@ -25,7 +25,8 @@ Every design guide has one row here. A change reads every row that matches it, a
 | --- | --- |
 | how a record page is laid out: islands (its metrics and charts too), balance, spacing grid, expansion panels, area colours | `page-modification-layout` |
 | where a component goes: its container (`parentName`) and grid position | `page-modification-containers` |
-| a related list (detail) on a record page | `related-list` |
+| fields, field groups, required fields, lookups, field hints, list columns, which related lists a record gets and how they add records, a read-only detail, a section list page | `page-modification-fields-and-lists` |
+| how a related list (detail) is built and wired: data source, scoping, add mechanism | `related-list` |
 | the record Feed or the Attachments list | `page-modification-standard-components` |
 | what the template already shows (tab containers, the attachments toolbar), tag chips | `page-modification-template-supplied-parts` |
 | any caption, title, label, placeholder or tooltip text | `page-schema-resources` |

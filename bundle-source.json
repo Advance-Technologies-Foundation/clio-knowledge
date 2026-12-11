@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.329",
+  "libraryVersion": "1.15.330",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -107,6 +107,8 @@
       "page-modification-containers",
       "page-modification-design",
       "page-modification-field-contract",
+      "page-modification-fields-and-lists",
+      "page-modification-fields-and-lists-details",
       "page-modification-layout",
       "page-modification-layout-details",
       "page-modification-overview",
@@ -350,6 +352,8 @@
       "docs://knowledge/com.creatio.clio/page-modification-containers",
       "docs://knowledge/com.creatio.clio/page-modification-design",
       "docs://knowledge/com.creatio.clio/page-modification-field-contract",
+      "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists",
+      "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists-details",
       "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "docs://knowledge/com.creatio.clio/page-modification-overview",
@@ -1487,7 +1491,7 @@
     {
       "itemId": "page-modification-containers",
       "title": "Page modification containers",
-      "description": "Container-discovery sub-guide of the page-modification family: bundle.json top-level shape, jq recipes for walking viewConfig/containers, and how to pick a valid parentName from bundle.containers for a new component.",
+      "description": "Container-discovery sub-guide of the page-modification family: bundle.json top-level shape, jq recipes for walking viewConfig/containers, how to pick a valid parentName from bundle.containers for a new component, the container of a field group, flex or grid, grid coordinates, how to count an insert's index with the template's children, and the slots of a section list page.",
       "topicId": "creatio.page-modification-containers",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-containers",
@@ -1496,6 +1500,28 @@
       ],
       "sourcePath": "guidance/mcp/guides/pages/modification/containers.md",
       "bundlePath": "resources/page-modification-containers.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-fields-and-lists",
+      "title": "Page modification fields and lists",
+      "description": "Design sub-guide of the page-modification family for fields and lists on Freedom UI pages: two-column field layout, field width by value length, fill order and checkboxes, field groups (no one-field group, split past ten fields, no caption repeating its tab), the detail of required fields beyond the design card, dropdown versus selection-window lookups, lookup filters and status chips, placeholders, tooltips and description lines, special and choice controls (stage bar, date-only, slider, switch, radio group or card options), list column widths and fill, the related-list defaults (inline editing always on plus an add and edit page, the Designer panel, summaries), and what a read-only detail must offer (no control that changes a record, rows still open), with how to set each left to the crt.DataGrid registry entry. Default and heuristic rules are dated product decisions.",
+      "topicId": "creatio.page-modification-fields-and-lists",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists",
+      "sourcePath": "guidance/mcp/guides/pages/modification/fields-and-lists.md",
+      "bundlePath": "resources/page-modification-fields-and-lists.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-fields-and-lists-details",
+      "title": "Page modification fields and lists details",
+      "description": "Continuation of page-modification-fields-and-lists: the rules of a section list page (one list, starting view, sort, counters, quick-filter icons and filter order).",
+      "topicId": "creatio.page-modification-fields-and-lists-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists-details",
+      "sourcePath": "guidance/mcp/guides/pages/modification/fields-and-lists-details.md",
+      "bundlePath": "resources/page-modification-fields-and-lists-details.md",
       "mediaType": "text/plain"
     },
     {
@@ -1534,7 +1560,7 @@
     {
       "itemId": "page-modification-field-contract",
       "title": "Page modification field contract",
-      "description": "Inserted-field contract sub-guide of the page-modification family: viewModelConfigDiff attribute binding, the label/resource rule, static-vs-diff body forms, the canonical NumberInput payload, data-source declaration, and the validation diagnostics emitted on contract violation.",
+      "description": "Inserted-field contract sub-guide of the page-modification family: viewModelConfigDiff attribute binding, the label/resource rule, connections, the clio simple-lookup flag of a lookup column, static-vs-diff body forms, the canonical NumberInput payload, data-source declaration, and the validation diagnostics emitted on contract violation.",
       "topicId": "creatio.page-modification-field-contract",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-field-contract",
