@@ -132,9 +132,6 @@ Writing for localisation
   status text. Column captions are localized on the object (*Set the word on the object*). An inline literal shows the
   same untranslated text to every culture. How to bind and register each one, which literals `update-page` refuses,
   and the one property that takes a literal: `page-schema-resources`.
-- **Name a resource key you register after its role, not its wording (default):** `DiscountField_tooltip`, not a key
-  built from the sentence it holds, so rewording the text does not leave a misleading key. A data-bound label's key is
-  not yours to choose: it is the attribute name (`page-schema-resources`, KEY NAMING).
 - **Never build a sentence by concatenation (pass/fail).** *"You have " + n + " item(s)"* breaks in every language
   with grammatical number. Keep each sentence one whole string, and keep a value that changes out of it: word the
   text so it holds for any number and show the value beside it (*Selected: 12*, *Invoices to post: 240*). No guide
