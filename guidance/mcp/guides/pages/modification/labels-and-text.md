@@ -100,8 +100,7 @@ This section is how to word a field's label and guidance; the property that carr
   case is in *Style basics*.
 - **A placeholder is not a label (default).** It disappears when typing starts and it is quieter than the label, but it
   is still text: principle 7 of `page-modification-design` holds for it (4.5:1). Never hide a label and let the
-  placeholder stand in for it. Use the placeholder for a format or a sample value, with the label present; the one
-  exception is the *Add …* invitation on an optional field left empty on a saved record (*Add revenue*).
+  placeholder stand in for it. Use the placeholder for a format or a sample value, with the label present.
 - **State the rule before it is broken (default).** A tooltip or description line that says the limit up front beats a
   validation message afterwards.
 - **Explain why where the rule is surprising (heuristic).** *Used to match payments on the bank statement* tells the
