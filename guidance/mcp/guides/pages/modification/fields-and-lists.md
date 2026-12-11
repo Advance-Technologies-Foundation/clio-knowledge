@@ -127,7 +127,8 @@ are checked there only, with data, in the first-screen window (`page-modificatio
 Related lists
 **Every 1:M child object of this record gets a related list on the record page, with a working add flow (default).**
 Do not omit a list because the app is simple. A list whose records cannot be created, or whose add opens a page not
-registered for the object, is a defect (pass/fail). The default is two layers together:
+registered for the object, is a defect (pass/fail), unless the user asked for a read-only list (*Read-only detail*).
+The default is two layers together:
 - **Inline adding and editing, always on (default).** The user adds and edits rows in place, with the master link
   pre-set (`related-list`, Mechanism B). Turn inline off only when the user names that restriction; the page then
   adds and edits. A list the user asks to be read-only follows *Read-only detail*.
@@ -152,23 +153,17 @@ Tell the user the choice for each list. A lookup is not a related list. Build th
   the user the reason; a list whose size or total nobody asks about gets none.
 
 Read-only detail
-**A read-only detail is read-only on its rows too, not only without its add button (pass/fail).** Hiding the add
-(`+`) button leaves existing rows editable in place, and a row that still offers Copy or Delete still creates and
-destroys records. Rows still open: a read-only list is for looking records up. On a `crt.DataGrid`:
-1. Hide or remove the add (`+`) button.
-2. Set `features.editable` to `{ enable: false, itemsCreation: false }`.
-3. Set `rowToolbarItems` to exactly one `crt.MenuItem` that mirrors the platform's own Open item: a localized
-   `caption` (a resource string such as `#ResourceString(<List>_OpenMenuItem_caption)#`, never a literal `"Open"`),
-   `icon: "edit-row-action"`, and `clicked` set to `{ request: "crt.UpdateRecordRequest", params: {
-   itemsAttributeName: "<Items>", recordId: "$<Items>.<DS>_Id" }, useRelativeContext: true }` (`<Items>` is the
-   list's items attribute, `<DS>` its data source). Keep the platform item's two guards: leave the item out when the
-   list's object has no edit page, and bind `disabled` to `"$<Items>.PrimaryModelMode | crt.IsEqual : 'create'"`.
+**A read-only detail changes no record from any of its controls (pass/fail on the rendered page).** Hiding only the
+add (`+`) button is not enough: rows edited in place, a row menu and a bulk action on selected rows still create,
+change or delete records. A read-only detail has:
+- no add (`+`) button and no import in its panel header;
+- inline adding and editing off;
+- a row menu with Open only: rows still open, a read-only list is for looking records up;
+- no bulk action that changes records when rows are selected (the platform adds bulk Delete by default).
 
-The trap (unverified: read from out-of-the-box pages, not measured on a named version; the registry declares
-`rowToolbarItems` with the default `[]`): the platform adds its row actions Open, Copy and Delete only while
-`rowToolbarItems` is unset, and any value replaces all three, so `[]` or `features.rows.toolbar: false` leaves no
-Open. Before building, confirm the shape with `get-component-info crt.DataGrid` and `get-request-info
-crt.UpdateRecordRequest`, or copy it from an out-of-the-box page whose rows offer Open alone.
+How to set each: `get-component-info crt.DataGrid` (`features`, `rowToolbarItems`, `bulkActions`) and
+`get-component-info composite='Expanded list'` (the panel's toolbar); the wiring: `related-list`. Check on the
+rendered page that one row, and a selection of several rows, offer nothing that changes a record.
 
 Section list page
 The rules of a section list page (one list, its starting view and sort, counters, quick filters and their order) and
@@ -185,14 +180,15 @@ Typical mistakes
 - A panel header unlike the Designer's: a stretched title, a bare chevron, glued toolbar icons -> *Related lists*.
 
 Evidence
-- Column default widths: the data table's width constants in the platform UI source, read on 2026-12-10; not
-  measured on a stand.
-- `fitContent`, `features.editable` and `rowToolbarItems` on `crt.DataGrid`, the `crt.Summaries` binding,
-  `crt.Switch`, `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry, read on 2026-12-10 from the
-  catalog not tied to a version.
+- Column default widths: the data table's width constants in the platform UI source, read on 2026-12-10; not measured
+  on a stand.
+- `fitContent` and the default bulk actions on `crt.DataGrid`, the `crt.Summaries` binding, `crt.Switch`,
+  `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry, read on 2026-12-10 from the catalog not tied
+  to a version.
 - Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field
   width, group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page
   per related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
   Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
   columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display
-  name is not a page rule; with inline editing off, the page adds and edits).
+  name is not a page rule; with inline editing off, the page adds and edits; a read-only detail changes no record
+  from any control).

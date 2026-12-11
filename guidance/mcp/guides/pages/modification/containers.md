@@ -98,8 +98,11 @@ the gap.
 
 Grid coordinates (pass/fail, checked in the body before saving)
 - Read the container's column count `N` before placing fields: the length of its `columns` track list
-  (`get-component-info crt.GridContainer`). Full width is `colSpan: N` at `column: 1`; a two-column row is
-  `column: 1` and `column: N/2 + 1`, each `colSpan: N/2`. Never assume 12, 6 or another count.
+  (`get-component-info crt.GridContainer`). Full width is `colSpan: N` at `column: 1`. A two-column row with an
+  even `N` is `column: 1` and `column: N/2 + 1`, each `colSpan: N/2`; with an odd `N` the two spans add up to `N`
+  (for 3: `colSpan: 1` and `colSpan: 2`), never a fractional coordinate. A `columns` given as one string (implicit
+  tracks) has no count: do not assume one, and check the layout on the rendered page. Never assume 12, 6 or another
+  count.
 - `layoutConfig` is relative to the immediate parent, and rows and columns restart at 1 in each nested
   container. In a container that already has children (a template container) those children keep the rows they
   declare, and a new child takes the row its place in the layout needs: a free row between them (row 2 between

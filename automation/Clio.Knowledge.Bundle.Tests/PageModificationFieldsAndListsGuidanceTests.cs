@@ -247,24 +247,28 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**The list's panel looks like the one the Designer drops (pass/fail on the rendered page):**")
             .And.Contain("adds columns to the list, not records")
             .And.Contain("bound to the list's data source, never `PDS`")
-            .And.Contain("**A read-only detail is read-only on its rows too, not only without its add button (pass/fail).**");
+            .And.Contain("is a defect (pass/fail), unless the user asked for a read-only list (*Read-only detail*).")
+            .And.Contain("**A read-only detail changes no record from any of its controls (pass/fail on the rendered page).**");
     }
 
     [Test]
-    [Description("The read-only recipe and its trap, marked unverified, sit in the main guide only; -details keeps the section list page rules.")]
-    public void ReadOnlyRecipe_ShouldBeInTheMainGuideAndTheListPageInDetails()
+    [Description("The read-only detail states what the user gets on every control and points to the registry for how to set it; -details keeps the section list page rules.")]
+    public void ReadOnlyDetail_ShouldStateTheOutcomeAndTheListPageStayInDetails()
     {
         // Act
         string guide = Flat(GuidePath);
         string details = Flat(DetailsPath);
 
         // Assert
-        guide.Should().Contain("2. Set `features.editable` to `{ enable: false, itemsCreation: false }`.")
-            .And.Contain("`icon: \"edit-row-action\"`")
-            .And.Contain("`\"$<Items>.PrimaryModelMode | crt.IsEqual : 'create'\"`")
-            .And.Contain("The trap (unverified: read from out-of-the-box pages, not measured on a named version;");
-        details.Should().NotContain("A read-only detail is read-only", "one rule has one owner: the main guide")
-            .And.NotContain("features.editable", "the read-only recipe lives in the main guide");
+        guide.Should().Contain("- no add (`+`) button and no import in its panel header;")
+            .And.Contain("- inline adding and editing off;")
+            .And.Contain("- a row menu with Open only: rows still open, a read-only list is for looking records up;")
+            .And.Contain("- no bulk action that changes records when rows are selected (the platform adds bulk Delete by default).")
+            .And.Contain("How to set each: `get-component-info crt.DataGrid` (`features`, `rowToolbarItems`, `bulkActions`)")
+            .And.Contain("Check on the rendered page that one row, and a selection of several rows, offer nothing that changes a record.");
+        guide.Should().NotContainAny(["itemsCreation: false", "edit-row-action", "crt.UpdateRecordRequest"],
+            because: "how each control is set is owned by the crt.DataGrid registry entry; the guide states what the user gets");
+        details.Should().NotContain("A read-only detail", "one rule has one owner: the main guide");
         details.Should().Contain("**One list fills the work area (default)**")
             .And.Contain("A list of 200 records or more gets a default folder")
             .And.Contain("**Each quick filter has its own icon (pass/fail)**")
@@ -333,6 +337,8 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         containers.Should().Contain("A field group goes in a `crt.ExpansionPanel` or in the profile island.")
             .And.Contain("Flex or grid (default)")
             .And.Contain("the length of its `columns` track list")
+            .And.Contain("with an odd `N` the two spans add up to `N` (for 3: `colSpan: 1` and `colSpan: 2`), never a fractional coordinate.")
+            .And.Contain("A `columns` given as one string (implicit tracks) has no count: do not assume one, and check the layout on the rendered page.")
             .And.Contain("Rows are numbered per container")
             .And.Contain("The registry's default is `\"minmax(max-content, 32px)\"`")
             .And.Contain("An insert's `index` counts the children the parent already has, the template's included")
