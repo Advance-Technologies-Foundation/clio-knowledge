@@ -123,8 +123,8 @@ This section is how to word a field's label and guidance; the property that carr
 | Responsible, tooltip | Select responsible | Only employees of the account's region are listed |
 
 Step header and captions
-Moved to `page-modification-labels-and-text-details`: read it before you write the step header, a step caption or the
-final button of a page with a `crt.Stepper`.
+Moved to `page-modification-labels-and-text-details`: read it before you write the step header or a step caption of a
+page with a `crt.Stepper`.
 
 Writing for localisation
 - **Every user-visible string is a localizable string (pass/fail).** A field's label comes from the column caption,

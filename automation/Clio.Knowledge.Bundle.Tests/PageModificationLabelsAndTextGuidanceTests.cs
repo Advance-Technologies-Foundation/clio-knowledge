@@ -106,7 +106,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
     {
         // Assert
         Flat(GuidePath).Should().Contain(
-            $"Step header and captions Moved to `{DetailsId}`: read it before you write the step header, a step caption or the final button of a page with a `crt.Stepper`.");
+            $"Step header and captions Moved to `{DetailsId}`: read it before you write the step header or a step caption of a page with a `crt.Stepper`.");
         Flat(DetailsPath).Should().Contain($"This guide continues `{GuideId}`; read that guide first.");
     }
 
@@ -194,7 +194,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
     }
 
     [Test]
-    [Description("The stepper rules keep the registry facts they rest on: the tools slot, the step caption, the finish request and the done state.")]
+    [Description("The stepper rules keep the registry facts they rest on: the tools slot, the step caption and the done state.")]
     public void Details_ShouldKeepStepperRules()
     {
         // Act
@@ -206,8 +206,6 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("never a generic *Fill in the fields*")
             .And.Contain("**Step captions are short sentence-case nouns (default)**")
             .And.Contain("the `caption` of each `crt.StepperItem`")
-            .And.Contain("**The final button names the result (default)**: *Create* or *Send*, not *Next* or *Finish*.")
-            .And.Contain("the footer button that sends `crt.StepperFinishRequest`")
             .And.Contain("only the steps in the generated `<StepperName>_DoneSteps` attribute are")
             .And.Contain("not by writing the attribute bound to `activeStep` from page code")
             .And.Contain("every rule here is a product decision of 2026-12-10");

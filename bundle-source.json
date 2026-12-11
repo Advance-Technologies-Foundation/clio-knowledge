@@ -1538,7 +1538,7 @@
     {
       "itemId": "page-modification-labels-and-text",
       "title": "Page modification labels and text",
-      "description": "Design sub-guide of the page-modification family for the words on a Freedom UI page: button and menu captions (the cover test, one or two words, the platform's own captions kept, icon-only tooltips), terminology (business words, the word set on the column caption, tabs and groups named by content, one word per concept, delete / remove / archive / cancel), field labels, placeholders, tooltips and description lines, checkboxes captioned by state, writing for localisation (every string a resource, keys by role, no concatenation, room for longer translations, culture-formatted dates and numbers) and style basics (sentence case, no full stop, active voice, no filler, no emoji). The stepper's step header, step captions and final button are in page-modification-labels-and-text-details; registering a string is page-schema-resources. Rules are product decisions of 2026-12-10.",
+      "description": "Design sub-guide of the page-modification family for the words on a Freedom UI page: button and menu captions (the cover test, one or two words, the platform's own captions kept, icon-only tooltips), terminology (business words, the word set on the column caption, tabs and groups named by content, one word per concept, delete / remove / archive / cancel), field labels, placeholders, tooltips and description lines, checkboxes captioned by state, writing for localisation (every string a resource, no concatenation, room for longer translations, culture-formatted dates and numbers) and style basics (sentence case, no full stop, active voice, no filler, no emoji). The stepper's step header and step captions are in page-modification-labels-and-text-details; registering a string is page-schema-resources. Rules are product decisions of 2026-12-10.",
       "topicId": "creatio.page-modification-labels-and-text",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-labels-and-text",
@@ -1549,7 +1549,7 @@
     {
       "itemId": "page-modification-labels-and-text-details",
       "title": "Page modification labels and text details",
-      "description": "Details of page-modification-labels-and-text, split out of it: the words of a Freedom UI page with a crt.Stepper. The step header in the step's tools slot says what to do on the step (one or two crt.Label sentences under the title), step captions are short sentence-case nouns on crt.StepperItem, the final button names the result, and finished steps show Done (steps switched through crt.StepperGoToStepRequest, not by writing activeStep). Rules are product decisions of 2026-12-10.",
+      "description": "Details of page-modification-labels-and-text, split out of it: the words of a Freedom UI page with a crt.Stepper. The step header in the step's tools slot says what to do on the step (one or two crt.Label sentences under the title), step captions are short sentence-case nouns on crt.StepperItem, and finished steps show Done (steps switched through crt.StepperGoToStepRequest, not by writing activeStep). Rules are product decisions of 2026-12-10.",
       "topicId": "creatio.page-modification-labels-and-text-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-labels-and-text-details",

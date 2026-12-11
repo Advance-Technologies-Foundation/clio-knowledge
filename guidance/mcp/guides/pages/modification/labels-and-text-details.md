@@ -1,7 +1,7 @@
 clio MCP page modification labels and text details
 
 This guide continues `page-modification-labels-and-text`; read that guide first. Read this one before you write the
-step header, a step caption or the final button of a Freedom UI page with a `crt.Stepper`. Rule strengths and what a
+step header or a step caption of a Freedom UI page with a `crt.Stepper`. Rule strengths and what a
 product decision means: `page-modification-design`; every rule here is a product decision of 2026-12-10. It does not
 own component contracts: resolve every component, its properties and enums with `get-component-info` on the target
 environment.
@@ -22,8 +22,6 @@ header: `get-component-info crt.Stepper`.
 - **Step captions are short sentence-case nouns (default)** (*Product selection*, *Price configuration*): the `caption`
   of each `crt.StepperItem`, a localizable string. A step needs one: the indicator shows it, and on a row too short for
   the captions shows it as the marker's tooltip; the step header does not show it (`get-component-info crt.Stepper`).
-- **The final button names the result (default)**: *Create* or *Send*, not *Next* or *Finish*. It is the footer button
-  that sends `crt.StepperFinishRequest`.
 - **Finished steps show a done state (default).** In linear mode the steps before the open one are Done; in non-linear
   mode only the steps in the generated `<StepperName>_DoneSteps` attribute are, and the default handler of
   `crt.StepperGoToStepRequest` writes it. So move between steps with that request (the Next button, the indicator),
@@ -31,7 +29,6 @@ header: `get-component-info crt.Stepper`.
   (`get-component-info crt.Stepper`, Navigation).
 
 Typical mistakes
-- *Next* or *Finish* on the last step -> *The final button names the result*.
 - *Fill in the fields* as a step header, or a step header with the counter and title only -> *The step header says what
   to do on this step*.
 - Steps switched by writing the `activeStep` attribute from page code, so finished steps never show Done -> *Finished
