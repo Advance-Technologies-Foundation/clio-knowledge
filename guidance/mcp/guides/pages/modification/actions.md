@@ -140,15 +140,15 @@ in a `crt.FlexContainer` with a left padding from the spacing grid (`padding: { 
 
 Lists
 On a list page:
-- **The list's main per-record action is one selection away (default).** The action users take on most rows (*Log
-  call* on a collector's worklist) stands first on the selection bar, the bar that opens when rows are selected: the
-  first item of the grid's `bulkActions`. The row menu may offer it too, as a second way to the same action; only in
-  the row menu, beside *Open*, it hides the page's main work. How to add a bulk action without losing the platform's
-  own: `get-component-info crt.DataGrid` (`bulkActions`).
-- **An action the user needs every day is visible without a selection (heuristic):** one users take on most visits to
-  the page. Actions that live only on the selection bar are invisible until a row is checked: give the daily one a
-  visible place as well (a button in the list page's `ActionButtonsContainer`, or the list's toolbar), and leave the
-  others on the bar.
+- **The list's main per-record action is one selection away (default).** It is the row action the user's request names
+  as important (*Log call* on a collector's worklist); when the request names none, ask. It stands first on the
+  selection bar, the bar that opens when rows are selected: the first item of the grid's `bulkActions`. The row menu
+  may offer it too, as a second way to the same action; only in the row menu, beside *Open*, it hides the page's main
+  work. How to add a bulk action without losing the platform's own: `get-component-info crt.DataGrid` (`bulkActions`).
+- **An important action is visible without a selection (heuristic):** one the user's request names as important; when
+  it names none, ask. Actions that live only on the selection bar are invisible until a row is checked: give the
+  important one a visible place as well (a button in the list page's `ActionButtonsContainer`, or the list's toolbar),
+  and leave the others on the bar.
 
 Primary and coloured buttons in any context
 - **One primary button per context (pass/fail)**, for the main action or the active dialog's action: in a record page

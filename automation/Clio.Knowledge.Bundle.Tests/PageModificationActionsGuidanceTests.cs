@@ -171,7 +171,8 @@ public sealed class PageModificationActionsGuidanceTests
         // Assert
         guide.Should().Contain("**The list's main per-record action is one selection away (default).**")
             .And.Contain("the first item of the grid's `bulkActions`")
-            .And.Contain("**An action the user needs every day is visible without a selection (heuristic):** one users take on most visits to the page.")
+            .And.Contain("**An important action is visible without a selection (heuristic):**")
+            .And.Contain("names as important")
             .And.Contain("**One primary button per context (pass/fail)**")
             .And.Contain("**At most one Focus button per context, and a dialog's buttons follow the header's colour logic (pass/fail):**")
             .And.Contain("a dialog's close and cancel, are Plain")
