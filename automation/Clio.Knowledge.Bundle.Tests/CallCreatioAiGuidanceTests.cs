@@ -197,7 +197,7 @@ public sealed class CallCreatioAiGuidanceTests
             "`CopilotRootSessionId` is bound for you to the process parameter `CopilotWorkflowRootSessionId`",
             "The Sub-agent's outputs are written only on a successful call, only those its answer names; none when the Sub-agent sets its own response JSON schema (read `ResponseText`).",
             "it is sent with its type's default (0, false, an empty id or date), which the Sub-agent reads as a real value.",
-            "With NO status branch (one plain flow out) every outcome takes that flow: a failed call does not stop the process, its outputs stay empty, and a Modify data after it writes empty values. When a later step writes the outputs, branch on `ExecutedSuccessfully` and add a `default` flow.",
+            "With NO status branch (a plain flow out) a call that ends with an outcome code takes that flow: a failed call does not stop the process, its outputs stay empty, and a Modify data after it writes empty values. When a later step writes the outputs, branch on `ExecutedSuccessfully` and add a `default` flow.",
             "`ExecutedSuccessfully`, `FailedToExecute`, `CantGenerateGoodResponse`, `InsufficientPermissions`, `ResponseParsingFailed`, `IntentNotFound`, `WrongIntentMode`, `InactiveIntent`",
             "(Success, Execution Error, No Response, No Permissions, Parsing Error, Not Found, Unsupported, Inactive)",
             "Status branches with no default flow leave some outcomes uncovered: the process STOPS at the element on one of those.",
@@ -243,11 +243,11 @@ public sealed class CallCreatioAiGuidanceTests
             "ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too",
             "it is skipped with a notice, never refused.",
             "their inputs are still sent at run time. Remove stale ones.",
-            "Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent. Without it the dependency is in place: never report or predict a missing one.",
+            "Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent. None means nothing was found missing (checked only when the Sub-agent is selected or switched): never report or predict a missing dependency.",
             "`describe-business-process` (`process-name` with `element=<name>`, or `mode=full`)",
             "The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security context (every operation check passes) unless the top-level process uses the user's permissions: then the user needs the `CanRunCreatioAIApi` operation and the right to run the Sub-agent. A failed gate ends `InsufficientPermissions`.",
             "Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.",
-            "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process fails the process",
+            "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process fails it (from the source)",
             "A failed call is an OUTCOME, not an error:",
             "An entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.",
             "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured).",
@@ -255,7 +255,8 @@ public sealed class CallCreatioAiGuidanceTests
             "changing its results refreshes an empty or default label and keeps a written one. A branch whose generated flow name has a twin stays unlabelled.",
             "codes differing only in case, unless `agentUId` names one;",
             "A slot spelled in another case (`files1`), never read at run time, is replaced.",
-            "To resubmit, send `agent` and, per `files` entry, only its source members; drop every describe-only member."
+            "process takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent deactivated since the build).",
+            "To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source members; drop every describe-only member."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
 

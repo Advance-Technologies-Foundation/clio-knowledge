@@ -7,7 +7,7 @@ Needs CrtProcessBuilder 1.6.6.268 or later on the environment. The default creat
 `creatioAi (callCreatioAi)`; a clio without it refuses the block before sending. Always read the element back.
 
 == When to use it, and when not ==
-The element is an LLM step in a flow: it calls ONE Creatio.ai Sub-agent with the inputs you map, then later elements
+An LLM step in a flow: the element calls ONE Creatio.ai Sub-agent with the inputs you map; later elements
 read its outputs and branch on its outcome. A Sub-agent is a Creatio.ai Skill whose "Where to use" is Workflows.
 Not this element:
 - a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process
@@ -26,7 +26,7 @@ Not this element:
 - `files`: files for the Sub-agent (== Files ==). `resync`: `setElement` only, refused on create.
 - `type: "callCreatioAi"` without the block, and the block on another type, are refused. Without CrtCopilot the type
   is refused, naming the package.
-- Caption: omitted, it is `<Sub-agent caption> <N>` with the first free N; a sent one is kept.
+- Caption: omitted, `<Sub-agent caption> <N>` with the first free N; a sent one is kept.
 - On create the Sub-agent is selected before `mappings[]`, `flows[].results` and the other blocks, so they can name the
   parameters it generates; on modify put the `addElement` or `setElement` first.
 
@@ -35,7 +35,7 @@ SELECTABLE, as in the designer's list: type Skill, Where to use = Workflows, and
 CALLING user has the `CanDevelopAISkills` right (built with a notice: a run under the user's permissions without
 that right ends `InactiveIntent`; activate it before the process goes live).
 REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use = Prompt agents
-(`Chat` in the refusal and in describe's `agentMode`),
+(`Chat` in the refusal and `agentMode`),
 Deactivated, In development without the right. Also refused: a name matching no Sub-agent; a caption shared by
 several (the refusal lists their codes: send one); codes differing only in case, unless `agentUId` names one; `agent` and `agentUId` naming two; a Sub-agent that cannot be
 read; a Sub-agent parameter named like one of the element's own (`IntentSchemaUId`, `ExecutionStatus`,
@@ -95,8 +95,8 @@ The element gets one parameter per Sub-agent input and output, same name and typ
 - Status branches with no default flow leave some outcomes uncovered: the process STOPS at the element on one of
   those. Add a `default` flow unless that stop is intended. The answer warns only when the request also builds, adds,
   `setElement`s or maps onto the element: after a branch-only modify, check the coverage yourself.
-- With NO status branch (one plain flow out) every outcome takes that flow: a failed call does not stop the process,
-  its outputs stay empty, and a Modify data after it writes empty values. When a later step writes the outputs,
+- With NO status branch (a plain flow out) a call that ends with an outcome code takes that flow: a failed call
+  does not stop the process, its outputs stay empty, and a Modify data after it writes empty values. When a later step writes the outputs,
   branch on `ExecutedSuccessfully` and add a `default` flow.
 
 == Files ==
@@ -105,7 +105,7 @@ The element gets one parameter per Sub-agent input and output, same name and typ
 free one: read the slot names back before another element reads a slot.
 "creatioAi": { "agent": "UsrContractChecker", "files": [ { "sourceElement": "ReadFiles", "sourceElementParameter": "ObjectFiles" } ] }
 - An entry is written as an `email.attachments` entry and takes the same sources and per-entry refusals
-  (`process-send-email-attachments`, == The entry ==), named by zero-based position (`creatioAi.files[0]` is the first):
+  (`process-send-email-attachments`, == The entry ==), named by zero-based position (`creatioAi.files[0]`):
   `processParameter`, `sourceElement` + `sourceElementParameter` or `expression`; `value` is refused; so is a Process
   file element's `Files` input; more than 1000 entries are refused. Unlike there, a multi-instance element is not
   refused. An unscoped Process file source is REFUSED as for an email, naming this element. On `create-business-process`
@@ -153,7 +153,8 @@ free one: read the slot names back before another element reads a slot.
 == Notices (warnings: the process saves) ==
 Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's
 package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent.
-Without it the dependency is in place: never report or predict a missing one.
+None means nothing was found missing (checked only when the Sub-agent is selected or switched): never report or
+predict a missing dependency.
 
 == Run time ==
 - The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security
@@ -162,12 +163,13 @@ Without it the dependency is in place: never report or predict a missing one.
   `InsufficientPermissions`.
 - Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.
 - A failed call is an OUTCOME, not an error: the element completes with that code and `ErrorMessage`, and the
-  process takes the matching branch (measured).
+  process takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent
+  deactivated since the build).
 - A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound`
   branch is taken (measured).
-- The call may answer later: the element then waits, and only a successful late answer completes it; a late failure
+- The call may answer later: the element waits; only a successful late answer completes it; a late failure
   leaves it waiting, no status written; a cancel from the Creatio.ai chat
-  that started the process fails the process (read from the source, not measured).
+  that started the process fails it (from the source).
 
 == Read back ==
 `describe-business-process` (`process-name` with `element=<name>`, or `mode=full`) returns the `creatioAi` block: `agent` (the code; the
@@ -176,12 +178,11 @@ raw stored UId when not found), `agentUId`, `files` (each slot as an entry plus 
 unreadable), `drift` (`missing`, `extra`, `retyped`) and `foreign`. `foreign`: untagged parameters whose name the
 Sub-agent does not declare (every untagged one when it is not found or cannot be read), never a files slot; still sent at run time.
 `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is
-neither, whatever its tag: a re-sync adopts it. The outputs are also in the generic `parameters` (`isOutput: true`).
-To resubmit, send `agent` and, per `files` entry, only its source members; drop every describe-only member. An
+neither, whatever its tag: a re-sync adopts it.
+To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source members; drop every describe-only member. An
 entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.
 
 Evidence: the build-time rules are the CrtProcessBuilder 1.6.6.268 contract. Measured on Creatio 10.3.1422.0 (.NET
 Framework) in December 2026: designer saves vs built elements (stored shape, single-file slot, added dependency);
-without a working Creatio.ai service, the `FailedToExecute`, `InactiveIntent`, deleted-Sub-agent and
-empty-single-file outcomes. From the CrtCopilot 7.8.0 and platform source, not measured: the success path, outputs
+without a working Creatio.ai service, the run-time outcomes marked measured. From the CrtCopilot 7.8.0 and platform source, not measured: the success path, outputs
 written by name, late and cancelled calls, the rights and feature gates, a real file's hand-off.
