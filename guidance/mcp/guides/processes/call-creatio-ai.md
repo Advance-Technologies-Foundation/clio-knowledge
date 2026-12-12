@@ -45,7 +45,7 @@ FINDING ONE:
    caption, up to 25). A create probe needs an unused process name. Pick the one that fits; when several do, ASK the
    user; never guess. None listed: none is callable here.
 2. To browse with status and mode, read every row and filter YOURSELF on Mode value
-   `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows; captions are localized) and Status: a filter on `Code` or `Mode`
+   `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized: a filter on `Code` or `Mode`
    is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types:
    add a `Type` column and keep Skills); it does not apply the In development right, so the refusal list is the authority:
    clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "CopilotIntent", columns: { items: { Id: { expression: { expressionType: 0, columnPath: "Id" } }, Code: { expression: { expressionType: 0, columnPath: "Code" } }, Name: { expression: { expressionType: 0, columnPath: "Name" } }, Mode: { expression: { expressionType: 0, columnPath: "Mode" } }, Status: { expression: { expressionType: 0, columnPath: "Status" } } } } } } }
@@ -137,7 +137,7 @@ another element reads a slot.
 - The SAME Sub-agent (a described block sent back): not judged for eligibility again, so one deactivated since is
   kept; an element in sync keeps its parameters, bindings and readers, a drifted one is re-synced as by
   `resync: true`, under its reader guard, which can refuse; to avoid that, send `files` alone: its re-sync then runs
-  only if nothing reads what it removes, else is skipped with a notice. Its Sub-agent deleted or unreadable: `files`
+  only if nothing reads what it removes or retypes, else is skipped with a notice. Its Sub-agent deleted or unreadable: `files`
   is applied and the skipped re-sync reported.
 - `resync: true`: re-reads the stored Sub-agent under the same reader guard; the answer lists the changes. Refused
   when the element calls no Sub-agent or it is not found or unreadable: select one with `agent`.
@@ -146,7 +146,7 @@ another element reads a slot.
   skipped with a notice, never refused.
 - Parameters with no Sub-agent tag whose name the Sub-agent does not declare are kept, with a notice on a `creatioAi`
   setElement: their inputs are still sent at run time. The user removes stale ones in the Process Designer
-  (`removeParameter` removes a PROCESS parameter).
+  (not `removeParameter`: it removes a PROCESS parameter).
 
 == Notices (warnings: the process saves) ==
 Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's
@@ -156,7 +156,7 @@ Checked only when the Sub-agent is selected or switched; there, none means none 
 == Run time ==
 - The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security
   context (every operation check passes) unless the top-level process uses the user's permissions: then the user needs
-  the `CanRunCreatioAIApi` operation and read and execute rights on the Sub-agent. A failed gate (the feature off
+  the `CanRunCreatioAIApi` operation and the execute right on the Sub-agent. A failed gate (the feature off
   too, in any context) ends `InsufficientPermissions`.
 - Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.
 - A failed call is an OUTCOME, not an error: the element completes with that code and `ErrorMessage`, and the process

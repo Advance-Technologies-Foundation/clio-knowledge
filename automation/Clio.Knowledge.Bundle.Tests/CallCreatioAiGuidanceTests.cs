@@ -47,7 +47,7 @@ public sealed class CallCreatioAiGuidanceTests
 
     /// <summary>
     /// This guide's design target, in the response characters of <see cref="ProcessGuideResponseSizeTests"/>. The guide
-    /// is about 21,700 response characters after the source fact-check, with a literal execute-esq read, so a new clause pays for itself with a
+    /// is 21,571 response characters (18,991 of 19,000 reply bytes) after the source fact-check, with a literal execute-esq read, so a new clause pays for itself with a
     /// trim, and a larger addition is reviewed, or split, rather than absorbed. The 19,000-byte inline rule is asserted
     /// separately.
     /// </summary>
@@ -162,10 +162,10 @@ public sealed class CallCreatioAiGuidanceTests
             "a run under the user's permissions without that right ends `InactiveIntent`; activate it before the process goes live",
             "REFUSED, nothing saved, one message naming every failing condition and its remedy",
             "a caption shared by several (the refusal lists their codes: send one);",
-            "or a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.",
+            "a Sub-agent parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.",
             "A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU",
             "when several do, ASK the user; never guess.",
-            "filter YOURSELF on Mode value `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows; captions are localized) and Status:",
+            "filter YOURSELF on Mode value `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized:",
             "a filter on `Code` or `Mode` is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types: add a `Type` column and keep Skills);",
             "clio-run { command: \"execute-esq\", args: { environment-name: \"<env>\", query: { rootSchemaName: \"CopilotIntent\",",
             "(the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):",
@@ -240,14 +240,14 @@ public sealed class CallCreatioAiGuidanceTests
             "the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).",
             "The SAME Sub-agent (a described block sent back): not judged for eligibility again",
             "Refused when the element calls no Sub-agent or it is not found or unreadable",
-            "a drifted one is re-synced as by `resync: true`, under its reader guard, which can refuse; to avoid that, send `files` alone: its re-sync then runs only if nothing reads what it removes, else is skipped with a notice.",
+            "a drifted one is re-synced as by `resync: true`, under its reader guard, which can refuse; to avoid that, send `files` alone: its re-sync then runs only if nothing reads what it removes or retypes, else is skipped with a notice.",
             "Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.",
             "ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too",
             "it is skipped with a notice, never refused.",
-            "their inputs are still sent at run time. The user removes stale ones in the Process Designer (`removeParameter` removes a PROCESS parameter).",
+            "their inputs are still sent at run time. The user removes stale ones in the Process Designer (not `removeParameter`: it removes a PROCESS parameter).",
             "Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent. Checked only when the Sub-agent is selected or switched; there, none means none was found: do not predict one.",
             "`describe-business-process` (`process-name` with `element=<name>`, or `mode=full`)",
-            "The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security context (every operation check passes) unless the top-level process uses the user's permissions: then the user needs the `CanRunCreatioAIApi` operation and read and execute rights on the Sub-agent. A failed gate (the feature off too, in any context) ends `InsufficientPermissions`.",
+            "The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security context (every operation check passes) unless the top-level process uses the user's permissions: then the user needs the `CanRunCreatioAIApi` operation and the execute right on the Sub-agent. A failed gate (the feature off too, in any context) ends `InsufficientPermissions`.",
             "Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.",
             "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source)",
             "A failed call is an OUTCOME, not an error:",
@@ -269,28 +269,36 @@ public sealed class CallCreatioAiGuidanceTests
     }
 
     [Test]
-    [Description("The guide no longer carries retired advice: dropping a source-less files entry, a files-only block offered without its re-sync rule, an empty dependency check read as proof, a removal no operation performs, and a chat cancel that fails only the element.")]
+    [Description("The guide no longer carries retired advice, in any punctuation or case: dropping a source-less files entry, a files-only block offered without its re-sync rule, an empty dependency check read as proof, a removal no operation performs, a chat cancel that fails only the element, and a read right on the Sub-agent.")]
     public void Guide_ShouldNotCarryRetiredAdvice()
     {
         // Arrange
-        string guide = ReadCollapsed(ArticlePath);
+        string guide = Words(ReadCollapsed(ArticlePath));
 
         // Act
         string[] retired =
         [
-            "is refused: drop it.",
-            "to change only `files`, send `files` alone.",
+            "drop it",
+            "to change only `files`, send `files` alone",
             "none means nothing is missing",
-            "Remove stale ones.",
-            "started the process fails it"
+            "Remove stale ones",
+            "started the process fails it",
+            "read and execute rights"
         ];
-        string[] present = [.. retired.Where(clause => guide.Contains(clause, StringComparison.Ordinal))];
+        string[] present = [.. retired.Where(clause => guide.Contains(Words(clause), StringComparison.Ordinal))];
 
         // Assert
         present.Should().BeEmpty(
-            because: "dropping a source-less entry from a sent files list removes its slot, the dependency check is silent when it cannot run, no operation removes an element parameter, and a chat cancel cancels the process. Found: "
+            because: "dropping a source-less entry from a sent files list removes its slot, the dependency check is silent when it cannot run, no operation removes an element parameter, a chat cancel cancels the process, and a Sub-agent carries an execute right only (no read right exists to grant). Found: "
                 + string.Join(" | ", present));
     }
+
+    /// <summary>
+    /// Reduces a text to its lower-case words, each followed by one space and the whole led by one, so a retired
+    /// phrase is found whole-word whatever punctuation, backticks or case a reword gives it.
+    /// </summary>
+    private static string Words(string text) =>
+        " " + string.Concat(Regex.Matches(text.ToLowerInvariant(), @"[\p{L}\p{N}]+").Select(match => match.Value + " "));
 
     [Test]
     [Description("The guide and its manifest description carry no internal task key, URL, host, internal path or test-stand name.")]
