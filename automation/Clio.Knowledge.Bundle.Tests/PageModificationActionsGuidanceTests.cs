@@ -17,6 +17,7 @@ public sealed class PageModificationActionsGuidanceTests
     private const string GuidePath = "guidance/mcp/guides/pages/modification/actions.md";
     private const string CardPath = "guidance/mcp/guides/pages/modification/design.md";
     private const string LayoutPath = "guidance/mcp/guides/pages/modification/layout.md";
+    private const string PrintablePath = "guidance/mcp/guides/backend/word-printable.md";
     private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
 
     private static string ReadRaw(string path) =>
@@ -127,6 +128,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**At most one `⋯` in the header, and only in the page group (pass/fail);**")
             .And.Contain("When the first row cannot hold both groups on one line in the first-screen window")
             .And.Contain("**Reports print through one Print button with the platform's *Print report* action (pass/fail):**")
+            .And.Contain("A new report is a new printable, not another button or menu item: *Offer it to users* in `word-printable`.")
             .And.Contain("never hidden in a menu")
             .And.Contain("they count toward no limit, and no action goes into that row")
             .And.Contain("`clickMode: \"menu\"`, so the whole button opens the menu")
@@ -218,12 +220,14 @@ public sealed class PageModificationActionsGuidanceTests
             .Select(match => match.Groups[1].Value).Distinct().Except(notGuides)];
         string card = Regex.Replace(ReadRaw(CardPath), @"\s+", " ");
         string layout = Regex.Replace(ReadRaw(LayoutPath), @"\s+", " ");
+        string printable = ReadRaw(PrintablePath);
 
         // Assert
         cited.Should().Contain(["page-modification-design", "page-modification-layout", "run-process-button"]);
         cited.Except(declared).Should().BeEmpty(
             because: "a cited guide that is not served reads as a complete instruction while withholding the rule");
         card.Should().Contain("How a check runs:");
+        printable.Should().Contain("== 4. Offer it to users ==");
         layout.Should().Contain("Balance the page This section applies to a template with a side column")
             .And.Contain("Precedence. Before the first write")
             .And.Contain("**The header carries the decision (default).**");

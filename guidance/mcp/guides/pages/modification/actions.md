@@ -85,9 +85,8 @@ Buttons that look alike stand together, and within a group buttons go by priorit
 - **At most one `⋯` in the header, and only in the page group (pass/fail);** a header with none is better.
 - **Reports print through one Print button with the platform's *Print report* action (pass/fail):** a `crt.Button`
   whose `clicked` is `crt.PrintablesRequest` in its menu mode, as the Interface Designer writes it
-  (`get-request-info crt.PrintablesRequest`). The platform turns it into a menu of the printables set up for the
-  object, so a new report is a new printable, not another button or menu item. It counts toward none of the content
-  group's limits and is never hidden in a menu.
+  (`get-request-info crt.PrintablesRequest`). A new report is a new printable, not another button or menu item: *Offer
+  it to users* in `word-printable`. It counts toward none of the content group's limits and is never hidden in a menu.
 
 **The limits count the first row only (default).** The second row holds the buttons that open panels (Feed,
 Attachments, Next steps, Playbook): they are not actions, they count toward no limit, and no action goes into that
