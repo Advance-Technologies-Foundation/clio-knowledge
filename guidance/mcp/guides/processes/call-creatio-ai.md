@@ -73,7 +73,7 @@ The element gets one parameter per Sub-agent input and output, same name and typ
 - REFUSED too: any mapping onto an output (fixed or the Sub-agent's: the Sub-agent fills it; read it downstream), and a
   raw mapping onto `IntentSchemaUId` (send `creatioAi.agent`).
 - `CopilotRootSessionId` is bound for you to the process parameter `CopilotWorkflowRootSessionId` when the process
-  has one and the input is unbound, as the designer does, when the block selects, re-syncs or changes `files`.
+  has one and the input is unbound, when the block selects, re-syncs or changes `files`.
 
 == Outputs and status branches ==
 - Read outputs with `sourceElement` + `sourceElementParameter`: its own outputs by name, and the fixed
@@ -118,8 +118,8 @@ free one: read the slot names back before another element reads a slot.
   PROCESS fails on this element (a platform defect, measured). Make sure the source always holds a file, or pass a
   collection; an `expression` must yield one file.
 - Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result
-  onto `Files<N>` or its item (any case) is refused. Unlike Send email attachments, no notice flags two entries
-  reading the same files, files a sub-process returns, or an `expression` entry.
+  onto `Files<N>` or its item (any case) is refused. Unlike Send email, no notice flags duplicate entries,
+  sub-process files or an `expression` entry.
 - `setElement` with `files` REPLACES the slots: a slot whose stored binding matches an entry is kept, every other
   slot is removed, new entries get new slots; `[]` removes them all; omitted, they are untouched. A slot spelled in another case (`files1`), never read at run
   time, is replaced. A notice names the removed slots
@@ -139,12 +139,13 @@ free one: read the slot names back before another element reads a slot.
   * the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).
 - The SAME Sub-agent (a described block sent back): not judged for eligibility again, so one deactivated since is
   kept; an element in sync keeps its parameters, bindings and readers (captions and tags refreshed), a drifted one
-  is re-synced. Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.
+  is re-synced as by `resync: true`, under its reader guard: to change only `files`, send
+  `files` alone. Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.
 - `resync: true`: re-reads the stored Sub-agent under the same reader guard; the answer lists the
   changes. Refused when the element calls no Sub-agent or it is not found or unreadable: select one with
   `agent`.
 - ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too, as the designer
-  does on every open, with a notice. When that would remove or retype a parameter something reads, or the Sub-agent
+  does on every open, noting what changed. When that would remove or retype a parameter something reads, or the Sub-agent
   is gone or unreadable, it is skipped with a notice, never refused.
 - Parameters with no Sub-agent tag whose name the Sub-agent does not declare are kept, with a notice on a `creatioAi`
   setElement: their inputs
@@ -153,14 +154,13 @@ free one: read the slot names back before another element reads a slot.
 == Notices (warnings: the process saves) ==
 Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's
 package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent.
-None means nothing was found missing (checked only when the Sub-agent is selected or switched): never report or
-predict a missing dependency.
+Checked only when the Sub-agent is selected or switched; there, none means nothing is missing: do not predict one.
 
 == Run time ==
 - The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security
   context (every operation check passes) unless the top-level process uses the user's permissions: then the
-  user needs the `CanRunCreatioAIApi` operation and the right to run the Sub-agent. A failed gate ends
-  `InsufficientPermissions`.
+  user needs the `CanRunCreatioAIApi` operation and the right to run the Sub-agent. A failed gate (the
+  feature off too, in any context) ends `InsufficientPermissions`.
 - Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.
 - A failed call is an OUTCOME, not an error: the element completes with that code and `ErrorMessage`, and the
   process takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent
@@ -183,6 +183,6 @@ To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source
 entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.
 
 Evidence: the build-time rules are the CrtProcessBuilder 1.6.6.268 contract. Measured on Creatio 10.3.1422.0 (.NET
-Framework) in December 2026: designer saves vs built elements (stored shape, single-file slot, added dependency);
-without a working Creatio.ai service, the run-time outcomes marked measured. From the CrtCopilot 7.8.0 and platform source, not measured: the success path, outputs
+Framework), December 2026: designer saves vs built elements; without a working Creatio.ai service, the run-time
+outcomes marked measured. From the CrtCopilot 7.8.0 and platform source, not measured: the success path, outputs
 written by name, late and cancelled calls, the rights and feature gates, a real file's hand-off.
