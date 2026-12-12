@@ -40,7 +40,8 @@ This section applies to a template with a side column, on the left or on the rig
   with an icon (`widget-color-and-icon`). A long value takes one tile across the island, after the steps of *A metric
   value is never cut* in *Metric rows*. Tiles stacked one per row take twice the height, and the side column has
   little room to spare.
-- Charts go in the main area, never in the side column.
+- A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the
+  tabs are), never in the side column. A gauge is not a chart here: it may stand in the side column (below).
 - **A gauge belongs there only when its percentage is the page's answer**; otherwise the value is a tile. It takes
   the lowest height its component allows, never more: `get-component-info crt.GaugeWidget` (*Size*) found the dial
   clipped at 100 px and readable from 172 px, so give it the lowest `rowSpan` whose rendered height reaches 172 px in
