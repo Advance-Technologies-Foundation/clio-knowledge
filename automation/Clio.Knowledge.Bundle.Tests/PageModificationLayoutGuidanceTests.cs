@@ -127,6 +127,24 @@ public sealed class PageModificationLayoutGuidanceTests
     }
 
     [Test]
+    [Description("A related-record profile island holds the profile component and three or more key fields of the linked record, and the island built by hand without CrtCustomer360App follows the same rule.")]
+    public void Guide_ShouldFillTheRelatedRecordProfileIsland()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("holds the profile component and the linked record's key fields; the component alone is never the island.")
+            .And.Contain("captioned for the relationship (*Customer*, *Supplier*)")
+            .And.Contain("**Under it, three or more key fields of the linked record, read-only (default):** for a contact, mobile phone, email, account and job title; for an account, phone, web, type and primary contact.")
+            .And.Contain("One field or none fails (pass/fail); two may stay if you tell the user why.")
+            .And.Contain("the linked record's name in place of the profile component, then the same key fields under the same rules and the same visibility, and tell the user.")
+            .And.Contain("- A profile island holds only `crt.ContactCompactProfile` -> its key fields in *Balance the page*.")
+            .And.NotContain("the person's name and key contact fields (phone, email)",
+                because: "the fallback island takes the same key fields as the component island, not a smaller set of its own");
+    }
+
+    [Test]
     [Description("The spacing grid keeps the scale, the keyword table measured on 10.3.1281, the 12/32 px rule and the ban on spacing in styles.")]
     public void Guide_ShouldKeepTheSpacingGrid()
     {
@@ -191,7 +209,9 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("write `color: \"primary\"`, rendered white on Creatio 10.3.1404")
             .And.Contain("confirm on the target with `environment-name`")
             .And.Contain("Product decisions of 2026-12-07:")
-            .And.Contain("Product decisions of 2026-12-10:");
+            .And.Contain("Product decisions of 2026-12-10:")
+            .And.Contain("Product decisions of 2026-12-11: a related-record profile island holds the profile component and three or more key fields of the linked record")
+            .And.Contain("read on 2026-12-11 from the catalog that is not tied to a version");
     }
 
     [Test]
@@ -203,7 +223,7 @@ public sealed class PageModificationLayoutGuidanceTests
 
         // Assert
         guide.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.")
-            .And.Contain("date from 2026-12-07, except those of 2026-12-10 that `page-modification-layout-details` (Evidence) lists.");
+            .And.Contain("date from 2026-12-07, except those of 2026-12-10 and 2026-12-11 that `page-modification-layout-details` (Evidence)");
         foreach (string article in new[] { guide, ReadRaw(DetailsPath) })
         {
             foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })
