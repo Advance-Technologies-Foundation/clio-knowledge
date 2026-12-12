@@ -153,7 +153,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("`layoutConfig` `column: 1` in the first row of that grid")
             .And.Contain("**The side column holds only small metrics (pass/fail).**")
             .And.Contain("Tiles go two per row at `rowSpan: 2`, value size S or XS")
-            .And.Contain("A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the tabs are), never in the side column. A gauge is not a chart here: it may stand in the side column (below).")
+            .And.Contain("A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the tabs are), never in the side column.")
             .And.Contain("**A gauge belongs there only when its percentage is the page's answer**")
             .And.Contain("the lowest `rowSpan` whose rendered height reaches 172 px")
             .And.Contain("Unverified: the 172 px were measured on a dashboard grid")
