@@ -131,15 +131,13 @@ Moved to `page-modification-labels-and-text-details`: read it before you write t
 page with a `crt.Stepper`.
 
 Writing for localisation
-- **Every user-visible string is a localizable string (pass/fail).** A field's label comes from the column caption,
-  localized on the object (*Set the word on the object*). Every other string (button and menu captions, tooltips,
-  placeholders, description lines, validator messages, dialog texts, empty-state and status text) is a string of the
-  page. An inline literal shows the same untranslated text to every culture. How to bind and register each one:
-  `page-schema-resources`.
+- **Bind every string you write as `page-schema-resources` requires; it owns which properties take a resource and
+  its exceptions.** A field's label comes from the column caption, localized on the object (*Set the word on the
+  object*). An inline literal shows the same untranslated text to every culture.
 - **Never build a sentence by concatenation (pass/fail).** *"You have " + n + " item(s)"* breaks in every language
   with grammatical number. Keep each sentence one whole string, and keep a value that changes out of it: word the
   text so it holds for any number and show the value beside it (*Selected: 12*, *Invoices to post: 240*).
-- **Leave room (default).** Translations commonly run a third longer than English. Never shorten
+- **Leave room for a translation a third longer than the English (default).** Never shorten
   the English to make a fixed width fit, and never give an element that holds a caption a fixed width.
 - **No idiom, wordplay or humour (default).** It has no translation and reads badly in a business system.
 - **Do not put meaning in word order a translator cannot keep (default)**, for example a sentence split across a label
@@ -148,14 +146,15 @@ Writing for localisation
   working in a second language.
 - **Dates, numbers and currency are never written into a string by hand (pass/fail).** Show them in a field of their
   type, which the platform formats from the user's culture (platform behaviour, not measured for this guide). A date
-  field with the date picker usually needs no format placeholder; a field that takes typed text in a format shows, in its hint,
+  field with the date picker gets no format placeholder; a field that takes typed text in a format shows, in its hint,
   the format of the user's culture.
 
 Style basics
 - **Sentence case for labels, captions and headings (default):** only the first word is capitalized unless grammar or
   a proper noun requires otherwise. No Title Case or all-caps headings, on fields, groups, tabs, lists and dialogs. A
-  multi-word caption that arrives in Title Case, from the platform or from a column title, is rewritten (a column title
-  on the object: *Set the word on the object*).
+  caption you write in Title Case is rewritten; a column title in Title Case is fixed on the object (*Set the word on
+  the object*). A caption the template or the platform provides keeps its text, Title Case included (*Keep the
+  platform's own captions*).
 - **No full stop after the last sentence of helper text, button or dialog copy (default)**, unless the
   environment's own style guide requires one.
 - **A non-obvious section or tab gets one short helper line under its heading (default):** one sentence before the
@@ -179,7 +178,7 @@ Style basics
 How the words are checked
 What `get-page` shows is checked every time: each string you wrote in `bundle.resources.strings` (a button or menu
 caption: read with only the title or the question in view, no article; a label: no colon, no article; every string:
-sentence case, no emoji, no concatenated pieces), every user-visible property bound to a resource,
+sentence case, no emoji, no concatenated pieces), every user-visible property bound as `page-schema-resources` requires,
 and the template's own keys unchanged. What only the rendered page shows (a caption the platform draws, a caption cut
 off in a longer culture) follows *How a check runs* in `page-modification-design`.
 

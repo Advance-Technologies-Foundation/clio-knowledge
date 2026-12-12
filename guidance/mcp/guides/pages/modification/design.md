@@ -29,7 +29,7 @@ Every design guide has one row here. A change reads every row that matches it, a
 | the record Feed or the Attachments list | `page-modification-standard-components` |
 | what the template already shows (tab containers, the attachments toolbar), tag chips | `page-modification-template-supplied-parts` |
 | what any caption, title, label, placeholder, tooltip or step name says: wording, terms, case, writing for translation | `page-modification-labels-and-text` |
-| how any caption, title, label, placeholder or tooltip text is bound and registered as a resource | `page-schema-resources` |
+| how any caption, title, label, placeholder, tooltip or step name text is bound and registered as a resource | `page-schema-resources` |
 | the size of a modal window, popup or mini page | `page-modal-size` |
 | colours of lookup values, status chips | `lookup-colors` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |

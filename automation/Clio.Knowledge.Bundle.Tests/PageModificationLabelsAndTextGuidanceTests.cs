@@ -97,7 +97,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
 
         // Assert
         wording.Should().StartWith("| what any caption, title, label, placeholder, tooltip or step name says");
-        resources.Should().StartWith("| how any caption, title, label, placeholder or tooltip text is bound and registered",
+        resources.Should().StartWith("| how any caption, title, label, placeholder, tooltip or step name text is bound and registered",
             because: "a caption change reads both rows: the words here, the binding and registration there");
     }
 
@@ -178,6 +178,19 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
             .And.Contain("| Tax ID, description line | Tax ID of the company | 10 digits, no spaces. Used to match payments on the bank statement |");
     }
 
+    [TestCase(GuidePath, 41)]
+    [TestCase(DetailsPath, 3)]
+    [Description("Every rule heading keeps its strength label: a rule dropped, merged or relabelled changes the count. Adding a rule updates the count here.")]
+    public void Guides_ShouldKeepTheirLabelledRules(string sourcePath, int expected)
+    {
+        // Act
+        int headings = Regex.Matches(Flat(sourcePath), @"\*\*[^*]*\((?:pass/fail|default|heuristic)\)[^*]*\*\*").Count;
+
+        // Assert
+        headings.Should().Be(expected,
+            because: "a rule without its bold heading and strength label is no longer checkable as pass/fail, default or heuristic");
+    }
+
     [Test]
     [Description("The localisation and style rules keep their strength and the measures that make them testable.")]
     public void Guide_ShouldKeepLocalisationAndStyleRules()
@@ -186,11 +199,14 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
         string guide = Flat(GuidePath);
 
         // Assert
-        guide.Should().Contain("**Every user-visible string is a localizable string (pass/fail).** A field's label comes from the column caption")
+        guide.Should().Contain("**Bind every string you write as `page-schema-resources` requires; it owns which properties take a resource and its exceptions.**")
             .And.Contain("**Never build a sentence by concatenation (pass/fail).**")
-            .And.Contain("Translations commonly run a third longer than English")
+            .And.Contain("**Leave room for a translation a third longer than the English (default).**")
+            .And.Contain("A date field with the date picker gets no format placeholder;")
             .And.Contain("**Dates, numbers and currency are never written into a string by hand (pass/fail).**")
             .And.Contain("**Sentence case for labels, captions and headings (default):**")
+            .And.Contain("A caption the template or the platform provides keeps its text, Title Case included (*Keep the platform's own captions*).")
+            .And.Contain("every user-visible property bound as `page-schema-resources` requires,")
             .And.Contain("a `crt.Label` with `labelType: \"body\"` and `labelColor: \"var(--crt-color-text-muted)\"`")
             .And.Contain("the theme defines the variable, `#606060` in the light theme, and the label renders in it")
             .And.Contain("Non-obvious: the title alone does not tell a new user what the area does.")
