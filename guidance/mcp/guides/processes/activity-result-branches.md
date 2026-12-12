@@ -12,17 +12,17 @@ A conditional flow carries its predicate in ONE OF TWO disjoint slots, and the f
 which - not you, and not the operation you reach for. When the source enumerates ACTIVITY RESULTS the
 designer edits that connector through a checkbox list headed `What is the result of an element
 "<name>"?` and offers no formula field at all. Everywhere else it offers a formula and no checkboxes.
-Among the elements clio can BUILD, four do: Perform task, Open edit page, Pre-configured page and
-Approval. User dialog, Auto-generated page and the retired Call enumerate results too, but clio cannot
+Among the elements clio can BUILD, five do: Perform task, Open edit page, Pre-configured page, Approval
+and Call Creatio.ai (its outcome codes, `process-call-creatio-ai`). User dialog, Auto-generated page and the retired Call enumerate results too, but clio cannot
 build them - `process-element-catalog` is the authority on what is buildable, and it says so - which
 matters because planning a result branch off one of those fails at `addElement`, before this dialect is
-ever reached. Each of the four still has to be CONFIGURED into it - a Perform task whose category
+ever reached. Approval and Call Creatio.ai always enumerate; the others still have to be CONFIGURED into it - a Perform task whose category
 carries no result entries, or an Open edit page with the result list off, enumerates nothing and takes
 a formula. `process-element-catalog` marks them; each element's own guide
 says what its results are.
 
-That list is NOT closed, and do not treat it as one. Other platform elements qualify - Copilot's Execute
-intent and lending's Application validation both do - and so does a CUSTOM user task, which does not need
+That list is NOT closed, and do not treat it as one. Other platform elements qualify - lending's
+Application validation does - and so does a CUSTOM user task, which does not need
 a page of its own: it can point at a platform one, as `CustomActivityUserTask` does. Ask the connector,
 not a list: if the designer shows a checkbox editor, it is this dialect.
 

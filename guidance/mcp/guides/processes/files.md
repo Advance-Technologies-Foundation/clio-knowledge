@@ -186,7 +186,7 @@ them only here.
   every value source.
 - Shipped product processes end in a record's attachments (Generated report); when a following element needs the
   files, map its output collection (Recipes). Send email attachments: `process-send-email-attachments`. Creatio.ai
-  file inputs are not buildable here yet.
+  file inputs: `process-call-creatio-ai`.
 - The saved copies: iterate `CreatedObjectFileIds` with a multi-instance sub-process (its callee takes a Guid), or
   re-select them with Read data (not Modify data) on the target's attachment object, filtered on its link column =
   the target record and `CreatedOn` `CurrentHour`. Hazards: it also matches others' files from that hour, and misses

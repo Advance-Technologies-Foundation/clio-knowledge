@@ -88,9 +88,13 @@ User actions: `activityUserTask` Perform task, `userQuestionUserTask` User dialo
   `sendChatMessageUserTask` Send chat message (one message to one contact through a chat channel; outputs SendStatus +
   SendStatusDetails; BUILDABLE from CrtProcessBuilder **1.6.6.186** via
   `type:"sendChatMessage"` with a `chatMessage` block, which the default create contract lists;
-  `process-send-chat-message` owns it).
-  Six of these ENUMERATE RESULTS, which changes how a branch leaving them is authored: Perform task, User
-  dialog, Open edit page, Auto-generated page, Pre-configured page and Approval. A conditional flow off one
+  `process-send-chat-message` owns it), `executeIntentUserTask` Call Creatio.ai (runs one Sub-agent: its inputs and
+  files go in, its outputs and an outcome code come out; BUILDABLE from CrtProcessBuilder **1.6.6.268** via
+  `type:"callCreatioAi"` with a `creatioAi` block, which the default create contract lists;
+  `process-call-creatio-ai` owns it).
+  Seven of these ENUMERATE RESULTS, which changes how a branch leaving them is authored: Perform task, User
+  dialog, Open edit page, Auto-generated page, Pre-configured page, Approval and Call Creatio.ai (its outcome
+  codes). A conditional flow off one
   is edited in the designer as a result SELECTION rather than a formula — `process-activity-result-branches` owns
   that rule, and no guide here owns User dialog or Auto-generated page, so treat a branch off either the
   same way.
@@ -120,3 +124,8 @@ Flows: sequence (default `connect`), conditional (setup -> conditionalConnection
 - Shipped signal-started processes carry the flag on 28 of the 166 elements after their start, all 28 behind a
   background start (108 processes of the shipped packages, packages named Test or Demo excluded; scanned
   2026-09-24).
+- A page in a background run (owner of the rule: `process-element-catalog`): the platform's
+  `ForbidUserInteractionInBackground`, on by default, skips popping it open; the step still waits in the
+  performer's task list.
+- The control's absence: the designer gates it on `canUseBackgroundProcessMode()` = the
+  `UseBackgroundProcessMode` feature enabled AND the schema not embedded.
