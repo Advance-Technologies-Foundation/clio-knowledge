@@ -119,7 +119,7 @@ public sealed class PageModificationActionsGuidanceTests
         // Assert
         guide.Should().Contain("**The header's first row holds two groups of buttons, left to right (default):**")
             .And.Contain("**The content group: text buttons, exactly one of them primary when the state has an action (pass/fail):**")
-            .And.Contain("In edit mode Save is that primary")
+            .And.Contain("Save in edit mode counts toward none of the content group's limits.")
             .And.Contain("A state with nothing to do has none.")
             .And.Contain("**At most one coloured second action, and only of the same decision (pass/fail)**")
             .And.Contain("**The other content actions are Plain buttons, like Close, at most three (pass/fail).**")

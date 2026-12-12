@@ -63,9 +63,8 @@ The record page header
 (business actions such as *Approve*, *Submit*, *Renew*), then the actions on the record page itself, rightmost.
 Buttons that look alike stand together, and within a group buttons go by priority, highest first.
 - **The content group: text buttons, exactly one of them primary when the state has an action (pass/fail):** the
-  page's main action in the record's current state, first in the group. In edit mode Save is that primary; it counts
-  toward none of the content group's limits, and the content group's primary waits until the record is saved. A state
-  with nothing to do has none.
+  page's main action in the record's current state, first in the group. A state with nothing to do has none. Save in
+  edit mode counts toward none of the content group's limits.
 - **At most one coloured second action, and only of the same decision (pass/fail)**, right after the primary: Warning
   (`warn`) for its negative outcome (*Reject* beside *Approve*), Focus (`accent`) for a positive alternative to it
   (*Escalate* beside *Approve*). The second action may also stay Plain.
