@@ -165,6 +165,7 @@ public sealed class CallCreatioAiGuidanceTests
             "or a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.",
             "A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU",
             "when several do, ASK the user; never guess.",
+            "filter YOURSELF on Mode value `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows; captions are localized) and Status:",
             "a filter on `Code` or `Mode` is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types: add a `Type` column and keep Skills);",
             "clio-run { command: \"execute-esq\", args: { environment-name: \"<env>\", query: { rootSchemaName: \"CopilotIntent\",",
             "(the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):",
@@ -239,20 +240,20 @@ public sealed class CallCreatioAiGuidanceTests
             "the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).",
             "The SAME Sub-agent (a described block sent back): not judged for eligibility again",
             "Refused when the element calls no Sub-agent or it is not found or unreadable",
-            "a drifted one is re-synced as by `resync: true`, under its reader guard: to change only `files`, send `files` alone.",
+            "a drifted one is re-synced as by `resync: true`, under its reader guard, which can refuse; to avoid that, send `files` alone: its re-sync then runs only if nothing reads what it removes, else is skipped with a notice.",
             "Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.",
             "ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too",
             "it is skipped with a notice, never refused.",
-            "their inputs are still sent at run time. Remove stale ones.",
-            "Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent. Checked only when the Sub-agent is selected or switched; there, none means nothing is missing: do not predict one.",
+            "their inputs are still sent at run time. The user removes stale ones in the Process Designer (`removeParameter` removes a PROCESS parameter).",
+            "Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent. Checked only when the Sub-agent is selected or switched; there, none means none was found: do not predict one.",
             "`describe-business-process` (`process-name` with `element=<name>`, or `mode=full`)",
-            "The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security context (every operation check passes) unless the top-level process uses the user's permissions: then the user needs the `CanRunCreatioAIApi` operation and the right to run the Sub-agent. A failed gate (the feature off too, in any context) ends `InsufficientPermissions`.",
+            "The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security context (every operation check passes) unless the top-level process uses the user's permissions: then the user needs the `CanRunCreatioAIApi` operation and read and execute rights on the Sub-agent. A failed gate (the feature off too, in any context) ends `InsufficientPermissions`.",
             "Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.",
-            "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process fails it (from the source)",
+            "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source)",
             "A failed call is an OUTCOME, not an error:",
-            "An entry with no source member (an empty slot, or a designer formula on the collection) is refused: drop it.",
+            "An entry with no source member (an empty slot, or a designer formula on the collection) is refused. To keep such slots, omit `files`; a list without that entry removes the slot - tell the user first.",
             "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured).",
-            "`foreign`: untagged parameters whose name the Sub-agent does not declare (every untagged one when it is not found or cannot be read), never a files slot; still sent at run time. `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is neither, whatever its tag: a re-sync adopts it.",
+            "`foreign`: untagged parameters the Sub-agent does not declare (every untagged one when it is not found or cannot be read), never a files slot. `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is neither, whatever its tag: a re-sync adopts it.",
             "changing its results refreshes an empty or default label and keeps a written one. A branch whose generated flow name has a twin stays unlabelled.",
             "codes differing only in case, unless `agentUId` names one;",
             "A slot spelled in another case (`files1`), never read at run time, is replaced.",
@@ -265,6 +266,30 @@ public sealed class CallCreatioAiGuidanceTests
         missing.Should().BeEmpty(
             because: "a replayed describe, a retarget in the same batch as its fix, or a missing dependency is how an edit breaks a working element. Missing: "
                 + string.Join(" | ", missing));
+    }
+
+    [Test]
+    [Description("The guide no longer carries retired advice: dropping a source-less files entry, a files-only block offered without its re-sync rule, an empty dependency check read as proof, a removal no operation performs, and a chat cancel that fails only the element.")]
+    public void Guide_ShouldNotCarryRetiredAdvice()
+    {
+        // Arrange
+        string guide = ReadCollapsed(ArticlePath);
+
+        // Act
+        string[] retired =
+        [
+            "is refused: drop it.",
+            "to change only `files`, send `files` alone.",
+            "none means nothing is missing",
+            "Remove stale ones.",
+            "started the process fails it"
+        ];
+        string[] present = [.. retired.Where(clause => guide.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        present.Should().BeEmpty(
+            because: "dropping a source-less entry from a sent files list removes its slot, the dependency check is silent when it cannot run, no operation removes an element parameter, and a chat cancel cancels the process. Found: "
+                + string.Join(" | ", present));
     }
 
     [Test]
