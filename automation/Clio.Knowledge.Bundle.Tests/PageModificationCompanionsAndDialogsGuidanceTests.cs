@@ -202,7 +202,11 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("**Each step is page content inside the ordinary shell (default)**, not a modal.")
             .And.Contain("**A wizard configures; pages maintain (default).**")
             .And.NotContain("A mini page grown into a full record form", because: "a typical mistake that only restated a rule of this guide is gone")
-            .And.NotContain("lack the verb", because: "the words of a dialog's title and buttons are not this guide's");
+            .And.NotContain("lack the verb", because: "the words of a dialog's title and buttons are not this guide's")
+            .And.NotContain("Adding and editing data", because: "choosing the add or edit page and guiding its input is card principle 9");
+        Flat(CardPath).Should().Contain("9. A page that adds or edits a record fits the task: a mini page when the task fills the fields of one step")
+            .And.Contain("A field the user fills only after the record exists (a resolution, a close reason) is not on the page that adds it (default).")
+            .And.Contain("configure the fields copied with a record. Product decisions of 2026-12-07; the strength of the second sentence named on 2026-12-10.");
     }
 
     [Test]

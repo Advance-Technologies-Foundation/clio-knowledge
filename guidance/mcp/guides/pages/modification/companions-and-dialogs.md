@@ -44,14 +44,6 @@ ready combinations). The profile island of a Contact or Account field: *Balance 
   amount that belongs to a set of records also gets its aggregate on the section page's dashboard (`dashboards`),
   where users compare records. A calculated amount also gets a tooltip saying how and when it is calculated.
 
-Adding and editing data
-- Prefer a mini page for creating or editing when the task fills the fields of one step: a quick add from a list, one
-  change with its reason (default). A task that needs the record's tabs or related lists is the full page.
-- Use validation, input and lookup filtering, defaults and auto-substitution (`business-rules`,
-  `page-schema-validators`); configure the fields copied with a record.
-- Do not overload create flows with information needed only later (default): a field the user fills only after the
-  record exists (a resolution, a close reason) is not on the add page.
-
 Mini pages
 - **A mini page names what it creates and carries the fields that define the record (pass/fail).** The caption comes
   from the page template, which shows *New <object>* for a new record: leave the title element (`PageTitle` on
@@ -164,5 +156,4 @@ Evidence
 - Product decisions of 2026-12-10: the working horizon named in the plan; the reasons for non-required mini page
   fields named in the plan; the two-column condition; the two-line threshold of a text-heavy dialog; a scrolling
   dialog as the sign for a full page; a handler message never repeats a platform notification; the strength
-  (default) named on the rules that had none: dialog styling, explanatory text first, dialog errors, the add page
-  without later fields.
+  (default) named on the rules that had none: dialog styling, explanatory text first, dialog errors.
