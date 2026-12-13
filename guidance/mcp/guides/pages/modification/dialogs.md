@@ -1,48 +1,15 @@
-clio MCP page companions and dialogs guide
+clio MCP page dialogs guide
 
 This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
-checklist. Read this guide before you add a deadline or amount field to a Freedom UI page, before you build a mini
-page, a modal or a message dialog, before you build a step-by-step page, and before you review any of them. It does
-not own component contracts: resolve every component, its properties and enums with `get-component-info` on the
-target environment. Where a component is inserted is `page-modification-containers`; the
-page template is chosen in `page-creation`.
+checklist. Read this guide before you build a mini page, a modal or a message dialog on a Freedom UI page, and before
+you review one. It does not own component contracts: resolve every component, its properties and enums with
+`get-component-info` on the target environment. Where a component is inserted is `page-modification-containers`;
+the page template is chosen in `page-creation`.
 
 Rule strengths, what a product decision means and how a check runs (a check "on the rendered page" follows the
 `core-rules` browser verification preference): `page-modification-design`. The product decisions in this guide date
 from 2026-12-07, except those of 2026-12-10 that *Evidence* lists. *Evidence* gives the source and version of every
 registry or measured value here; a claim no source confirms is marked "not verified".
-
-Field-driven companions
-Some fields imply a component beside them. A deadline's timer is part of "the field is done" (default): without it
-the user does date math the page should do. An amount's analytics depends on the page's question (heuristic). Find
-each component with `get-component-info` (`search='indicator'`, `'gauge'`, `'chart'` or `'timer'`; `composite=` for
-ready combinations). The profile island of a Contact or Account field: *Balance the page* in
-`page-modification-layout`.
-
-**A deadline field gets a timer beside it (default).**
-- Applies to a point in time the user must act before within the page's working horizon, the span in which users
-  act on a record from this page (name it in the plan): due date, expiry, valid-until, SLA response or solution time,
-  next inspection, expected close date. A date beyond the horizon (a project's planned end months away) gets no timer.
-- Add the timer in the same island or group as the date, on its own row under it, aligned with the fields
-  (*Component alignment* in `page-modification-layout`), bound to the date column (`control`); keep the date visible:
-  the timer complements it, never replaces it.
-- Its caption, state colours, overdue text and the shipped `Cases_FormPage` example: `get-component-info crt.Timer`.
-- If the target catalog has no timer (`get-component-info search='timer'`), say so and offer the closest native
-  alternative.
-
-**An amount field gets analytics only when the page asks a question about it (heuristic).**
-- Applies to any money or quantity field (total, amount, price, cost, budget, revenue, hours, quantity), entered or
-  calculated, on a record or section page.
-- The question is the page's one question (`page-modification-design` principle 1) as it concerns the value: within
-  the limit? how much is paid and how much remains? plan vs actual? Name it in the plan. With no such question (a line
-  amount on an add mini page, a price the user only reads), the field stays alone. Which block passes: the subtract
-  check in *Balance the page* of `page-modification-layout`.
-- A metric that answers it says something the field does not (heuristic): a rollup across child records, paid vs
-  remaining, plan vs actual, an average per unit or period, a share of a larger total, a count with its sum for a
-  related list.
-- Placement (default): the row of the `page-modification-design` table for a record page's metrics and charts. An
-  amount that belongs to a set of records also gets its aggregate on the section page's dashboard (`dashboards`),
-  where users compare records. A calculated amount also gets a tooltip saying how and when it is calculated.
 
 Mini pages
 - **A mini page names what it creates and carries the fields that define the record (pass/fail).** The caption comes
@@ -116,22 +83,6 @@ Lots of copy gets typography, spacing and hierarchy, not a wall of text.
   when there is one; the visible copy stays one line.
 - When the content still makes the dialog scroll after these steps, a full page fits better than a modal (heuristic).
 
-Step-by-step page
-- **Applies to** a page that leads the user through the ordered stages of one task (a configurator, an onboarding, a
-  multi-stage request). A record's ordered process state is the DCM stage progress bar (`process-dynamic-case`; its
-  template: `page-creation`), not a stepper; areas the user switches freely are tabs.
-- **The frame stays the same on every step (default).** Only the step content changes; a block several steps share
-  (a running summary, a selected-items panel) keeps its position and width on each of them. The stepper island fills
-  the page area's height, so a short step does not end halfway down an empty page (checked on the rendered page).
-- **Each step is page content inside the ordinary shell (default)**, not a modal. A consequential either/or choice
-  inside a step is card options (`crt.AdvancedRadioGroup`).
-- **A wizard configures; pages maintain (default).** Every value the wizard sets stays changeable on the record or
-  settings page without re-running the wizard.
-
-Typical mistakes
-- Three steps whose fields fit one form on the first screen, or a step with one field: merge them.
-- No way back to an earlier step without losing input; validation only at the end.
-
 Evidence
 - `labelPosition` takes `left`, `right`, `above`, `hidden` and `auto` (default); `auto` puts the label on the left on
   a field wider than 320 px; the Designer omits `auto` on save. `appearance` takes `legacy` (default) and `outline`.
@@ -141,8 +92,6 @@ Evidence
 - Muted and disabled text: the platform's theme files give `--crt-color-text-muted` as palette neutral 600 (`#606060`)
   and `--crt-color-text-disabled` as palette neutral 500 (`#757575`) in the default and bright themes (front-end
   source of 2026-10-07, read on 2026-12-10; the Creatio version it shipped in is not recorded).
-- `crt.Timer` (`control`, caption, state colours, `negativeTextValue`, the `Cases_FormPage` example) and
-  `crt.AdvancedRadioGroup`: registry, same read; confirm on the target with `environment-name`.
 - The save message: the shipped `Leads_FormPage` saves with `crt.SaveRecordRequest` and
   `params: { showSuccessMessage: true }`, and its title is a `crt.Label` named `PageTitle` (captured with
   `get-page` on 2026-08-26; the Creatio version is not recorded). That a mini page's title element has the same name
@@ -150,7 +99,7 @@ Evidence
 - Not verified: shipped mini pages write `above` on each field with the default appearance; check a shipped mini page
   on the target with `get-page` before relying on it.
 - Product decisions of 2026-12-07: every default and heuristic rule of this guide not listed below.
-- Product decisions of 2026-12-10: the working horizon named in the plan; the reasons for non-required mini page
-  fields named in the plan; the two-column condition; the two-line threshold of a text-heavy dialog; a scrolling
-  dialog as the sign for a full page; a handler message never repeats a platform notification; the strength
-  (default) named on the rules that had none: dialog styling, explanatory text first, dialog errors.
+- Product decisions of 2026-12-10: the reasons for non-required mini page fields named in the plan; the two-column
+  condition; the two-line threshold of a text-heavy dialog; a scrolling dialog as the sign for a full page; a handler
+  message never repeats a platform notification; the strength (default) named on the rules that had none: dialog
+  styling, explanatory text first, dialog errors.

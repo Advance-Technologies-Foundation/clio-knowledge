@@ -6,16 +6,16 @@ using NUnit.Framework;
 namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
-/// Pins the page-modification-companions-and-dialogs guide: it is declared and served inline, it has no details
-/// article, it is reached through the design card and not through page-modification, it keeps the companion,
-/// mini page, label position, dialog and step-by-step rules with their strength, and every guide and section it points
-/// to exists and carries what the pointer names.
+/// Pins the page-modification-dialogs guide: it is declared and served inline, it has no details article, it is
+/// reached through the design card and not through page-modification, it keeps the mini page, label position and
+/// dialog rules with their strength, it leaves field companions and the step-by-step page to other guides, and every
+/// guide and section it points to exists and carries what the pointer names.
 /// </summary>
 [TestFixture]
-public sealed class PageModificationCompanionsAndDialogsGuidanceTests
+public sealed class PageModificationDialogsGuidanceTests
 {
-    private const string GuideId = "page-modification-companions-and-dialogs";
-    private const string GuidePath = "guidance/mcp/guides/pages/modification/companions-and-dialogs.md";
+    private const string GuideId = "page-modification-dialogs";
+    private const string GuidePath = "guidance/mcp/guides/pages/modification/dialogs.md";
     private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
     private const string CardPath = "guidance/mcp/guides/pages/modification/design.md";
     private const string LayoutPath = "guidance/mcp/guides/pages/modification/layout.md";
@@ -61,7 +61,7 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
         resourceUris.Should().Contain($"docs://knowledge/com.creatio.clio/{itemId}");
         itemIds.Should().NotContain($"{itemId}-details",
             because: "the guide fits the reply budget with its Evidence section, so it is one article");
-        File.Exists(Path.Combine(root, "guidance/mcp/guides/pages/modification/companions-and-dialogs-details.md")).Should().BeFalse();
+        File.Exists(Path.Combine(root, "guidance/mcp/guides/pages/modification/dialogs-details.md")).Should().BeFalse();
     }
 
     [Test]
@@ -88,9 +88,10 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
 
         // Assert
         cardRows.Should().ContainSingle(because: "the card is the one map of design guides, one row per guide");
-        cardRows[0].Should().Contain("what goes beside a deadline or amount field;")
-            .And.Contain("mini page, modal or message dialog")
-            .And.Contain("step-by-step page");
+        cardRows[0].Should().Contain("a mini page, modal or message dialog, its fields' label position and its text")
+            .And.NotContain("deadline", because: "a deadline's timer belongs to the fields guide")
+            .And.NotContain("amount", because: "an amount's metric belongs to the widgets guide")
+            .And.NotContain("step-by-step", because: "the step-by-step page belongs to the layout guide");
         ReadRaw(EntryPath).Should().NotContain(GuideId,
             because: "page-modification is over the budget and reaches design sub-guides through its one GATE row to the card");
     }
@@ -123,18 +124,14 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
         string card = Flat(CardPath);
 
         // Assert
-        foreach (string section in new[] { "Balance the page", "Component alignment", "Spacing grid", "Contextual side panel", "Precedence." })
+        foreach (string section in new[] { "Spacing grid", "Contextual side panel", "Precedence." })
         {
             layout.Should().Contain(section, because: "the guide sends the agent to this section of page-modification-layout");
         }
 
-        layout.Should().Contain("A Contact or Account field gets that record's profile island")
-            .And.Contain("The lookup stays in the form; the island shows only when it is filled (pass/fail)",
-                because: "the guide leaves the placement and both pass/fail rules of the profile island to layout");
-        card.Should().Contain("1. Before you create a page, or add, move or regroup its fields")
-            .And.Contain("6. Colour is never the only signal (pass/fail)")
-            .And.Contain("islands (its metrics and charts too)",
-                because: "the amount rule places its metric through the card's row for a record page's metrics and charts");
+        card.Should().Contain("2. Native components, the template's containers and spacing (default)")
+            .And.Contain("3. No-code first, custom CSS last",
+                because: "the dialog shell rule points to card principles 2 and 3");
         Flat("guidance/mcp/guides/pages/modal-size.md").Should().Contain("A page with no size opens `small`.");
         Flat("guidance/mcp/guides/processes/run-process-button.md").Should().Contain("showNotification");
         Flat("guidance/mcp/guides/page-schema/handlers-dispatch.md").Should().Contain("crt.ShowDialogRequest")
@@ -142,34 +139,24 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
     }
 
     [Test]
-    [Description("The field-driven companions keep their scope, placement, fallback and strength; the profile island is left to layout.")]
-    public void Guide_ShouldKeepTheCompanionRules()
+    [Description("Field companions and the step-by-step page are not in this guide: the timer is the fields guide's, the amount metric the widgets guide's, the stepper the layout guide's.")]
+    public void Guide_ShouldLeaveCompanionsAndTheStepperToOtherGuides()
     {
         // Act
         string guide = Flat(GuidePath);
 
         // Assert
-        guide.Should().Contain("**A deadline field gets a timer beside it (default).**")
-            .And.Contain("the span in which users act on a record from this page (name it in the plan)")
-            .And.Contain("A date beyond the horizon (a project's planned end months away) gets no timer.")
-            .And.Contain("on its own row under it, aligned with the fields (*Component alignment* in `page-modification-layout`), bound to the date column (`control`); keep the date visible")
-            .And.Contain("`get-component-info crt.Timer`")
-            .And.Contain("say so and offer the closest native alternative.")
-            .And.NotContain("kept current by")
-            .And.Contain("The profile island of a Contact or Account field: *Balance the page* in `page-modification-layout`.")
-            .And.NotContain("Audit lookups", because: "layout's *Balance the page* owns the profile island; restating it here duplicates the rule")
-            .And.NotContain("profile island (default)")
-            .And.Contain("**An amount field gets analytics only when the page asks a question about it (heuristic).**")
-            .And.Contain("Name it in the plan.")
-            .And.Contain("A metric that answers it says something the field does not (heuristic):")
-            .And.Contain("Which block passes: the subtract check in *Balance the page* of `page-modification-layout`.")
-            .And.NotContain("Anti-patterns:", because: "each anti-pattern restated a rule of this guide or of layout's *Balance the page*")
-            .And.NotContain("principle 6", because: "where a deadline's state shows is layout's *What the page must do*; colour alone is the card's");
+        guide.Should().NotContain("timer", because: "a deadline's timer is a field rule")
+            .And.NotContain("An amount field gets analytics", because: "an amount's metric is a widget rule")
+            .And.NotContain("Step-by-step page", because: "the step-by-step page's frame is a layout rule")
+            .And.NotContain("stepper")
+            .And.NotContain("Typical mistakes", because: "both typical mistakes were about steps")
+            .And.NotContain("profile island");
     }
 
     [Test]
-    [Description("Mini pages, label position, dialogs, text-heavy modals and the step-by-step page keep their values and strength labels.")]
-    public void Guide_ShouldKeepTheMiniPageDialogAndStepperRules()
+    [Description("Mini pages, label position, dialogs and text-heavy modals keep their values and strength labels.")]
+    public void Guide_ShouldKeepTheMiniPageAndDialogRules()
     {
         // Act
         string guide = Flat(GuidePath);
@@ -197,11 +184,6 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("`labelColor: \"var(--crt-color-text-muted)\"`, never a hex value: `#757575` is the disabled text colour, not the muted one")
             .And.Contain("**Spacing (default)**: *Spacing grid* in `page-modification-layout`.")
             .And.Contain("**Long or conditional explanations go into a tooltip beside the control (default)**")
-            .And.Contain("not a stepper; areas the user switches freely are tabs")
-            .And.NotContain("crt.Stepper", because: "the stepper's parts are its component doc, which every component is resolved from anyway")
-            .And.Contain("**The frame stays the same on every step (default).**")
-            .And.Contain("**Each step is page content inside the ordinary shell (default)**, not a modal.")
-            .And.Contain("**A wizard configures; pages maintain (default).**")
             .And.NotContain("A mini page grown into a full record form", because: "a typical mistake that only restated a rule of this guide is gone")
             .And.NotContain("lack the verb", because: "the words of a dialog's title and buttons are not this guide's")
             .And.NotContain("Adding and editing data", because: "choosing the add or edit page and guiding its input is card principle 9");
