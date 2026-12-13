@@ -204,7 +204,8 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("**A metric value is never cut (pass/fail on the rendered page).**")
             .And.Contain("`text.template` exactly `{0}`")
             .And.Contain("`\"small\"` is S, then `\"extra-small\"` is XS")
-            .And.Contain("confirm on the target that it renders (unverified)");
+            .And.Contain("on manual, take the first step and tell the user to check whether the value is still cut")
+            .And.NotContain("(unverified)");
     }
 
     [Test]

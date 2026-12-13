@@ -110,11 +110,10 @@ Metric rows
   two). A last row with an empty half fails: add a tile the page needs or resize the tiles.
 - **A metric value is never cut (pass/fail on the rendered page).** *566,2…* or *10,23…* hides the answer; a value is
   cut when its rendered text ends in an ellipsis or is wider than its box. Take these steps in order, checking the
-  rendered page after each: the field's short format (`text.template` exactly `{0}`, the unit in the title,
+  rendered page after each as `core-rules` sets ("Verification in browser preference"); on manual, take the first
+  step and tell the user to check whether the value is still cut: the field's short format (`text.template` exactly `{0}`, the unit in the title,
   `indicator-widget`, *Metric title and text*); then a smaller value size (`text.fontSizeMode`: `"small"` is S, then
-  `"extra-small"` is XS); only a value that is still cut gets a tile across the whole island. `"extra-small"` is among
-  the `text.fontSizeMode` values of the registry's type definitions, while the component's documentation lists
-  `small`, `medium` and `large`: confirm on the target that it renders (unverified).
+  `"extra-small"` is XS); only a value that is still cut gets a tile across the whole island.
 
 Typical mistakes
 - A metric tile in an island of input fields -> *Placement*.
