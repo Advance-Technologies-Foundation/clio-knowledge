@@ -40,9 +40,13 @@ Section names in this list are sections of `page-modification-layout`.
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
   tied to a version; confirm on the target with `environment-name`.
+- Card options for a consequential either/or choice in a step (*Step-by-step page*): `crt.AdvancedRadioGroup` in the
+  component registry, read on 2026-12-10 from the catalog that is not tied to a version; confirm on the target with
+  `environment-name`.
 - Product decisions of 2026-12-07: every default and heuristic rule of `page-modification-layout` not listed below,
-  the spacing scale, panels at full width, one chevron per page, the collapsible island recipe and the 2px alignment
-  tolerance.
+  the spacing scale, panels at full width, one chevron per page, the collapsible island recipe, the 2px alignment
+  tolerance and the step-by-step page (one frame on every step, the stepper island filling the area height, steps as
+  page content, a wizard that configures while pages maintain, merged short steps, a way back without lost input).
 - Product decisions of 2026-12-10: *Precedence* (stand and guide); the field grid (Row spacing None, Column spacing
   Large); *Balance the page* for any template with a side column; the profile island and short islands usually stay
   open (heuristic); a Contact or Account field gets that record's profile island; an empty side column goes by an

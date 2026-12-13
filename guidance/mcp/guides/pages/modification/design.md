@@ -23,7 +23,7 @@ Change -> sub-guide
 Every design guide has one row here. A change reads every row that matches it, and where two of them differ, the guide for the surface (a dashboard, a lookup, a widget) wins; a review reads every row whose element is on the page. How a write is made (field binding, component inserts, the save) stays with the GATE of `page-modification`.
 | Your change, or what a review looks at | get-guidance name |
 | --- | --- |
-| how a record page is laid out: islands (its metrics and charts too), balance, spacing grid, expansion panels, area colours | `page-modification-layout` |
+| how a record page is laid out: islands (its metrics and charts too), balance, spacing grid, expansion panels, area colours, a step-by-step page (stepper) | `page-modification-layout` |
 | where a component goes: its container (`parentName`) and grid position | `page-modification-containers` |
 | a related list (detail) on a record page | `related-list` |
 | the record Feed or the Attachments list | `page-modification-standard-components` |

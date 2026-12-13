@@ -143,6 +143,19 @@ public sealed class PageModificationDesignGuidanceTests
     }
 
     [Test]
+    [Description("A step-by-step page (stepper) is routed to page-modification-layout, the guide that owns its rules.")]
+    public void ChangeTable_ShouldRouteTheStepByStepPageToLayout()
+    {
+        // Act
+        string guide = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), GuidePath);
+        string layoutRow = guide.Split('\n').Single(line => line.EndsWith("| `page-modification-layout` |", StringComparison.Ordinal));
+
+        // Assert
+        layoutRow.Should().Contain("a step-by-step page (stepper)",
+            because: "a stepper is not a record-page island, so without this phrase the card would route it nowhere");
+    }
+
+    [Test]
     [Description("Every guide page-modification names in its sub-guide list or GATE table is classified as a design guide or as write mechanics, so a new row forces a decision about the card.")]
     public void PageModificationTargets_ShouldEachBeClassified_AsDesignOrNot()
     {

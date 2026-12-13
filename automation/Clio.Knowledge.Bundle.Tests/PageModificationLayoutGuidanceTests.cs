@@ -189,6 +189,30 @@ public sealed class PageModificationLayoutGuidanceTests
     }
 
     [Test]
+    [Description("The step-by-step page keeps its scope, its three default rules and its two typical mistakes, and its evidence and decision date stay in the details article.")]
+    public void Guide_ShouldKeepTheStepByStepPageRules()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("before you lay out a step-by-step page")
+            .And.Contain("**Applies to** a page that leads the user through the ordered stages of one task")
+            .And.Contain("A record's ordered process state is the DCM stage progress bar (`process-dynamic-case`; its template: `page-creation`), not a stepper; areas the user switches freely are tabs.")
+            .And.Contain("**The frame stays the same on every step (default).**")
+            .And.Contain("The stepper island fills the page area's height, so a short step does not end halfway down an empty page (checked on the rendered page).")
+            .And.Contain("**Each step is page content inside the ordinary shell (default)**, not a modal.")
+            .And.Contain("A consequential either/or choice inside a step is card options (`crt.AdvancedRadioGroup`).")
+            .And.Contain("**A wizard configures; pages maintain (default).**")
+            .And.Contain("stays changeable on the record or settings page without re-running the wizard")
+            .And.Contain("Three steps whose fields fit one form on the first screen, or a step with one field: merge them")
+            .And.Contain("each step validates its own input, and going back keeps it (*Step-by-step page*)")
+            .And.NotContain("crt.Stepper", because: "every component is resolved with get-component-info; the guide names only the component a rule chooses");
+        Details().Should().Contain("`crt.AdvancedRadioGroup` in the component registry, read on 2026-12-10")
+            .And.Contain("the 2px alignment tolerance and the step-by-step page (one frame on every step");
+    }
+
+    [Test]
     [Description("The details article is in the catalog, fits the budget and keeps the evidence with versions and decision dates.")]
     public void Details_ShouldResolveFitAndKeepTheEvidence()
     {

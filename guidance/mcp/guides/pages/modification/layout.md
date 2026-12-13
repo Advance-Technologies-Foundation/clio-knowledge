@@ -2,7 +2,7 @@ clio MCP page modification layout guide
 
 This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
 checklist. Read this guide before you add or move an island, a field group, an expansion panel or a spacing on a
-Freedom UI record page, and before you review how a finished page looks. It does not own component contracts:
+Freedom UI record page, before you lay out a step-by-step page, and before you review how a finished page looks. It does not own component contracts:
 resolve every component, its properties and enums with `get-component-info` on the target environment. Where a
 component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`.
 
@@ -181,6 +181,18 @@ Article page
 (knowledge-base article, note, digest) is one full-width rich-text column with a short meta row above it (type, last
 updated, author), in the predefined typography presets; no side profile islands.
 
+Step-by-step page
+- **Applies to** a page that leads the user through the ordered stages of one task (a configurator, an onboarding, a
+  multi-stage request). A record's ordered process state is the DCM stage progress bar (`process-dynamic-case`; its
+  template: `page-creation`), not a stepper; areas the user switches freely are tabs.
+- **The frame stays the same on every step (default).** Only the step content changes; a block several steps share
+  (a running summary, a selected-items panel) keeps its position and width on each of them. The stepper island fills
+  the page area's height, so a short step does not end halfway down an empty page (checked on the rendered page).
+- **Each step is page content inside the ordinary shell (default)**, not a modal. A consequential either/or choice
+  inside a step is card options (`crt.AdvancedRadioGroup`).
+- **A wizard configures; pages maintain (default).** Every value the wizard sets stays changeable on the record or
+  settings page without re-running the wizard.
+
 Creatio colours
 Moved to `page-modification-layout-details`: read it before you set or review any colour behind text or a data
 mark (tab headers, area backgrounds, stage bars, metric and chart colours). It owns the contrast check (pass/fail).
@@ -191,6 +203,10 @@ Typical mistakes
 - Fields in schema order instead of the order the user fills them in.
 - A tab strip with one meaningful tab, or two tabs showing the same grid of fields -> *What the page must do*.
 - Borders, shadows or backgrounds drawn on islands to separate them -> `page-modification-design` principle 2.
+- Three steps whose fields fit one form on the first screen, or a step with one field: merge them
+  (*Step-by-step page*).
+- No way back to an earlier step without losing input, or validation only at the end: each step validates its own
+  input, and going back keeps it (*Step-by-step page*).
 
 Evidence
 Moved to `page-modification-layout-details`: where each measured value was measured, on which Creatio version, and
