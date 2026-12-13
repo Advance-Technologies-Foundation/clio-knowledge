@@ -319,8 +319,9 @@ Package binding (the rows ship with the app; clio 8.1.0.148 or later, see Versio
   removing its row: install updates the bound row, and a cleared row denies.
 - If the rights are saved but the binding fails, the call fails and says so: the rights work on this site
   and do not travel with the app. Report both, never "nothing was changed". The fields tell them apart:
-  site-change=applied with package-binding=failed. When unbound-roles is there, deal with those roles first;
-  then, or when it is absent, run the same call again: it changes no row and binds them. After a failed remove-row the same call is refused (the role has no
+  site-change=applied with package-binding=failed. When unbound-roles names roles, deal with them first; then,
+  or when the list is empty or absent, run the same call again: it changes no row and binds them. An empty
+  list means that no role is missing, an absent one that clio could not check it. After a failed remove-row the same call is refused (the role has no
   row any more): run the switch call that matches the object's current state instead
   (enable-operation-permissions when it is ON, disable-operation-permissions when it is OFF) — it changes
   nothing and binds the rows.

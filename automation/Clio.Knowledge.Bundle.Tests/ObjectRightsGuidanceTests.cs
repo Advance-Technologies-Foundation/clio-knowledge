@@ -238,7 +238,7 @@ public sealed class ObjectRightsGuidanceTests
         TestName = "ObjectRights_ShouldStateThatInstallNeverDeletesRows")]
     [TestCase("revoke the role's operations instead of removing its row",
         TestName = "ObjectRights_ShouldPreferARevokeToWithdrawInstalledAccess")]
-    [TestCase("When unbound-roles is there, deal with those roles first; then, or when it is absent, run the same call again",
+    [TestCase("When unbound-roles names roles, deal with them first; then, or when the list is empty or absent, run the same call again",
         TestName = "ObjectRights_ShouldStateHowToRepairAFailedBinding")]
     [TestCase("Never bind a built-in role, or a role another package carries, again",
         TestName = "ObjectRights_ShouldForbidBindingARoleThatAPackageCarries")]
