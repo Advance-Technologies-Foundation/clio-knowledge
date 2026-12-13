@@ -1,7 +1,7 @@
 clio MCP page modification fields and lists details guide
 
 This guide continues `page-modification-fields-and-lists`; read that guide first. It holds the rules of a section list
-page. Rule strengths and the principles: `page-modification-design`. A check "on the rendered page" runs as *How a
+page and the evidence for the deadline timer. Rule strengths and the principles: `page-modification-design`. A check "on the rendered page" runs as *How a
 check runs* in `page-modification-design` says.
 
 Section list page
@@ -30,3 +30,7 @@ Typical mistakes
 Evidence
 - Product decisions of 2026-11-28, except those of 2026-12-02 (the filter order and the checkbox-filter caption) and
   2026-12-10 (the threshold of 200 records).
+- The deadline timer of `page-modification-fields-and-lists` (*Special and choice controls*): `crt.Timer` (`control`,
+  caption, state colours, `negativeTextValue`, the `Cases_FormPage` example) from the component registry, read on
+  2026-12-10 from the catalog not tied to a version; confirm it on the target environment. Product decisions
+  of 2026-12-07 (the timer rule) and 2026-12-10 (the working horizon).

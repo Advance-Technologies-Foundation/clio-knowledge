@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.330",
+  "libraryVersion": "1.15.334",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -1505,7 +1505,7 @@
     {
       "itemId": "page-modification-fields-and-lists",
       "title": "Page modification fields and lists",
-      "description": "Design sub-guide of the page-modification family for fields and lists on Freedom UI pages: two-column field layout, field width by value length, fill order and checkboxes, field groups (no one-field group, split past ten fields, no caption repeating its tab), the detail of required fields beyond the design card, dropdown versus selection-window lookups, lookup filters and status chips, placeholders, tooltips and description lines, special and choice controls (stage bar, date-only, slider, switch, radio group or card options), list column widths and fill, the related-list defaults (inline editing always on plus an add and edit page, the Designer panel, summaries), and what a read-only detail must offer (no control that changes a record, rows still open), with how to set each left to the crt.DataGrid registry entry. Default and heuristic rules are dated product decisions.",
+      "description": "Design sub-guide of the page-modification family for fields and lists on Freedom UI pages: two-column field layout, field width by value length, fill order and checkboxes, field groups (no one-field group, split past ten fields, no caption repeating its tab), the detail of required fields beyond the design card, dropdown versus selection-window lookups, lookup filters and status chips, placeholders, tooltips and description lines, special and choice controls (stage bar, date-only, a deadline's timer, slider, switch, radio group or card options), list column widths and fill, the related-list defaults (inline editing always on plus an add and edit page, the Designer panel, summaries), and what a read-only detail must offer (no control that changes a record, rows still open), with how to set each left to the crt.DataGrid registry entry. Default and heuristic rules are dated product decisions.",
       "topicId": "creatio.page-modification-fields-and-lists",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists",
@@ -1516,7 +1516,7 @@
     {
       "itemId": "page-modification-fields-and-lists-details",
       "title": "Page modification fields and lists details",
-      "description": "Continuation of page-modification-fields-and-lists: the rules of a section list page (one list, starting view, sort, counters, quick-filter icons and filter order).",
+      "description": "Continuation of page-modification-fields-and-lists: the rules of a section list page (one list, starting view, sort, counters, quick-filter icons and filter order), and the evidence for the deadline timer.",
       "topicId": "creatio.page-modification-fields-and-lists-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists-details",

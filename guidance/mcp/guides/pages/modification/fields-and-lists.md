@@ -92,6 +92,15 @@ Special and choice controls
 - **A value with no time of day (a birthday, a due date, a contract start) gets a date-only picker (pass/fail):** a
   date column is stored as `DateTime`, so without it the field asks for and shows a time nobody needs. How:
   `app-modeling` (date-only field).
+- **A deadline field gets a timer beside it (default):** without it the user does date math the page should do. A
+  deadline is a point in time the user must act before within the page's working horizon, the span in which users act
+  on a record from this page (tell the user what it is): a due date, expiry, valid-until, SLA response or solution
+  time, next inspection, expected close date. A date beyond the horizon (a project's planned end months away) gets no
+  timer. The timer sits in the date's island or group, on its own row under it, aligned with the fields
+  (`page-modification-layout`, *Component alignment*), bound to the date column (`control`); the date stays visible.
+  Caption, state colours, overdue text and the shipped `Cases_FormPage` example: `get-component-info crt.Timer`. No
+  timer in the target catalog (`get-component-info search='timer'`): say so and offer the closest native alternative.
+  Evidence: `page-modification-fields-and-lists-details`.
 - **A bounded number the user sets by feel is a slider (heuristic)** (`crt.Slider`) showing the range endpoints (a
   confidence level 0-100); a value typed exactly keeps a number input.
 - **A switch sets an on/off setting that takes effect as configuration (default)** (for example *Use contact's
@@ -169,8 +178,8 @@ How to set each: `get-component-info crt.DataGrid` (`features`, `rowToolbarItems
 rendered page that one row, and a selection of several rows, offer nothing that changes a record.
 
 Section list page
-The rules of a section list page (one list, its starting view and sort, counters, quick filters and their order) and
-where its filters, actions and dashboards go: `page-modification-fields-and-lists-details`.
+The rules of a section list page (one list, starting view, sort, counters, quick filters) and where its filters,
+actions and dashboards go: `page-modification-fields-and-lists-details`.
 
 Typical mistakes
 - A small-catalogue lookup opens a selection window -> *Lookups*.

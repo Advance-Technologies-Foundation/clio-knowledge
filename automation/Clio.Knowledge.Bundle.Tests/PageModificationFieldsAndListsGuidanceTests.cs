@@ -123,6 +123,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
 
         // Assert
         row.Should().Contain("fields, field groups, required fields, lookups")
+            .And.Contain("a deadline's timer")
             .And.Contain("which related lists a record gets and how they add records")
             .And.Contain("a section list page");
         wiring.Should().Contain("built and wired",
@@ -236,6 +237,26 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("Swapping one for the other to change the look is a restyle (`page-modification-design` principle 2).")
             .And.Contain("**A consequential choice of two or three options is a radio group, not a dropdown (heuristic):**")
             .And.Contain("(`crt.AdvancedRadioGroup`), or plain radio buttons (`crt.RadioGroup`); tell the user which and why.");
+    }
+
+    [Test]
+    [Description("The deadline timer keeps its strength, scope, placement, registry pointer and fallback in the main guide, and its evidence and decision dates in -details.")]
+    public void Guide_ShouldKeepTheDeadlineTimer()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+        string details = Flat(DetailsPath);
+
+        // Assert
+        guide.Should().Contain("**A deadline field gets a timer beside it (default):**")
+            .And.Contain("within the page's working horizon, the span in which users act on a record from this page (tell the user what it is)")
+            .And.Contain("A date beyond the horizon (a project's planned end months away) gets no timer.")
+            .And.Contain("on its own row under it, aligned with the fields (`page-modification-layout`, *Component alignment*), bound to the date column (`control`); the date stays visible.")
+            .And.Contain("`get-component-info crt.Timer`")
+            .And.Contain("No timer in the target catalog (`get-component-info search='timer'`): say so and offer the closest native alternative.")
+            .And.Contain("Evidence: `page-modification-fields-and-lists-details`.");
+        details.Should().Contain("The deadline timer of `page-modification-fields-and-lists` (*Special and choice controls*): `crt.Timer`")
+            .And.Contain("Product decisions of 2026-12-07 (the timer rule) and 2026-12-10 (the working horizon).");
     }
 
     [Test]
