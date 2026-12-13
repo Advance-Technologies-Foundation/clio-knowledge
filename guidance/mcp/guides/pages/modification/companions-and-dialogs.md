@@ -60,8 +60,7 @@ Mini pages
 Label position
 - **Inputs in one group share one label position, and no component is restyled to get it (default).** On a record
   page the stand's position wins (*Precedence* in `page-modification-layout`). Never change a component's
-  `appearance` (`crt.Input` `legacy` to `outline`) to make a position render: keep the default appearance, although
-  the `crt.Input` registry doc advises `outline` for `above` (*Evidence*).
+  `appearance` to make a position render: keep the default appearance.
 - **Every field on a mini page or a modal sets `labelPosition` explicitly (pass/fail).** The default `auto` decides by
   the field's width (`labelPosition` in `get-component-info crt.ComboBox`), so a field without the property can render
   its label beside the input. One position across the dialog. Check with `get-page`: every field of the dialog has a
@@ -149,9 +148,8 @@ Evidence
   `params: { showSuccessMessage: true }`, and its title is a `crt.Label` named `PageTitle` (captured with
   `get-page` on 2026-08-26; the Creatio version is not recorded). That a mini page's title element has the same name
   is not verified.
-- Not verified: shipped mini pages write `above` on each field with the default appearance, against the `crt.Input`
-  registry doc's advice to switch to `outline`; check a shipped mini page on the target with `get-page` before relying
-  on it.
+- Not verified: shipped mini pages write `above` on each field with the default appearance; check a shipped mini page
+  on the target with `get-page` before relying on it.
 - Product decisions of 2026-12-07: every default and heuristic rule of this guide not listed below.
 - Product decisions of 2026-12-10: the working horizon named in the plan; the reasons for non-required mini page
   fields named in the plan; the two-column condition; the two-line threshold of a text-heavy dialog; a scrolling
