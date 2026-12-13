@@ -18,6 +18,20 @@ The widgets a record page takes: a single metric or count (`crt.IndicatorWidget`
 (`crt.GaugeWidget`), a chart (`crt.ChartWidget`), an embedded list (`crt.ListWidget`). Confirm each with
 `get-component-info` on the target environment: the catalog read without one is a superset of every version.
 
+Amount fields
+**An amount field gets analytics only when the page asks a question about it (heuristic).**
+- Applies to any money or quantity field (total, amount, price, cost, budget, revenue, hours, quantity), entered or
+  calculated.
+- The question is the page's one question (`page-modification-design` principle 1) as it concerns the value: within
+  the limit? how much is paid and how much remains? plan vs actual? Name it to the user before the write. With no such
+  question (a line amount on an add mini page, a price the user only reads), the field stays alone. Which block
+  passes: the subtract check in *Balance the page* of `page-modification-layout`.
+- **A metric that answers it says something the field does not (heuristic):** a rollup across child records, paid vs
+  remaining, plan vs actual, an average per unit or period, a share of a larger total, a count with its sum for a
+  related list. It goes where *Placement* puts it.
+- An amount that belongs to a set of records also gets its aggregate on the section page's dashboard (`dashboards`),
+  where users compare records. A calculated amount also gets a tooltip saying how and when it is calculated.
+
 Placement
 - **Widgets go where they are seen first (default):** in their own island in the side column, in the place
   `page-modification-layout` (*Balance the page*) gives the metrics island (directly under the profile island, or
@@ -123,6 +137,7 @@ Metric rows
   preference"); on manual, take the first step and tell the user to check whether the value is still cut.
 
 Typical mistakes
+- A metric that repeats the amount field it sits beside -> *Amount fields*.
 - A metric tile in an island of input fields -> *Placement*.
 - A chart, or a gauge whose percentage is not the page's answer, in the side column -> *Side column*.
 - A chart taller than 6 grid rows above the list it sums up, to fit its legend -> *Charts on a data tab*.
@@ -141,9 +156,9 @@ Evidence
   side column.
 - The rendered heights of a 6-row chart and of a 4- or 5-row gauge: computed from the default 32 px rows and the gap
   keywords of `page-modification-layout` (*Spacing grid*), not measured on a stand.
-- Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island), 2026-11-29 (values told
-  apart, numbers formatted like the field), 2026-12-01 (a chart answers a named question, a chart beside its data, a
-  low chart on a data tab, one series for several measures), 2026-12-02 (where widgets go, a full metric row) and
-  2026-12-10 (the gauge at the lowest height its component allows, a chart on a data tab in a `crt.GridContainer`)
-  and 2026-12-13 (the metrics island on a template without a side column, the metrics block on every template, the
-  side-column tile height).
+- Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island), 2026-12-07 (an amount
+  field's analytics), 2026-11-29 (values told apart, numbers formatted like the field), 2026-12-01 (a chart answers a
+  named question, a chart beside its data, a low chart on a data tab, one series for several measures), 2026-12-02
+  (where widgets go, a full metric row) and 2026-12-10 (the gauge at the lowest height its component allows, a chart
+  on a data tab in a `crt.GridContainer`) and 2026-12-13 (the metrics island on a template without a side column, the
+  metrics block on every template, the side-column tile height).

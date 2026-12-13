@@ -140,6 +140,28 @@ public sealed class PageModificationWidgetsGuidanceTests
     }
 
     [Test]
+    [Description("An amount field gets analytics only for the page's question, the metric says what the field does not, and placement stays in this guide.")]
+    public void Guide_ShouldKeepTheAmountFieldRule()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("**An amount field gets analytics only when the page asks a question about it (heuristic).**")
+            .And.Contain("Applies to any money or quantity field (total, amount, price, cost, budget, revenue, hours, quantity), entered or calculated.")
+            .And.Contain("The question is the page's one question (`page-modification-design` principle 1)")
+            .And.Contain("With no such question (a line amount on an add mini page, a price the user only reads), the field stays alone.")
+            .And.Contain("the subtract check in *Balance the page* of `page-modification-layout`")
+            .And.Contain("**A metric that answers it says something the field does not (heuristic):**")
+            .And.Contain("It goes where *Placement* puts it.")
+            .And.Contain("its aggregate on the section page's dashboard (`dashboards`)")
+            .And.Contain("A calculated amount also gets a tooltip saying how and when it is calculated.")
+            .And.Contain("2026-12-07 (an amount field's analytics)");
+        guide.Should().NotContain("row of the `page-modification-design` table",
+            because: "this guide owns where a metric goes, so the amount rule points to *Placement*, not back to the card");
+    }
+
+    [Test]
     [Description("Placement and the side column keep their strength, the field-grid exception and the gauge height with its source.")]
     public void Guide_ShouldKeepPlacementAndSideColumnRules()
     {
