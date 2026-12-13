@@ -238,8 +238,16 @@ public sealed class ObjectRightsGuidanceTests
         TestName = "ObjectRights_ShouldStateThatInstallNeverDeletesRows")]
     [TestCase("revoke the role's operations instead of removing its row",
         TestName = "ObjectRights_ShouldPreferARevokeToWithdrawInstalledAccess")]
-    [TestCase("run the same call again — it changes no row and binds them",
+    [TestCase("When unbound-roles is there, deal with those roles first; then, or when it is absent, run the same call again",
         TestName = "ObjectRights_ShouldStateHowToRepairAFailedBinding")]
+    [TestCase("Never bind a built-in role, or a role another package carries, again",
+        TestName = "ObjectRights_ShouldForbidBindingARoleThatAPackageCarries")]
+    [TestCase("naming Id, Name, SysAdminUnitTypeValue, ParentRole, ConnectionType and Active",
+        TestName = "ObjectRights_ShouldNameEveryColumnARoleBindingNeeds")]
+    [TestCase("0 to 3, an organizational role: do not rely on a package",
+        TestName = "ObjectRights_ShouldNotSendAnOrganizationalRoleToAPackage")]
+    [TestCase("Uninstalling the package removes a role that it installed",
+        TestName = "ObjectRights_ShouldStateThatUninstallRemovesTheRole")]
     [TestCase("After a failed remove-row the same call is refused",
         TestName = "ObjectRights_ShouldStateHowToRepairTheBindingAfterARemoval")]
     [TestCase("MUST: that export rewrites the package folders from the database and deletes on-disk items the database lacks",

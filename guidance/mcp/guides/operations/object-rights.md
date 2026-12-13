@@ -23,7 +23,10 @@ permissions designer instead. Moving or removing a row (position, above, remove-
 the row in the Object permissions designer. Binding the rows to a package (the package argument and
 every rule under Package binding) requires clio 8.1.0.148 or later. An older clio refuses package as
 unknown and binds nothing: the rights stay on this site only, so tell the developer they do not ship
-with the app.
+with the app. The site-change, package-binding and unbound-roles fields, the preview's check of roles in no
+package, and resolve-only of create-data-binding-db require clio <release TBD> or later. On an older clio
+the error text alone says that the rights are saved and not bound; read the role with execute-esq on
+SysAdminUnit and check that no user or other role has its name before you bind it.
 
 Access to ONE specific record (or dashboard) is a different layer — `get-guidance name=record-rights`. The
 "Use record permissions" switch and the object's DEFAULT record rules (which rights a new record gets) are
@@ -288,15 +291,36 @@ Package binding (the rows ship with the app; clio 8.1.0.148 or later, see Versio
   must be installed too, or the rows arrive under whatever switch the target has. While the switch is OFF
   the bound rows decide nothing.
 - A row names its role by SysAdminUnit id, so on another site it applies only where that role exists with
-  the same id. All employees and All external users do; a role created on this site does not unless it is
-  shipped too. The result names every other role — tell the developer to ship those roles.
+  the same id. All employees, All external users and System administrators do. The result names every
+  other role.
+- Creatio refuses the binding while a role the rows name is in no package of the site ("Data is not bound
+  for connected object"). A role that any package carries is accepted. Never bind a built-in role, or a role
+  another package carries, again. preview=true names the roles in no package, so run it first. What to do
+  depends on the role's SysAdminUnitTypeValue:
+  - 6, a functional role: ask the developer whether the app may ship it. Then bind it BEFORE the rights call
+    with create-data-binding-db, schema-name=SysAdminUnit, naming Id, Name, SysAdminUnitTypeValue,
+    ParentRole, ConnectionType and Active: only named columns ship, so a role bound by its name alone
+    arrives without its type and parent. The tool matches a row by Name before Id, and users are in the same
+    table: run it with resolve-only=true first and go on only when the row answers bind-existing with the
+    role's own id. A functional parent that is in no package goes first.
+  - 0 to 3, an organizational role: do not rely on a package. Install adds a role before it sets its parent,
+    and the target's database can refuse an organizational role without one. Offer a functional role that
+    gets the rights instead, or rights set by hand on each site.
+  - 4, 5 or 7, a user: never bind it. Give the rights to a functional role.
+- Install matches the role by Id only. When the target already has ANOTHER role with the same name under the
+  same parent, the shipped role is not added: the install can fail and roll back its data, or leave these
+  rights without a role. Access never goes to the role that was there. Ask about such a role before the
+  install, and rename one of the two.
+- Uninstalling the package removes a role that it installed. Say so when the app ships one.
 - remove-row deletes the row here and takes it out of the binding, so a clean install does not get it.
   Package install adds and updates rows but never deletes them: a site that already installed the
   package keeps the removed row. Say so when the developer removes a row from an app that is already
   installed elsewhere. To withdraw access on those sites too, revoke the role's operations instead of
   removing its row: install updates the bound row, and a cleared row denies.
-- If the rights are saved but the binding fails, the call fails and says so; run the same call again —
-  it changes no row and binds them. After a failed remove-row the same call is refused (the role has no
+- If the rights are saved but the binding fails, the call fails and says so: the rights work on this site
+  and do not travel with the app. Report both, never "nothing was changed". The fields tell them apart:
+  site-change=applied with package-binding=failed. When unbound-roles is there, deal with those roles first;
+  then, or when it is absent, run the same call again: it changes no row and binds them. After a failed remove-row the same call is refused (the role has no
   row any more): run the switch call that matches the object's current state instead
   (enable-operation-permissions when it is ON, disable-operation-permissions when it is OFF) — it changes
   nothing and binds the rows.
@@ -307,7 +331,7 @@ Package binding (the rows ship with the app; clio 8.1.0.148 or later, see Versio
   name=data-bindings.
 
 Evidence: the install rules above (rows are upserted by id with every column force-updated, a role
-travels by SysAdminUnit id, a row missing from the binding is never deleted, the switch travels with the
+travels by SysAdminUnit id and must be in a package, a role of the same name blocks it, uninstall removes it, a row missing from the binding is never deleted, the switch travels with the
 schema) were read from the Creatio core package-install source, not reproduced by an install on a clean
 site. Treat them as the expected outcome and check the target with get-object-rights after the install.
 

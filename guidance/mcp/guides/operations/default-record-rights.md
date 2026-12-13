@@ -153,4 +153,5 @@ enable-record-permissions; disable-record-permissions; preview.
 
 Scope boundary: the record-permissions switch and the default record rules of one object, and applying them
 to its records. NOT operation permissions, NOT column permissions (`get-guidance name=column-rights`), NOT one
-record's grants, NOT putting the switch or the rules into a package (they are environment settings).
+record's grants, NOT putting the switch or the rules into a package (they are environment settings): they do not install with the app, so never
+report them as part of it, and tell the developer to set them again on each site.
