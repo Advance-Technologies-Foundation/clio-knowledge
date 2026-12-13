@@ -160,9 +160,11 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.NotContain("Audit lookups", because: "layout's *Balance the page* owns the profile island; restating it here duplicates the rule")
             .And.NotContain("profile island (default)")
             .And.Contain("**An amount field gets analytics only when the page asks a question about it (heuristic).**")
-            .And.Contain("name the question in the plan")
-            .And.Contain("The metric says something the field does not (heuristic):")
-            .And.Contain("a wall of icon-less amount widgets at zero spacing");
+            .And.Contain("Name it in the plan.")
+            .And.Contain("A metric that answers it says something the field does not (heuristic):")
+            .And.Contain("Which block passes: the subtract check in *Balance the page* of `page-modification-layout`.")
+            .And.NotContain("Anti-patterns:", because: "each anti-pattern restated a rule of this guide or of layout's *Balance the page*")
+            .And.NotContain("principle 6", because: "where a deadline's state shows is layout's *What the page must do*; colour alone is the card's");
     }
 
     [Test]
@@ -180,7 +182,7 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("**Every field on a mini page or a modal sets `labelPosition` explicitly (pass/fail).**")
             .And.Contain("every field of the dialog has a `labelPosition`, none `auto`, all the same value")
             .And.Contain("**On an S or M page the position is `above` (pass/fail).**")
-            .And.Contain("a page with no size set opens S (`small`)")
+            .And.Contain("a page with no size set included (`page-modal-size`)")
             .And.Contain("an exception to *Precedence* in `page-modification-layout`")
             .And.Contain("**On an L or XL page the position is your choice (heuristic):**")
             .And.Contain("Never change a component's `appearance` (`crt.Input` `legacy` to `outline`) to make a position render")
@@ -192,13 +194,15 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("**The shell comes from the template (pass/fail)**")
             .And.Contain("**Typography through the `labelType` preset (pass/fail)**")
             .And.Contain("`labelColor: \"var(--crt-color-text-muted)\"`, never a hex value: `#757575` is the disabled text colour, not the muted one")
-            .And.Contain("**Spacing through `gap` and `padding` keywords (default)**")
+            .And.Contain("**Spacing (default)**: *Spacing grid* in `page-modification-layout`.")
             .And.Contain("**Long or conditional explanations go into a tooltip beside the control (default)**")
             .And.Contain("not a stepper; areas the user switches freely are tabs")
             .And.Contain("`get-component-info crt.Stepper`")
             .And.Contain("**The frame stays the same on every step (default).**")
             .And.Contain("**Each step is page content inside the ordinary shell (default)**, not a modal.")
-            .And.Contain("**A wizard configures; pages maintain (default).**");
+            .And.Contain("**A wizard configures; pages maintain (default).**")
+            .And.NotContain("A mini page grown into a full record form", because: "a typical mistake that only restated a rule of this guide is gone")
+            .And.NotContain("lack the verb", because: "the words of a dialog's title and buttons are not this guide's");
     }
 
     [Test]
