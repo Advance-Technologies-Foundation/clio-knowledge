@@ -120,7 +120,6 @@ Step-by-step page
 - **Applies to** a page that leads the user through the ordered stages of one task (a configurator, an onboarding, a
   multi-stage request). A record's ordered process state is the DCM stage progress bar (`process-dynamic-case`; its
   template: `page-creation`), not a stepper; areas the user switches freely are tabs.
-- The stepper's parts and navigation: `get-component-info crt.Stepper`.
 - **The frame stays the same on every step (default).** Only the step content changes; a block several steps share
   (a running summary, a selected-items panel) keeps its position and width on each of them. The stepper island fills
   the page area's height, so a short step does not end halfway down an empty page (checked on the rendered page).
@@ -142,8 +141,8 @@ Evidence
 - Muted and disabled text: the platform's theme files give `--crt-color-text-muted` as palette neutral 600 (`#606060`)
   and `--crt-color-text-disabled` as palette neutral 500 (`#757575`) in the default and bright themes (front-end
   source of 2026-10-07, read on 2026-12-10; the Creatio version it shipped in is not recorded).
-- `crt.Timer` (`control`, caption, state colours, `negativeTextValue`, the `Cases_FormPage` example),
-  `crt.Stepper` and `crt.AdvancedRadioGroup`: registry, same read; confirm on the target with `environment-name`.
+- `crt.Timer` (`control`, caption, state colours, `negativeTextValue`, the `Cases_FormPage` example) and
+  `crt.AdvancedRadioGroup`: registry, same read; confirm on the target with `environment-name`.
 - The save message: the shipped `Leads_FormPage` saves with `crt.SaveRecordRequest` and
   `params: { showSuccessMessage: true }`, and its title is a `crt.Label` named `PageTitle` (captured with
   `get-page` on 2026-08-26; the Creatio version is not recorded). That a mini page's title element has the same name

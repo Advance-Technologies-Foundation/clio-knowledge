@@ -198,7 +198,7 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("**Spacing (default)**: *Spacing grid* in `page-modification-layout`.")
             .And.Contain("**Long or conditional explanations go into a tooltip beside the control (default)**")
             .And.Contain("not a stepper; areas the user switches freely are tabs")
-            .And.Contain("`get-component-info crt.Stepper`")
+            .And.NotContain("crt.Stepper", because: "the stepper's parts are its component doc, which every component is resolved from anyway")
             .And.Contain("**The frame stays the same on every step (default).**")
             .And.Contain("**Each step is page content inside the ordinary shell (default)**, not a modal.")
             .And.Contain("**A wizard configures; pages maintain (default).**")
