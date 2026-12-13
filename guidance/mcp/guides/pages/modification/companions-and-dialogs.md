@@ -28,13 +28,11 @@ analytics depends on the page's question (heuristic). Find each component with `
   the timer complements it, never replaces it.
 - Its caption, state colours, overdue text and the shipped `Cases_FormPage` example: `get-component-info crt.Timer`.
 - If the target catalog has no timer (`get-component-info search='timer'`), say so and offer the closest native
-  alternative, never a countdown field kept current by a process. When the page's question needs the time left and
-  the target version has no native way to show it, the date stands alone, with no timer and no field kept current by
-  a process, and the plan marks the time left as not implemented.
+  alternative.
 - Where the deadline drives state (at risk, overdue), show it through the record's existing status or stage
   indicator, never colour alone (`page-modification-design` principle 6).
-- Anti-patterns: a bare `Due date` on a page whose purpose is to act before it; a "Days left" field kept current by a
-  scheduled process; a timer without its date, or on another tab than the date.
+- Anti-patterns: a bare `Due date` on a page whose purpose is to act before it; a timer without its date, or on another
+  tab than the date.
 
 **A Contact or Account field gets that record's profile island (default).** Where the island goes, which component,
 the installed-package check, the fallback without that package, and the two pass/fail rules (the lookup stays in the
