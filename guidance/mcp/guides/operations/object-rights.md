@@ -321,7 +321,10 @@ Package binding (the rows ship with the app; clio 8.1.0.148 or later, see Versio
   and do not travel with the app. Report both, never "nothing was changed". The fields tell them apart:
   site-change=applied with package-binding=failed. When unbound-roles names roles, deal with them first; then,
   or when the list is empty or absent, run the same call again: it changes no row and binds them. An empty
-  list means that no role is missing, an absent one that clio could not check it. After a failed remove-row the same call is refused (the role has no
+  list means that no role is missing, an absent one that clio could not check it. package-binding=unknown
+  means that the site gave no verdict, or that the call still runs: the rows may or may not be in the
+  package, so do what the error says and do not report a failure.
+  After a failed remove-row the same call is refused (the role has no
   row any more): run the switch call that matches the object's current state instead
   (enable-operation-permissions when it is ON, disable-operation-permissions when it is OFF) — it changes
   nothing and binds the rows.
@@ -332,7 +335,8 @@ Package binding (the rows ship with the app; clio 8.1.0.148 or later, see Versio
   name=data-bindings.
 
 Evidence: the install rules above (rows are upserted by id with every column force-updated, a role
-travels by SysAdminUnit id and must be in a package, a role of the same name blocks it, uninstall removes it, a row missing from the binding is never deleted, the switch travels with the
+travels by SysAdminUnit id and must be in a package, a role of the same name blocks it, uninstall removes
+it, a row missing from the binding is never deleted, the switch travels with the
 schema) were read from the Creatio core package-install source, not reproduced by an install on a clean
 site. Treat them as the expected outcome and check the target with get-object-rights after the install.
 
