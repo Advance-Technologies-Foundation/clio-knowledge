@@ -32,6 +32,7 @@ public sealed class PageModificationWidgetsGuidanceTests
         (LayoutPath, "Islands"),
         (LayoutPath, "Precedence"),
         (LayoutPath, "Expansion panels on a page"),
+        (LayoutPath, "Spacing grid"),
         (DashboardLayoutPath, "Concept -> widget map"),
         (DashboardLayoutPath, "Widget catalog: type, when to use, default size"),
         (DashboardLayoutPath, "Row widths"),
@@ -147,17 +148,21 @@ public sealed class PageModificationWidgetsGuidanceTests
 
         // Assert
         guide.Should().Contain("**Widgets go where they are seen first (default):**")
-            .And.Contain("On a template without a side column (`PageWithTopAreaAndTabsFreedomTemplate`)")
+            .And.Contain("On a template without a side column (`PageWithTopAreaAndTabsFreedomTemplate`), the metrics island goes in the area above the tabs (default):**")
+            .And.Contain("Charts stay on their data tabs on every template")
             .And.Contain("**A widget gets its own island (default).**")
             .And.Contain("a field joins it only when it explains that metric.")
             .And.Contain("`layoutConfig` `column: 1` in the first row of that grid")
             .And.Contain("**The side column holds only small metrics (pass/fail).**")
-            .And.Contain("Tiles go two per row at `rowSpan: 2`, value size S or XS")
+            .And.Contain("Tiles go two per row, value size S or XS")
+            .And.Contain("at the lowest `rowSpan` at which every tile's title and value show whole on the rendered page")
             .And.Contain("A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the tabs are), never in the side column.")
             .And.Contain("**A gauge belongs there only when its percentage is the page's answer**")
             .And.Contain("the lowest `rowSpan` whose rendered height reaches 172 px")
+            .And.Contain("5 rows at `small` (192 px) and 4 rows at `medium` or `large` (176 or 200 px)")
             .And.Contain("Unverified: the 172 px were measured on a dashboard grid")
-            .And.Contain("**The whole metrics block takes at most a third of the first screen's height**");
+            .And.Contain("**The whole metrics block takes at most a third of the first screen's height (pass/fail on the rendered page)**, on every template");
+        guide.Should().NotContain("rowSpan: 2", because: "a side-column tile's height is what renders its title and value whole, not a row count from another grid");
     }
 
     [Test]
@@ -177,7 +182,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("panels on the data tabs or one Analytics tab, one choice per page")
             .And.Contain("**On a data tab a chart is supporting information, so it is low (pass/fail on the rendered page).**")
             .And.Contain("is at most 6 grid rows: `rowSpan` 6 in a `crt.GridContainer`")
-            .And.Contain("about 230 px at an 8 px gap")
+            .And.Contain("192 px plus the 5 row gaps of that grid (232 px at `small`, 272 px at `medium`)")
             .And.Contain("never its default 9, and never taller to make room for a legend")
             .And.Contain("requires a `height` of at least 350 px, above this cap")
             .And.Contain("the list the charts sum up starts on the first screen of the tab")
@@ -202,7 +207,8 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("**A metric row is full (pass/fail on the rendered page).**")
             .And.Contain("six tiles are one row of six or two rows of three, never four and two")
             .And.Contain("**A metric value is never cut (pass/fail on the rendered page).**")
-            .And.Contain("`text.template` exactly `{0}`")
+            .And.Contain("first fewer decimals (`decimalPrecision` in `data.formatting`")
+            .And.Contain("shortened by its number format (*A metric value is never cut*)")
             .And.Contain("`\"small\"` is S, then `\"extra-small\"` is XS")
             .And.Contain("on manual, take the first step and tell the user to check whether the value is still cut")
             .And.NotContain("(unverified)");
@@ -234,7 +240,7 @@ public sealed class PageModificationWidgetsGuidanceTests
         foreach (string forbidden in new[]
                  {
                      "toolkit", "skill", "creatio-ui-guidelines", "__vc", "a few", "longer ones", "left column",
-                     "in the plan", "content area", "demo data",
+                     "in the plan", "content area", "demo data", "large chart", "at an 8 px gap",
                  })
         {
             guide.Should().NotContainEquivalentOf(forbidden,

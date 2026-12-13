@@ -21,13 +21,18 @@ The widgets a record page takes: a single metric or count (`crt.IndicatorWidget`
 Placement
 - **Widgets go where they are seen first (default):** in their own island in the side column, in the place
   `page-modification-layout` (*Balance the page*) gives the metrics island (directly under the profile island, or
-  above it when its figures are the page's answer), or first in the tab that holds their data. On a template without
-  a side column (`PageWithTopAreaAndTabsFreedomTemplate`), the island goes first in the area above the tabs, or first
-  in the tab that holds their data. Which side islands collapse: *Balance the page* too.
+  above it when its figures are the page's answer), or first in the tab that holds their data. Which side islands
+  collapse: *Balance the page* too.
+- **On a template without a side column (`PageWithTopAreaAndTabsFreedomTemplate`), the metrics island goes in the area
+  above the tabs (default):** directly after the island of key fields, or before it when its figures are the page's
+  answer, the order *Balance the page* gives the side column. Charts stay on their data tabs on every template
+  (*Charts on a data tab*).
+- **The whole metrics block takes at most a third of the first screen's height (pass/fail on the rendered page)**, on
+  every template, so the islands the user works with (a customer's or a manager's profile, the key fields) start on
+  the first screen too.
 - **A widget gets its own island (default).** A gauge or a block of tiles does not share an island with input fields;
-  a field joins it only when it explains that metric. The island takes the
-  island recipe of `page-modification-layout` (*Islands*), with the row and column spacing *Islands* gives widgets,
-  never zero.
+  a field joins it only when it explains that metric. The island takes the island recipe of
+  `page-modification-layout` (*Islands*), with the row and column spacing *Islands* gives widgets, never zero.
 - **The one exception to *A widget gets its own island*: a small summary widget may be the first cell of a field grid
   in the main area (default)**: `layoutConfig` `column: 1` in the first row of that grid, value size XS or S
   (`text.fontSizeMode` `"extra-small"` or `"small"`), the fields in the remaining columns, and the `colSpan` values
@@ -36,23 +41,23 @@ Placement
 Side column
 This section applies to a template with a side column, on the left or on the right.
 **The side column holds only small metrics (pass/fail).**
-- Tiles go two per row at `rowSpan: 2`, value size S or XS (`text.fontSizeMode` `"small"` or `"extra-small"`), each
-  with an icon (`widget-color-and-icon`). A long value takes one tile across the island, after the steps of *A metric
+- Tiles go two per row, value size S or XS (`text.fontSizeMode` `"small"` or `"extra-small"`), each with an icon
+  (`widget-color-and-icon`), at the lowest `rowSpan` at which every tile's title and value show whole on the rendered
+  page. A long value takes one tile across the island, after the steps of *A metric
   value is never cut* in *Metric rows*. Tiles stacked one per row take twice the height, and the side column has
   little room to spare.
 - A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the
   tabs are), never in the side column.
-- **A gauge belongs there only when its percentage is the page's answer**; otherwise the value is a tile. It takes
-  the lowest height its component allows, never more: `get-component-info crt.GaugeWidget` (*Size*) found the dial
-  clipped at 100 px and readable from 172 px, so give it the lowest `rowSpan` whose rendered height reaches 172 px in
-  the island's grid (5 rows of 32 px with 8 px gaps: 192 px). The larger gauge of `dashboard-and-home-page-layout` is
-  for a full-width dashboard, not this narrow column. Unverified: the 172 px were measured on a dashboard grid, not
-  in a side column.
+- **A gauge belongs there only when its percentage is the page's answer**; otherwise the value is a tile. It takes the
+  lowest height its component allows, never more: `get-component-info crt.GaugeWidget` (*Size*) found the dial clipped
+  at 100 px and readable from 172 px, so give it the lowest `rowSpan` whose rendered height reaches 172 px in the
+  island's grid: the default 32 px rows plus the row gaps between them, never zero in a widget island (*Islands*), so
+  5 rows at `small` (192 px) and 4 rows at `medium` or `large` (176 or 200 px). The larger gauge of
+  `dashboard-and-home-page-layout` is for a full-width dashboard, not this narrow column. Unverified: the 172 px were
+  measured on a dashboard grid, not in a side column.
 - These sizes are limits this guide owns, so a stand whose side-column tiles are larger is not a convention to copy
   (`page-modification-layout`, *Precedence*); the tiles' colours and icons follow the stand, within
   `widget-color-and-icon`.
-- **The whole metrics block takes at most a third of the first screen's height**, so the islands the user works
-  with (a customer's or a manager's profile) start on the first screen too.
 
 Charts on a data tab
 - **Every chart answers a question you name to the user before the write, and shows all the data it compares
@@ -79,12 +84,12 @@ Charts on a data tab
   record-page caps of this guide.
 - **On a data tab a chart is supporting information, so it is low (pass/fail on the rendered page).** A chart that
   sits openly above the records it sums up is at most 6 grid rows: `rowSpan` 6 in a `crt.GridContainer` with the
-  default rows (`minmax(max-content, 32px)`, `get-component-info crt.GridContainer`), 6 rows of 32 px and the 5 gaps
-  between them, about 230 px at an 8 px gap; in a grid with other rows, that rendered height. That is the chart floor
-  of `dashboard-and-home-page-layout` (*Widget catalog: type, when to use, default size*), never its default 9, and
-  never taller to make room for a legend. Such a chart sits in a `crt.GridContainer`: in a `crt.FlexContainer`,
-  `chart-widget` requires a `height` of at least 350 px, above this cap. A row of charts takes at most a third of the
-  first screen's height, and the list the charts sum up starts on the first screen of the tab.
+  default rows (`minmax(max-content, 32px)`, `get-component-info crt.GridContainer`): 192 px plus the 5 row gaps of
+  that grid (232 px at `small`, 272 px at `medium`); in a grid with other rows, that rendered height. That is the
+  chart floor of `dashboard-and-home-page-layout` (*Widget catalog: type, when to use, default size*), never its
+  default 9, and never taller to make room for a legend. Such a chart sits in a `crt.GridContainer`: in a
+  `crt.FlexContainer`, `chart-widget` requires a `height` of at least 350 px, above this cap. A row of charts takes at
+  most a third of the first screen's height, and the list the charts sum up starts on the first screen of the tab.
 - **Several measures of one record are one series, not several (default).** Budget, actual cost, invoiced and paid of
   one project are four categories on the axis of one series: each bar is labelled on the axis and the chart needs no
   legend (`legend.enabled: false`), so it fits 6 rows. Series with a legend are for one measure split by a second
@@ -97,27 +102,29 @@ Charts on a data tab
 
 Metric rows
 - **Tiles in one metric row are one size and read on one line (pass/fail on the rendered page).** On a record page
-  every tile in a row has the same `colSpan` and `rowSpan`; a long value (an amount) is shortened by its format, not
-  given a wider tile. The tile that answers the page's question stands out by its colour (`widget-color-and-icon`) or
-  its place (first in the row). On a dashboard or a home page, tile widths follow `dashboard-and-home-page-layout`
-  (*Row widths*). Each title fits on one line in the first-screen window, so every value sits at the same height
-  across the row: shorten the title (*Overdue invoices*, not *Number of overdue invoices*; its length:
-  `indicator-widget`, *Metric title and text*) or put fewer tiles in the row. A title cut by an ellipsis or wrapped to
-  two lines while its neighbour has one fails. A long title wraps by default, and `wrapTitle: false` cuts it with an
-  ellipsis (`get-component-info crt.IndicatorWidget`), so neither setting replaces a shorter title.
+  every tile in a row has the same `colSpan` and `rowSpan`; a long value (an amount) is shortened by its number format
+  (*A metric value is never cut*), not given a wider tile. The tile that answers the page's question stands out by its
+  colour (`widget-color-and-icon`) or its place (first in the row). On a dashboard or a home page, tile widths follow
+  `dashboard-and-home-page-layout` (*Row widths*). Each title fits on one line in the first-screen window, so every
+  value sits at the same height across the row: shorten the title (*Overdue invoices*, not *Number of overdue
+  invoices*; its length: `indicator-widget`, *Metric title and text*) or put fewer tiles in the row. A title cut by an
+  ellipsis or wrapped to two lines while its neighbour has one fails. A long title wraps by default, and `wrapTitle:
+  false` cuts it with an ellipsis (`get-component-info crt.IndicatorWidget`), so neither setting replaces a shorter
+  title.
 - **A metric row is full (pass/fail on the rendered page).** The tiles fill every row they start: as many tiles as the
   row has places, or tiles sized so they fill it (six tiles are one row of six or two rows of three, never four and
   two). A last row with an empty half fails: add a tile the page needs or resize the tiles.
 - **A metric value is never cut (pass/fail on the rendered page).** *566,2…* or *10,23…* hides the answer; a value is
-  cut when its rendered text ends in an ellipsis or is wider than its box. Take these steps in order, checking the
-  rendered page after each as `core-rules` sets ("Verification in browser preference"); on manual, take the first
-  step and tell the user to check whether the value is still cut: the field's short format (`text.template` exactly `{0}`, the unit in the title,
-  `indicator-widget`, *Metric title and text*); then a smaller value size (`text.fontSizeMode`: `"small"` is S, then
-  `"extra-small"` is XS); only a value that is still cut gets a tile across the whole island.
+  cut when its rendered text ends in an ellipsis or is wider than its box. Take these steps in order: first fewer
+  decimals (`decimalPrecision` in `data.formatting`, `get-component-info crt.IndicatorWidget`), with the unit in the
+  title, not beside `{0}` (`indicator-widget`, *Metric title and text*); then a smaller value size
+  (`text.fontSizeMode`: `"small"` is S, then `"extra-small"` is XS); only a value that is still cut gets a tile across
+  the whole island. Check the rendered page after each step as `core-rules` sets ("Verification in browser
+  preference"); on manual, take the first step and tell the user to check whether the value is still cut.
 
 Typical mistakes
 - A metric tile in an island of input fields -> *Placement*.
-- A large chart, or a gauge whose percentage is not the page's answer, in the side column -> *Side column*.
+- A chart, or a gauge whose percentage is not the page's answer, in the side column -> *Side column*.
 - A chart taller than 6 grid rows above the list it sums up, to fit its legend -> *Charts on a data tab*.
 - Four measures of one record drawn as four series with a legend -> *Charts on a data tab*.
 - An Analytics tab for one to three charts -> *Charts on a data tab*.
@@ -127,12 +134,16 @@ Typical mistakes
 Evidence
 - The widget types, the `text.fontSizeMode` values, `wrapTitle`, `data.formatting`, `scales`, `legend.enabled`,
   `expanded`, the default rows of `crt.GridContainer` and the 350 px flex height of a chart: the component registry,
-  read on 2026-12-10 from the catalog not tied to a version; confirm on the target with `environment-name`.
+  read on 2026-12-10 from the catalog not tied to a Creatio version (version: unknown); confirm on the target with
+  `get-component-info` and its `environment-name`.
 - The gauge heights (100 px clipped, 172 px readable): measured on a dashboard grid of 28 px rows and 8 px gaps, as
-  `get-component-info crt.GaugeWidget` (*Size*) states, read on 2026-12-10; not measured in a side column.
-- The 230 px of a 6-row chart: computed from the default rows and an 8 px gap, not measured on a stand.
+  `get-component-info crt.GaugeWidget` (*Size*) states, read on 2026-12-10, Creatio version unknown; not measured in a
+  side column.
+- The rendered heights of a 6-row chart and of a 4- or 5-row gauge: computed from the default 32 px rows and the gap
+  keywords of `page-modification-layout` (*Spacing grid*), not measured on a stand.
 - Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island), 2026-11-29 (values told
   apart, numbers formatted like the field), 2026-12-01 (a chart answers a named question, a chart beside its data, a
   low chart on a data tab, one series for several measures), 2026-12-02 (where widgets go, a full metric row) and
-  2026-12-10 (the gauge at the lowest height its component allows, a chart on a data tab in a `crt.GridContainer`,
-  the placement on a template without a side column).
+  2026-12-10 (the gauge at the lowest height its component allows, a chart on a data tab in a `crt.GridContainer`)
+  and 2026-12-13 (the metrics island on a template without a side column, the metrics block on every template, the
+  side-column tile height).
