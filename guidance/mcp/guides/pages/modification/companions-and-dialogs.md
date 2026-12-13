@@ -9,9 +9,8 @@ page template is chosen in `page-creation`.
 
 Rule strengths, what a product decision means and how a check runs (a check "on the rendered page" follows the
 `core-rules` browser verification preference): `page-modification-design`. The product decisions in this guide date
-from 2026-12-07, except those of 2026-12-10 that `page-modification-companions-and-dialogs-details` lists. That
-article gives the source and version of every registry or measured value here; a claim no source confirms is marked
-"not verified" in both.
+from 2026-12-07, except those of 2026-12-10 that *Evidence* lists. *Evidence* gives the source and version of every
+registry or measured value here; a claim no source confirms is marked "not verified".
 
 Field-driven companions
 Some fields imply a component beside them. A deadline's timer is part of "the field is done" (default): without it
@@ -38,8 +37,9 @@ ready combinations). The profile island of a Contact or Account field: *Balance 
   the limit? how much is paid and how much remains? plan vs actual? Name it in the plan. With no such question (a line
   amount on an add mini page, a price the user only reads), the field stays alone. Which block passes: the subtract
   check in *Balance the page* of `page-modification-layout`.
-- A metric that answers it says something the field does not (heuristic): a rollup across child records, paid vs remaining, plan
-  vs actual, an average per unit or period, a share of a larger total, a count with its sum for a related list.
+- A metric that answers it says something the field does not (heuristic): a rollup across child records, paid vs
+  remaining, plan vs actual, an average per unit or period, a share of a larger total, a count with its sum for a
+  related list.
 - Placement (default): the row of the `page-modification-design` table for a record page's metrics and charts. An
   amount that belongs to a set of records also gets its aggregate on the section page's dashboard (`dashboards`),
   where users compare records. A calculated amount also gets a tooltip saying how and when it is calculated.
@@ -69,7 +69,7 @@ Label position
 - **Inputs in one group share one label position, and no component is restyled to get it (default).** On a record
   page the stand's position wins (*Precedence* in `page-modification-layout`). Never change a component's
   `appearance` (`crt.Input` `legacy` to `outline`) to make a position render: keep the default appearance, although
-  the `crt.Input` registry doc advises `outline` for `above` (`page-modification-companions-and-dialogs-details`).
+  the `crt.Input` registry doc advises `outline` for `above` (*Evidence*).
 - **Every field on a mini page or a modal sets `labelPosition` explicitly (pass/fail).** The default `auto` decides by
   the field's width (`labelPosition` in `get-component-info crt.ComboBox`), so a field without the property can render
   its label beside the input. One position across the dialog. Check with `get-page`: every field of the dialog has a
@@ -143,5 +143,26 @@ Typical mistakes
 - No way back to an earlier step without losing input; validation only at the end.
 
 Evidence
-Moved to `page-modification-companions-and-dialogs-details`: the source and Creatio version of every registry or
-measured value in this guide, what is not verified, and the date of every product decision.
+- `labelPosition` takes `left`, `right`, `above`, `hidden` and `auto` (default); `auto` puts the label on the left on
+  a field wider than 320 px; the Designer omits `auto` on save. `appearance` takes `legacy` (default) and `outline`.
+  Component registry (`crt.Input`, `crt.ComboBox`), read on 2026-12-10 from the catalog that is not tied to a version.
+- `labelType` values, `labelColor` (a CSS colour or a theme token) and `labelThickness`: registry (`crt.Label`), same
+  read.
+- Muted and disabled text: the platform's theme files give `--crt-color-text-muted` as palette neutral 600 (`#606060`)
+  and `--crt-color-text-disabled` as palette neutral 500 (`#757575`) in the default and bright themes (front-end
+  source of 2026-10-07, read on 2026-12-10; the Creatio version it shipped in is not recorded).
+- `crt.Timer` (`control`, caption, state colours, `negativeTextValue`, the `Cases_FormPage` example),
+  `crt.Stepper` and `crt.AdvancedRadioGroup`: registry, same read; confirm on the target with `environment-name`.
+- The save message: the shipped `Leads_FormPage` saves with `crt.SaveRecordRequest` and
+  `params: { showSuccessMessage: true }`, and its title is a `crt.Label` named `PageTitle` (captured with
+  `get-page` on 2026-08-26; the Creatio version is not recorded). That a mini page's title element has the same name
+  is not verified.
+- Not verified: shipped mini pages write `above` on each field with the default appearance, against the `crt.Input`
+  registry doc's advice to switch to `outline`; check a shipped mini page on the target with `get-page` before relying
+  on it.
+- Product decisions of 2026-12-07: every default and heuristic rule of this guide not listed below.
+- Product decisions of 2026-12-10: the working horizon named in the plan; the reasons for non-required mini page
+  fields named in the plan; the two-column condition; the two-line threshold of a text-heavy dialog; a scrolling
+  dialog as the sign for a full page; a handler message never repeats a platform notification; the strength
+  (default) named on the rules that had none: dialog styling, explanatory text first, dialog errors, the add page
+  without later fields.

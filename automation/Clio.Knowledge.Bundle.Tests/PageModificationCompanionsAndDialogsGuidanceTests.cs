@@ -6,8 +6,8 @@ using NUnit.Framework;
 namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
-/// Pins the page-modification-companions-and-dialogs guide and its details article: both are declared and served
-/// inline, the guide is reached through the design card and not through page-modification, it keeps the companion,
+/// Pins the page-modification-companions-and-dialogs guide: it is declared and served inline, it has no details
+/// article, it is reached through the design card and not through page-modification, it keeps the companion,
 /// mini page, label position, dialog and step-by-step rules with their strength, and every guide and section it points
 /// to exists and carries what the pointer names.
 /// </summary>
@@ -15,14 +15,12 @@ namespace Clio.Knowledge.Bundle.Tests;
 public sealed class PageModificationCompanionsAndDialogsGuidanceTests
 {
     private const string GuideId = "page-modification-companions-and-dialogs";
-    private const string DetailsId = "page-modification-companions-and-dialogs-details";
     private const string GuidePath = "guidance/mcp/guides/pages/modification/companions-and-dialogs.md";
-    private const string DetailsPath = "guidance/mcp/guides/pages/modification/companions-and-dialogs-details.md";
     private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
     private const string CardPath = "guidance/mcp/guides/pages/modification/design.md";
     private const string LayoutPath = "guidance/mcp/guides/pages/modification/layout.md";
 
-    // Backticked kebab tokens in the two articles that are values, keywords or tools, not guide names.
+    // Backticked kebab tokens in the guide that are values, keywords or tools, not guide names.
     private static readonly string[] NonGuideTokens =
     [
         "above", "appearance", "auto", "caption", "control", "for", "gap", "hidden", "large", "left", "legacy",
@@ -34,11 +32,12 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
 
     private static string Flat(string path) => Regex.Replace(ReadRaw(path), @"\s+", " ");
 
-    [TestCase(GuideId, GuidePath)]
-    [TestCase(DetailsId, DetailsPath)]
-    [Description("The guide and its details article are declared as guidance at their canonical uri and required by the manifest, so get-guidance resolves both by name.")]
-    public void Article_ShouldBeDeclaredInTheManifest(string itemId, string sourcePath)
+    [Test]
+    [Description("The guide is declared as guidance at its canonical uri and required by the manifest, so get-guidance resolves it by name; it has no details article.")]
+    public void Guide_ShouldBeDeclaredInTheManifest()
     {
+        string itemId = GuideId;
+        string sourcePath = GuidePath;
         // Arrange
         string root = ProcessGuideSet.FindRepositoryRoot();
         using JsonDocument source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "bundle-source.json")));
@@ -60,20 +59,23 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
         File.Exists(Path.Combine(root, sourcePath)).Should().BeTrue();
         itemIds.Should().Contain(itemId);
         resourceUris.Should().Contain($"docs://knowledge/com.creatio.clio/{itemId}");
+        itemIds.Should().NotContain($"{itemId}-details",
+            because: "the guide fits the reply budget with its Evidence section, so it is one article");
+        File.Exists(Path.Combine(root, "guidance/mcp/guides/pages/modification/companions-and-dialogs-details.md")).Should().BeFalse();
     }
 
-    [TestCase(GuidePath)]
-    [TestCase(DetailsPath)]
-    [Description("Each article answers get-guidance inline, within the reply budget, without an exemption.")]
-    public void Article_ShouldFitTheInlineReplyBudget(string path)
+    [Test]
+    [Description("The guide answers get-guidance inline, within the reply budget, without an exemption.")]
+    public void Guide_ShouldFitTheInlineReplyBudget()
     {
+        string path = GuidePath;
         // Act
         int replyBytes = GuidanceInlineReplyBudgetTests.ReplyBytes(ReadRaw(path));
         TestContext.WriteLine($"{path} reply: {replyBytes:N0} bytes");
 
         // Assert
         replyBytes.Should().BeLessThanOrEqualTo(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes,
-            because: "a larger reply is spilled to a file; move a whole section into the details article instead of trimming a rule");
+            because: "a larger reply is spilled to a file; move a whole section into a details article instead of trimming a rule");
     }
 
     [Test]
@@ -91,19 +93,17 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("step-by-step page");
         ReadRaw(EntryPath).Should().NotContain(GuideId,
             because: "page-modification is over the budget and reaches design sub-guides through its one GATE row to the card");
-        ReadRaw(GuidePath).Should().Contain($"`{DetailsId}`",
-            because: "the details article is reached from the guide, not from the card");
     }
 
     [Test]
-    [Description("Every backticked guide name in both articles is a declared guidance item; a renamed or missing guide fails here, not in front of an agent.")]
+    [Description("Every backticked guide name in the guide is a declared guidance item; a renamed or missing guide fails here, not in front of an agent.")]
     public void EveryGuidePointer_ShouldResolve()
     {
         // Arrange
         HashSet<string> declared = ProcessGuideSet.DeclaredItemIds(ProcessGuideSet.FindRepositoryRoot());
 
         // Act
-        string[] pointers = [.. new[] { GuidePath, DetailsPath }
+        string[] pointers = [.. new[] { GuidePath }
             .SelectMany(path => Regex.Matches(ReadRaw(path), "`([a-z][a-z0-9-]+)`").Select(match => match.Groups[1].Value))
             .Distinct()
             .Except(NonGuideTokens)];
@@ -206,11 +206,11 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
     }
 
     [Test]
-    [Description("The details article keeps each source, what is not verified and the decision dates.")]
-    public void Details_ShouldKeepTheEvidence()
+    [Description("The guide's Evidence section keeps each source, what is not verified and the decision dates.")]
+    public void Guide_ShouldKeepTheEvidence()
     {
         // Act
-        string details = Flat(DetailsPath);
+        string details = Flat(GuidePath);
 
         // Assert
         details.Should().Contain("`auto` puts the label on the left on a field wider than 320 px")
@@ -219,11 +219,12 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("`params: { showSuccessMessage: true }`")
             .And.Contain("Not verified: shipped mini pages write `above`")
             .And.Contain("Product decisions of 2026-12-07:")
-            .And.Contain("Product decisions of 2026-12-10:");
+            .And.Contain("Product decisions of 2026-12-10:")
+            .And.Contain("every default and heuristic rule of this guide not listed below");
     }
 
     [Test]
-    [Description("Neither article restates what the card owns, names the toolkit, the skill or its helpers, or uses an unmeasured quantity.")]
+    [Description("The guide does not restate what the card owns, names the toolkit, the skill or its helpers, or uses an unmeasured quantity.")]
     public void Articles_ShouldPointToTheCard_AndStayIndependentOfTheToolkit()
     {
         // Arrange
@@ -234,7 +235,7 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("`page-modification-design`");
         guide.Should().NotContainAny(["pass/fail: checkable", "First screen: what a browser window", "1470", "4.5:1"],
             because: "the card owns the rule strengths, the first screen and the contrast threshold");
-        foreach (string article in new[] { guide, ReadRaw(DetailsPath) })
+        foreach (string article in new[] { guide })
         {
             foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc", "a few", "longer ones" })
             {
