@@ -149,7 +149,7 @@ public sealed class PageModificationWidgetsGuidanceTests
         guide.Should().Contain("**Widgets go where they are seen first (default):**")
             .And.Contain("On a template without a side column (`PageWithTopAreaAndTabsFreedomTemplate`)")
             .And.Contain("**A widget gets its own island (default).**")
-            .And.Contain("a field joins it only when it explains that metric and you told the user so before the write")
+            .And.Contain("a field joins it only when it explains that metric.")
             .And.Contain("`layoutConfig` `column: 1` in the first row of that grid")
             .And.Contain("**The side column holds only small metrics (pass/fail).**")
             .And.Contain("Tiles go two per row at `rowSpan: 2`, value size S or XS")

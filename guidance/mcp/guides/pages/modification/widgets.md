@@ -25,7 +25,7 @@ Placement
   a side column (`PageWithTopAreaAndTabsFreedomTemplate`), the island goes first in the area above the tabs, or first
   in the tab that holds their data. Which side islands collapse: *Balance the page* too.
 - **A widget gets its own island (default).** A gauge or a block of tiles does not share an island with input fields;
-  a field joins it only when it explains that metric and you told the user so before the write. The island takes the
+  a field joins it only when it explains that metric. The island takes the
   island recipe of `page-modification-layout` (*Islands*), with the row and column spacing *Islands* gives widgets,
   never zero.
 - **The one exception to *A widget gets its own island*: a small summary widget may be the first cell of a field grid
