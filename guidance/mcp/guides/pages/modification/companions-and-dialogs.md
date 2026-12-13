@@ -1,9 +1,8 @@
 clio MCP page companions and dialogs guide
 
 This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
-checklist. Read this guide before you add a deadline, amount or business-contact field to a Freedom UI page, before
-you build a mini page, a modal or a message dialog, before you build a step-by-step page, and before you review any of
-them. It does not own component contracts: resolve every component, its properties and enums with
+checklist. Read this guide before you add a deadline or amount field to a Freedom UI page, before you build a mini
+page, a modal or a message dialog, before you build a step-by-step page, and before you review any of them. It does not own component contracts: resolve every component, its properties and enums with
 `get-component-info` on the target environment. Where a component is inserted is `page-modification-containers`; the
 page template is chosen in `page-creation`.
 
@@ -14,10 +13,11 @@ article gives the source and version of every registry or measured value here; a
 "not verified" in both.
 
 Field-driven companions
-Some fields imply a component beside them. A deadline's timer and a business contact's profile island are part of
-"the field is done" (default): without them the user does date math or navigation the page should do. An amount's
-analytics depends on the page's question (heuristic). Find each component with `get-component-info`
-(`search='indicator'`, `'gauge'`, `'chart'`, `'timer'` or `'profile'`; `composite=` for ready combinations).
+Some fields imply a component beside them. A deadline's timer is part of "the field is done" (default): without it
+the user does date math the page should do. An amount's analytics depends on the page's question (heuristic). Find
+each component with `get-component-info` (`search='indicator'`, `'gauge'`, `'chart'` or `'timer'`; `composite=` for
+ready combinations). The profile island of a Contact or Account field: *Balance the page* in
+`page-modification-layout`.
 
 **A deadline field gets a timer beside it (default).**
 - Applies to a point in time the user must act before within the page's working horizon, the span in which users
@@ -33,22 +33,6 @@ analytics depends on the page's question (heuristic). Find each component with `
   indicator, never colour alone (`page-modification-design` principle 6).
 - Anti-patterns: a bare `Due date` on a page whose purpose is to act before it; a timer without its date, or on another
   tab than the date.
-
-**A Contact or Account field gets that record's profile island (default).** Where the island goes, which component,
-the installed-package check, the fallback without that package, and the two pass/fail rules (the lookup stays in the
-form; the island shows only while the lookup is filled, bound to it): *Balance the page* in
-`page-modification-layout`. This section owns what the island is:
-- Applies to Contact, Account and comparable lookups that name a business relationship (responsible, primary contact,
-  customer, supplier, owner): someone the user needs to reach. Audit lookups (Created by, Modified by) are out of
-  scope.
-- The island shows the linked record's name (with photo where available), job title, company, phone, email and the
-  platform's communication options (`composite=`), read-only, captioned for the relationship (`Primary contact`,
-  `Customer`).
-- It is the lookup's read-only expanded view: not a second place to edit the lookup, and not editable copies of the
-  related record's fields.
-- Two related profiles stack vertically as two islands, never side by side.
-- Anti-patterns: a Contact lookup and nothing else; `Email` and `Phone` re-added as editable fields; a "related"
-  profile built from the current record's own fields.
 
 **An amount field gets analytics only when the page asks a question about it (heuristic).**
 - Applies to any money or quantity field (total, amount, price, cost, budget, revenue, hours, quantity), entered or

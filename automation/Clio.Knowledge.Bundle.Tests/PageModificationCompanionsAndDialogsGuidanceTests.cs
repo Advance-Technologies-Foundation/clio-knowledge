@@ -86,7 +86,7 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
 
         // Assert
         cardRows.Should().ContainSingle(because: "the card is the one map of design guides, one row per guide");
-        cardRows[0].Should().Contain("deadline, amount or business-contact field")
+        cardRows[0].Should().Contain("what goes beside a deadline or amount field;")
             .And.Contain("mini page, modal or message dialog")
             .And.Contain("step-by-step page");
         ReadRaw(EntryPath).Should().NotContain(GuideId,
@@ -142,7 +142,7 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
     }
 
     [Test]
-    [Description("The field-driven companions keep their scope, placement, fallback and strength; the profile island defers its placement and pass/fail rules to layout.")]
+    [Description("The field-driven companions keep their scope, placement, fallback and strength; the profile island is left to layout.")]
     public void Guide_ShouldKeepTheCompanionRules()
     {
         // Act
@@ -156,10 +156,9 @@ public sealed class PageModificationCompanionsAndDialogsGuidanceTests
             .And.Contain("`get-component-info crt.Timer`")
             .And.Contain("say so and offer the closest native alternative.")
             .And.NotContain("kept current by")
-            .And.Contain("**A Contact or Account field gets that record's profile island (default).**")
-            .And.Contain("Audit lookups (Created by, Modified by) are out of scope.")
-            .And.Contain("read-only, captioned for the relationship")
-            .And.Contain("Two related profiles stack vertically as two islands, never side by side.")
+            .And.Contain("The profile island of a Contact or Account field: *Balance the page* in `page-modification-layout`.")
+            .And.NotContain("Audit lookups", because: "layout's *Balance the page* owns the profile island; restating it here duplicates the rule")
+            .And.NotContain("profile island (default)")
             .And.Contain("**An amount field gets analytics only when the page asks a question about it (heuristic).**")
             .And.Contain("name the question in the plan")
             .And.Contain("The metric says something the field does not (heuristic):")
