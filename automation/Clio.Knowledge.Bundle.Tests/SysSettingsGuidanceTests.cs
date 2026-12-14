@@ -9,10 +9,11 @@ namespace Clio.Knowledge.Bundle.Tests;
 /// Keeps the rules for changing a system setting's properties in their owners. `sys-settings` owns the
 /// `update-sys-setting-definition` operation: it never writes the value, it refuses a code or value-type change
 /// because rights and values stay behind, and the name is written in one culture only. `sys-settings-shipping`
-/// owns what happens to a package after the change: re-bind the definition and check the bound Id, never re-bind
-/// the value, delete a binding that adopted another setting only with its preconditions, and targets keep the old
-/// properties. An edit that drops one of these would let an agent ship a stale or foreign definition, ship a value
-/// nobody asked to ship, or delete a binding without the user's agreement.
+/// owns what happens to a package after the change: re-bind the definition with every column and check the bound
+/// Id and columns, never re-bind the value, delete a binding that adopted another setting only with its
+/// preconditions, and targets keep the old properties. An edit that drops one of these would let an agent ship a
+/// stale, truncated or foreign definition, ship a value nobody asked to ship, or delete a binding without the
+/// user's agreement.
 /// </summary>
 [TestFixture]
 public sealed class SysSettingsGuidanceTests
@@ -55,7 +56,7 @@ public sealed class SysSettingsGuidanceTests
         TestName = "SysSettings_ShouldStateTheNonCacheableTypes")]
     [TestCase("passing `is-cacheable: true` to such a setting that is already cacheable answers `no-change` with the `cacheable-type` warning",
         TestName = "SysSettings_ShouldStateWhenTheCacheableTypeWarningIsGiven")]
-    [TestCase("When `user-or-role-value-count` is above 0, preview with `dry-run: true` and tell the user before the change.",
+    [TestCase("To change `is-personal`, call with `dry-run: true` first: its `user-or-role-value-count` is the number of user and role values the flag decides between (`get-sys-setting` does not return it). When it is above 0, tell the user before the real call.",
         TestName = "SysSettings_ShouldRequireTellingTheUserAboutPrecedence")]
     [TestCase("follow \"After a definition change\" in `get-guidance name=sys-settings-shipping`",
         TestName = "SysSettings_ShouldRouteAPackagedSettingToTheShippingArticle")]
@@ -69,7 +70,11 @@ public sealed class SysSettingsGuidanceTests
         normalized.Should().Contain(rule, because: "the owning article must keep every rule of the definition-change contract");
     }
 
-    [TestCase("run `create-data-binding-db` for `SysSettings_<Code>` again in that package, with the row from the tool's `after`: its `Id` (the tool's `id`), its `Code` and the NEW `Name`. Then read it with `read-data-binding-db`: the binding MUST hold exactly one row, and its `Id` MUST be the tool's `id`.",
+    [TestCase("run `create-data-binding-db` for `SysSettings_<Code>` again in that package, with a row of EVERY definition column listed above: `Id` (the tool's `id`), `Code`, the NEW `Name`, and `Description`, `ValueTypeName`, `IsCacheable`, `IsPersonal`, `IsSSPAvailable` from the tool's `after`",
+        TestName = "SysSettingsShipping_ShouldReBindEveryDefinitionColumn")]
+    [TestCase("a binding created anew, after `delete-data-binding-db` for example, ships only the columns the row names, and a target then gets the setting without the others.",
+        TestName = "SysSettingsShipping_ShouldStateWhyTheRowNamesEveryColumn")]
+    [TestCase("Then read it with `read-data-binding-db`: the binding MUST hold exactly one row, its `Id` MUST be the tool's `id` and its `Name` the new name, and its `columns` MUST include every definition column above (`ReferenceSchemaUId` for a Lookup).",
         TestName = "SysSettingsShipping_ShouldReBindTheDefinitionAndCheckTheBoundId")]
     [TestCase("When the tool warns `bindings-not-checked` (no `package-bindings` in the result), or a binding is `unverified: true`, check the package's `SysSettings_<Code>` binding with `read-data-binding-db` before deciding.",
         TestName = "SysSettingsShipping_ShouldReadTheBindingWhenTheScanIsIncomplete")]
