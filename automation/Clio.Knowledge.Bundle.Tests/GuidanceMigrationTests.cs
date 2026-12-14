@@ -94,6 +94,8 @@ public sealed class GuidanceMigrationTests
         "page-modification-layout",
         "page-modification-layout-details",
         "page-modification-design",
+        "page-modification-fields-and-lists",
+        "page-modification-fields-and-lists-details",
         "page-modification-labels-and-text",
         "page-modification-labels-and-text-details"
     ];
