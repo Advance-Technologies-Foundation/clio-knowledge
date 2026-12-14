@@ -20,13 +20,12 @@ Not this element:
 (`elementUpdate.creatioAi`):
 "elements": [{ "name": "SummarizeContacts", "type": "callCreatioAi", "caption": "Summarize contacts",
   "creatioAi": { "agent": "UsrContactSummarizer" } }]
-- `agent`: the Sub-agent's code or caption (caller's language), case ignored; `agentUId`: its schema UId. ONE of them is REQUIRED on
+- `agent`: the Sub-agent's code or caption, case ignored; `agentUId`: its schema UId. ONE of them is REQUIRED on
   `create-business-process` and `addElement` (an element with no Sub-agent fails at run time); both only when they
   name the same Sub-agent. `agent` resolves by code, then by caption, then as a UId; the first match decides.
 - `files`: files for the Sub-agent (== Files ==). `resync`: `setElement` only, refused on create.
 - `type: "callCreatioAi"` without the block, and the block on another type, are refused. Without CrtCopilot the type
   is refused, naming the package.
-- Caption omitted: `<Sub-agent caption> <N>`; a sent one is kept.
 - On create the Sub-agent is selected before `mappings[]`, `flows[].results` and the other blocks, so they can name the
   parameters it generates; on modify put the `addElement` or `setElement` first.
 
@@ -43,7 +42,7 @@ parameter named like one of the element's fixed parameters or a files slot (`Fil
 one name used twice, case ignored: rename it in the Sub-agent.
 FINDING ONE:
 1. A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU (code and
-   caption, up to 25). A probe needs an unused process name. Pick the one that fits; when several do, ASK the
+   caption). Pick the one that fits; when several do, ASK the
    user; never guess. None listed: none is callable.
 2. To browse with status and mode, read every row and filter YOURSELF on Mode value
    `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized: a filter on `Code` or `Mode`
@@ -108,8 +107,7 @@ another element reads a slot.
 - An entry is written as an `email.attachments` entry and takes the same sources and per-entry refusals
   (`process-send-email-attachments`, == The entry ==): `processParameter`, `sourceElement` + `sourceElementParameter`
   or `expression`; `value` is refused; so is a Process file element's `Files` input; more than 1000 entries are
-  refused. Unlike there, a multi-instance element is not refused. An unscoped Process file source is REFUSED as for an
-  email, naming this element. On `create-business-process` the source element, and every element a formula entry
+  refused. As there, a multi-instance element is refused. An unscoped Process file source is REFUSED as for an email, naming this element. On `create-business-process` the source element, and every element a formula entry
   reads, must be declared EARLIER in `elements[]` (forward reference); modify does not judge order.
 - A file COLLECTION (a Process file output such as `ObjectFiles` or `ReportFiles`, a FileCollection) binds the slot
   to the collection and its `Files<N>FileLocator` item to the collection's file.
@@ -138,7 +136,7 @@ another element reads a slot.
     Remove or re-point those uses in a SEPARATE, earlier call: the check reads the process as the request found it;
   * the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).
 - The SAME Sub-agent (a described block sent back): not judged for eligibility again, so one deactivated since is
-  kept; an element in sync keeps its parameters, bindings and readers, a drifted one is re-synced as by
+  kept, with a warning; an element in sync keeps its parameters, bindings and readers, a drifted one is re-synced as by
   `resync: true`, under its reader guard, which can refuse; to avoid that, send `files` alone: its re-sync then runs
   only if nothing reads what it removes or retypes, else is skipped with a notice. Its Sub-agent deleted or unreadable: `files`
   is applied and the skipped re-sync reported.
@@ -176,7 +174,8 @@ Checked only when the Sub-agent is selected or switched; there, none means none 
 `describe-business-process` (`process-name` with `element=<name>`, or `mode=full`) returns the `creatioAi` block: `agent` (the code; the
 raw stored UId when not found), `agentUId`, `files` (each slot as an entry plus describe-only members such as `slot`), and the describe-only `agentCaption`, `agentType`, `agentMode`, `agentStatus`, `found`, `selectable`,
 `inputs` (name, type, `bound`), `outputs`, `results`, `inSync` (absent when the Sub-agent is not found or
-unreadable), `drift` (`missing`, `extra`, `retyped`) and `foreign`. `foreign`: untagged parameters the Sub-agent
+unreadable), `drift` (`missing`, `extra`, `retyped`, `restamped`) and `foreign`. `drift.restamped`: parameters
+another process stamped (a copy): not sent at run time; any `setElement` re-stamps them. `foreign`: untagged parameters the Sub-agent
 does not declare (every untagged one when it is not found or cannot be read), never a files slot.
 `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is
 neither, whatever its tag: a re-sync adopts it.
@@ -184,6 +183,6 @@ To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source
 entry with no source member (an empty slot, or a designer formula on the collection) is refused. To keep such slots,
 omit `files`; a list without that entry removes the slot - tell the user first.
 
-Evidence: CrtProcessBuilder 1.6.6.268; measured Dec 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0
+Evidence: CrtProcessBuilder 1.6.6.269; measured Dec 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0
 (.NET: also outputs by name, a file's hand-off, the file guard); source only: late and cancelled
 calls, the rights and feature gates (CrtCopilot 7.8.0, platform).
