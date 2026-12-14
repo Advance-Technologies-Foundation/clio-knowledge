@@ -101,6 +101,9 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - SEND a chat message (Telegram, WhatsApp, SMS and the like) to ONE contact, from a process or now - the Send chat message
     element (`sendChatMessage`; the default create contract lists it): channel, recipient, chat template or
     custom text, `ignoreErrors` and the send status -> name=process-send-chat-message
+  - CALL a Creatio.ai Sub-agent (an AI Skill) from a process, hand it values or files, branch on its outcome - the
+    Call Creatio.ai element (`callCreatioAi`; the default create contract lists it): which Sub-agent, inputs,
+    outputs, status branches, files, re-sync -> name=process-call-creatio-ai
   - run ANOTHER process from this one and pass values in and out - the Sub-process element / BPMN call
     activity, and how to build it -> name=process-sub-process
   - run that called process ONCE PER ITEM of a collection - "for each record", "iterate", multi-instance:
