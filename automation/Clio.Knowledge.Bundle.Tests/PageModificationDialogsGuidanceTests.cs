@@ -8,7 +8,7 @@ namespace Clio.Knowledge.Bundle.Tests;
 /// <summary>
 /// Pins the page-modification-dialogs guide: it is declared and served inline, it has no details article, it is
 /// reached through the design card and not through page-modification, it keeps the mini page, label position, dialog
-/// and step-by-step rules with their strength, it leaves field companions to other guides, and every
+/// rules with their strength, it leaves field companions to other guides, and every
 /// guide and section it points to exists and carries what the pointer names.
 /// </summary>
 [TestFixture]
@@ -91,7 +91,7 @@ public sealed class PageModificationDialogsGuidanceTests
         cardRows[0].Should().Contain("a mini page, modal or message dialog, its fields' label position and its text")
             .And.NotContain("deadline", because: "a deadline's timer belongs to the fields guide")
             .And.NotContain("amount", because: "an amount's metric belongs to the widgets guide")
-            .And.Contain("a step-by-step page (stepper)");
+            .And.NotContain("step-by-step", because: "step-by-step pages have their own guide");
         ReadRaw(EntryPath).Should().NotContain(GuideId,
             because: "page-modification is over the budget and reaches design sub-guides through its one GATE row to the card");
     }
@@ -152,8 +152,8 @@ public sealed class PageModificationDialogsGuidanceTests
     }
 
     [Test]
-    [Description("Mini pages, label position, dialogs, text-heavy modals and the step-by-step page keep their values and strength labels.")]
-    public void Guide_ShouldKeepTheMiniPageDialogAndStepperRules()
+    [Description("Mini pages, label position, dialogs and text-heavy modals keep their values and strength labels.")]
+    public void Guide_ShouldKeepTheMiniPageAndDialogRules()
     {
         // Act
         string guide = Flat(GuidePath);
@@ -181,12 +181,6 @@ public sealed class PageModificationDialogsGuidanceTests
             .And.Contain("`labelColor: \"var(--crt-color-text-muted)\"`, never a hex value: `#757575` is the disabled text colour, not the muted one")
             .And.Contain("**Spacing (default)**: *Spacing grid* in `page-modification-layout`.")
             .And.Contain("**Long or conditional explanations go into a tooltip beside the control (default)**")
-            .And.Contain("not a stepper; areas the user switches freely are tabs")
-            .And.NotContain("crt.Stepper", because: "the stepper's parts are its component doc, which every component is resolved from anyway")
-            .And.Contain("**The frame stays the same on every step (default).**")
-            .And.Contain("**Each step is page content inside the ordinary shell (default)**, not a modal.")
-            .And.Contain("**A wizard configures; pages maintain (default).**")
-            .And.Contain("Three steps whose fields fit one form on the first screen, or a step with one field: merge them.")
             .And.NotContain("A mini page grown into a full record form", because: "a typical mistake that only restated a rule of this guide is gone")
             .And.NotContain("lack the verb", because: "the words of a dialog's title and buttons are not this guide's")
             .And.NotContain("Adding and editing data", because: "choosing the add or edit page and guiding its input is card principle 9");

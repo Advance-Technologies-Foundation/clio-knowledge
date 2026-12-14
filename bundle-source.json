@@ -1524,8 +1524,8 @@
     },
     {
       "itemId": "page-modification-dialogs",
-      "title": "Page modification dialogs and step-by-step pages",
-      "description": "Design sub-guide of the page-modification family for Freedom UI pages: mini pages (template title, defining fields, valid prefilled values, one column); label position on mini pages and modals (explicit labelPosition, above on S and M); dialogs and modals (snackbar or modal, action parameters, a business rule explained once, side panels); text-heavy modals (structure, labelType typography, muted token, spacing); and step-by-step pages (when a stepper, one frame, steps are page content, a wizard configures). Its Evidence section gives the sources, the unverified claims and the decision dates.",
+      "title": "Page modification dialogs",
+      "description": "Design sub-guide of the page-modification family for Freedom UI pages: mini pages (template title, defining fields, valid prefilled values, one column); label position on mini pages and modals (explicit labelPosition, above on S and M); dialogs and modals (snackbar or modal, action parameters, a business rule explained once, side panels); text-heavy modals (structure, labelType typography, muted token, spacing). Its Evidence section gives the sources, the unverified claims and the decision dates.",
       "topicId": "creatio.page-modification-dialogs",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-dialogs",

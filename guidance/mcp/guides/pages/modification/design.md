@@ -31,7 +31,7 @@ Every design guide has one row here. A change reads every row that matches it, a
 | what the template already shows (tab containers, the attachments toolbar), tag chips | `page-modification-template-supplied-parts` |
 | any caption, title, label, placeholder or tooltip text | `page-schema-resources` |
 | the size of a modal window, popup or mini page | `page-modal-size` |
-| a mini page, modal or message dialog, its fields' label position and its text; a step-by-step page (stepper) | `page-modification-dialogs` |
+| a mini page, modal or message dialog, its fields' label position and its text | `page-modification-dialogs` |
 | colours of lookup values, status chips | `lookup-colors` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
 | creating a dashboard page, or any other dashboard change | `dashboards` |

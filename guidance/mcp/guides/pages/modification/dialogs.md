@@ -1,7 +1,7 @@
-clio MCP page dialogs and step-by-step pages guide
+clio MCP page dialogs guide
 
 This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
-checklist. Read this guide before you build a mini page, a modal, a message dialog or a step-by-step page on a
+checklist. Read this guide before you build a mini page, a modal, a message dialog on a
 Freedom UI page, and before you review one. It does not own component contracts: resolve every component, its
 properties and enums with `get-component-info` on the target environment. Where a component is inserted is
 `page-modification-containers`; the page template is chosen in `page-creation`.
@@ -82,22 +82,6 @@ Lots of copy gets typography, spacing and hierarchy, not a wall of text.
 - **Long or conditional explanations go into a tooltip beside the control (default)**, with a link to the instruction
   when there is one; the visible copy stays one line.
 - When the content still makes the dialog scroll after these steps, a full page fits better than a modal (heuristic).
-
-Step-by-step page
-- **Applies to** a page that leads the user through the ordered stages of one task (a configurator, an onboarding, a
-  multi-stage request). A record's ordered process state is the DCM stage progress bar (`process-dynamic-case`; its
-  template: `page-creation`), not a stepper; areas the user switches freely are tabs.
-- **The frame stays the same on every step (default).** Only the step content changes; a block several steps share
-  (a running summary, a selected-items panel) keeps its position and width on each of them. The stepper island fills
-  the page area's height, so a short step does not end halfway down an empty page (checked on the rendered page).
-- **Each step is page content inside the ordinary shell (default)**, not a modal. A consequential either/or choice
-  inside a step is card options (`crt.AdvancedRadioGroup`).
-- **A wizard configures; pages maintain (default).** Every value the wizard sets stays changeable on the record or
-  settings page without re-running the wizard.
-
-Typical mistakes
-- Three steps whose fields fit one form on the first screen, or a step with one field: merge them.
-- No way back to an earlier step without losing input; validation only at the end.
 
 Evidence
 - `labelPosition` takes `left`, `right`, `above`, `hidden` and `auto` (default); `auto` puts the label on the left on
