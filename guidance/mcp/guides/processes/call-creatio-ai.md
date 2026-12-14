@@ -183,5 +183,5 @@ entry with no source member (an empty slot, or a designer formula on the collect
 omit `files`; a list without that entry removes the slot - tell the user first.
 
 Evidence: CrtProcessBuilder 1.6.6.268; measured December 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0
-(.NET); else from CrtCopilot 7.8.0 and platform source: outputs written by name, late and cancelled calls, the
-rights and feature gates, a real file's hand-off.
+(.NET: also outputs written by name, a file's hand-off); from CrtCopilot 7.8.0 and platform source only: late
+and cancelled calls, the rights and feature gates.
