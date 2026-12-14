@@ -100,6 +100,7 @@ public sealed class GuidanceMigrationTests
         "page-modification-labels-and-text",
         "page-modification-labels-and-text-details",
         "page-modification-actions",
+        "page-modification-step-by-step",
         "sys-settings-shipping"
     ];
 

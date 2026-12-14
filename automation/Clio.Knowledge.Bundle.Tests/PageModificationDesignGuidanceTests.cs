@@ -21,7 +21,7 @@ public sealed class PageModificationDesignGuidanceTests
     private static readonly string[] DesignGuides =
     [
         "page-modification-layout", "page-modification-containers", "page-modification-fields-and-lists",
-        "page-modification-actions", "related-list",
+        "page-modification-actions", "page-modification-step-by-step", "related-list",
         "page-modification-standard-components", "page-modification-template-supplied-parts",
         "page-modification-labels-and-text", "page-schema-resources",
         "page-modal-size", "lookup-colors", "dashboard-and-home-page-layout", "dashboards", "widget-color-and-icon",
