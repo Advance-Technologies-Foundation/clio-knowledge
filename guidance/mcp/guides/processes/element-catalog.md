@@ -27,7 +27,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   approval fields are refused everywhere, with the nested key to use. An older package drops an unknown key
   in silence: read the result back with describe.
 - NOT in a build descriptor: the "Connected to" links of an Activity a task creates. Add the element
-  first, then bind them with `modify-business-process` → `setConnections` (see `process-activity-connections`).
+  first, then bind them with `modify-business-process` → `setConnections` (`process-activity-connections`).
 - Events: `startEvent` (Simple start), `signalStart` (record signal: add/modify/delete), `timerStart` (schedule,
   only when the create contract names it; `process-timer-start` owns its `timer` block and the confirmation it needs),
   `endEvent`.
@@ -64,7 +64,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   `approval` block — the object and the record under approval, who approves, and the two notifications with
   their email templates. It is a configured approval STEP, not a FLOW: branching on the verdict is a
   conditional flow off the element and needs no gateway, but the designer edits that branch through a
-  result-selection editor — see `process-activity-result-branches`. `process-approval` owns the contract and its
+  result-selection editor: `process-activity-result-branches`. `process-approval` owns the contract and its
   limits.
 - `preconfiguredPage` — Pre-configured page: shows a Freedom UI page to a user and resumes when the user
   presses a completing button, and is the only page element that can hand a user a purpose-built page.
@@ -103,8 +103,8 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   persist the flag at all, `useBackgroundMode: true` is REJECTED with a clear error on such an environment
   instead of being silently dropped. `false` is always accepted (inline execution is what that environment
   already does). `describe-business-process` reports the effective value per element, so it round-trips.
-- A data source `filter` on a `signalStart` to restrict WHICH records fire the trigger (see the
-  "Data source filters" section of `process-data-source-filters`).
+- A data source `filter` on a `signalStart` to restrict WHICH records fire the trigger:
+  `process-data-source-filters`, "Data source filters".
 - BRANCHING, declared where the flow is declared. `flows[]` takes `kind` (`sequence` | `conditional` |
   `default`) and, on a conditional flow, its `condition`. The older two-step route — build the flow
   plain, then `setFlowCondition` — still works and is what you use on a flow that ALREADY exists, but
@@ -123,10 +123,10 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   them.
 - `formulaTask` (Formula), from CrtProcessBuilder **1.6.3.16**. Below that version the type is refused
   outright, naming the ones it does build. It computes ONE expression and writes the result into ONE
-  parameter — see its catalog entry in `process-element-catalog-details` for the block.
+  parameter: its catalog entry in `process-element-catalog-details` for the block.
 - `subProcess` (Sub-process), from CrtProcessBuilder **1.6.3.26**. Below that version the type is
   refused outright, naming the ones it does build. It calls ANOTHER process (the BPMN call activity) —
-  naming the callee is what copies that process's parameters onto the element — see `process-sub-process`
+  naming the callee is what copies that process's parameters onto the element: `process-sub-process`
   for the block.
 - `scriptTask` (Script task), from CrtProcessBuilder **1.6.6.30**: C# the process must be COMPILED for -
   `process-script-task` owns when to use one, the question to ask BEFORE adding one, the block, the usings
@@ -152,9 +152,9 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   page (REFUSED), message start,
   intermediate events,
   and reading one COLUMN out of a read COLLECTION's items (a first-record read's column IS a source,
-  `sourceColumn` - see `process-data-elements`) — all
-  four Read data modes DO build, see the catalog entry in `process-element-catalog-details`. A collection IS consumed now: a multi-instance
-  Sub-process element iterates one, once per item (see the `callActivity` entry in `process-element-catalog-details`).
+  `sourceColumn`: `process-data-elements`); all
+  four Read data modes DO build: the catalog entry in `process-element-catalog-details`. A collection IS consumed now: a multi-instance
+  Sub-process element iterates one, once per item (its `callActivity` entry in `process-element-catalog-details`).
   Use the catalog in `process-element-catalog-details` to reason about a solution and to READ existing processes
   (`describe-business-process mode=full`); don't expect to build those types in this increment.
 
@@ -176,7 +176,8 @@ target, and it is REFUSED. `WebServiceUserTask` ("Call web service" in list-user
 REFUSED too: build `webService` (`process-web-service`). `SendChatMessageUserTask` (Send chat message): from
 CrtProcessBuilder **1.6.6.186** REFUSED on create; on an older package do not build it on the
 generic route either: it cannot carry the template or the chat column values: build `sendChatMessage`.
-`ExecuteIntentUserTask`: from CrtProcessBuilder **1.6.6.268** REFUSED on create: build `callCreatioAi`.)
+`ExecuteIntentUserTask`: from CrtProcessBuilder **1.6.6.268** REFUSED on create: build `callCreatioAi`. Older package:
+not at all, it cannot select a Sub-agent.)
 - Custom user-task compile rule: a CUSTOM user task is a `ProcessUserTask` SCHEMA, not a process element —
   its own C# methods are generated into the package assembly (it has no `IsInterpretable`; that property
   exists only on `ProcessSchema`), so CREATING or CHANGING one needs a compile before any process can use

@@ -36,15 +36,15 @@ CALLING user has the `CanDevelopAISkills` right (built with a notice: a run unde
 that right ends `InactiveIntent`; activate it before the process goes live). Where the environment lacks that system
 operation nobody holds it: activate the Sub-agent.
 REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use =
-Prompt agents (`Chat` in the refusal and `agentMode`), Deactivated, In development without the right. Also refused: a
+Prompt agents (`Chat`), Deactivated, In development without the right. Also refused: a
 name matching no Sub-agent; a caption shared by several (the refusal lists their codes: send one); codes differing only
 in case, unless `agentUId` names one; `agent` and `agentUId` naming two; a Sub-agent that cannot be read; a Sub-agent
 parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or
 one name used twice, case ignored: rename it in the Sub-agent.
 FINDING ONE:
 1. A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU (code and
-   caption, up to 25). A create probe needs an unused process name. Pick the one that fits; when several do, ASK the
-   user; never guess. None listed: none is callable here.
+   caption, up to 25). A probe needs an unused process name. Pick the one that fits; when several do, ASK the
+   user; never guess. None listed: none is callable.
 2. To browse with status and mode, read every row and filter YOURSELF on Mode value
    `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized: a filter on `Code` or `Mode`
    is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types:
@@ -85,7 +85,7 @@ The element gets one parameter per Sub-agent input and output, same name and typ
 - Branch on the OUTCOME with the activity-result dialect (`process-activity-result-branches`): `flows[].results` on
   create, `setFlowResults` on modify. They take the codes `ExecutedSuccessfully`, `FailedToExecute`,
   `CantGenerateGoodResponse`, `InsufficientPermissions`, `ResponseParsingFailed`, `IntentNotFound`, `WrongIntentMode`,
-  `InactiveIntent` (case ignored), or the designer's English captions as aliases (Success,
+  `InactiveIntent` (case ignored), or the English designer captions as aliases (Success,
   Execution Error, No Response, No Permissions, Parsing Error, Not Found, Unsupported, Inactive), or the outcome id.
   Anything else is refused, listing them.
   { "source": "SummarizeContacts", "target": "SaveSummary", "kind": "conditional", "results": ["ExecutedSuccessfully"], "label": "Success" },
@@ -184,6 +184,6 @@ To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source
 entry with no source member (an empty slot, or a designer formula on the collection) is refused. To keep such slots,
 omit `files`; a list without that entry removes the slot - tell the user first.
 
-Evidence: CrtProcessBuilder 1.6.6.268; measured December 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0
-(.NET); from CrtCopilot 7.8.0 and platform source only: late
-and cancelled calls, the rights and feature gates.
+Evidence: CrtProcessBuilder 1.6.6.268; measured Dec 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0
+(.NET: also outputs by name, a file's hand-off, the file guard); source only: late and cancelled
+calls, the rights and feature gates (CrtCopilot 7.8.0, platform).
