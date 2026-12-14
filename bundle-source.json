@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.341",
+  "libraryVersion": "1.15.342",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -112,6 +112,7 @@
       "page-modification-fields-and-lists-details",
       "page-modification-labels-and-text",
       "page-modification-labels-and-text-details",
+      "page-modification-step-by-step",
       "page-modification-layout",
       "page-modification-layout-details",
       "page-modification-overview",
@@ -362,6 +363,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists-details",
       "docs://knowledge/com.creatio.clio/page-modification-labels-and-text",
       "docs://knowledge/com.creatio.clio/page-modification-labels-and-text-details",
+      "docs://knowledge/com.creatio.clio/page-modification-step-by-step",
       "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "docs://knowledge/com.creatio.clio/page-modification-overview",
@@ -1565,6 +1567,17 @@
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "sourcePath": "guidance/mcp/guides/pages/modification/layout-details.md",
       "bundlePath": "resources/page-modification-layout-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-step-by-step",
+      "title": "Page modification step-by-step pages",
+      "description": "Design sub-guide for a Freedom UI step-by-step task page: when to use a wizard, stepper and indicator composition, default islands and alternative layouts, navigation placement and continuity between steps.",
+      "topicId": "creatio.page-modification-step-by-step",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-step-by-step",
+      "sourcePath": "guidance/mcp/guides/pages/modification/step-by-step.md",
+      "bundlePath": "resources/page-modification-step-by-step.md",
       "mediaType": "text/plain"
     },
     {
