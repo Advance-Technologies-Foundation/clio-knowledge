@@ -95,7 +95,9 @@ public sealed class GuidanceMigrationTests
         "page-modification-layout-details",
         "page-modification-design",
         "page-modification-fields-and-lists",
-        "page-modification-fields-and-lists-details"
+        "page-modification-fields-and-lists-details",
+        "page-modification-labels-and-text",
+        "page-modification-labels-and-text-details"
     ];
 
     /// <summary>Legacy routes a resource declares; 0 when the property is absent. A METHOD because the
