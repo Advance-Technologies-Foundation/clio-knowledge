@@ -6,7 +6,8 @@ or an action in a panel header on a Freedom UI page, and before you review where
 the first screen and principles 1-8: `page-modification-design`. Where a component is inserted (`parentName`,
 `index`): `page-modification-containers`. Every component, its inputs and values: `get-component-info` on the target
 environment; a button's look and the `color` value of each look (Primary, Focus, Warning, Plain, outline):
-`get-component-info crt.Button`.
+`get-component-info crt.Button`. What a button or menu item caption says, and how short it is: *Buttons and actions*
+in `page-modification-labels-and-text`.
 
 What the page code shows is checked with `get-page`, the template's own buttons in its `bundle.json`: each button's
 container and order, its `color`, the number of primaries, the *Actions* menu, `fullWidthHeader`. A title or an icon

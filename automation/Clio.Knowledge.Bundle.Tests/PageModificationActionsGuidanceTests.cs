@@ -18,6 +18,7 @@ public sealed class PageModificationActionsGuidanceTests
     private const string CardPath = "guidance/mcp/guides/pages/modification/design.md";
     private const string LayoutPath = "guidance/mcp/guides/pages/modification/layout.md";
     private const string PrintablePath = "guidance/mcp/guides/backend/word-printable.md";
+    private const string LabelsPath = "guidance/mcp/guides/pages/modification/labels-and-text.md";
     private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
 
     private static string ReadRaw(string path) =>
@@ -195,6 +196,7 @@ public sealed class PageModificationActionsGuidanceTests
         guide.Should().Contain("Rule strengths, the first screen and principles 1-8: `page-modification-design`.")
             .And.Contain("follows *How a check runs* in `page-modification-design`")
             .And.Contain("Product decisions of 2026-11-28:")
+            .And.Contain("What a button or menu item caption says, and how short it is: *Buttons and actions* in `page-modification-labels-and-text`.")
             .And.Contain("Of 2026-12-03: *The record page header*");
         guide.Should().NotContainAny(["pass/fail: checkable by", "First screen: what a browser window", "Principles every page follows"],
             because: "the card owns the legend, the first screen and the principles; a second copy drifts");
@@ -228,6 +230,7 @@ public sealed class PageModificationActionsGuidanceTests
             because: "a cited guide that is not served reads as a complete instruction while withholding the rule");
         card.Should().Contain("How a check runs:");
         printable.Should().Contain("== 4. Offer it to users ==");
+        ReadRaw(LabelsPath).Should().Contain("\nButtons and actions\n");
         layout.Should().Contain("Balance the page This section applies to a template with a side column")
             .And.Contain("Precedence. Before the first write")
             .And.Contain("**The header carries the decision (default).**");
