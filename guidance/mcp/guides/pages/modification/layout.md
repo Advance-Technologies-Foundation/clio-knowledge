@@ -7,8 +7,8 @@ resolve every component, its properties and enums with `get-component-info` on t
 component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`.
 
 Rule strengths and what a product decision means: `page-modification-design`. The product decisions in this guide
-date from 2026-12-07, except those of 2026-12-10 that `page-modification-layout-details` (Evidence) lists. A
-measured value names its Creatio version (`page-modification-layout-details`, Evidence).
+date from 2026-12-07, except those of 2026-12-10 and 2026-12-11 that `page-modification-layout-details` (Evidence)
+lists. A measured value names its Creatio version (`page-modification-layout-details`, Evidence).
 
 Precedence. Before the first write, read the stand's conventions and stop at the first source that shows one: this page
 (`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The stand owns
@@ -76,13 +76,20 @@ ends above the main area's middle. Judge the rendered height, not the schema.
   metric that answers the page's question. Every block passes the subtract check: remove it; is anything lost?
   Decorative widgets, a metric that repeats a field and placeholder groups fail it.
 - **A Contact or Account field gets that record's profile island in the side column (default)** when it names someone
-  the user reaches (customer, contact, supplier): `crt.ContactCompactProfile` or `crt.AccountCompactProfile` (contract:
-  `get-component-info search='profile'`), captioned for the relationship. The registry does not show what the stand has
-  installed: before choosing, check `CrtCustomer360App` on the target with `list-packages`. The lookup stays in the
-  form; the island shows only when it is filled (pass/fail): bind its `visible` to the lookup
-  (`page-schema-converters`). When the package is not installed, build the island by hand with the island recipe
-  (*Islands*), the person's name and key contact fields (phone, email) read-only from the linked record, under the same
-  visibility rule, and tell the user.
+  the user reaches (customer, contact, supplier). The island is captioned for the relationship (*Customer*,
+  *Supplier*) and holds the profile component and the linked record's key fields; the component alone is never the
+  island. The lookup stays in the form; the island shows only when it is filled (pass/fail): bind its `visible` to
+  the lookup (`page-schema-converters`).
+  - The profile component: `crt.ContactCompactProfile` or `crt.AccountCompactProfile` (contract:
+    `get-component-info search='profile'`), which shows the photo, name, country, city and time zone, no phone, email
+    or job title. The registry does not show what the stand has installed: before choosing, check `CrtCustomer360App`
+    on the target with `list-packages`.
+  - **Under it, three or more key fields of the linked record, read-only (default):** for a contact, mobile phone,
+    email, account and job title; for an account, phone, web, type and primary contact. One field or none fails
+    (pass/fail); two may stay if you tell the user why.
+  - When the package is not installed, build the island by hand with the island recipe (*Islands*): the linked
+    record's name in place of the profile component, then the same key fields under the same rules and the same
+    visibility, and tell the user.
 - **With more than two islands in the side column, collapse the longer ones under the profile until every island's
   title is on the first screen (default).** The first screen is defined in `page-modification-design`;
   the user folds away what is not needed now and reaches the next island without scrolling. The profile island and
@@ -180,6 +187,7 @@ mark (tab headers, area backgrounds, stage bars, metric and chart colours). It o
 
 Typical mistakes
 - A new side island holds only `Name` -> *An empty side column is filled first* in *Balance the page*.
+- A profile island holds only `crt.ContactCompactProfile` -> its key fields in *Balance the page*.
 - Fields in schema order instead of the order the user fills them in.
 - A tab strip with one meaningful tab, or two tabs showing the same grid of fields -> *What the page must do*.
 - Borders, shadows or backgrounds drawn on islands to separate them -> `page-modification-design` principle 2.
