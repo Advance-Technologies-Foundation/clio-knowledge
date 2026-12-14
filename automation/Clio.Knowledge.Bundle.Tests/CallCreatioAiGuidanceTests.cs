@@ -258,6 +258,8 @@ public sealed class CallCreatioAiGuidanceTests
             "codes differing only in case, unless `agentUId` names one;",
             "A slot spelled in another case (`files1`), never read at run time, is replaced.",
             "process takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent deactivated since the build).",
+            "A silent service keeps the element and process running: no timeout (measured).",
+            "From a process, a Sub-agent gets none of its own actions (measured).",
             "To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source members; drop every describe-only member."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];

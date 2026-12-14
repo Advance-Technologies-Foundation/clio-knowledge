@@ -162,6 +162,8 @@ Checked only when the Sub-agent is selected or switched; there, none means none 
 - A failed call is an OUTCOME, not an error: the element completes with that code and `ErrorMessage`, and the process
   takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent
   deactivated since the build).
+- A silent service keeps the element and process running: no timeout (measured).
+- From a process, a Sub-agent gets none of its own actions (measured).
 - A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound`
   branch is taken (measured).
 - The call may answer later: the element waits; only a successful late answer completes it; a late failure leaves it
@@ -180,7 +182,6 @@ To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source
 entry with no source member (an empty slot, or a designer formula on the collection) is refused. To keep such slots,
 omit `files`; a list without that entry removes the slot - tell the user first.
 
-Evidence: the build-time rules are the CrtProcessBuilder 1.6.6.268 contract. Measured on Creatio 10.3.1422.0 (.NET
-Framework), December 2026: designer saves vs built elements; without a working Creatio.ai service, the run-time
-outcomes marked measured. From CrtCopilot 7.8.0 and platform source, not measured: the success path, outputs
-written by name, late and cancelled calls, the rights and feature gates, a real file's hand-off.
+Evidence: CrtProcessBuilder 1.6.6.268; measured December 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0
+(.NET); else from CrtCopilot 7.8.0 and platform source: outputs written by name, late and cancelled calls, the
+rights and feature gates, a real file's hand-off.
