@@ -139,22 +139,24 @@ shell-only route in section 2 builds a printable where no designer exists; it do
 - Bind it with `bind-printable` (clio 8.1.0.168 and later): `package-name`, and `printable-id` (array) or
   `entity-name`. Per entity it saves `SysModuleReport_<Entity>` and `SysModuleReportTable_<Entity>` (key `Id`,
   InstallType 0) with the row, its table parts and the template, every column but `Id` and the report's `Caption`
-  force-updated. A re-run adds ids and never drops one. Bind many in several calls (MCP stops a call at 120 s).
+  force-updated. A re-run adds ids and never drops one. It re-saves the binding's other printables: relay
+  `carried-printables` if present.
 - Before any save it refuses a package that is not editable (`data-bindings`), a printable bound in another editable
   package or only in non-editable packages the target does not depend on, a schema or column defined only outside its
-  dependencies, an unbound module row and an empty template; each refusal names the package. `entity-name` skips a
-  printable bound only in non-editable packages; to ship a changed product printable, name it in `printable-id` from
-  a package that depends on them. Relay its warnings and its package-dependency difference, failures included (a
+  dependencies, an unbound module row and an empty or non-.docx template; each refusal names the package.
+  `entity-name` skips a printable bound only in non-editable packages; to ship a changed product printable, name it in
+  `printable-id` from a package that depends on them. Relay its warnings and its package-dependency difference, failures included (a
   failed save can still add dependencies).
 - A refusal is the user's call. A package to depend on: ask first, naming it and the target, even when the request
   named the target; only after the yes run `add-package-dependency` and re-run `bind-printable`. A non-editable target
   cannot carry it: making it editable (`unlock-package`, reinstall, conversion) is never an option, for you or for the
   user to do. Offer a package of the user's own that depends on it. Trust the package a refusal names; MUST NOT infer
   it from binding names.
+- Any new package dependency is the user's call: ask before a step that adds one (a print button saved on another
+  package's page), and report each one gained.
 - Quote each printable's `template-sha256` in full: it proves the stored template (checked against the live one).
   Receipt times are UTC.
-- No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop. An older
-  `create-data-binding-db` drops `File` silently (8.1.0.160, measured): the package installs with NO template.
+- No `bind-printable` (`clio-run` answers unknown tool): tell the user to update clio and stop.
 - Refresh: the package export carries the binding's copy as of its last save, not the current `File` (measured). After
   every template upload or column change, re-run `bind-printable` with the same ids (it also binds a new table part)
   or `create-data-binding-db` with `refresh` on each changed binding, or the next install puts the old template back.
