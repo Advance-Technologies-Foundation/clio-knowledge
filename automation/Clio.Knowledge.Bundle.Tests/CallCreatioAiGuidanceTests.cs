@@ -191,7 +191,7 @@ public sealed class CallCreatioAiGuidanceTests
         // Act
         string[] clauses =
         [
-            "A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit) and bind alike.",
+            "A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit), bind alike.",
             "An unbound input is allowed, with a notice",
             "A COLLECTION input (type CompositeObjectList, \"Serializable list of composite values\" in the Sub-agent) takes a FULL collection only",
             "an entity collection (`ResultEntityCollection`: map `ResultCompositeObjectList` instead)",
@@ -212,7 +212,7 @@ public sealed class CallCreatioAiGuidanceTests
             "`value` is refused; so is a Process file element's `Files` input; more than 1000 entries are refused.",
             "On `create-business-process` the source element, and every element a formula entry reads, must be declared EARLIER in `elements[]` (forward reference); modify does not judge order.",
             "A single File builds with a notice, and it is a hazard: when that file is EMPTY at run time the PROCESS fails on this element (a platform defect, measured).",
-            "No status branch catches it: keep a file in the source, pass a collection, or guard it: a conditional flow `[#InvoiceFile#] != null` into the element, a `default` flow past it (measured).",
+            "No status branch catches it: keep a file in the source, pass a collection, or guard it: a conditional flow `[#File#] != null` into the element, a `default` flow past it (measured).",
             "Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result onto `Files<N>` or its item (any case) is refused.",
             "Unlike Send email, no notice flags duplicate entries, sub-process files or an `expression` entry.",
             "A notice names the removed slots (not their sources): describe right before sending and send the whole list.",

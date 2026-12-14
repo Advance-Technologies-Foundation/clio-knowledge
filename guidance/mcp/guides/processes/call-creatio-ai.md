@@ -2,12 +2,12 @@ clio MCP process-call-creatio-ai guide - the Call Creatio.ai element, a Sub-agen
 
 Scope
 This guide owns the `creatioAi` block of the Call Creatio.ai element (`ExecuteIntentUserTask`, package CrtCopilot),
-which the Process Designer palette names "Sub-agent".
+which the Process Designer palette names "Sub-agent". Process file: `process-files`.
 Needs CrtProcessBuilder 1.6.6.268 or later on the environment. The default create contract lists
 `creatioAi (callCreatioAi)`; a clio without it refuses the block before sending. Always read the element back.
 
 == When to use it, and when not ==
-The element calls ONE Creatio.ai Sub-agent (a Skill for Workflows) with the inputs you map;
+The element calls ONE Creatio.ai Sub-agent (a Workflows Skill) with the inputs you map;
 later elements read its outputs and branch on its outcome.
 Not this element:
 - a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process
@@ -26,7 +26,7 @@ Not this element:
 - `files`: files for the Sub-agent (== Files ==). `resync`: `setElement` only, refused on create.
 - `type: "callCreatioAi"` without the block, and the block on another type, are refused. Without CrtCopilot the type
   is refused, naming the package.
-- Caption omitted: `<Sub-agent caption> <N>` (free N); a sent one is kept.
+- Caption omitted: `<Sub-agent caption> <N>`; a sent one is kept.
 - On create the Sub-agent is selected before `mappings[]`, `flows[].results` and the other blocks, so they can name the
   parameters it generates; on modify put the `addElement` or `setElement` first.
 
@@ -62,7 +62,7 @@ The element gets one parameter per Sub-agent input and output, same name and typ
 `elementParameter`.
 "mappings": [
   { "elementName": "SummarizeContacts", "elementParameter": "Contacts", "sourceElement": "ReadContacts", "sourceElementParameter": "ResultCompositeObjectList" } ]
-- A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit) and bind alike.
+- A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit), bind alike.
 - An unbound input is allowed, with a notice; it is sent with its type's default (0, false, an empty id or date),
   which the Sub-agent reads as a real value.
 - A COLLECTION input (type CompositeObjectList, "Serializable list of composite values" in the Sub-agent) takes a FULL
@@ -101,7 +101,7 @@ The element gets one parameter per Sub-agent input and output, same name and typ
   `ExecutedSuccessfully` and add a `default` flow.
 
 == Files ==
-`files` is the designer's Add files: one slot `Files<N>` per entry, numbered in list order on create. On
+`files` is the designer's Add files: one slot `Files<N>` per entry, in list order on create. On
 `setElement` a kept slot keeps its number and a new entry takes the lowest free one: read the slot names back before
 another element reads a slot.
 "creatioAi": { "agent": "UsrContractChecker", "files": [ { "sourceElement": "ReadFiles", "sourceElementParameter": "ObjectFiles" } ] }
@@ -116,7 +116,7 @@ another element reads a slot.
 - A SINGLE File (a File process parameter or a single-file output), or an `expression`, binds only the item. A single
   File builds with a notice, and it is a hazard: when that file is EMPTY at run time the PROCESS fails on this element
   (a platform defect, measured). No status branch catches it: keep a file in the source, pass a collection, or guard
-  it: a conditional flow `[#InvoiceFile#] != null` into the element, a `default` flow past it (measured). An
+  it: a conditional flow `[#File#] != null` into the element, a `default` flow past it (measured). An
   `expression` must yield one file.
 - Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result
   onto `Files<N>` or its item (any case) is refused. Unlike Send email, no notice flags duplicate entries,
