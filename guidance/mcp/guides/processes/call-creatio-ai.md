@@ -162,7 +162,7 @@ Checked only when the Sub-agent is selected or switched; there, none means none 
 - A failed call is an OUTCOME, not an error: the element completes with that code and `ErrorMessage`, and the process
   takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent
   deactivated since the build).
-- A silent service keeps the element and process running: no timeout (measured).
+- A service that takes the call and never answers keeps the element running at 12 min (measured).
 - From a process, a Sub-agent gets none of its own actions (measured).
 - A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound`
   branch is taken (measured).
