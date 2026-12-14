@@ -49,7 +49,7 @@ Not every change is a button:
   received* is a checkbox saved with the record, not a *Mark as received* button or menu item. The checkbox shows the
   current value and is undone with the same click; a button shows neither and takes a place in the header. A change
   that runs a process (an approval mark that sends an email and moves the stage) is an action and takes one of the
-  three places.
+  three places. Checkbox or switch: *Special and choice controls* in `page-modification-fields-and-lists`.
 
 How a button stands:
 - **Buttons go in a `crt.FlexContainer`, never directly on a grid (pass/fail).** The flex container adapts to caption
@@ -120,8 +120,8 @@ of two places (heuristic):**
     `color: "outline"`.
 
   What `fullWidthHeader` and `titleWidth` do: `get-component-info crt.ExpansionPanel`. A summary is not part of this
-  recipe: the panel shows one only where the page needs a count or a total, and then the button stands before it in
-  the second column;
+  recipe: when the panel shows one (*Related lists* in `page-modification-fields-and-lists`), the button stands before
+  it in the second column;
 - a Plain button among the standard icons, before search, styled like them (`displayType: "text"`,
   `color: "default"`, as the `tools` example of `get-component-info crt.ExpansionPanel` writes its icon button).
 
@@ -171,7 +171,8 @@ Icons
   tooltip is written in `caption`. The icon is a registered name from the `ButtonIcon` list of
   `get-component-info crt.Button`; an unregistered name renders nothing.
 - **A set of related actions or menu items gets distinct, fitting icons (default)** from the Freedom UI library, in one
-  style, so the items are told apart at a glance.
+  style, so the items are told apart at a glance. A list page's quick filters: *Section list page* in
+  `page-modification-fields-and-lists-details`.
 
 Typical mistakes
 - Six actions in the header as six buttons -> *The record page header*.
