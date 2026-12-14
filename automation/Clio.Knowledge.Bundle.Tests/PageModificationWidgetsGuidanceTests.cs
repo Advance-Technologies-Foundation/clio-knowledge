@@ -175,7 +175,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("**A widget gets its own island (default).**")
             .And.Contain("a field joins it only when it explains that metric.")
             .And.Contain("`layoutConfig` `column: 1` in the first row of that grid")
-            .And.Contain("**The side column holds only small metrics (pass/fail).**")
+            .And.Contain("**The side column holds only small metrics, except for a gauge when its percentage is the page's answer (pass/fail).**")
             .And.Contain("Tiles go two per row, value size S or XS")
             .And.Contain("at the lowest `rowSpan` at which every tile's title and value show whole on the rendered page")
             .And.Contain("A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the tabs are), never in the side column.")
@@ -200,6 +200,9 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("an is-not-null condition on that column in each series' static filter")
             .And.Contain("**Numbers on a chart read like the field they come from (default):**")
             .And.Contain("`data.formatting` (`thousandSeparator`, `decimalPrecision`)")
+            .And.Contain("**A chart goes beside the data it sums up (default):** at the top of the tab that holds its records")
+            .And.Contain("**Sizes and arrangement come from `dashboard-and-home-page-layout` (pass/fail):**")
+            .And.Contain("A row of charts takes at most a third of the first screen's height")
             .And.Contain("**Charts stay on their data tabs; an Analytics tab only for four or more (pass/fail).**")
             .And.Contain("panels on the data tabs or one Analytics tab, one choice per page")
             .And.Contain("**On a data tab a chart is supporting information, so it is low (pass/fail on the rendered page).**")
@@ -222,15 +225,17 @@ public sealed class PageModificationWidgetsGuidanceTests
         string guide = Guide();
 
         // Assert
-        guide.Should().Contain("**Tiles in one metric row are one size and read on one line (pass/fail on the rendered page).**")
-            .And.Contain("every tile in a row has the same `colSpan` and `rowSpan`")
+        guide.Should().Contain("**Tiles in one metric row are proportional and read on one line (pass/fail on the rendered page).**")
+            .And.Contain("tiles in a row have the same `rowSpan` and normally the same `colSpan`")
+            .And.Contain("keep its width proportional to the neighbouring tiles and the row filled")
+            .And.Contain("The metric that answers the page's question is the first tile in its row.")
             .And.Contain("A title cut by an ellipsis or wrapped to two lines while its neighbour has one fails.")
             .And.Contain("`wrapTitle: false` cuts it with an ellipsis")
             .And.Contain("**A metric row is full (pass/fail on the rendered page).**")
             .And.Contain("six tiles are one row of six or two rows of three, never four and two")
             .And.Contain("**A metric value is never cut (pass/fail on the rendered page).**")
             .And.Contain("first fewer decimals (`decimalPrecision` in `data.formatting`")
-            .And.Contain("shortened by its number format (*A metric value is never cut*)")
+            .And.Contain("only if the value is still cut, increase the tile's width while keeping it proportional to neighbouring tiles")
             .And.Contain("`\"small\"` is S, then `\"extra-small\"` is XS")
             .And.Contain("on manual, take the first step and tell the user to check whether the value is still cut")
             .And.NotContain("(unverified)");
@@ -255,10 +260,19 @@ public sealed class PageModificationWidgetsGuidanceTests
     public void Guide_ShouldBeDatedPreciseAndIndependentOfTheToolkit()
     {
         // Act
-        string guide = ReadRaw(GuidePath);
+        string guide = Guide();
 
         // Assert
-        guide.Should().Contain("Product decisions of 2026-12-06, except those of 2026-11-28");
+        guide.Should().Contain("read on 2026-12-10 from the catalog not tied to a Creatio version (version: unknown)")
+            .And.Contain("read on 2026-12-10, Creatio version unknown")
+            .And.Contain("Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island)")
+            .And.Contain("2026-11-29 (values told apart, numbers formatted like the field)")
+            .And.Contain("2026-12-01 (a chart answers a named question, a chart beside its data, a low chart on a data tab, one series for several measures)")
+            .And.Contain("2026-12-02 (where widgets go, a full metric row)")
+            .And.Contain("2026-12-07 (an amount field's analytics)")
+            .And.Contain("2026-12-10 (the gauge at the lowest height its component allows, a chart on a data tab in a `crt.GridContainer`)")
+            .And.Contain("2026-12-13 (the metrics island on a template without a side column, the metrics block on every template, the side-column tile height)")
+            .And.Contain("2026-12-14 (a record page's chart sizes from `dashboard-and-home-page-layout`)");
         foreach (string forbidden in new[]
                  {
                      "toolkit", "skill", "creatio-ui-guidelines", "__vc", "a few", "longer ones", "left column",
