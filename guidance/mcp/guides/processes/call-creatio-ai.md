@@ -2,12 +2,12 @@ clio MCP process-call-creatio-ai guide - the Call Creatio.ai element, a Sub-agen
 
 Scope
 This guide owns the `creatioAi` block of the Call Creatio.ai element (`ExecuteIntentUserTask`, package CrtCopilot),
-which the Process Designer palette names "Sub-agent". `process-files` owns the Process file element.
+which the Process Designer palette names "Sub-agent".
 Needs CrtProcessBuilder 1.6.6.268 or later on the environment. The default create contract lists
 `creatioAi (callCreatioAi)`; a clio without it refuses the block before sending. Always read the element back.
 
 == When to use it, and when not ==
-An LLM step in a flow: the element calls ONE Creatio.ai Sub-agent (a Skill for Workflows) with the inputs you map;
+The element calls ONE Creatio.ai Sub-agent (a Skill for Workflows) with the inputs you map;
 later elements read its outputs and branch on its outcome.
 Not this element:
 - a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process
@@ -20,20 +20,21 @@ Not this element:
 (`elementUpdate.creatioAi`):
 "elements": [{ "name": "SummarizeContacts", "type": "callCreatioAi", "caption": "Summarize contacts",
   "creatioAi": { "agent": "UsrContactSummarizer" } }]
-- `agent`: the Sub-agent's code or caption (in the caller's language), case ignored; `agentUId`: its schema UId. ONE of them is REQUIRED on
+- `agent`: the Sub-agent's code or caption (caller's language), case ignored; `agentUId`: its schema UId. ONE of them is REQUIRED on
   `create-business-process` and `addElement` (an element with no Sub-agent fails at run time); both only when they
   name the same Sub-agent. `agent` resolves by code, then by caption, then as a UId; the first match decides.
 - `files`: files for the Sub-agent (== Files ==). `resync`: `setElement` only, refused on create.
 - `type: "callCreatioAi"` without the block, and the block on another type, are refused. Without CrtCopilot the type
   is refused, naming the package.
-- Caption: omitted, `<Sub-agent caption> <N>` with the first free N; a sent one is kept.
+- Caption omitted: `<Sub-agent caption> <N>` (free N); a sent one is kept.
 - On create the Sub-agent is selected before `mappings[]`, `flows[].results` and the other blocks, so they can name the
   parameters it generates; on modify put the `addElement` or `setElement` first.
 
 == Which Sub-agent ==
 SELECTABLE, as in the designer's list: type Skill, Where to use = Workflows, and Active - or In development when the
 CALLING user has the `CanDevelopAISkills` right (built with a notice: a run under the user's permissions without
-that right ends `InactiveIntent`; activate it before the process goes live).
+that right ends `InactiveIntent`; activate it before the process goes live). Where the environment lacks that system
+operation nobody holds it: activate the Sub-agent.
 REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use =
 Prompt agents (`Chat` in the refusal and `agentMode`), Deactivated, In development without the right. Also refused: a
 name matching no Sub-agent; a caption shared by several (the refusal lists their codes: send one); codes differing only
@@ -47,7 +48,7 @@ FINDING ONE:
 2. To browse with status and mode, read every row and filter YOURSELF on Mode value
    `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized: a filter on `Code` or `Mode`
    is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types:
-   add a `Type` column and keep Skills); it does not apply the In development right, so the refusal list is the authority:
+   add a `Type` column and keep Skills); it ignores the In development right: the refusal list decides:
    clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "CopilotIntent", columns: { items: { Id: { expression: { expressionType: 0, columnPath: "Id" } }, Code: { expression: { expressionType: 0, columnPath: "Code" } }, Name: { expression: { expressionType: 0, columnPath: "Name" } }, Mode: { expression: { expressionType: 0, columnPath: "Mode" } }, Status: { expression: { expressionType: 0, columnPath: "Status" } } } } } } }
 3. Its parameters: add the element and read `creatioAi.inputs` and `outputs` back, or before building send this
    (the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):
@@ -57,10 +58,11 @@ FINDING ONE:
 
 == Inputs: mappings ==
 The element gets one parameter per Sub-agent input and output, same name and type. Bind an input as any mapping
-(`process-parameters`): `mappings[]` on create, `addMapping` on modify, target `elementName` + `elementParameter` = the
-Sub-agent's parameter name.
+(`process-parameters`): `mappings[]` on create, `addMapping` on modify, the Sub-agent's parameter name as
+`elementParameter`.
 "mappings": [
   { "elementName": "SummarizeContacts", "elementParameter": "Contacts", "sourceElement": "ReadContacts", "sourceElementParameter": "ResultCompositeObjectList" } ]
+- A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit) and bind alike.
 - An unbound input is allowed, with a notice; it is sent with its type's default (0, false, an empty id or date),
   which the Sub-agent reads as a real value.
 - A COLLECTION input (type CompositeObjectList, "Serializable list of composite values" in the Sub-agent) takes a FULL
@@ -72,7 +74,7 @@ Sub-agent's parameter name.
 - REFUSED too: any mapping onto an output (fixed or the Sub-agent's: the Sub-agent fills it; read it downstream), and a
   raw mapping onto `IntentSchemaUId` (send `creatioAi.agent`).
 - `CopilotRootSessionId` is bound for you to the process parameter `CopilotWorkflowRootSessionId` when the process
-  has one and the input is unbound, when the block selects, re-syncs or changes `files`.
+  has one and the input is unbound, on a select, re-sync or `files` change.
 
 == Outputs and status branches ==
 - Read outputs with `sourceElement` + `sourceElementParameter`: its own outputs by name, and the fixed
@@ -83,9 +85,9 @@ Sub-agent's parameter name.
 - Branch on the OUTCOME with the activity-result dialect (`process-activity-result-branches`): `flows[].results` on
   create, `setFlowResults` on modify. They take the codes `ExecutedSuccessfully`, `FailedToExecute`,
   `CantGenerateGoodResponse`, `InsufficientPermissions`, `ResponseParsingFailed`, `IntentNotFound`, `WrongIntentMode`,
-  `InactiveIntent` (case ignored, on every culture), or the designer's English captions as aliases (Success,
+  `InactiveIntent` (case ignored), or the designer's English captions as aliases (Success,
   Execution Error, No Response, No Permissions, Parsing Error, Not Found, Unsupported, Inactive), or the outcome id.
-  Anything else is refused, listing them; describe returns codes.
+  Anything else is refused, listing them.
   { "source": "SummarizeContacts", "target": "SaveSummary", "kind": "conditional", "results": ["ExecutedSuccessfully"], "label": "Success" },
   { "source": "SummarizeContacts", "target": "NotifyFailure", "kind": "default", "label": "Failed" }
 - A status branch created without `label` (`flows[].results`, `addFlow`) takes the designer's: the ticked captions
@@ -95,11 +97,11 @@ Sub-agent's parameter name.
   those. Add a `default` flow unless that stop is intended. The answer warns only when the request also builds, adds,
   `setElement`s or maps onto the element: after a branch-only modify, check the coverage yourself.
 - With NO status branch (a plain flow out) a call that ends with an outcome code takes that flow: a failed call
-  does not stop the process, its outputs stay empty, and a Modify data after it writes empty values. When a later step writes the outputs,
-  branch on `ExecutedSuccessfully` and add a `default` flow.
+  does not stop the process, its outputs stay empty. When a later step writes the outputs, branch on
+  `ExecutedSuccessfully` and add a `default` flow.
 
 == Files ==
-`files` is the designer's Add files: one slot `Files<N>` per entry, `Files1`, `Files2`, ... in list order on create. On
+`files` is the designer's Add files: one slot `Files<N>` per entry, numbered in list order on create. On
 `setElement` a kept slot keeps its number and a new entry takes the lowest free one: read the slot names back before
 another element reads a slot.
 "creatioAi": { "agent": "UsrContractChecker", "files": [ { "sourceElement": "ReadFiles", "sourceElementParameter": "ObjectFiles" } ] }
@@ -113,8 +115,9 @@ another element reads a slot.
   to the collection and its `Files<N>FileLocator` item to the collection's file.
 - A SINGLE File (a File process parameter or a single-file output), or an `expression`, binds only the item. A single
   File builds with a notice, and it is a hazard: when that file is EMPTY at run time the PROCESS fails on this element
-  (a platform defect, measured). Make sure the source always holds a file, or pass a collection; an `expression` must
-  yield one file.
+  (a platform defect, measured). No status branch catches it: keep a file in the source, pass a collection, or guard
+  it: a conditional flow `[#InvoiceFile#] != null` into the element, a `default` flow past it (measured). An
+  `expression` must yield one file.
 - Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result
   onto `Files<N>` or its item (any case) is refused. Unlike Send email, no notice flags duplicate entries,
   sub-process files or an `expression` entry.
@@ -166,9 +169,8 @@ Checked only when the Sub-agent is selected or switched; there, none means none 
 - From a process, a Sub-agent gets none of its own actions (measured).
 - A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound`
   branch is taken (measured).
-- The call may answer later: the element waits; only a successful late answer completes it; a late failure leaves it
-  waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the
-  source).
+- A late answer completes the element only on success; a late failure leaves it waiting, no status written; a
+  cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source).
 
 == Read back ==
 `describe-business-process` (`process-name` with `element=<name>`, or `mode=full`) returns the `creatioAi` block: `agent` (the code; the
@@ -183,5 +185,5 @@ entry with no source member (an empty slot, or a designer formula on the collect
 omit `files`; a list without that entry removes the slot - tell the user first.
 
 Evidence: CrtProcessBuilder 1.6.6.268; measured December 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0
-(.NET: also outputs written by name, a file's hand-off); from CrtCopilot 7.8.0 and platform source only: late
+(.NET); from CrtCopilot 7.8.0 and platform source only: late
 and cancelled calls, the rights and feature gates.

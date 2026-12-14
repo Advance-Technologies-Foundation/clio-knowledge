@@ -160,6 +160,7 @@ public sealed class CallCreatioAiGuidanceTests
             "On create the Sub-agent is selected before `mappings[]`, `flows[].results` and the other blocks, so they can name the parameters it generates; on modify put the `addElement` or `setElement` first.",
             "SELECTABLE, as in the designer's list: type Skill, Where to use = Workflows, and Active - or In development when the CALLING user has the `CanDevelopAISkills` right",
             "a run under the user's permissions without that right ends `InactiveIntent`; activate it before the process goes live",
+            "Where the environment lacks that system operation nobody holds it: activate the Sub-agent.",
             "REFUSED, nothing saved, one message naming every failing condition and its remedy",
             "a caption shared by several (the refusal lists their codes: send one);",
             "a Sub-agent parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.",
@@ -190,6 +191,7 @@ public sealed class CallCreatioAiGuidanceTests
         // Act
         string[] clauses =
         [
+            "A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit) and bind alike.",
             "An unbound input is allowed, with a notice",
             "A COLLECTION input (type CompositeObjectList, \"Serializable list of composite values\" in the Sub-agent) takes a FULL collection only",
             "an entity collection (`ResultEntityCollection`: map `ResultCompositeObjectList` instead)",
@@ -198,7 +200,7 @@ public sealed class CallCreatioAiGuidanceTests
             "`CopilotRootSessionId` is bound for you to the process parameter `CopilotWorkflowRootSessionId`",
             "The Sub-agent's outputs are written only on a successful call, only those its answer names; none when the Sub-agent sets its own response JSON schema (read `ResponseText`).",
             "it is sent with its type's default (0, false, an empty id or date), which the Sub-agent reads as a real value.",
-            "With NO status branch (a plain flow out) a call that ends with an outcome code takes that flow: a failed call does not stop the process, its outputs stay empty, and a Modify data after it writes empty values. When a later step writes the outputs, branch on `ExecutedSuccessfully` and add a `default` flow.",
+            "With NO status branch (a plain flow out) a call that ends with an outcome code takes that flow: a failed call does not stop the process, its outputs stay empty. When a later step writes the outputs, branch on `ExecutedSuccessfully` and add a `default` flow.",
             "`ExecutedSuccessfully`, `FailedToExecute`, `CantGenerateGoodResponse`, `InsufficientPermissions`, `ResponseParsingFailed`, `IntentNotFound`, `WrongIntentMode`, `InactiveIntent`",
             "(Success, Execution Error, No Response, No Permissions, Parsing Error, Not Found, Unsupported, Inactive)",
             "Status branches with no default flow leave some outcomes uncovered: the process STOPS at the element on one of those.",
@@ -210,6 +212,7 @@ public sealed class CallCreatioAiGuidanceTests
             "`value` is refused; so is a Process file element's `Files` input; more than 1000 entries are refused.",
             "On `create-business-process` the source element, and every element a formula entry reads, must be declared EARLIER in `elements[]` (forward reference); modify does not judge order.",
             "A single File builds with a notice, and it is a hazard: when that file is EMPTY at run time the PROCESS fails on this element (a platform defect, measured).",
+            "No status branch catches it: keep a file in the source, pass a collection, or guard it: a conditional flow `[#InvoiceFile#] != null` into the element, a `default` flow past it (measured).",
             "Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result onto `Files<N>` or its item (any case) is refused.",
             "Unlike Send email, no notice flags duplicate entries, sub-process files or an `expression` entry.",
             "A notice names the removed slots (not their sources): describe right before sending and send the whole list.",
