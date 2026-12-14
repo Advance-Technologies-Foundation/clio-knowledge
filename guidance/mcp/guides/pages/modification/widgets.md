@@ -156,9 +156,10 @@ Evidence
   side column.
 - The rendered heights of a 6-row chart and of a 4- or 5-row gauge: computed from the default 32 px rows and the gap
   keywords of `page-modification-layout` (*Spacing grid*), not measured on a stand.
-- Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island), 2026-12-07 (an amount
-  field's analytics), 2026-11-29 (values told apart, numbers formatted like the field), 2026-12-01 (a chart answers a
-  named question, a chart beside its data, a low chart on a data tab, one series for several measures), 2026-12-02
-  (where widgets go, a full metric row) and 2026-12-10 (the gauge at the lowest height its component allows, a chart
-  on a data tab in a `crt.GridContainer`) and 2026-12-13 (the metrics island on a template without a side column, the
-  metrics block on every template, the side-column tile height).
+- Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island), 2026-11-29 (values told
+  apart, numbers formatted like the field), 2026-12-01 (a chart answers a named question, a chart beside its data, a
+  low chart on a data tab, one series for several measures), 2026-12-02 (where widgets go, a full metric row),
+  2026-12-07 (an amount field's analytics), 2026-12-10 (the gauge at the lowest height its component allows, a chart
+  on a data tab in a `crt.GridContainer`), 2026-12-13 (the metrics island on a template without a side column, the
+  metrics block on every template, the side-column tile height) and 2026-12-14 (a record page's chart sizes from
+  `dashboard-and-home-page-layout`).
