@@ -49,7 +49,7 @@ public sealed class SysSettingsGuidanceTests
         TestName = "SysSettings_ShouldStateWhyCodeAndTypeChangesAreRefused")]
     [TestCase("To change the code or the type, create a new setting with `create-sys-setting`, move every reader to its code, then stop using the old setting and tell the user.",
         TestName = "SysSettings_ShouldStateTheRouteForACodeOrTypeChange")]
-    [TestCase("Do not delete the old setting through OData, SQL or `call-service`; to delete it, follow `sys-settings-delete`: preview, the user's explicit yes, then confirm.",
+    [TestCase("Do not delete the old setting through OData, SQL or `call-service`; delete it as `sys-settings-delete` says. MUST: only after the user's explicit yes to its preview.",
         TestName = "SysSettings_ShouldForbidDeletingTheOldSettingByHand")]
     [TestCase("The name and the description are written in the connected user's profile culture only (the profile-culture rule in `core-rules`); other languages keep their text. Tell the user which culture was used.",
         TestName = "SysSettings_ShouldStateTheProfileCultureClause")]
@@ -125,7 +125,9 @@ public sealed class SysSettingsGuidanceTests
         TestName = "SysSettings_ShouldGateTheDefinitionBlock")]
     [TestCase(ShippingPath, @"After a definition change \(" + Boundary + ";",
         TestName = "SysSettingsShipping_ShouldGateTheAfterChangeRules")]
-    [Description("The rules that need update-sys-setting-definition carry its clio boundary inline, as a released version or the draft placeholder.")]
+    [TestCase(EntryPath, @"an unknown code answers `success: false` with `error-category` `NotFound` \(" + Boundary + @"; older: `success: true` with an empty value\); with no All employees value: `success: true`, empty value",
+        TestName = "SysSettings_ShouldGateTheNotFoundAnswerOfGet")]
+    [Description("The rules that need a newer clio than the bundle's minimum (update-sys-setting-definition, and the NotFound answer of get-sys-setting) carry their clio boundary inline, as a released version or the draft placeholder.")]
     public void SysSettings_ShouldGateTheNewRulesInline(string path, string pattern)
     {
         // Act
@@ -173,8 +175,14 @@ public sealed class SysSettingsGuidanceTests
         TestName = "Delete_ShouldStopOnAForeignPackage")]
     [TestCase("Never work around a refusal with `odata-delete`, `remove-data-binding-row-db`, SQL or permission changes.",
         TestName = "Delete_ShouldNeverWorkAroundARefusal")]
-    [TestCase("`delete-unverified`: the call completed but the outcome is unknown. Check with `get-sys-setting` before any retry; never repeat the confirmed call blind.",
+    [TestCase("`delete-unverified`: the outcome is unknown, whether the call completed or failed. Check with `get-sys-setting` before any retry; never repeat the confirmed call blind.",
         TestName = "Delete_ShouldCheckBeforeRetryingAnUnverifiedDelete")]
+    [TestCase("`did-you-mean` names a code that differs only in case; use it only after the user confirms it is the setting they meant.",
+        TestName = "Delete_ShouldUseDidYouMeanOnlyAfterTheUserConfirms")]
+    [TestCase("A refusal is answered before the checksum is compared, so confirming a refused setting answers the refusal again.",
+        TestName = "Delete_ShouldExplainARepeatedRefusal")]
+    [TestCase("(`success: true` with an empty value means the setting still exists without an All employees value)",
+        TestName = "Delete_ShouldTellAnEmptyValueFromADeletedSetting")]
     [Description("sys-settings-delete keeps each rule an agent must follow before, while and after it deletes a setting.")]
     public void Delete_ShouldStateTheDeleteRule(string rule)
     {
@@ -222,7 +230,7 @@ public sealed class SysSettingsGuidanceTests
             because: "the declared article must be the file these tests read");
         Regex.IsMatch(delete.GetProperty("description").GetString()!, "^Needs " + Boundary + @"\.").Should().BeTrue(
             because: "the catalog must show the boundary before the article is opened");
-        Regex.IsMatch(entry, @"Deleting a setting is owned by `get-guidance name=sys-settings-delete` \(" + Boundary + @"\); read it before any `delete-sys-setting`\. MUST: send `confirm: true` only after the user's explicit yes in chat to the preview that tool returns\.").Should().BeTrue(
+        Regex.IsMatch(entry, @"Deleting a setting: read `get-guidance name=sys-settings-delete` \(" + Boundary + @"\) before any `delete-sys-setting`\. MUST: send `confirm: true` only after the user's explicit yes in chat to its preview\.").Should().BeTrue(
             because: "the entry names a destructive tool, so its pointer must carry the explicit-yes precondition where the tool is named");
     }
 

@@ -23,8 +23,8 @@ Refusals: nothing is deleted
 - Never work around a refusal with `odata-delete`, `remove-data-binding-row-db`, SQL or permission changes.
 
 After the confirmed call
-- `deleted` (`success: true`) is answered only when a read-back finds neither the setting nor any of its values. Verify: `get-sys-setting` answers `success: false` with `error-category` `NotFound`, and `list-sys-settings` no longer lists the code. Browser sessions that are already open read the code as not found too; no restart is needed.
-- `delete-unverified`: the call completed but the outcome is unknown. Check with `get-sys-setting` before any retry; never repeat the confirmed call blind.
+- `deleted` (`success: true`) is answered only when a read-back finds neither the setting nor any of its values. Verify: `get-sys-setting` answers `success: false` with `error-category` `NotFound` (`success: true` with an empty value means the setting still exists without an All employees value), and `list-sys-settings` no longer lists the code. Browser sessions that are already open read the code as not found too; no restart is needed.
+- `delete-unverified`: the outcome is unknown, whether the call completed or failed. Check with `get-sys-setting` before any retry; never repeat the confirmed call blind.
 - `delete-failed` or `unavailable`: read `error`, tell the user, and preview again before any retry.
 - Warning `metadata-cache-stale`: the platform answered that it deleted nothing while the database has no row of the setting left. Follow the warning's `remedy`: read the setting with `get-sys-setting`, or, when clearing the cache failed too, restart the application only after the user agrees.
 
