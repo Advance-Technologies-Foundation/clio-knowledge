@@ -4,7 +4,7 @@ Scope
 This guide owns the `creatioAi` block of the Call Creatio.ai element (`ExecuteIntentUserTask`, package CrtCopilot),
 which the Process Designer palette names "Sub-agent". Process file: `process-files`.
 Needs CrtProcessBuilder 1.6.6.268 or later on the environment. The default create contract lists
-`creatioAi (callCreatioAi)`; a clio without it refuses the block before sending. Always read the element back.
+`creatioAi (callCreatioAi)`. Always read the element back.
 clio 8.1.0.175 or later builds it. An older clio refuses the `creatioAi` block ("is not a key of"): tell the user to
 update clio; never build `ExecuteIntentUserTask` as a generic `userTask` (refused).
 
@@ -15,6 +15,7 @@ Not this element:
 - a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process
   cannot call one;
 - creating or changing a Sub-agent, its prompt, parameters or LLM model: Creatio.ai's designer, not a process tool;
+- a Sub-agent's own actions: from a process it gets none (measured); build the action with process elements;
 - a case step: none calls it; use a sub-process step whose process contains it.
 
 == The block ==
@@ -34,13 +35,14 @@ Not this element:
 == Which Sub-agent ==
 SELECTABLE, as in the designer's list: type Skill, Where to use = Workflows, and Active - or In development when the
 CALLING user has the `CanDevelopAISkills` right (built with a notice: a run under the user's permissions without
-that right ends `InactiveIntent`; activate it before the process goes live). Where the environment lacks that system
-operation nobody holds it: activate the Sub-agent. The refusal says which of the two applies (1.6.6.270+).
+that right ends `InactiveIntent` until it is activated). Where the environment lacks that system operation nobody
+holds it. The refusal says which of the two applies (1.6.6.270+). Activating a Sub-agent or granting the operation is
+for the user or an administrator: tell them; never do it yourself.
 REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use =
 Prompt agents (`Chat`), Deactivated, In development without the right. Also refused: a
 name matching no Sub-agent; a caption shared by several (the refusal lists their codes: send one) - unless `agentUId`
-names one, the element already calls one, or only one of them can be called: that one is selected (1.6.6.270+,
-then the refusal lists only the callable codes); codes differing only
+names one, the element already calls one, or only one of them can be called: that one is selected (1.6.6.270+; a
+notice names it from 1.6.6.272). Several callable: only those are listed; none: every code. Codes differing only
 in case, unless `agentUId` names one; `agent` and `agentUId` naming two; a Sub-agent that cannot be read; a Sub-agent
 parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or
 one name used twice, case ignored: rename it in the Sub-agent.
@@ -50,9 +52,9 @@ FINDING ONE:
    user; never guess. None listed: none is callable.
 2. To browse with status and mode, or to read a Sub-agent's parameters before building: the `execute-esq` recipes of
    `process-call-creatio-ai-details`. Else add the element and read `creatioAi.inputs` and `outputs` back.
-3. A SHIPPED Sub-agent (its code lacks the site's prefix, `get-schema-name-prefix`): BEFORE binding, find the shipped
-   process that calls it (recipe in `process-call-creatio-ai-details`), describe it (never edit) and bind each input
-   alike; tell the user which stay unbound and why.
+3. A SHIPPED Sub-agent (its package is not Custom or the app's; recipes in `process-call-creatio-ai-details`): BEFORE
+   binding, find the shipped process that calls it, describe it (never edit) and bind each input alike; tell the user
+   which stay unbound and why.
 4. NONE FITS: STOP; no placeholder element. The user creates the Sub-agent in Creatio.ai (a Skill, Where to use =
    Workflows, activated); then build.
 
@@ -68,10 +70,10 @@ On modify the entry goes in a `mapping` member:
   which the Sub-agent reads as a real value.
 - A COLLECTION input (type CompositeObjectList, "Serializable list of composite values" in the Sub-agent) takes a FULL
   collection only: a Read data element's `ResultCompositeObjectList` (mode `collection`), a sub-process output or a
-  process parameter of that type. Such a parameter that is a SUB-PROCESS input carries records only when the calling
-  process binds the collection's item properties too, each with a dotted mapping (`process-sub-process`); unbound, the
-  Sub-agent gets empty records (measured). REFUSED,
-  nothing saved: a value, a formula, an item of a collection, a source that
+  process parameter of that type. When this process runs as a sub-process and that parameter is its In parameter, the
+  CALLING process must bind the collection's item properties too, each with a dotted mapping (`process-sub-process`);
+  unbound, the Sub-agent gets empty records (measured). REFUSED, nothing saved: a value, a formula, an item of a
+  collection, a source that
   is not a collection, a mapping onto an item of the input, and an entity collection (`ResultEntityCollection`: map
   `ResultCompositeObjectList` instead). A single-value input takes no collection: change the input's type in the
   Sub-agent.
@@ -95,12 +97,11 @@ On modify the entry goes in a `mapping` member:
   { "source": "SummarizeContacts", "target": "SaveSummary", "kind": "conditional", "results": ["ExecutedSuccessfully"], "label": "Success" },
   { "source": "SummarizeContacts", "target": "NotifyFailure", "kind": "default", "label": "Failed" }
 - A status branch created without `label` (`flows[].results`, `addFlow`) takes the designer's: the ticked captions
-  joined by ", "; changing its results refreshes an empty or default label and keeps a written one. A
-  branch whose generated flow name has a twin stays unlabelled.
+  joined by ", "; changing its results refreshes an empty or default label and keeps a written one.
 - A successful call can return an EMPTY output (measured: no input records). When a later step writes an output into
-  a record field, OFFER the user a guard (never add it unasked): copy the output into a process parameter with a
-  Formula element, then an exclusive gateway with a conditional flow `!string.IsNullOrEmpty([#Answer#])` to the write
-  and a `default` flow past it (measured). A formula on a gateway right after this element is refused (it takes
+  a record field, OFFER the user a guard (never add it unasked): copy the output into a process parameter (here
+  `Answer`) with a Formula element, then an exclusive gateway with a conditional flow `!string.IsNullOrEmpty([#Answer#])`
+  to the write and a `default` flow past it (measured). A formula on a flow leaving this element is refused (it takes
   `results`): put the Formula element first.
 - Status branches with no default flow leave some outcomes uncovered: the process STOPS at the element on one of
   those. Add a `default` flow unless that stop is intended. The answer warns only when the request also builds, adds,
@@ -127,8 +128,7 @@ another element reads a slot.
   it: a conditional flow `[#File#] != null` into the element, a `default` flow past it (measured). An
   `expression` must yield one file.
 - Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result
-  onto `Files<N>` or its item (any case) is refused. Unlike Send email, no notice flags duplicate entries,
-  sub-process files or an `expression` entry.
+  onto `Files<N>` or its item (any case) is refused.
 - `setElement` with `files` REPLACES the slots: a slot whose stored binding matches an entry is kept, every other slot
   is removed, new entries get new slots; `[]` removes them all; omitted, they are untouched. A slot spelled in another
   case (`files1`), never read at run time, is replaced. A notice names the removed slots (not their sources): describe
@@ -142,7 +142,7 @@ another element reads a slot.
 - ANOTHER Sub-agent (`agent` or `agentUId`): a RETARGET, checked for eligibility as on create:
   * a parameter of the same name is KEPT with its id, binding and readers (re-tagged); one whose type or direction
     changed loses its value; one the new Sub-agent lacks is REMOVED with its binding: a notice names the removed and
-    retyped parameters and the values lost with them (1.6.6.270+; before, no notice: read back);
+    retyped parameters and the values lost with them (1.6.6.270+), and the inputs it adds (1.6.6.272+);
   * REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader (from
     1.6.6.270 only the parameters something reads, each with why it goes).
     Remove or re-point those uses in a SEPARATE, earlier call: the check reads the process as the request found it;
@@ -177,7 +177,7 @@ Checked only when the Sub-agent is selected or switched; there, none means none 
   deactivated since the build).
 - A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound`
   branch is taken (measured).
-- Late or cancelled answers, a silent service, the Sub-agent's actions: `process-call-creatio-ai-details`.
+- Late or cancelled answers, a silent service: `process-call-creatio-ai-details`.
 
 == Read back ==
 `describe-business-process` (`process-name` with `element=<name>`, or `mode=full`) returns the `creatioAi` block: `agent` (the code; the

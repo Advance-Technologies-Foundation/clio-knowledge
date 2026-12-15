@@ -2,8 +2,8 @@ clio MCP process-call-creatio-ai-details guide - the Call Creatio.ai element's S
 
 Scope
 Split out of `process-call-creatio-ai`, which owns the `creatioAi` block and every rule of the element; read it first.
-This article owns the two `execute-esq` recipes that list Sub-agents and their parameters, the rarer run-time cases,
-and the evidence of the element's rules.
+This article owns the `execute-esq` recipes that list Sub-agents, their parameters and the shipped process that calls
+one, the rarer build and run-time cases, and the evidence of the element's rules.
 
 == Listing Sub-agents ==
 A build naming an unknown Sub-agent already lists the ones a process may call for the calling user; use the recipes
@@ -19,15 +19,19 @@ below to browse with status and mode, or to read a Sub-agent's parameters before
 
 == The shipped process calling a Sub-agent ==
 A shipped Sub-agent is usually called by a process of its own package, which shows what feeds each input (often a
-sub-process that reads the data). Read the Sub-agent's package, list that package's processes, and describe the
-candidates (never edit): the one whose `creatioAi.agent` is the Sub-agent is the model. None: bind what the request
-names and tell the user which inputs stay unbound.
-  clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "SysSchema", columns: { items: { Package: { expression: { expressionType: 0, columnPath: "SysPackage.Name" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byName: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "Name" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "<Sub-agent code>" } } } } } } } }
+sub-process that reads the data). Read the Sub-agent's package (first recipe; of several rows, the one that is not
+Custom): not Custom and not the app's package means shipped. List that package's processes (second recipe) and
+describe them one by one (never edit); STOP at the first whose `creatioAi.agent` is the Sub-agent: it is the model.
+None: bind what the request names and tell the user which inputs stay unbound.
+  clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "SysSchema", columns: { items: { Package: { expression: { expressionType: 0, columnPath: "SysPackage.Name" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byName: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "Name" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "<Sub-agent code>" } } }, subAgents: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "ManagerName" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "CopilotIntentSchemaManager" } } } } } } } }
   clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "SysSchema", columns: { items: { Name: { expression: { expressionType: 0, columnPath: "Name" } }, Caption: { expression: { expressionType: 0, columnPath: "Caption" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byPackage: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "SysPackage.Name" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "<package>" } } }, processes: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "ManagerName" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "ProcessSchemaManager" } } } } } } } }
+
+== Build: rare cases ==
+- A status branch whose generated flow name has a twin stays unlabelled.
+- Unlike Send email, no notice flags duplicate `files` entries, sub-process files or an `expression` entry.
 
 == Run time: rare cases ==
 - A service that takes the call and never answers keeps the element running at 12 min (measured).
-- From a process, a Sub-agent gets none of its own actions (measured).
 - A late answer completes the element only on success; a late failure leaves it waiting, no status written; a
   cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source).
 
@@ -39,4 +43,5 @@ an empty output, routed past the write by the gateway. A collection handed to th
 process parameter, and through a sub-process input whose item properties the caller binds: measured the same day and
 stand, also after a designer save. The 1.6.6.270 refusals and the switch notice: from the package source and its tests. The shipped-process recipe:
 measured Dec 2026 on 10.3.1446.0 (.NET Framework) with a shipped case Sub-agent of six inputs: its package held four
-processes, one of them the caller, which binds all six.
+processes, one of them the caller, which binds all six. The 1.6.6.272 notices (a shared caption's selection, the inputs a
+switch adds): from the package source and its tests.

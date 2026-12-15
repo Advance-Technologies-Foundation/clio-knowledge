@@ -29,7 +29,7 @@ public sealed class CallCreatioAiGuidanceTests
     private const string FloorPattern = @"(?:<[A-Z][A-Z0-9-]*TBD>|\d+(?:\.\d+){3})";
 
     private const string ClioGate =
-        "The default create contract lists `creatioAi (callCreatioAi)`; a clio without it refuses the block before sending.";
+        "An older clio refuses the `creatioAi` block (\"is not a key of\"): tell the user to update clio;";
 
     private const string ItemId = "process-call-creatio-ai";
 
@@ -158,6 +158,7 @@ public sealed class CallCreatioAiGuidanceTests
         [
             "a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process cannot call one;",
             "creating or changing a Sub-agent, its prompt, parameters or LLM model: Creatio.ai's designer, not a process tool;",
+            "a Sub-agent's own actions: from a process it gets none (measured); build the action with process elements;",
             "a case step: none calls it; use a sub-process step whose process contains it.",
             "ONE of them is REQUIRED on `create-business-process` and `addElement`",
             "`agent` resolves by code, then by caption, then as a UId; the first match decides.",
@@ -165,10 +166,11 @@ public sealed class CallCreatioAiGuidanceTests
             "Without CrtCopilot the type is refused, naming the package.",
             "On create the Sub-agent is selected before `mappings[]`, `flows[].results` and the other blocks, so they can name the parameters it generates; on modify put the `addElement` or `setElement` first.",
             "SELECTABLE, as in the designer's list: type Skill, Where to use = Workflows, and Active - or In development when the CALLING user has the `CanDevelopAISkills` right",
-            "a run under the user's permissions without that right ends `InactiveIntent`; activate it before the process goes live",
+            "a run under the user's permissions without that right ends `InactiveIntent` until it is activated",
+            "Activating a Sub-agent or granting the operation is for the user or an administrator: tell them; never do it yourself.",
             "REFUSED, nothing saved, one message naming every failing condition and its remedy",
-            "a caption shared by several (the refusal lists their codes: send one) - unless `agentUId` names one, the element already calls one, or only one of them can be called: that one is selected (1.6.6.270+, then the refusal lists only the callable codes);",
-            "Where the environment lacks that system operation nobody holds it: activate the Sub-agent. The refusal says which of the two applies (1.6.6.270+).",
+            "a caption shared by several (the refusal lists their codes: send one) - unless `agentUId` names one, the element already calls one, or only one of them can be called: that one is selected (1.6.6.270+; a notice names it from 1.6.6.272). Several callable: only those are listed; none: every code.",
+            "Where the environment lacks that system operation nobody holds it. The refusal says which of the two applies (1.6.6.270+).",
             "(code and caption; from 1.6.6.270 up to 100, the closest names first).",
             "a Sub-agent parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.",
             "A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU",
@@ -193,14 +195,14 @@ public sealed class CallCreatioAiGuidanceTests
         // Act
         string[] clauses =
         [
-            "3. A SHIPPED Sub-agent (its code lacks the site's prefix, `get-schema-name-prefix`): BEFORE binding, find the shipped process that calls it (recipe in `process-call-creatio-ai-details`), describe it (never edit) and bind each input alike; tell the user which stay unbound and why.",
+            "3. A SHIPPED Sub-agent (its package is not Custom or the app's; recipes in `process-call-creatio-ai-details`): BEFORE binding, find the shipped process that calls it, describe it (never edit) and bind each input alike; tell the user which stay unbound and why.",
             "An unbound input is allowed, with a notice",
             "A COLLECTION input (type CompositeObjectList, \"Serializable list of composite values\" in the Sub-agent) takes a FULL collection only",
             "an entity collection (`ResultEntityCollection`: map `ResultCompositeObjectList` instead)",
             "A single-value input takes no collection: change the input's type in the Sub-agent.",
-            "Such a parameter that is a SUB-PROCESS input carries records only when the calling process binds the collection's item properties too, each with a dotted mapping (`process-sub-process`); unbound, the Sub-agent gets empty records (measured).",
+            "When this process runs as a sub-process and that parameter is its In parameter, the CALLING process must bind the collection's item properties too, each with a dotted mapping (`process-sub-process`); unbound, the Sub-agent gets empty records (measured).",
             "On modify the entry goes in a `mapping` member: { \"op\": \"addMapping\", \"mapping\": { \"elementName\": \"SummarizeContacts\", \"elementParameter\": \"Contacts\", \"sourceElement\": \"ReadContacts\", \"sourceElementParameter\": \"ResultCompositeObjectList\" } }",
-            "A successful call can return an EMPTY output (measured: no input records). When a later step writes an output into a record field, OFFER the user a guard (never add it unasked): copy the output into a process parameter with a Formula element, then an exclusive gateway with a conditional flow `!string.IsNullOrEmpty([#Answer#])` to the write and a `default` flow past it (measured). A formula on a gateway right after this element is refused (it takes `results`): put the Formula element first.",
+            "A successful call can return an EMPTY output (measured: no input records). When a later step writes an output into a record field, OFFER the user a guard (never add it unasked): copy the output into a process parameter (here `Answer`) with a Formula element, then an exclusive gateway with a conditional flow `!string.IsNullOrEmpty([#Answer#])` to the write and a `default` flow past it (measured). A formula on a flow leaving this element is refused (it takes `results`): put the Formula element first.",
             "clio 8.1.0.175 or later builds it. An older clio refuses the `creatioAi` block (\"is not a key of\"): tell the user to update clio; never build `ExecuteIntentUserTask` as a generic `userTask` (refused).",
             "any mapping onto an output (fixed or the Sub-agent's: the Sub-agent fills it; read it downstream), and a raw mapping onto `IntentSchemaUId` (send `creatioAi.agent`).",
             "`CopilotRootSessionId` is bound for you to the process parameter `CopilotWorkflowRootSessionId`",
@@ -220,7 +222,6 @@ public sealed class CallCreatioAiGuidanceTests
             "A single File builds with a notice, and it is a hazard: when that file is EMPTY at run time the PROCESS fails on this element (a platform defect, measured).",
             "No status branch catches it: keep a file in the source, pass a collection, or guard it: a conditional flow `[#File#] != null` into the element, a `default` flow past it (measured).",
             "Write the slots only through `creatioAi.files`: a mapping (`mappings[]`, `addMapping`) or a Formula element's result onto `Files<N>` or its item (any case) is refused.",
-            "Unlike Send email, no notice flags duplicate entries, sub-process files or an `expression` entry.",
             "A notice names the removed slots (not their sources): describe right before sending and send the whole list.",
             "`setElement` with `files` REPLACES the slots:",
             "Removing a slot something reads or a Formula element writes into is refused, naming them; the check reads the process as the request found it: remove those readers in a SEPARATE, earlier call. A retarget or a re-sync never touches the slots."
@@ -244,7 +245,7 @@ public sealed class CallCreatioAiGuidanceTests
         [
             "A block naming nothing (no `agent`, `agentUId`, `files`, `resync: true`) is refused; `resync: false` opts out of nothing.",
             "a parameter of the same name is KEPT with its id, binding and readers",
-            "one the new Sub-agent lacks is REMOVED with its binding: a notice names the removed and retyped parameters and the values lost with them (1.6.6.270+; before, no notice: read back);",
+            "one the new Sub-agent lacks is REMOVED with its binding: a notice names the removed and retyped parameters and the values lost with them (1.6.6.270+), and the inputs it adds (1.6.6.272+);",
             "REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader (from 1.6.6.270 only the parameters something reads, each with why it goes). Remove or re-point those uses in a SEPARATE, earlier call",
             "the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).",
             "The SAME Sub-agent (a described block sent back): not judged for eligibility again",
@@ -264,8 +265,8 @@ public sealed class CallCreatioAiGuidanceTests
             "An entry with no source member (an empty slot, or a designer formula on the collection) is refused. To keep such slots, omit `files`; a list without that entry removes the slot - tell the user first.",
             "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured).",
             "`foreign`: untagged parameters the Sub-agent does not declare (every untagged one when it is not found or cannot be read), never a files slot. `drift.extra`: tagged ones, for any Sub-agent, that it does not declare. A parameter whose name it declares is neither, whatever its tag: a re-sync adopts it.",
-            "changing its results refreshes an empty or default label and keeps a written one. A branch whose generated flow name has a twin stays unlabelled.",
-            "codes differing only in case, unless `agentUId` names one;",
+            "changing its results refreshes an empty or default label and keeps a written one.",
+            "Codes differing only in case, unless `agentUId` names one;",
             "A slot spelled in another case (`files1`), never read at run time, is replaced.",
             "process takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent deactivated since the build).",
             "To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source members; drop every describe-only member."
@@ -289,17 +290,21 @@ public sealed class CallCreatioAiGuidanceTests
         // Act
         string[] clauses =
         [
-                "filter YOURSELF on Mode value `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized:",
-                "a filter on `Code` or `Mode` is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types: add a `Type` column and keep Skills);",
-                "clio-run { command: \"execute-esq\", args: { environment-name: \"<env>\", query: { rootSchemaName: \"CopilotIntent\",",
-                "(the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):",
-                "filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"[CopilotIntent:Id:Intent].Id\" }",
-                "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source)",
-                "A service that takes the call and never answers keeps the element running at 12 min (measured).",
-                "From a process, a Sub-agent gets none of its own actions (measured).",
-                "the one whose `creatioAi.agent` is the Sub-agent is the model. None: bind what the request names and tell the user which inputs stay unbound.",
-                "columnPath: \"SysPackage.Name\" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: \"<package>\" } } }, processes: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"ManagerName\" }",
-                "with a shipped case Sub-agent of six inputs: its package held four processes, one of them the caller, which binds all six."
+            "filter YOURSELF on Mode value `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized:",
+            "a filter on `Code` or `Mode` is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types: add a `Type` column and keep Skills);",
+            "clio-run { command: \"execute-esq\", args: { environment-name: \"<env>\", query: { rootSchemaName: \"CopilotIntent\",",
+            "(the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):",
+            "filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"[CopilotIntent:Id:Intent].Id\" }",
+            "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source)",
+            "A service that takes the call and never answers keeps the element running at 12 min (measured).",
+            "- A status branch whose generated flow name has a twin stays unlabelled.",
+            "- Unlike Send email, no notice flags duplicate `files` entries, sub-process files or an `expression` entry.",
+            "the `execute-esq` recipes that list Sub-agents, their parameters and the shipped process that calls one,",
+            "Read the Sub-agent's package (first recipe; of several rows, the one that is not Custom): not Custom and not the app's package means shipped.",
+            "describe them one by one (never edit); STOP at the first whose `creatioAi.agent` is the Sub-agent: it is the model. None: bind what the request names and tell the user which inputs stay unbound.",
+            "columnPath: \"ManagerName\" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: \"CopilotIntentSchemaManager\" } } }",
+            "columnPath: \"SysPackage.Name\" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: \"<package>\" } } }, processes: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"ManagerName\" }",
+            "with a shipped case Sub-agent of six inputs: its package held four processes, one of them the caller, which binds all six."
         ];
         string[] missing = [.. clauses.Where(clause => !details.Contains(clause, StringComparison.Ordinal))];
 
@@ -311,6 +316,10 @@ public sealed class CallCreatioAiGuidanceTests
             because: "an article nothing points to is never read");
         guide.Should().Contain("Evidence: `process-call-creatio-ai-details`.",
             because: "the evidence moved with the recipes");
+        guide.Should().Contain("- Late or cancelled answers, a silent service: `process-call-creatio-ai-details`.",
+            because: "the rare run-time cases live only in the details article, so the guide must point to them");
+        details.Should().NotContain("gets none of its own actions",
+            because: "that fact decides whether the element fits a request, so the guide states it and the details article does not repeat it");
     }
 
     [Test]

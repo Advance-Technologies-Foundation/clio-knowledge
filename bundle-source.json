@@ -2257,7 +2257,7 @@
     {
       "itemId": "process-call-creatio-ai-details",
       "title": "Call Creatio.ai element details",
-      "description": "Owns the execute-esq recipes that list the Sub-agents of the Creatio Call Creatio.ai process element with their status and mode, and a Sub-agent's parameters before a build; the rarer run-time cases (a service that never answers, late and cancelled answers, the Sub-agent's own actions); and the evidence behind process-call-creatio-ai. Split out of process-call-creatio-ai, which keeps every rule and is read first.",
+      "description": "Owns the execute-esq recipes that list the Sub-agents of the Creatio Call Creatio.ai process element with their status and mode, a Sub-agent's parameters before a build, and the shipped process that calls a shipped Sub-agent; the rarer build cases (an unlabelled twin branch, file entries no notice flags) and run-time cases (a service that never answers, late and cancelled answers); and the evidence behind process-call-creatio-ai. Split out of process-call-creatio-ai, which keeps every rule and is read first.",
       "topicId": "creatio.process-call-creatio-ai-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-call-creatio-ai-details",
