@@ -127,8 +127,10 @@ public sealed class CallCreatioAiGuidanceTests
                 .Should().AllBe(guideFloor.Groups["floor"].Value,
                     because: "the floor moves in the article, both catalog articles and the manifest description together");
 
-            catalog.Should().Contain("it is REFUSED. THREE MORE are refused too, ten in all: `WebServiceUserTask`",
+            catalog.Should().Contain("it is REFUSED. THREE MORE, ten in all: `WebServiceUserTask`",
                 because: "the dedicated-type sentence counts SEVEN, and the three tasks refused on the generic route after it must not read as a miscount");
+            catalog.Should().NotContain("THREE MORE are refused too",
+                because: "of the ten, Approval, Open edit page and Send email are not refused on the generic route");
             catalog.Should().Contain("`process-call-creatio-ai` owns its `creatioAi` block.",
                 because: "the catalog names the owner of every block it lists");
             modeling.Should().Contain("* a `creatioAi` block - another Sub-agent retargets the element, `resync` re-reads its Sub-agent, a sent `files` list REPLACES (`process-call-creatio-ai`);",
@@ -196,7 +198,10 @@ public sealed class CallCreatioAiGuidanceTests
             "A COLLECTION input (type CompositeObjectList, \"Serializable list of composite values\" in the Sub-agent) takes a FULL collection only",
             "an entity collection (`ResultEntityCollection`: map `ResultCompositeObjectList` instead)",
             "A single-value input takes no collection: change the input's type in the Sub-agent.",
-            "Such a parameter that is a SUB-PROCESS input carries records only when the calling process binds the collection's item properties too; unbound, the Sub-agent gets empty records (measured).",
+            "Such a parameter that is a SUB-PROCESS input carries records only when the calling process binds the collection's item properties too, each with a dotted mapping (`process-sub-process`); unbound, the Sub-agent gets empty records (measured).",
+            "On modify the entry goes in a `mapping` member: { \"op\": \"addMapping\", \"mapping\": { \"elementName\": \"SummarizeContacts\", \"elementParameter\": \"Contacts\", \"sourceElement\": \"ReadContacts\", \"sourceElementParameter\": \"ResultCompositeObjectList\" } }",
+            "A successful call can return an EMPTY output (measured: no input records). When a later step writes an output into a record field, OFFER the user a guard (never add it unasked): copy the output into a process parameter with a Formula element, then an exclusive gateway with a conditional flow `!string.IsNullOrEmpty([#Answer#])` to the write and a `default` flow past it (measured). A formula on a gateway right after this element is refused (it takes `results`): put the Formula element first.",
+            "clio 8.1.0.175 or later builds it. An older clio refuses the `creatioAi` block (\"is not a key of\"): tell the user to update clio; never build `ExecuteIntentUserTask` as a generic `userTask` (refused).",
             "any mapping onto an output (fixed or the Sub-agent's: the Sub-agent fills it; read it downstream), and a raw mapping onto `IntentSchemaUId` (send `creatioAi.agent`).",
             "`CopilotRootSessionId` is bound for you to the process parameter `CopilotWorkflowRootSessionId`",
             "The Sub-agent's outputs are written only on a successful call, only those its answer names; none when the Sub-agent sets its own response JSON schema (read `ResponseText`).",

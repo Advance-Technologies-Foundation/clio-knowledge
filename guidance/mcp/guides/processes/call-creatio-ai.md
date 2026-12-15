@@ -5,8 +5,8 @@ This guide owns the `creatioAi` block of the Call Creatio.ai element (`ExecuteIn
 which the Process Designer palette names "Sub-agent". Process file: `process-files`.
 Needs CrtProcessBuilder 1.6.6.268 or later on the environment. The default create contract lists
 `creatioAi (callCreatioAi)`; a clio without it refuses the block before sending. Always read the element back.
-clio 8.1.0.175 or later builds it. An older clio refuses `callCreatioAi` as an unknown type: tell the user to update
-clio; never build `ExecuteIntentUserTask` as a generic `userTask` (refused).
+clio 8.1.0.175 or later builds it. An older clio refuses the `creatioAi` block ("is not a key of"): tell the user to
+update clio; never build `ExecuteIntentUserTask` as a generic `userTask` (refused).
 
 == When to use it, and when not ==
 The element calls ONE Creatio.ai Sub-agent (a Workflows Skill) with the inputs you map;
@@ -67,7 +67,8 @@ On modify the entry goes in a `mapping` member:
 - A COLLECTION input (type CompositeObjectList, "Serializable list of composite values" in the Sub-agent) takes a FULL
   collection only: a Read data element's `ResultCompositeObjectList` (mode `collection`), a sub-process output or a
   process parameter of that type. Such a parameter that is a SUB-PROCESS input carries records only when the calling
-  process binds the collection's item properties too; unbound, the Sub-agent gets empty records (measured). REFUSED,
+  process binds the collection's item properties too, each with a dotted mapping (`process-sub-process`); unbound, the
+  Sub-agent gets empty records (measured). REFUSED,
   nothing saved: a value, a formula, an item of a collection, a source that
   is not a collection, a mapping onto an item of the input, and an entity collection (`ResultEntityCollection`: map
   `ResultCompositeObjectList` instead). A single-value input takes no collection: change the input's type in the

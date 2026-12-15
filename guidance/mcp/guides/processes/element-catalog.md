@@ -172,7 +172,7 @@ modes, see `process-send-email`, and `process-send-email-template` for the templ
 `type:"approval"`, see `process-approval`; and the three Process file tasks, `objectFileProcessingUserTask`,
 `reportFileProcessingUserTask` and `processFileProcessingUserTask` -> `type:"fileProcessing"` with the matching
 `attachments`, `report` or `files` group, see `process-files` (`files`: `process-files-parameter`) — the generic route carries no file source, record or
-target, and it is REFUSED. THREE MORE are refused too, ten in all: `WebServiceUserTask` ("Call web service" in list-user-tasks) is a legacy SOAP task,
+target, and it is REFUSED. THREE MORE, ten in all: `WebServiceUserTask` ("Call web service" in list-user-tasks) is a legacy SOAP task,
 REFUSED too: build `webService` (`process-web-service`). `SendChatMessageUserTask` (Send chat message): from
 CrtProcessBuilder **1.6.6.186** REFUSED on create; on an older package do not build it on the
 generic route either: it cannot carry the template or the chat column values: build `sendChatMessage`.
