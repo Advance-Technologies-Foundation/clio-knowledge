@@ -299,7 +299,7 @@ public sealed class CallCreatioAiGuidanceTests
                 "From a process, a Sub-agent gets none of its own actions (measured).",
                 "the one whose `creatioAi.agent` is the Sub-agent is the model. None: bind what the request names and tell the user which inputs stay unbound.",
                 "columnPath: \"SysPackage.Name\" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: \"<package>\" } } }, processes: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"ManagerName\" }",
-                "`CrtCaseKnowledgeCopilot`, whose four processes include `CreatioAISuggestCaseResolution`, which binds all six inputs."
+                "with a shipped case Sub-agent of six inputs: its package held four processes, one of them the caller, which binds all six."
         ];
         string[] missing = [.. clauses.Where(clause => !details.Contains(clause, StringComparison.Ordinal))];
 

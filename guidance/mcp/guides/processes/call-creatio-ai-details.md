@@ -19,7 +19,7 @@ below to browse with status and mode, or to read a Sub-agent's parameters before
 
 == The shipped process calling a Sub-agent ==
 A shipped Sub-agent is usually called by a process of its own package, which shows what feeds each input (often a
-sub-process such as "Get case data"). Read the Sub-agent's package, list that package's processes, and describe the
+sub-process that reads the data). Read the Sub-agent's package, list that package's processes, and describe the
 candidates (never edit): the one whose `creatioAi.agent` is the Sub-agent is the model. None: bind what the request
 names and tell the user which inputs stay unbound.
   clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "SysSchema", columns: { items: { Package: { expression: { expressionType: 0, columnPath: "SysPackage.Name" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byName: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "Name" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "<Sub-agent code>" } } } } } } } }
@@ -38,5 +38,5 @@ measured Dec 2026 on 10.3.1446.0 (.NET Framework), a call with no input records 
 an empty output, routed past the write by the gateway. A collection handed to the Sub-agent through a Collection
 process parameter, and through a sub-process input whose item properties the caller binds: measured the same day and
 stand, also after a designer save. The 1.6.6.270 refusals and the switch notice: from the package source and its tests. The shipped-process recipe:
-measured Dec 2026 on 10.3.1446.0 (.NET Framework): `PrepareDataForCaseResolutionSuggestions` lives in
-`CrtCaseKnowledgeCopilot`, whose four processes include `CreatioAISuggestCaseResolution`, which binds all six inputs.
+measured Dec 2026 on 10.3.1446.0 (.NET Framework) with a shipped case Sub-agent of six inputs: its package held four
+processes, one of them the caller, which binds all six.
