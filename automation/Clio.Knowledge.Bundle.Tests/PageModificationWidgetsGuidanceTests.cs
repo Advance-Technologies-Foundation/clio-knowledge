@@ -211,8 +211,8 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("never its default 9, and never taller to make room for a legend")
             .And.Contain("requires a `height` of at least 350 px, above this cap")
             .And.Contain("the list the charts sum up starts on the first screen of the tab")
-            .And.Contain("**Several measures of one record are one series, not several (default).**")
-            .And.Contain("(`legend.enabled: false`)")
+            .And.Contain("**Each chart series represents one measure from an object (default).**")
+            .And.Contain("use a separate series for each field")
             .And.Contain("goes into its own expansion panel on the data tab (default):**")
             .And.Contain("The panel starts collapsed (`expanded: false`");
     }
@@ -267,7 +267,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("read on 2026-12-10, Creatio version unknown")
             .And.Contain("Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island)")
             .And.Contain("2026-11-29 (values told apart, numbers formatted like the field)")
-            .And.Contain("2026-12-01 (a chart answers a named question, a chart beside its data, a low chart on a data tab, one series for several measures)")
+            .And.Contain("2026-12-01 (a chart answers a named question, a chart beside its data, a low chart on a data tab)")
             .And.Contain("2026-12-02 (where widgets go, a full metric row)")
             .And.Contain("2026-12-07 (an amount field's analytics)")
             .And.Contain("2026-12-10 (the gauge at the lowest height its component allows, a chart on a data tab in a `crt.GridContainer`)")

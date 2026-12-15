@@ -84,9 +84,9 @@ Charts on a data tab
   not defined*) are filtered out by an is-not-null condition on that column in each series' static filter
   (`chart-widget`, *Filters*; the condition's shape: `esq-filters-frontend`), unless "not set" is the answer.
 - **Numbers on a chart read like the field they come from (default):** thousands separators and the currency's
-  decimals, not raw values such as *12500000*. They are set in each series' `data.formatting` (`thousandSeparator`,
-  `decimalPrecision`) and in the `formatting` of the axis that shows the values (`scales`); both shapes are in the
-  type definitions of `get-component-info crt.ChartWidget`.
+  decimals, not raw values such as *12500000*. Set these in each series' `data.formatting` (`thousandSeparator`,
+  `decimalPrecision`). For a chart with axes, also set the `formatting` of the axis that shows the values (`scales`).
+  Both shapes are in the type definitions of `get-component-info crt.ChartWidget`.
 - **A chart goes beside the data it sums up (default):** at the top of the tab that holds its records, or in its own
   expansion panel there when it needs its legend and more height (below).
 - **Charts stay on their data tabs; an Analytics tab only for four or more (pass/fail).** A separate tab for one to
@@ -104,10 +104,10 @@ Charts on a data tab
   default 9, and never taller to make room for a legend. Such a chart sits in a `crt.GridContainer`: in a
   `crt.FlexContainer`, `chart-widget` requires a `height` of at least 350 px, above this cap. A row of charts takes at
   most a third of the first screen's height, and the list the charts sum up starts on the first screen of the tab.
-- **Several measures of one record are one series, not several (default).** Budget, actual cost, invoiced and paid of
-  one project are four categories on the axis of one series: each bar is labelled on the axis and the chart needs no
-  legend (`legend.enabled: false`), so it fits 6 rows. Series with a legend are for one measure split by a second
-  attribute (paid and invoiced by month, tasks by status per phase).
+- **Each chart series represents one measure from an object (default).** To compare separate fields of one project,
+  such as budget, actual cost, invoiced and paid, use a separate series for each field. Configure each series with the
+  appropriate object and numeric column, and use a legend to identify the measures. A chart with one numeric measure
+  grouped by a category, such as payments by month, can use one series.
 - **A chart that needs its legend and more than 6 rows goes into its own expansion panel on the data tab (default):**
   one `crt.ExpansionPanel` per chart or per row of charts, titled with the question the chart answers, with the page's
   one chevron style (`page-modification-layout`, *Expansion panels on a page*). Inside the panel the chart takes the
@@ -142,7 +142,7 @@ Typical mistakes
 - A metric tile in an island of input fields -> *Placement*.
 - A chart, or a gauge whose percentage is not the page's answer, in the side column -> *Side column*.
 - A chart taller than 6 grid rows above the list it sums up, to fit its legend -> *Charts on a data tab*.
-- Four measures of one record drawn as four series with a legend -> *Charts on a data tab*.
+- Several fields of one record configured as one chart series -> *Charts on a data tab*.
 - An Analytics tab for one to three charts -> *Charts on a data tab*.
 - Disproportionate tiles in one row, or one title on two lines beside one-line titles -> *Metric rows*.
 - Six tiles as a row of four and a row of two -> *Metric rows*.
@@ -159,7 +159,7 @@ Evidence
   keywords of `page-modification-layout` (*Spacing grid*), not measured on a stand.
 - Product decisions of 2026-12-06, except those of 2026-11-28 (a widget gets its own island), 2026-11-29 (values told
   apart, numbers formatted like the field), 2026-12-01 (a chart answers a named question, a chart beside its data, a
-  low chart on a data tab, one series for several measures), 2026-12-02 (where widgets go, a full metric row),
+  low chart on a data tab), 2026-12-02 (where widgets go, a full metric row),
   2026-12-07 (an amount field's analytics), 2026-12-10 (the gauge at the lowest height its component allows, a chart
   on a data tab in a `crt.GridContainer`), 2026-12-13 (the metrics island on a template without a side column, the
   metrics block on every template, the side-column tile height) and 2026-12-14 (a record page's chart sizes from
