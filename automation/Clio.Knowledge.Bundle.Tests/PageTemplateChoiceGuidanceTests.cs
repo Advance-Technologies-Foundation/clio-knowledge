@@ -17,14 +17,14 @@ public sealed class PageTemplateChoiceGuidanceTests
         end.Should().BeGreaterThan(start);
         string choice = guide[start..end];
 
-        choice.Should().Contain("`list-page-templates`");
-        choice.Should().Contain("`PageWithTabsAndProgressBarTemplate`");
-        choice.Should().Contain("`process-dynamic-case`");
-        choice.Should().Contain("same run");
-        choice.Should().Contain("keep the selected progress-bar template");
-        choice.Should().Contain("no progress-bar template is available");
-        choice.Should().Contain("`create-app-section`");
-        choice.Should().Contain("body re-authored");
-        choice.Should().Contain("add and edit page registrations updated");
+        choice.Should().Contain("Choose it for the intended composition before `create-page`, from the target environment's `list-page-templates` result.");
+        choice.Should().Contain("On a recent build it is `PageWithTabsAndProgressBarTemplate`");
+        choice.Should().Contain("If no progress-bar template is available, choose an appropriate template from the actual list and tell the user the native progress-bar template was unavailable.");
+        choice.Should().Contain("Set up the object's DCM case and its status stages in the same run; read get-guidance name `process-dynamic-case`");
+        choice.Should().Contain("keep the selected progress-bar template and its bar component");
+        choice.Should().NotContain("do not keep the selected progress-bar template", "the template must be retained when case setup is deferred");
+        choice.Should().Contain("`create-app-section` and `create-app` also scaffold list and form pages on a fixed default template");
+        choice.Should().Contain("the new page does not inherit the old page's authored body or its add and edit registrations");
+        choice.Should().Contain("re-author the body, and update both registrations to point to it");
     }
 }
