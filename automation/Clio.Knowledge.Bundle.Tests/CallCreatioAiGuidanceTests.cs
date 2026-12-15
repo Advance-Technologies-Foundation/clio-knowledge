@@ -47,7 +47,7 @@ public sealed class CallCreatioAiGuidanceTests
 
     /// <summary>
     /// This guide's design target, in the response characters of <see cref="ProcessGuideResponseSizeTests"/>. The guide
-    /// is 21,571 response characters (18,991 of 19,000 reply bytes) after the source fact-check, with a literal execute-esq read, so a new clause pays for itself with a
+    /// is 21,567 response characters (18,997 of 19,000 reply bytes) after the 1.6.6.269 review, with a literal execute-esq read, so a new clause pays for itself with a
     /// trim, and a larger addition is reviewed, or split, rather than absorbed. The 19,000-byte inline rule is asserted
     /// separately.
     /// </summary>
@@ -207,7 +207,7 @@ public sealed class CallCreatioAiGuidanceTests
             "The answer warns only when the request also builds, adds, `setElement`s or maps onto the element: after a branch-only modify, check the coverage yourself.",
             "`Files<N>` included: never branch on it being empty",
             "An entry is written as an `email.attachments` entry and takes the same sources and per-entry refusals",
-            "Unlike there, a multi-instance element is not refused. An unscoped Process file source is REFUSED as for an email, naming this element.",
+            "On a multi-instance element `files` is refused whole, `[]` included (1.6.6.269+). An unscoped Process file source is REFUSED as for an email, naming this element.",
             "On `setElement` a kept slot keeps its number and a new entry takes the lowest free one",
             "`value` is refused; so is a Process file element's `Files` input; more than 1000 entries are refused.",
             "On `create-business-process` the source element, and every element a formula entry reads, must be declared EARLIER in `elements[]` (forward reference); modify does not judge order.",
@@ -247,6 +247,8 @@ public sealed class CallCreatioAiGuidanceTests
             "Its Sub-agent deleted or unreadable: `files` is applied and the skipped re-sync reported.",
             "ANY other `setElement` on the element (`useBackgroundMode`, a `files`-only block) re-syncs it too",
             "it is skipped with a notice, never refused.",
+            "so one ineligible since is kept, with a warning (1.6.6.269+);",
+            "`drift.restamped` (1.6.6.269+): declared parameters another process stamped: as inputs not sent at run time; a `setElement` whose re-sync runs re-stamps them.",
             "their inputs are still sent at run time. The user removes stale ones in the Process Designer (not `removeParameter`: it removes a PROCESS parameter).",
             "Tell the user each notice the answer carries. One names a missing dependency (CrtCopilot or the Sub-agent's package): a designer save adds it, this tool does not; add it, or an install elsewhere may lack the Sub-agent. Checked only when the Sub-agent is selected or switched; there, none means none was found: do not predict one.",
             "`describe-business-process` (`process-name` with `element=<name>`, or `mode=full`)",
@@ -288,7 +290,9 @@ public sealed class CallCreatioAiGuidanceTests
             "none means nothing is missing",
             "Remove stale ones",
             "started the process fails it",
-            "read and execute rights"
+            "read and execute rights",
+            "a multi-instance element is not refused",
+            "any `setElement` re-stamps them"
         ];
         string[] present = [.. retired.Where(clause => guide.Contains(Words(clause), StringComparison.Ordinal))];
 
