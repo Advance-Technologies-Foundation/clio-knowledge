@@ -50,7 +50,10 @@ FINDING ONE:
    user; never guess. None listed: none is callable.
 2. To browse with status and mode, or to read a Sub-agent's parameters before building: the `execute-esq` recipes of
    `process-call-creatio-ai-details`. Else add the element and read `creatioAi.inputs` and `outputs` back.
-3. NONE FITS: STOP; no placeholder element. The user creates the Sub-agent in Creatio.ai (a Skill, Where to use =
+3. A SHIPPED Sub-agent (its code lacks the site's prefix, `get-schema-name-prefix`): BEFORE binding, find the shipped
+   process that calls it (recipe in `process-call-creatio-ai-details`), describe it (never edit) and bind each input
+   alike; tell the user which stay unbound and why.
+4. NONE FITS: STOP; no placeholder element. The user creates the Sub-agent in Creatio.ai (a Skill, Where to use =
    Workflows, activated); then build.
 
 == Inputs: mappings ==
@@ -61,8 +64,6 @@ The element gets one parameter per Sub-agent input and output, same name and typ
   { "elementName": "SummarizeContacts", "elementParameter": "Contacts", "sourceElement": "ReadContacts", "sourceElementParameter": "ResultCompositeObjectList" } ]
 On modify the entry goes in a `mapping` member:
 { "op": "addMapping", "mapping": { "elementName": "SummarizeContacts", "elementParameter": "Contacts", "sourceElement": "ReadContacts", "sourceElementParameter": "ResultCompositeObjectList" } }
-- A SHIPPED Sub-agent is usually called by a shipped process that shows what feeds each input: BEFORE binding, find
-  it (recipe in `process-call-creatio-ai-details`), describe it (never edit), bind alike; tell the user what stays unbound.
 - An unbound input is allowed, with a notice; it is sent with its type's default (0, false, an empty id or date),
   which the Sub-agent reads as a real value.
 - A COLLECTION input (type CompositeObjectList, "Serializable list of composite values" in the Sub-agent) takes a FULL

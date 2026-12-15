@@ -193,7 +193,7 @@ public sealed class CallCreatioAiGuidanceTests
         // Act
         string[] clauses =
         [
-            "A SHIPPED Sub-agent is usually called by a shipped process that shows what feeds each input: BEFORE binding, find it (recipe in `process-call-creatio-ai-details`), describe it (never edit), bind alike; tell the user what stays unbound.",
+            "3. A SHIPPED Sub-agent (its code lacks the site's prefix, `get-schema-name-prefix`): BEFORE binding, find the shipped process that calls it (recipe in `process-call-creatio-ai-details`), describe it (never edit) and bind each input alike; tell the user which stay unbound and why.",
             "An unbound input is allowed, with a notice",
             "A COLLECTION input (type CompositeObjectList, \"Serializable list of composite values\" in the Sub-agent) takes a FULL collection only",
             "an entity collection (`ResultEntityCollection`: map `ResultCompositeObjectList` instead)",
