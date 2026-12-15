@@ -52,7 +52,7 @@ public sealed class SubAgentAuthoringGuidanceTests
             because: "the item id and its uri are required together, as for every guidance article");
         Regex.IsMatch(description, $@"^Needs clio {FloorPattern} or later\.").Should().BeTrue(
             because: "the catalog line must show the clio boundary before the article is opened");
-        Regex.IsMatch(guide, $@"Boundary: both tools need clio {FloorPattern} or later\. If `get-tool-contract` has neither, or `clio-run` answers `unknown tool` for one, stop and tell the user to update clio\.")
+        Regex.IsMatch(guide, $@"Boundary: the three tools need clio {FloorPattern} or later\. If `get-tool-contract` has none of them, or `clio-run` answers `unknown tool` for one, stop and tell the user to update clio\.")
             .Should().BeTrue(because: "an agent on an older clio must stop before it calls a tool that is not there");
         guide.IndexOf("Boundary:", StringComparison.Ordinal).Should().BeLessThan(guide.IndexOf("== Calling the tools ==", StringComparison.Ordinal),
             because: "a boundary that gates the whole article comes right after its Scope");
@@ -119,7 +119,7 @@ public sealed class SubAgentAuthoringGuidanceTests
             "the outcome is reported as UNKNOWN, not refused",
             "in ALL packages (yours, other writable ones and Creatio-maintained ones) and every version, not only the active one",
             "`prompt` and `description` replace the whole stored text.",
-            "read the stored prompt (== Reading a Sub-agent ==, step 2) and send it whole with your change; never send only the new sentence."
+            "read it with `get-sub-agent` and send the whole text with your change; never send only the new sentence."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
 
@@ -130,8 +130,8 @@ public sealed class SubAgentAuthoringGuidanceTests
     }
 
     [Test]
-    [Description("The guide says how to read a Sub-agent without a clio read tool: the columns that resolve, lookups selected bare, the ignored Code filter, the Id filter for one prompt, and no pre-checks before create.")]
-    public void Guide_ShouldStateHowToReadASubAgent()
+    [Description("The guide reads a Sub-agent with get-sub-agent: read-only, never through ESQ or OData on CopilotIntent, the list and its filters, one Sub-agent with the values in effect, the refusals; and it reads before a prompt or parameter change and skips the pre-checks create makes itself.")]
+    public void Guide_ShouldReadASubAgentWithGetSubAgent()
     {
         // Arrange
         string guide = ReadCollapsed(ArticlePath);
@@ -139,19 +139,21 @@ public sealed class SubAgentAuthoringGuidanceTests
         // Act
         string[] clauses =
         [
-            "No clio tool reads or lists Sub-agents, and `modify-sub-agent` needs only the `code`",
-            "`Mode` and `Status` are lookups: select them bare (never `Mode.Name`)",
-            "A filter on `Code` or `Mode` is silently IGNORED and returns all rows: pick the row YOURSELF.",
-            "Never add `Prompt` here: the prompts of all Skills overflow the reply.",
-            "ONE, with its prompt: filter on the `Id` from the list (a filter on `Id` works):",
-            "rootSchemaName: \"CopilotIntentParameter\"",
+            "Read-only: it reads through DataService and writes nothing",
+            "Never read a Sub-agent through `execute-esq` or `odata-read` on `CopilotIntent` instead: a filter on `Code` there is silently ignored.",
+            "Narrow it with `search` (text in the code or in a caption in any culture, case ignored), `package-name`",
+            "narrow it, never conclude that a Sub-agent left out does not exist.",
+            "with the values IN EFFECT: for a replaced product Sub-agent, the replacement's values",
+            "`writable: false`: a Creatio-maintained package, so `modify-sub-agent` needs a writable `package-name`",
+            "Refused, nothing read: list filters sent together with `code`",
+            "MUST: read the Sub-agent with `get-sub-agent` (`code`) first, and send every stored parameter you keep plus the new one.",
             "do NOT call `get-schema-name-prefix` or `get-target-package` first."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
 
         // Assert
         missing.Should().BeEmpty(
-            because: "measured agent runs spent a fifth of their calls guessing CopilotIntent column names and pre-checking what create checks itself. Missing: "
+            because: "measured agent runs without a read tool spent a fifth of their calls guessing CopilotIntent columns, and a prompt or list sent without reading replaces the stored one. Missing: "
                 + string.Join(" | ", missing));
     }
 

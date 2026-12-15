@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.345",
+  "libraryVersion": "1.15.347",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -3467,7 +3467,7 @@
     {
       "itemId": "sub-agent-authoring",
       "title": "Creatio.ai Sub-agent authoring",
-      "description": "Needs clio 8.1.0.176 or later. Owns create-sub-agent and modify-sub-agent for a Workflows Creatio.ai Sub-agent (the Skill a process calls with the Call Creatio.ai element): create versus modify, the required fields, the prefixed unused code, caption uniqueness across active cultures, the page's parameter types, full-replace semantics (inputs and outputs are complete lists), a product Sub-agent changed through a replacement (the package dependency and how to undo it), the callers to re-check with describe-business-process, the In development notice and the notices that keep success.",
+      "description": "Needs clio 8.1.0.176 or later. Owns get-sub-agent, create-sub-agent and modify-sub-agent for a Workflows Creatio.ai Sub-agent (the Skill a process calls with the Call Creatio.ai element): reading one or listing them, create versus modify, the required fields, the prefixed unused code, caption uniqueness across active cultures, the page's parameter types, full-replace semantics (inputs and outputs are complete lists), a product Sub-agent changed through a replacement (the package dependency and how to undo it), the callers to re-check with describe-business-process, the In development notice and the notices that keep success.",
       "topicId": "creatio.sub-agent-authoring",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/sub-agent-authoring",

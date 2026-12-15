@@ -1,44 +1,45 @@
-clio MCP sub-agent-authoring guide - create and change a Creatio.ai Sub-agent (create-sub-agent, modify-sub-agent)
+clio MCP sub-agent-authoring guide - read, create and change a Creatio.ai Sub-agent (get-sub-agent, create-sub-agent, modify-sub-agent)
 
 Scope
-This guide owns `create-sub-agent` and `modify-sub-agent`: creating and changing a Workflows Sub-agent, the
+This guide owns `get-sub-agent`, `create-sub-agent` and `modify-sub-agent`: reading, creating and changing a Workflows Sub-agent, the
 Creatio.ai Skill with Where to use = Workflows that a business process calls with the Call Creatio.ai element. Calling
 it from a process (the element, its mappings and branches, which Sub-agent a process may select) is
 `process-call-creatio-ai`. A Prompt agents (chat) Sub-agent, a Prompt agent and a Workflow agent are out of scope: no
 clio tool creates or changes them; the user does that in Creatio.ai.
 
-Boundary: both tools need clio 8.1.0.176 or later. If `get-tool-contract` has neither, or `clio-run`
+Boundary: the three tools need clio 8.1.0.176 or later. If `get-tool-contract` has none of them, or `clio-run`
 answers `unknown tool` for one, stop and tell the user to update clio. Do NOT write a Sub-agent through OData, data,
 `call-service`, `create-schema` or SQL tools instead: the designer service these tools use also writes the default
 rights and keeps the Workflows mode.
 
 == Calling the tools ==
-Both are long-tail tools: call them through `clio-run` (read the contract with `get-tool-contract` first):
+All three are long-tail tools: call them through `clio-run` (read the contract with `get-tool-contract` first):
 clio-run { command: "create-sub-agent", args: { environment-name: "<env>", package-name: "Custom", code: "UsrAddressSplitter", caption: "Address splitter", prompt: "Split [#FullAddress#] into zip code and city.", description: "Splits a postal address into its zip code and city.", inputs: [ { name: "FullAddress", type: "MaxSizeText" } ], outputs: [ { name: "Zip", type: "LongText" }, { name: "City", type: "LongText" } ] } }
 clio-run { command: "modify-sub-agent", args: { environment-name: "<env>", code: "UsrAddressSplitter", status: "Deactivated" } }
-CLI: `clio create-sub-agent` and `clio modify-sub-agent` take the same arguments as kebab-case options; `--inputs`
+clio-run { command: "get-sub-agent", args: { environment-name: "<env>", code: "UsrAddressSplitter" } }
+CLI: `clio get-sub-agent`, `clio create-sub-agent` and `clio modify-sub-agent` take the same arguments as kebab-case options; `--inputs`
 and `--outputs` take the JSON array as a string.
 
-== Reading a Sub-agent ==
-No clio tool reads or lists Sub-agents, and `modify-sub-agent` needs only the `code`: read first only what you must
-keep or show (the prompt you change, the parameters you list). Read with `execute-esq` through `clio-run`; `odata-read`
-on `CopilotIntent` can answer a transport error instead of rows (measured). Use only the columns below; check any
-other with `get-entity-schema-properties` first (`ResponseFormatJsonSchema` does not resolve, measured).
-1. LIST, the read `process-call-creatio-ai` FINDING ONE owns: `Id`, `Code`, `Name` (the caption), `Mode`, `Status`.
-   `Mode` and `Status` are lookups: select them bare (never `Mode.Name`); each answers `{value, displayValue}`;
-   Workflows is Mode `5f2dc095-4543-4972-b6bc-6599bf6bc3fd`. A filter on `Code` or `Mode` is silently IGNORED and
-   returns all rows: pick the row YOURSELF. Never add `Prompt` here: the prompts of all Skills overflow the reply.
-   clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "CopilotIntent", columns: { items: { Id: { expression: { expressionType: 0, columnPath: "Id" } }, Code: { expression: { expressionType: 0, columnPath: "Code" } }, Name: { expression: { expressionType: 0, columnPath: "Name" } }, Mode: { expression: { expressionType: 0, columnPath: "Mode" } }, Status: { expression: { expressionType: 0, columnPath: "Status" } } } } } } }
-   The Sub-agents of ONE package: `SysSchema` filtered on `SysPackage.Name`, columns `Name`, `Caption`,
-   `ManagerName`; `CopilotIntentSchemaManager` marks a Sub-agent.
-2. ONE, with its prompt: filter on the `Id` from the list (a filter on `Id` works):
-   clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "CopilotIntent", columns: { items: { Code: { expression: { expressionType: 0, columnPath: "Code" } }, Description: { expression: { expressionType: 0, columnPath: "Description" } }, Prompt: { expression: { expressionType: 0, columnPath: "Prompt" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byId: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "Id" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 0, value: "<Id>" } } } } } } } }
-3. Its parameters, the read `process-call-creatio-ai` FINDING ONE, step 3 owns (a filter on `Intent` returns no rows):
-   clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "CopilotIntentParameter", columns: { items: { Code: { expression: { expressionType: 0, columnPath: "Code" } }, SourceCollection: { expression: { expressionType: 0, columnPath: "SourceCollection" } }, DataValueTypeUId: { expression: { expressionType: 0, columnPath: "DataValueTypeUId" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "[CopilotIntent:Id:Intent].Id" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 0, value: "<Sub-agent Id>" } } } } } } } }
+== Reading a Sub-agent: get-sub-agent ==
+Read-only: it reads through DataService and writes nothing, so it is safe on a product Sub-agent (the designer's read
+writes a rights row each time). Never read a Sub-agent through `execute-esq` or `odata-read` on `CopilotIntent`
+instead: a filter on `Code` there is silently ignored.
+- LIST, without `code`: `sub-agents` `[{code, caption, status, package, writable, description, replaced-in}]`, sorted
+  by code, no prompt and no parameters. Narrow it with `search` (text in the code or in a caption in any culture,
+  case ignored), `package-name` (the Sub-agent's package or a package that replaces it) and `status` (`Active`,
+  `InDevelopment`, `Deactivated`). A list over the reply budget is cut, with a notice saying how many were left out:
+  narrow it, never conclude that a Sub-agent left out does not exist.
+- ONE, with `code`: `sub-agent` `{code, uid, package, writable, caption, status, mode, description, prompt, inputs,
+  outputs, replacements}` with the values IN EFFECT: for a replaced product Sub-agent, the replacement's values, and
+  `replacements` `[{uid, package}]` with a notice. `writable: false`: a Creatio-maintained package, so
+  `modify-sub-agent` needs a writable `package-name` (== A product Sub-agent ==).
+- Refused, nothing read: list filters sent together with `code`, an unknown `status`, a code that breaks the code
+  rule, no such Sub-agent, a code of another kind of schema or of a Prompt agents (chat) Sub-agent (the error says
+  which).
 
 == Create or modify ==
-- Before creating, look for a Sub-agent that already does the job (== Reading a Sub-agent ==, step 1). One fits: use
-  it, or change it with `modify-sub-agent`. Several fit: ASK the user.
+- Before creating, look for a Sub-agent that already does the job (`get-sub-agent` with `search`). One fits: use it, or
+  change it with `modify-sub-agent`. Several fit: ASK the user.
 - `create-sub-agent`: a NEW Sub-agent under a new code. A code any schema already uses is refused; never invent a
   second code to get round that refusal for the same job.
 - `modify-sub-agent`: an EXISTING Workflows Sub-agent, found by `code`. A product Sub-agent (in a
@@ -89,10 +90,10 @@ for a product Sub-agent. An empty `prompt` or `description` is refused.
 - The designer's save replaces the WHOLE Sub-agent, so the tool reads the stored one, changes only the fields you send
   and saves it whole. Where to use, the LLM model, the JSON response schema and the captions of other cultures stay.
 - `inputs` and `outputs` are COMPLETE lists, not patches: a stored parameter you leave out is REMOVED, `[]` removes
-  all, an omitted list keeps them. To add one parameter, send every existing one plus the new one: read the stored
-  parameters first (== Reading a Sub-agent ==, step 3).
+  all, an omitted list keeps them. MUST: read the Sub-agent with `get-sub-agent` (`code`) first, and send every stored
+  parameter you keep plus the new one.
 - `prompt` and `description` replace the whole stored text. To add to or change part of a prompt (a product
-  Sub-agent's above all), read the stored prompt (== Reading a Sub-agent ==, step 2) and send it whole with your
+  Sub-agent's above all), read it with `get-sub-agent` and send the whole text with your
   change; never send only the new sentence.
 - A listed parameter is matched to the stored one by name, ignoring case. Without `type` it keeps its stored type,
   `Text` included (which a new parameter cannot take); a new parameter needs a type from the list above.
@@ -149,7 +150,7 @@ product Sub-agent writes another rights row each time.
 - A step after the save failed (the list read, the rights check, the caller scan, the read-back): the Sub-agent is
   saved; the notice says what is unknown.
 - The platform's answer to the create was lost and the code was then found stored: created. When it was not found,
-  the outcome is reported as UNKNOWN, not refused: look for the code (== Reading a Sub-agent ==, step 1)
+  the outcome is reported as UNKNOWN, not refused: read the code with `get-sub-agent`
   before any retry.
 - The replacement's package dependency, a replacement in another package, callers to re-sync: above.
 
@@ -157,5 +158,5 @@ Evidence: clio 8.1.0.176 unit tests and MCP end-to-end tests; measured Dec 2026 
 (.NET Framework, MSSQL): create, the code, caption, package and inactive-culture refusals, modify, the In development
 notice, deactivation, and a product Sub-agent changed through a replacement in a custom package, then deleted with
 its dependency removed; seven isolated agent runs on that stand (create, a process calling an existing Sub-agent, a
-duplicate caption, an added input, a product replacement, In development, deactivation), where the reads above and
-the ignored `Code` filter were measured. .NET 8 and PostgreSQL: not measured.
+duplicate caption, an added input, a product replacement, In development, deactivation), where the ignored `Code`
+filter on `CopilotIntent` was measured. .NET 8 and PostgreSQL: not measured.
