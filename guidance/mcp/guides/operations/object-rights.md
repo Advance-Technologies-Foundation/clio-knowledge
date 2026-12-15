@@ -23,8 +23,9 @@ permissions designer instead. Moving or removing a row (position, above, remove-
 the row in the Object permissions designer. Binding the rows to a package (the package argument and
 every rule under Package binding) requires clio 8.1.0.148 or later. An older clio refuses package as
 unknown and binds nothing: the rights stay on this site only, so tell the developer they do not ship
-with the app. The site-change, package-binding and unbound-roles fields, the preview's check of roles in no
-package, and resolve-only of create-data-binding-db require clio <release TBD> or later. On an older clio
+with the app. The site-change, package-binding and unbound-roles fields and the preview's check of roles in no
+package require clio 8.1.0.175 or later; resolve-only of create-data-binding-db requires 8.1.0.174 or
+later. On an older clio
 the error text alone says that the rights are saved and not bound; read the role with execute-esq on
 SysAdminUnit and check that no user or other role has its name before you bind it.
 
