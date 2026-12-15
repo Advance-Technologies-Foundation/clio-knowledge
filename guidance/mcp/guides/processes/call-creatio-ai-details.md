@@ -17,6 +17,14 @@ below to browse with status and mode, or to read a Sub-agent's parameters before
   (the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):
   clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "CopilotIntentParameter", columns: { items: { Code: { expression: { expressionType: 0, columnPath: "Code" } }, SourceCollection: { expression: { expressionType: 0, columnPath: "SourceCollection" } }, DataValueTypeUId: { expression: { expressionType: 0, columnPath: "DataValueTypeUId" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "[CopilotIntent:Id:Intent].Id" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 0, value: "<Sub-agent Id>" } } } } } } } }
 
+== The shipped process calling a Sub-agent ==
+A shipped Sub-agent is usually called by a process of its own package, which shows what feeds each input (often a
+sub-process such as "Get case data"). Read the Sub-agent's package, list that package's processes, and describe the
+candidates (never edit): the one whose `creatioAi.agent` is the Sub-agent is the model. None: bind what the request
+names and tell the user which inputs stay unbound.
+  clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "SysSchema", columns: { items: { Package: { expression: { expressionType: 0, columnPath: "SysPackage.Name" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byName: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "Name" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "<Sub-agent code>" } } } } } } } }
+  clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "SysSchema", columns: { items: { Name: { expression: { expressionType: 0, columnPath: "Name" } }, Caption: { expression: { expressionType: 0, columnPath: "Caption" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byPackage: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "SysPackage.Name" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "<package>" } } }, processes: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "ManagerName" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: "ProcessSchemaManager" } } } } } } } }
+
 == Run time: rare cases ==
 - A service that takes the call and never answers keeps the element running at 12 min (measured).
 - From a process, a Sub-agent gets none of its own actions (measured).
@@ -29,4 +37,6 @@ calls, unsent restamped inputs, the rights and feature gates (CrtCopilot 7.8.0, 
 measured Dec 2026 on 10.3.1446.0 (.NET Framework), a call with no input records answering `ExecutedSuccessfully` with
 an empty output, routed past the write by the gateway. A collection handed to the Sub-agent through a Collection
 process parameter, and through a sub-process input whose item properties the caller binds: measured the same day and
-stand, also after a designer save. The 1.6.6.270 refusals and the switch notice: from the package source and its tests.
+stand, also after a designer save. The 1.6.6.270 refusals and the switch notice: from the package source and its tests. The shipped-process recipe:
+measured Dec 2026 on 10.3.1446.0 (.NET Framework): `PrepareDataForCaseResolutionSuggestions` lives in
+`CrtCaseKnowledgeCopilot`, whose four processes include `CreatioAISuggestCaseResolution`, which binds all six inputs.

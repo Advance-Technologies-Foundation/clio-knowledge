@@ -61,7 +61,8 @@ The element gets one parameter per Sub-agent input and output, same name and typ
   { "elementName": "SummarizeContacts", "elementParameter": "Contacts", "sourceElement": "ReadContacts", "sourceElementParameter": "ResultCompositeObjectList" } ]
 On modify the entry goes in a `mapping` member:
 { "op": "addMapping", "mapping": { "elementName": "SummarizeContacts", "elementParameter": "Contacts", "sourceElement": "ReadContacts", "sourceElementParameter": "ResultCompositeObjectList" } }
-- A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit), bind alike.
+- A SHIPPED Sub-agent is usually called by a shipped process that shows what feeds each input: BEFORE binding, find
+  it (recipe in `process-call-creatio-ai-details`), describe it (never edit), bind alike; tell the user what stays unbound.
 - An unbound input is allowed, with a notice; it is sent with its type's default (0, false, an empty id or date),
   which the Sub-agent reads as a real value.
 - A COLLECTION input (type CompositeObjectList, "Serializable list of composite values" in the Sub-agent) takes a FULL

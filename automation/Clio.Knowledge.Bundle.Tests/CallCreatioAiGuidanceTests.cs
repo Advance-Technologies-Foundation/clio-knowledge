@@ -193,7 +193,7 @@ public sealed class CallCreatioAiGuidanceTests
         // Act
         string[] clauses =
         [
-            "A shipped process calling the same Sub-agent shows what feeds each input: describe it (never edit), bind alike.",
+            "A SHIPPED Sub-agent is usually called by a shipped process that shows what feeds each input: BEFORE binding, find it (recipe in `process-call-creatio-ai-details`), describe it (never edit), bind alike; tell the user what stays unbound.",
             "An unbound input is allowed, with a notice",
             "A COLLECTION input (type CompositeObjectList, \"Serializable list of composite values\" in the Sub-agent) takes a FULL collection only",
             "an entity collection (`ResultEntityCollection`: map `ResultCompositeObjectList` instead)",
@@ -279,7 +279,7 @@ public sealed class CallCreatioAiGuidanceTests
     }
 
     [Test]
-    [Description("The details article carries the two Sub-agent recipes with their filter traps, the rare run-time cases and the evidence, and the guide sends the reader there.")]
+    [Description("The details article carries the two Sub-agent recipes with their filter traps, the recipe that finds the shipped process calling a Sub-agent, the rare run-time cases and the evidence, and the guide sends the reader there.")]
     public void Details_ShouldCarryTheRecipesAndTheRareCases()
     {
         // Arrange
@@ -296,7 +296,10 @@ public sealed class CallCreatioAiGuidanceTests
                 "filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"[CopilotIntent:Id:Intent].Id\" }",
                 "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source)",
                 "A service that takes the call and never answers keeps the element running at 12 min (measured).",
-                "From a process, a Sub-agent gets none of its own actions (measured)."
+                "From a process, a Sub-agent gets none of its own actions (measured).",
+                "the one whose `creatioAi.agent` is the Sub-agent is the model. None: bind what the request names and tell the user which inputs stay unbound.",
+                "columnPath: \"SysPackage.Name\" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: \"<package>\" } } }, processes: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"ManagerName\" }",
+                "`CrtCaseKnowledgeCopilot`, whose four processes include `CreatioAISuggestCaseResolution`, which binds all six inputs."
         ];
         string[] missing = [.. clauses.Where(clause => !details.Contains(clause, StringComparison.Ordinal))];
 
