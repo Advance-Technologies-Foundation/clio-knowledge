@@ -62,8 +62,8 @@ public sealed class NonResidentToolCallGuidanceTests
 
         esq.Should().Contain("run it through `clio-run` with `command: \"execute-esq\"`",
             because: "a helper that reads only the esq guide must learn the call that works");
-        esq.Should().Contain("clio-run { command: \"execute-esq\", args: { environment-name:",
-            because: "an example call removes the guess");
+        esq.Should().Contain("{\"command\": \"execute-esq\", \"args\": {\"environment-name\":",
+            because: "an example call in clio-run's own JSON shape removes the guess");
         coreRules.Should().NotContain("Naming a non-resident tool directly still works",
             because: "a client that refuses unlisted names fails that call before clio sees it");
         coreRules.Should().Contain("Do not call a non-resident tool by its own name",

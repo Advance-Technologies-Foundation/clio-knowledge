@@ -166,8 +166,8 @@ Worked example: count Contacts created this year, owned by the current user
 
 Running a query with execute-esq
 - Build the SelectQuery and run it through `clio-run` with `command: "execute-esq"` to read data from a live environment — the returned rows are the query result. `execute-esq` is not a resident tool: calling it by its own name fails with "No such tool available".
-  ```
-  clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "Contact", operationType: 0, allColumns: false, rowCount: 10, columns: { items: { Name: { expression: { expressionType: 0, columnPath: "Name" } } } } } } }
+  ```json
+  {"command": "execute-esq", "args": {"environment-name": "<env>", "query": {"rootSchemaName": "Contact", "operationType": 0, "allColumns": false, "rowCount": 10, "columns": {"items": {"Name": {"expression": {"expressionType": 0, "columnPath": "Name"}}}}}}}
   ```
 - Response shape: `execute-esq` returns `{ success, count, rows }`. `rows` is the array of result records and `count` is the NUMBER OF ROWS — not your aggregate. For a COUNT(Id) query the answer is the aggregate value inside `rows[0]` under your column alias (e.g. `rows[0].RecordsCount`), and `count` is just 1. Result rows also include the record `Id` even when you did not select it.
 - When `get-tool-contract` for `execute-esq` advertises `error-class=result-too-large`, Clio caps the raw DataService response at 200000 UTF-8 bytes before MCP serialization. A larger response returns `{ "success": false, "error-class": "result-too-large", "error": "..." }`; it does not return partial rows. Recover by selecting only the required `columns.items`, lowering `rowCount`, or paging with `rowsOffset` plus `isPageable: true`, then retry. Do not retry the same broad `allColumns: true` query unchanged. Older Clio builds do not guarantee this bounded failure, so avoid broad `allColumns: true` reads there too.
