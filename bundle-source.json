@@ -3357,7 +3357,7 @@
     {
       "itemId": "sys-settings-delete",
       "title": "Deleting a system setting",
-      "description": "Needs clio 8.1.0.<CLIO-SYSSET-DELETE-TBD> or later. Owns deleting a system setting with delete-sys-setting: what a delete removes and what it cannot see, the preview, the user's explicit yes and the confirm with plan-checksum, plan-changed, the refusals (bound-in-package and the separate yes for keep-package-bindings, foreign-package, code-without-prefix, forbidden, not-found) and what to do after the call. Split out of sys-settings.",
+      "description": "Needs clio 8.1.0.175 or later. Owns deleting a system setting with delete-sys-setting: what a delete removes and what it cannot see, the preview, the user's explicit yes and the confirm with plan-checksum, plan-changed, the refusals (bound-in-package and the separate yes for keep-package-bindings, foreign-package, code-without-prefix, forbidden, not-found) and what to do after the call. Split out of sys-settings.",
       "topicId": "creatio.sys-settings-delete",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/sys-settings-delete",

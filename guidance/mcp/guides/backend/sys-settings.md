@@ -4,7 +4,7 @@ Core contract
 - Resolve the exact tool shape through `get-tool-contract` before the first invocation in a sys-setting workflow.
 - Use `get-guidance` with `name` set to `sys-settings` to recall the rules below; do not copy schemas from consumer-repo docs.
 - Shipping a setting with a package (the `SysSettings_<Code>` / `SysSettingsValue_<Code>` binding pair, setting the value before binding it, the bound-`Id` check, `SecureText` and Lookup values, changing a setting that already shipped) is owned by `get-guidance name=sys-settings-shipping`; read it before any `create-data-binding-db` for a setting.
-- Deleting a setting: read `get-guidance name=sys-settings-delete` (clio 8.1.0.<CLIO-SYSSET-DELETE-TBD> or later) before any `delete-sys-setting`. MUST: send `confirm: true` only after the user's explicit yes in chat to its preview.
+- Deleting a setting: read `get-guidance name=sys-settings-delete` (clio 8.1.0.175 or later) before any `delete-sys-setting`. MUST: send `confirm: true` only after the user's explicit yes in chat to its preview.
 - Sys-settings expose these MCP tools: `list-sys-settings`, `get-sys-setting`, `create-sys-setting`, `update-sys-setting`, `update-sys-setting-definition` (clio 8.1.0.175 or later, see "Changing a setting's properties" below) and `delete-sys-setting`. The value tools operate on the All-Users default; per-user overrides are out of scope for this surface. `update-sys-setting-definition` changes a setting's properties, never its value.
 - All tools accept named JSON arguments wrapped under `args`. Do not pass positional CLI-style arguments.
 - None of them is advertised in `tools/list` — they are long-tail tools discoverable through `get-tool-contract` (each carries a `resident: false` flag); their absence from `tools/list` is expected, not a blocker.
@@ -12,7 +12,7 @@ Core contract
 
 Tool call shapes (the `args` payload below goes inside the executor's own `args` field unchanged)
 - `list-sys-settings` — `{ "args": { "environment-name": "<env>" } }`
-- `get-sys-setting` — `{ "args": { "environment-name": "<env>", "code": "<setting code>" } }`; an unknown code answers `success: false` with `error-category` `NotFound` (clio 8.1.0.<CLIO-SYSSET-DELETE-TBD> or later; older: `success: true` with an empty value); with no All employees value: `success: true`, empty value
+- `get-sys-setting` — `{ "args": { "environment-name": "<env>", "code": "<setting code>" } }`; an unknown code answers `success: false` with `error-category` `NotFound` (clio 8.1.0.175 or later; older: `success: true` with an empty value); with no All employees value: `success: true`, empty value
 - `update-sys-setting` — `{ "args": { "environment-name": "<env>", "code": "<setting code>", "value": "<new value>" } }` (optional `value-type-name` fallback when the setting cannot be located on the environment). For `Binary` settings pass `value-file-path` (a local file path) instead of `value`.
 - `create-sys-setting` — `{ "args": { "environment-name": "<env>", "code": "<setting code>", "name": "<display name>", "value-type-name": "<type>", "value": "<initial>", "reference-schema-name": "<entity>" } }` (`value` and `reference-schema-name` are optional except where noted below)
 - `update-sys-setting-definition` — `{ "args": { "environment-name": "<env>", "code": "<setting code>", "name": "<new name>" } }`: pass only the properties the user asked to change, any of `name`, `description` (`""` clears it), `is-cacheable`, `is-personal`; `dry-run: true` previews without writing.

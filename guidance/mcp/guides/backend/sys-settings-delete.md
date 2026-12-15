@@ -2,7 +2,7 @@ clio MCP sys-settings-delete guide — deleting a system setting
 
 A details article of the system settings guide, reached through `sys-settings`, which owns the other sys-settings tools, their call shapes and the value types. This article is the authoritative owner of deleting a setting with `delete-sys-setting`. `sys-settings-shipping` owns removing a setting from a package that ships it; `data-bindings` owns the binding rules cited here by name.
 
-Boundary: `delete-sys-setting` needs clio 8.1.0.<CLIO-SYSSET-DELETE-TBD> or later. If `get-tool-contract` has no `delete-sys-setting`, or `clio-run` answers `unknown tool` for it, stop and tell the user to update clio. Do NOT delete a setting through OData, data, `call-service` or SQL tools instead.
+Boundary: `delete-sys-setting` needs clio 8.1.0.175 or later. If `get-tool-contract` has no `delete-sys-setting`, or `clio-run` answers `unknown tool` for it, stop and tell the user to update clio. Do NOT delete a setting through OData, data, `call-service` or SQL tools instead.
 
 What a delete removes
 - One setting, found by its exact `code`, with every value it has (the All employees default and each user or role value), its names in every language and its access rights. It uses the platform call the System settings section uses. It is irreversible and local to this environment: other environments keep the setting.
