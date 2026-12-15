@@ -7,7 +7,7 @@ it from a process (the element, its mappings and branches, which Sub-agent a pro
 `process-call-creatio-ai`. A Prompt agents (chat) Sub-agent, a Prompt agent and a Workflow agent are out of scope: no
 clio tool creates or changes them; the user does that in Creatio.ai.
 
-Boundary: both tools need clio <CLIO-SUB-AGENT-TBD> or later. If `get-tool-contract` has neither, or `clio-run`
+Boundary: both tools need clio 8.1.0.176 or later. If `get-tool-contract` has neither, or `clio-run`
 answers `unknown tool` for one, stop and tell the user to update clio. Do NOT write a Sub-agent through OData, data,
 `call-service`, `create-schema` or SQL tools instead: the designer service these tools use also writes the default
 rights and keeps the Workflows mode.
@@ -130,7 +130,7 @@ product Sub-agent writes another rights row each time.
   before any retry.
 - The replacement's package dependency, a replacement in another package, callers to re-sync: above.
 
-Evidence: clio <CLIO-SUB-AGENT-TBD> unit tests and MCP end-to-end tests; measured Dec 2026 on Creatio 10.3
+Evidence: clio 8.1.0.176 unit tests and MCP end-to-end tests; measured Dec 2026 on Creatio 10.3
 (.NET Framework, MSSQL): create, the code, caption, package and inactive-culture refusals, modify, the In development
 notice, deactivation, and a product Sub-agent changed through a replacement in a custom package, then deleted with
 its dependency removed. .NET 8 and PostgreSQL: not measured.
