@@ -46,16 +46,17 @@ count keeps that color at zero. Different tiles may have different colors from t
 title carries the meaning too.
 
 **Status series (DEFAULT; product decision of 2026-12-03).** When chart series represent values of a status-like
-lookup, match each series to its status chip color: a bar stacked by status or a line per health value
+lookup, align each series with its status chip color: a bar stacked by status or a line per health value
 should not draw Red in green. For the lookup's chip colors, read `get-guidance name=lookup-colors`.
 When no lookup colors are set, use the default widget palette above. A chart with status on its axis,
 such as requests by status, has one series in one color; don't recolor its bars per value. The stock
 Accounts analytics dashboard's series use `blue` and `burnt-coral`.
 
-Chip colors and widget presets are different palettes. Do not use a chip color that fails the widget
-contrast rules above: choose an allowed widget color with the same meaning and tell the user when an
-exact match is not possible. Preset-colored chart types that ignore `series[*].color` cannot follow this
-series rule; see `get-guidance name=chart-widget`.
+Chip colors and widget presets are different palettes. The chart designer offers named series colors
+rather than an arbitrary chip color (observed on Creatio 10.3.1446, 2026-12-15). Choose an allowed
+widget color with the same meaning when an exact match is unavailable or fails the widget contrast
+rules above, and tell the user about the mismatch. Preset-colored chart types that ignore
+`series[*].color` cannot follow this series rule; see `get-guidance name=chart-widget`.
 
 ## Icon
 

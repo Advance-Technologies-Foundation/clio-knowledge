@@ -322,7 +322,8 @@ public sealed class DashboardLayoutGuidanceTests
             "overdue, failed, over the limit", "a neutral count never does", "`config.layout.color`",
             "keeps that color at zero", "get-guidance name=lookup-colors", "no lookup colors are set",
             "default widget palette", "status on its axis", "don't recolor its bars per value",
-            "fails the widget contrast rules", "same meaning", "ignore `series[*].color`"
+            "named series colors", "Creatio 10.3.1446", "fails the widget contrast rules", "same meaning",
+            "ignore `series[*].color`"
         ]);
     }
 
