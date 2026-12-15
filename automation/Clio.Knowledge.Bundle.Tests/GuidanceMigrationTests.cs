@@ -50,6 +50,7 @@ public sealed class GuidanceMigrationTests
         "process-web-service",
         "process-web-service-details",
         "process-send-chat-message",
+        "process-call-creatio-ai",
         "process-timer-start",
         "process-data-elements-details",
         "process-perform-task-details",
@@ -94,7 +95,13 @@ public sealed class GuidanceMigrationTests
         "page-modification-layout",
         "page-modification-layout-details",
         "page-modification-design",
-        "page-modification-dialogs"
+        "page-modification-dialogs",
+        "page-modification-fields-and-lists",
+        "page-modification-fields-and-lists-details",
+        "page-modification-labels-and-text",
+        "page-modification-labels-and-text-details",
+        "page-modification-actions",
+        "sys-settings-shipping"
     ];
 
     /// <summary>Legacy routes a resource declares; 0 when the property is absent. A METHOD because the
