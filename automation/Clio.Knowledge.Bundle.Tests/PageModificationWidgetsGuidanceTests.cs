@@ -213,6 +213,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("the list the charts sum up starts on the first screen of the tab")
             .And.Contain("**Each chart series represents one measure from an object (default).**")
             .And.Contain("use a separate series for each field")
+            .And.Contain("A chart with one numeric measure grouped by a category, such as payments by month, can use one series.")
             .And.Contain("goes into its own expansion panel on the data tab (default):**")
             .And.Contain("The panel starts collapsed (`expanded: false`");
     }
@@ -225,9 +226,9 @@ public sealed class PageModificationWidgetsGuidanceTests
         string guide = Guide();
 
         // Assert
-        guide.Should().Contain("**Tiles in one metric row are proportional and read on one line (pass/fail on the rendered page).**")
-            .And.Contain("tiles in a row have the same `rowSpan` and normally the same `colSpan`")
-            .And.Contain("keep its width proportional to the neighbouring tiles and the row filled")
+        guide.Should().Contain("**Tiles in one metric row are one size and read on one line (pass/fail on the rendered page).**")
+            .And.Contain("tiles in a row have the same `rowSpan` and `colSpan`")
+            .And.Contain("widen every tile in that row equally, with fewer tiles in the row if needed, or give the long value its own row across the island")
             .And.Contain("The metric that answers the page's question is the first tile in its row.")
             .And.Contain("A title cut by an ellipsis or wrapped to two lines while its neighbour has one fails.")
             .And.Contain("`wrapTitle: false` cuts it with an ellipsis")
@@ -235,7 +236,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("six tiles are one row of six or two rows of three, never four and two")
             .And.Contain("**A metric value is never cut (pass/fail on the rendered page).**")
             .And.Contain("first fewer decimals (`decimalPrecision` in `data.formatting`")
-            .And.Contain("only if the value is still cut, increase the tile's width while keeping it proportional to neighbouring tiles")
+            .And.Contain("only if the value is still cut, widen every tile in the row equally, with fewer tiles in the row if needed, or place the long value in its own row across the island")
             .And.Contain("`\"small\"` is S, then `\"extra-small\"` is XS")
             .And.Contain("on manual, take the first step and tell the user to check whether the value is still cut")
             .And.NotContain("(unverified)");

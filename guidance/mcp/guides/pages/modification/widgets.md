@@ -57,7 +57,7 @@ This section applies to a template with a side column, on the left or on the rig
 **The side column holds only small metrics, except for a gauge when its percentage is the page's answer (pass/fail).**
 - Tiles go two per row, value size S or XS (`text.fontSizeMode` `"small"` or `"extra-small"`), each with an icon
   (`widget-color-and-icon`), at the lowest `rowSpan` at which every tile's title and value show whole on the rendered
-  page. A long value may need a wider tile, after the steps of *A metric
+  page. A long value may need wider tiles or its own row, after the steps of *A metric
   value is never cut* in *Metric rows*. Tiles stacked one per row take twice the height, and the side column has
   little room to spare.
 - A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the
@@ -66,7 +66,8 @@ This section applies to a template with a side column, on the left or on the rig
   lowest height its component allows, never more: `get-component-info crt.GaugeWidget` (*Size*) found the dial clipped
   at 100 px and readable from 172 px, so give it the lowest `rowSpan` whose rendered height reaches 172 px in the
   island's grid: the default 32 px rows plus the row gaps between them, never zero in a widget island (*Islands*), so
-  5 rows at `small` (192 px) and 4 rows at `medium` or `large` (176 or 200 px). The larger gauge of
+  5 rows at `small` (192 px) and 4 rows at `medium` or `large` (176 or 200 px); these heights are computed, not
+  measured on a stand. The larger gauge of
   `dashboard-and-home-page-layout` is for a full-width dashboard, not this narrow column. Unverified: the 172 px were
   measured on a dashboard grid, not in a side column.
 - These sizes are limits this guide owns, so a stand whose side-column tiles are larger is not a convention to copy
@@ -115,10 +116,10 @@ Charts on a data tab
   `get-component-info crt.ExpansionPanel`) when, expanded, it would push the list it sums up off the first screen.
 
 Metric rows
-- **Tiles in one metric row are proportional and read on one line (pass/fail on the rendered page).** On a record page
-  tiles in a row have the same `rowSpan` and normally the same `colSpan`. A tile may be wider when its value remains cut
-  after the steps in *A metric value is never cut*; keep its width proportional to the neighbouring tiles and the row
-  filled. The metric that answers the page's question is the first tile in its row. On a dashboard or a home page, tile widths follow
+- **Tiles in one metric row are one size and read on one line (pass/fail on the rendered page).** On a record page
+  tiles in a row have the same `rowSpan` and `colSpan`. When a value remains cut after the steps in *A metric value is
+  never cut*, widen every tile in that row equally, with fewer tiles in the row if needed, or give the long value its
+  own row across the island. Keep every row filled. The metric that answers the page's question is the first tile in its row. On a dashboard or a home page, tile widths follow
   `dashboard-and-home-page-layout` (*Row widths*). Each title fits on one line in the first-screen window, so every
   value sits at the same height across the row: shorten the title (*Overdue invoices*, not *Number of overdue
   invoices*; its length: `indicator-widget`, *Metric title and text*) or put fewer tiles in the row. A title cut by an
@@ -132,8 +133,8 @@ Metric rows
   cut when its rendered text ends in an ellipsis or is wider than its box. Take these steps in order: first fewer
   decimals (`decimalPrecision` in `data.formatting`, `get-component-info crt.IndicatorWidget`), with the unit in the
   title, not beside `{0}` (`indicator-widget`, *Metric title and text*); then a smaller value size
-  (`text.fontSizeMode`: `"small"` is S, then `"extra-small"` is XS); only if the value is still cut, increase the tile's
-  width while keeping it proportional to neighbouring tiles, or place it across the island if it needs the whole width.
+  (`text.fontSizeMode`: `"small"` is S, then `"extra-small"` is XS); only if the value is still cut, widen every tile in
+  the row equally, with fewer tiles in the row if needed, or place the long value in its own row across the island.
   Check the rendered page after each step as `core-rules` sets ("Verification in browser
   preference"); on manual, take the first step and tell the user to check whether the value is still cut.
 
@@ -144,7 +145,7 @@ Typical mistakes
 - A chart taller than 6 grid rows above the list it sums up, to fit its legend -> *Charts on a data tab*.
 - Several fields of one record configured as one chart series -> *Charts on a data tab*.
 - An Analytics tab for one to three charts -> *Charts on a data tab*.
-- Disproportionate tiles in one row, or one title on two lines beside one-line titles -> *Metric rows*.
+- Tiles of different sizes in one row, or one title on two lines beside one-line titles -> *Metric rows*.
 - Six tiles as a row of four and a row of two -> *Metric rows*.
 
 Evidence
