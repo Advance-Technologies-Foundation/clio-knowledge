@@ -12,7 +12,7 @@ later elements read its outputs and branch on its outcome.
 Not this element:
 - a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process
   cannot call one;
-- creating or changing a Sub-agent, its prompt, parameters or LLM model: Creatio.ai's designer, not a process tool;
+- creating or changing a Sub-agent, its prompt or parameters: `sub-agent-authoring`; its LLM model: Creatio.ai;
 - a case step: none calls it; use a sub-process step whose process contains it.
 
 == The block ==
@@ -52,8 +52,8 @@ FINDING ONE:
 3. Its parameters: add the element and read `creatioAi.inputs` and `outputs` back, or before building send this
    (the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):
    clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "CopilotIntentParameter", columns: { items: { Code: { expression: { expressionType: 0, columnPath: "Code" } }, SourceCollection: { expression: { expressionType: 0, columnPath: "SourceCollection" } }, DataValueTypeUId: { expression: { expressionType: 0, columnPath: "DataValueTypeUId" } } } }, filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "[CopilotIntent:Id:Intent].Id" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 0, value: "<Sub-agent Id>" } } } } } } } }
-4. NONE FITS: STOP; no placeholder element. The user creates the Sub-agent in Creatio.ai (a Skill, Where to use =
-   Workflows, activated); then build.
+4. NONE FITS: STOP; no placeholder element. Propose one (`sub-agent-authoring`), create it on the user's yes; then
+   build.
 
 == Inputs: mappings ==
 The element gets one parameter per Sub-agent input and output, same name and type. Bind an input as any mapping
