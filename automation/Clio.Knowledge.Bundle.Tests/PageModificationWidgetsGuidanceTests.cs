@@ -201,7 +201,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("**Numbers on a chart read like the field they come from (default):**")
             .And.Contain("`data.formatting` (`thousandSeparator`, `decimalPrecision`)")
             .And.Contain("**A chart goes beside the data it sums up (default):** at the top of the tab that holds its records")
-            .And.Contain("**Sizes and arrangement come from `dashboard-and-home-page-layout` (pass/fail):**")
+            .And.Contain("**Sizes and arrangement follow `dashboard-and-home-page-layout` (default):**")
             .And.Contain("A row of charts takes at most a third of the first screen's height")
             .And.Contain("**Charts stay on their data tabs; an Analytics tab only for four or more (pass/fail).**")
             .And.Contain("panels on the data tabs or one Analytics tab, one choice per page")

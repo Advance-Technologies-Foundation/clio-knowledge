@@ -94,9 +94,9 @@ Charts on a data tab
   three charts hides them from the data they sum up. With four or more, one Analytics tab may hold them all, with the
   sizes and arrangement of `dashboard-and-home-page-layout`, and the data tabs then hold none: panels on the data tabs
   or one Analytics tab, one choice per page.
-- **Sizes and arrangement come from `dashboard-and-home-page-layout` (pass/fail):** it owns the chart and tile sizes,
-  how many go in a row and the order of metrics and charts, and applies to a record page's chart area too, except the
-  record-page caps of this guide.
+- **Sizes and arrangement follow `dashboard-and-home-page-layout` (default):** use its guidance for chart and tile
+  sizes, the number of widgets in a row, and the order of metrics and charts, adapting them to the current page's grid
+  and the record-page limits in this guide.
 - **On a data tab a chart is supporting information, so it is low (pass/fail on the rendered page).** A chart that
   sits openly above the records it sums up is at most 6 grid rows: `rowSpan` 6 in a `crt.GridContainer` with the
   default rows (`minmax(max-content, 32px)`, `get-component-info crt.GridContainer`): 192 px plus the 5 row gaps of
