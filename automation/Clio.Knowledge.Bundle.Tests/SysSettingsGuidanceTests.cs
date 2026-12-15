@@ -235,22 +235,24 @@ public sealed class SysSettingsGuidanceTests
     }
 
     [Test]
-    [Description("The shipping article's instruction to delete a setting's bindings carries its preconditions (editable package, the user's yes, read first, stop on a shared binding) on the same line, before the delete.")]
+    [Description("The shipping article's instruction to delete a setting's bindings carries its preconditions (editable package, the user's yes, only the bindings the refusal names, read first, stop on any row of another setting) on the same line, before the delete.")]
     public void Delete_ShouldKeepTheShippingUnbindWithItsPreconditions()
     {
         // Arrange
         string[] lines = Read(ShippingPath).Split('\n');
 
         // Act
-        string[] unbindLines = lines.Where(line => line.Contains("delete `SysSettingsValue_<Code>` with `delete-data-binding-db`")).ToArray();
+        string[] unbindLines = lines.Where(line => line.Contains("otherwise delete it with `delete-data-binding-db`")).ToArray();
 
         // Assert
         unbindLines.Should().ContainSingle(because: "the article must instruct removing a setting from a package exactly once");
         string line = unbindLines[0];
         Regex.IsMatch(line, @"Deleting a setting that a package ships \(" + Boundary + ";").Should().BeTrue(
             because: "the instruction needs a clio newer than the bundle's minimum, so the boundary stands next to it");
-        line.Should().Contain("MUST: only for a package editable on this environment (`data-bindings` owns the rule) and only after the user's explicit yes in chat for that binding and package (the host's approval is not the user's yes), read each binding with `read-data-binding-db` first; when it holds rows of other settings too, stop and tell the user",
+        line.Should().Contain("MUST: only for a package editable on this environment (`data-bindings` owns the rule) and only after the user's explicit yes in chat for that binding and package (the host's approval is not the user's yes), delete only the bindings that `bindings` names, whatever their names (usually `SysSettingsValue_<Code>` and `SysSettings_<Code>`): read each one with `read-data-binding-db` first; when it holds any row that is not this setting's, stop and tell the user",
             because: "the destructive step must follow its preconditions in the same instruction");
+        line.Should().Contain("the `SysSettingsValue` bindings before the `SysSettings` ones",
+            because: "a value binding needs its definition bound, so it is removed first");
         line.IndexOf("only after the user's explicit yes", StringComparison.Ordinal).Should().BeLessThan(
             line.IndexOf("`delete-data-binding-db`", StringComparison.Ordinal),
             because: "the agreement precondition must be read before the delete");
