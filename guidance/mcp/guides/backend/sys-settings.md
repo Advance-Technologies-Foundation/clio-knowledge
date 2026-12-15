@@ -48,7 +48,7 @@ Lookup resolution rules
 SecureText masking semantics
 - Stored SecureText values are encrypted by the platform.
 - Every MCP read path masks the value before surfacing it: `list-sys-settings` shows `"***"` in the catalog row; `get-sys-setting`, `update-sys-setting` read-back, and `create-sys-setting` read-back all return `"***"`.
-- Unconfigured SecureText settings (no All-Users row) return an empty string so callers can still distinguish "has secret" from "no secret".
+- Unconfigured SecureText settings (no value set) return an empty string so callers can still distinguish "has secret" from "no secret".
 - Read-back ≠ stored value for SecureText. After `update-sys-setting` with `value-type-name=SecureText` the response says `"***"` even though the write succeeded. Treat `success: true` as proof of the write, not the response value.
 
 Date / Time / DateTime caveat
