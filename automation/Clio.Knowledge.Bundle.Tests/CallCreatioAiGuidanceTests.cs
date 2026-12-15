@@ -35,6 +35,8 @@ public sealed class CallCreatioAiGuidanceTests
 
     private const string ArticlePath = "guidance/mcp/guides/processes/call-creatio-ai.md";
 
+    private const string DetailsArticlePath = "guidance/mcp/guides/processes/call-creatio-ai-details.md";
+
     private const string CatalogPath = "guidance/mcp/guides/processes/element-catalog.md";
 
     private const string CatalogDetailsPath = "guidance/mcp/guides/processes/element-catalog-details.md";
@@ -125,6 +127,8 @@ public sealed class CallCreatioAiGuidanceTests
                 .Should().AllBe(guideFloor.Groups["floor"].Value,
                     because: "the floor moves in the article, both catalog articles and the manifest description together");
 
+            catalog.Should().Contain("it is REFUSED. THREE MORE are refused too, ten in all: `WebServiceUserTask`",
+                because: "the dedicated-type sentence counts SEVEN, and the three tasks refused on the generic route after it must not read as a miscount");
             catalog.Should().Contain("`process-call-creatio-ai` owns its `creatioAi` block.",
                 because: "the catalog names the owner of every block it lists");
             modeling.Should().Contain("* a `creatioAi` block - another Sub-agent retargets the element, `resync` re-reads its Sub-agent, a sent `files` list REPLACES (`process-call-creatio-ai`);",
@@ -166,11 +170,6 @@ public sealed class CallCreatioAiGuidanceTests
             "a Sub-agent parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.",
             "A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU",
             "when several do, ASK the user; never guess.",
-            "filter YOURSELF on Mode value `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized:",
-            "a filter on `Code` or `Mode` is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types: add a `Type` column and keep Skills);",
-            "clio-run { command: \"execute-esq\", args: { environment-name: \"<env>\", query: { rootSchemaName: \"CopilotIntent\",",
-            "(the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):",
-            "filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"[CopilotIntent:Id:Intent].Id\" }",
             "NONE FITS: STOP; no placeholder element."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
@@ -254,7 +253,6 @@ public sealed class CallCreatioAiGuidanceTests
             "`describe-business-process` (`process-name` with `element=<name>`, or `mode=full`)",
             "The call needs a working Creatio.ai service and the `EnableStandaloneApi` feature. It runs in the system security context (every operation check passes) unless the top-level process uses the user's permissions: then the user needs the `CanRunCreatioAIApi` operation and the execute right on the Sub-agent. A failed gate (the feature off too, in any context) ends `InsufficientPermissions`.",
             "Every input created in this process, `Files<N>` slots included, is sent by NAME, bound or not.",
-            "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source)",
             "A failed call is an OUTCOME, not an error:",
             "An entry with no source member (an empty slot, or a designer formula on the collection) is refused. To keep such slots, omit `files`; a list without that entry removes the slot - tell the user first.",
             "A Sub-agent DELETED after the build (or an element with none) fails the element and the PROCESS: no `IntentNotFound` branch is taken (measured).",
@@ -263,8 +261,6 @@ public sealed class CallCreatioAiGuidanceTests
             "codes differing only in case, unless `agentUId` names one;",
             "A slot spelled in another case (`files1`), never read at run time, is replaced.",
             "process takes the matching branch (measured: `FailedToExecute` on a refused call, `InactiveIntent` for a Sub-agent deactivated since the build).",
-            "A service that takes the call and never answers keeps the element running at 12 min (measured).",
-            "From a process, a Sub-agent gets none of its own actions (measured).",
             "To resubmit, send `agent` and `agentUId` and, per `files` entry, only its source members; drop every describe-only member."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
@@ -273,6 +269,38 @@ public sealed class CallCreatioAiGuidanceTests
         missing.Should().BeEmpty(
             because: "a replayed describe, a retarget in the same batch as its fix, or a missing dependency is how an edit breaks a working element. Missing: "
                 + string.Join(" | ", missing));
+    }
+
+    [Test]
+    [Description("The details article carries the two Sub-agent recipes with their filter traps, the rare run-time cases and the evidence, and the guide sends the reader there.")]
+    public void Details_ShouldCarryTheRecipesAndTheRareCases()
+    {
+        // Arrange
+        string details = ReadCollapsed(DetailsArticlePath);
+        string guide = ReadCollapsed(ArticlePath);
+
+        // Act
+        string[] clauses =
+        [
+                "filter YOURSELF on Mode value `5f2dc095-4543-4972-b6bc-6599bf6bc3fd` (Workflows) and Status; captions are localized:",
+                "a filter on `Code` or `Mode` is silently IGNORED and returns all rows; only Skills are listed (with the ShowSystemIntent feature on, all types: add a `Type` column and keep Skills);",
+                "clio-run { command: \"execute-esq\", args: { environment-name: \"<env>\", query: { rootSchemaName: \"CopilotIntent\",",
+                "(the filter is a `filterType: 6` group with `items`; a filter on `Intent` returns no rows):",
+                "filters: { filterType: 6, logicalOperation: 0, items: { byIntent: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"[CopilotIntent:Id:Intent].Id\" }",
+                "a late failure leaves it waiting, no status written; a cancel from the Creatio.ai chat that started the process cancels the PROCESS (from the source)",
+                "A service that takes the call and never answers keeps the element running at 12 min (measured).",
+                "From a process, a Sub-agent gets none of its own actions (measured)."
+        ];
+        string[] missing = [.. clauses.Where(clause => !details.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        missing.Should().BeEmpty(
+            because: "a recipe without its filter trap returns every row, and a rare case left unsaid is rediscovered on a stand. Missing: "
+                + string.Join(" | ", missing));
+        guide.Should().Contain("the `execute-esq` recipes of `process-call-creatio-ai-details`",
+            because: "an article nothing points to is never read");
+        guide.Should().Contain("Evidence: `process-call-creatio-ai-details`.",
+            because: "the evidence moved with the recipes");
     }
 
     [Test]

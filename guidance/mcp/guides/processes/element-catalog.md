@@ -156,7 +156,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   four Read data modes DO build: the catalog entry in `process-element-catalog-details`. A collection IS consumed now: a multi-instance
   Sub-process element iterates one, once per item (its `callActivity` entry in `process-element-catalog-details`).
   Use the catalog in `process-element-catalog-details` to reason about a solution and to READ existing processes
-  (`describe-business-process mode=full`); don't expect to build those types in this increment.
+  (`describe-business-process mode=full`).
 
 == Building from a data-id ==
 (The `data-id` strings in `process-element-catalog-details` are the vocabulary for `validate-process-graph` and for reasoning about /
@@ -172,7 +172,7 @@ modes, see `process-send-email`, and `process-send-email-template` for the templ
 `type:"approval"`, see `process-approval`; and the three Process file tasks, `objectFileProcessingUserTask`,
 `reportFileProcessingUserTask` and `processFileProcessingUserTask` -> `type:"fileProcessing"` with the matching
 `attachments`, `report` or `files` group, see `process-files` (`files`: `process-files-parameter`) — the generic route carries no file source, record or
-target, and it is REFUSED. `WebServiceUserTask` ("Call web service" in list-user-tasks) is a legacy SOAP task,
+target, and it is REFUSED. THREE MORE are refused too, ten in all: `WebServiceUserTask` ("Call web service" in list-user-tasks) is a legacy SOAP task,
 REFUSED too: build `webService` (`process-web-service`). `SendChatMessageUserTask` (Send chat message): from
 CrtProcessBuilder **1.6.6.186** REFUSED on create; on an older package do not build it on the
 generic route either: it cannot carry the template or the chat column values: build `sendChatMessage`.
