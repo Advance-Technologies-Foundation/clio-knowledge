@@ -116,13 +116,42 @@ public sealed class SubAgentAuthoringGuidanceTests
             "A notice that the callers are UNKNOWN (the scan failed) is not \"none\"",
             "Every notice comes with `success: true`. Relay each one; never repeat the call because of one",
             "only users with the `CanDevelopAISkills` operation can select or run it",
-            "the outcome is reported as UNKNOWN, not refused"
+            "the outcome is reported as UNKNOWN, not refused",
+            "in ALL packages (yours, other writable ones and Creatio-maintained ones) and every version, not only the active one",
+            "`prompt` and `description` replace the whole stored text.",
+            "read the stored prompt (== Reading a Sub-agent ==, step 2) and send it whole with your change; never send only the new sentence."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
 
         // Assert
         missing.Should().BeEmpty(
             because: "a patch-style list removes parameters, a silent replacement changes every caller, and a repeated save writes another rights row. Missing: "
+                + string.Join(" | ", missing));
+    }
+
+    [Test]
+    [Description("The guide says how to read a Sub-agent without a clio read tool: the columns that resolve, lookups selected bare, the ignored Code filter, the Id filter for one prompt, and no pre-checks before create.")]
+    public void Guide_ShouldStateHowToReadASubAgent()
+    {
+        // Arrange
+        string guide = ReadCollapsed(ArticlePath);
+
+        // Act
+        string[] clauses =
+        [
+            "No clio tool reads or lists Sub-agents, and `modify-sub-agent` needs only the `code`",
+            "`Mode` and `Status` are lookups: select them bare (never `Mode.Name`)",
+            "A filter on `Code` or `Mode` is silently IGNORED and returns all rows: pick the row YOURSELF.",
+            "Never add `Prompt` here: the prompts of all Skills overflow the reply.",
+            "ONE, with its prompt: filter on the `Id` from the list (a filter on `Id` works):",
+            "rootSchemaName: \"CopilotIntentParameter\"",
+            "do NOT call `get-schema-name-prefix` or `get-target-package` first."
+        ];
+        string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        missing.Should().BeEmpty(
+            because: "measured agent runs spent a fifth of their calls guessing CopilotIntent column names and pre-checking what create checks itself. Missing: "
                 + string.Join(" | ", missing));
     }
 
