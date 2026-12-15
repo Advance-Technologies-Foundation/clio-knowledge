@@ -101,7 +101,8 @@ public sealed class GuidanceMigrationTests
         "page-modification-labels-and-text",
         "page-modification-labels-and-text-details",
         "page-modification-actions",
-        "sys-settings-shipping"
+        "sys-settings-shipping",
+        "sys-settings-delete"
     ];
 
     /// <summary>Legacy routes a resource declares; 0 when the property is absent. A METHOD because the

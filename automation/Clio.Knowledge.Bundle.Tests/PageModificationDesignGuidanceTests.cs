@@ -201,7 +201,8 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("A text-only change (a caption, placeholder or tooltip) skips principles 1, 4 and 8.")
             .And.Contain("1. Before you create a page, or add, move or regroup its fields, groups or islands, tell the user")
             .And.Contain("(its caption or `title`, or the accessible-name property `get-component-info` lists)")
-            .And.Contain("for every guide that points here for them");
+            .And.Contain("for every guide that points here for them")
+            .And.Contain("A mixed review and change (\"check and fix this page\") is a change:");
         guide.Should().NotContain("which own it",
             because: "the tool summary points to an article without the CSS rule, so the card is the owner, not the tool descriptions");
         foreach (string forbidden in new[] { "toolkit", "skill", "SKILL.md" })

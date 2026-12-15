@@ -19,14 +19,16 @@ Mini pages
   make the record meaningful at creation: each field beyond the required ones is one the user knows and needs when
   the record is created (its type, its contact, its date); name the reason for each in the plan.
 - **Values filled in for the user are valid (pass/fail)**: a suggested number, code or date does not duplicate an
-  existing record or contradict its state. Use the platform's sequence or leave the field to the user.
+  existing record or contradict its state. Use the platform's sequence or leave the field to the user. Check against
+  existing records and the target state; if that cannot be checked, report it as not checked.
 - **Columns follow the values (default).** One column by default; two when the fields of a row pair by meaning (a
   number beside its date) and none of them is long text; long text (a multiline input, a description) takes the full
   width. Labels: *Label position*. The window size: `page-modal-size`.
 
 Label position
 - **Inputs in one group share one label position, and no component is restyled to get it (default).** On a record
-  page the stand's position wins (*Precedence* in `page-modification-layout`). Never change a component's
+  page the stand's position wins (*Precedence* in `page-modification-layout`). Prefer `above` or `left`; on a record
+  page `auto` is acceptable when it renders consistently. Never change a component's
   `appearance` to make a position render: keep the default appearance.
 - **Every field on a mini page or a modal sets `labelPosition` explicitly (pass/fail).** The default `auto` decides by
   the field's width (`labelPosition` in `get-component-info crt.ComboBox`), so a field without the property can render
@@ -92,14 +94,13 @@ Evidence
 - Muted and disabled text: the platform's theme files give `--crt-color-text-muted` as palette neutral 600 (`#606060`)
   and `--crt-color-text-disabled` as palette neutral 500 (`#757575`) in the default and bright themes (front-end
   source of 2026-10-07, read on 2026-12-10; the Creatio version it shipped in is not recorded).
-- `crt.AdvancedRadioGroup`: registry, same read; confirm on the target with `environment-name`.
 - The save message: the shipped `Leads_FormPage` saves with `crt.SaveRecordRequest` and
   `params: { showSuccessMessage: true }`, and its title is a `crt.Label` named `PageTitle` (captured with
   `get-page` on 2026-08-26; the Creatio version is not recorded). That a mini page's title element has the same name
   is not verified.
 - Not verified: shipped mini pages write `above` on each field with the default appearance; check a shipped mini page
   on the target with `get-page` before relying on it.
-- Product decisions of 2026-12-07: every default and heuristic rule of this guide not listed below.
+- Product decisions of 2026-12-07: every product decision in this guide not listed below.
 - Product decisions of 2026-12-10: the reasons for non-required mini page fields named in the plan; the two-column
   condition; the two-line threshold of a text-heavy dialog; a scrolling dialog as the sign for a full page; a handler
   message never repeats a platform notification; the strength (default) named on the rules that had none: dialog

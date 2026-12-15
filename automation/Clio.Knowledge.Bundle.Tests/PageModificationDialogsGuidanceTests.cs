@@ -116,6 +116,15 @@ public sealed class PageModificationDialogsGuidanceTests
     }
 
     [Test]
+    public void PrincipleNine_GuidePointersShouldResolve()
+    {
+        string principle = ReadRaw(CardPath).Split('\n').Single(line => line.StartsWith("9. ", StringComparison.Ordinal));
+        string[] pointers = [.. Regex.Matches(principle, "`([a-z][a-z0-9-]+)`").Select(match => match.Groups[1].Value)];
+        pointers.Should().BeEquivalentTo("business-rules", "page-schema-validators");
+        pointers.Except(ProcessGuideSet.DeclaredItemIds(ProcessGuideSet.FindRepositoryRoot())).Should().BeEmpty();
+    }
+
+    [Test]
     [Description("The sections and rules the guide points to in other guides exist there, so no pointer leads to a guide that lacks the fact.")]
     public void PointedSections_ShouldExistInTheirOwners()
     {
@@ -165,6 +174,7 @@ public sealed class PageModificationDialogsGuidanceTests
             .And.Contain("**Columns follow the values (default).** One column by default")
             .And.Contain("**Every field on a mini page or a modal sets `labelPosition` explicitly (pass/fail).**")
             .And.Contain("every field of the dialog has a `labelPosition`, none `auto`, all the same value")
+            .And.Contain("Prefer `above` or `left`; on a record page `auto` is acceptable when it renders consistently.")
             .And.Contain("**On an S or M page the position is `above` (pass/fail).**")
             .And.Contain("a page with no size set included (`page-modal-size`)")
             .And.Contain("an exception to *Precedence* in `page-modification-layout`")
@@ -185,6 +195,7 @@ public sealed class PageModificationDialogsGuidanceTests
             .And.NotContain("lack the verb", because: "the words of a dialog's title and buttons are not this guide's")
             .And.NotContain("Adding and editing data", because: "choosing the add or edit page and guiding its input is card principle 9");
         Flat(CardPath).Should().Contain("9. A page that adds or edits a record fits the task: a mini page when the task fills the fields of one step")
+            .And.Contain("or is role-specific")
             .And.Contain("A field the user fills only after the record exists (a resolution, a close reason) is not on the page that adds it (default).")
             .And.Contain("configure the fields copied with a record. Product decisions of 2026-12-07; the strength of the second sentence named on 2026-12-10.");
     }
@@ -204,7 +215,7 @@ public sealed class PageModificationDialogsGuidanceTests
             .And.Contain("Not verified: shipped mini pages write `above`")
             .And.Contain("Product decisions of 2026-12-07:")
             .And.Contain("Product decisions of 2026-12-10:")
-            .And.Contain("every default and heuristic rule of this guide not listed below");
+            .And.Contain("every product decision in this guide not listed below");
     }
 
     [Test]
