@@ -35,16 +35,18 @@ Not this element:
 SELECTABLE, as in the designer's list: type Skill, Where to use = Workflows, and Active - or In development when the
 CALLING user has the `CanDevelopAISkills` right (built with a notice: a run under the user's permissions without
 that right ends `InactiveIntent`; activate it before the process goes live). Where the environment lacks that system
-operation nobody holds it: activate the Sub-agent.
+operation nobody holds it: activate the Sub-agent. The refusal says which of the two applies (1.6.6.270+).
 REFUSED, nothing saved, one message naming every failing condition and its remedy: another type, Where to use =
 Prompt agents (`Chat`), Deactivated, In development without the right. Also refused: a
-name matching no Sub-agent; a caption shared by several (the refusal lists their codes: send one); codes differing only
+name matching no Sub-agent; a caption shared by several (the refusal lists their codes: send one) - unless `agentUId`
+names one, the element already calls one, or only one of them can be called: that one is selected (1.6.6.270+,
+then the refusal lists only the callable codes); codes differing only
 in case, unless `agentUId` names one; `agent` and `agentUId` naming two; a Sub-agent that cannot be read; a Sub-agent
 parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or
 one name used twice, case ignored: rename it in the Sub-agent.
 FINDING ONE:
 1. A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU (code and
-   caption). Pick the one that fits; when several do, ASK the
+   caption; from 1.6.6.270 up to 100, the closest names first). Pick the one that fits; when several do, ASK the
    user; never guess. None listed: none is callable.
 2. To browse with status and mode, or to read a Sub-agent's parameters before building: the `execute-esq` recipes of
    `process-call-creatio-ai-details`. Else add the element and read `creatioAi.inputs` and `outputs` back.
@@ -64,7 +66,9 @@ On modify the entry goes in a `mapping` member:
   which the Sub-agent reads as a real value.
 - A COLLECTION input (type CompositeObjectList, "Serializable list of composite values" in the Sub-agent) takes a FULL
   collection only: a Read data element's `ResultCompositeObjectList` (mode `collection`), a sub-process output or a
-  process parameter of that type. REFUSED, nothing saved: a value, a formula, an item of a collection, a source that
+  process parameter of that type. Such a parameter that is a SUB-PROCESS input carries records only when the calling
+  process binds the collection's item properties too; unbound, the Sub-agent gets empty records (measured). REFUSED,
+  nothing saved: a value, a formula, an item of a collection, a source that
   is not a collection, a mapping onto an item of the input, and an entity collection (`ResultEntityCollection`: map
   `ResultCompositeObjectList` instead). A single-value input takes no collection: change the input's type in the
   Sub-agent.
@@ -134,8 +138,10 @@ another element reads a slot.
 `files`, `resync: true`) is refused; `resync: false` opts out of nothing.
 - ANOTHER Sub-agent (`agent` or `agentUId`): a RETARGET, checked for eligibility as on create:
   * a parameter of the same name is KEPT with its id, binding and readers (re-tagged); one whose type or direction
-    changed loses its value; one the new Sub-agent lacks is REMOVED with its binding, with no notice: read back;
-  * REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader.
+    changed loses its value; one the new Sub-agent lacks is REMOVED with its binding: a notice names the removed and
+    retyped parameters and the values lost with them (1.6.6.270+; before, no notice: read back);
+  * REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader (from
+    1.6.6.270 only the parameters something reads, each with why it goes).
     Remove or re-point those uses in a SEPARATE, earlier call: the check reads the process as the request found it;
   * the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).
 - The SAME Sub-agent (a described block sent back): not judged for eligibility again, so one ineligible since is

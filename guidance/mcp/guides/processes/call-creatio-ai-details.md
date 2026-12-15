@@ -27,4 +27,6 @@ below to browse with status and mode, or to read a Sub-agent's parameters before
 CrtProcessBuilder 1.6.6.269; measured Dec 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0 (.NET); source only: late and cancelled
 calls, unsent restamped inputs, the rights and feature gates (CrtCopilot 7.8.0, platform). The empty-output guard:
 measured Dec 2026 on 10.3.1446.0 (.NET Framework), a call with no input records answering `ExecutedSuccessfully` with
-an empty output, routed past the write by the gateway.
+an empty output, routed past the write by the gateway. A collection handed to the Sub-agent through a Collection
+process parameter, and through a sub-process input whose item properties the caller binds: measured the same day and
+stand, also after a designer save. The 1.6.6.270 refusals and the switch notice: from the package source and its tests.
