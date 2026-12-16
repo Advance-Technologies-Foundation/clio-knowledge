@@ -30,10 +30,11 @@ events, the event-based gateway. Described ones read back generically (`buildTyp
 `timerWait` takes exactly ONE of:
 - `{ "value": 2, "unit": "minutes" }` - `value` a whole number above 0; `unit` `seconds`, `minutes`, `hours`, `days` or
   `weeks` (singular accepted); `months` and `years` are refused (no fixed length). Stored as seconds.
-- `{ "processParameter": "DelaySecondsParameter" }` - an Integer process parameter holding SECONDS.
+- `{ "processParameter": "DelaySecondsParameter" }` - an Integer process parameter holding SECONDS; or
+  `{ "sourceElement": "<element>", "sourceElementParameter": "<its Integer output>" }`, also SECONDS.
 - `{ "expression": "<formula giving seconds>" }` - a formula (`process-formulas`) giving whole SECONDS. A decimal
   result is refused at save by the platform ("Cannot convert type Decimal to Int32"); `(int)` makes it save and
-  TRUNCATES (`(int)20.7` waits 20 s). With a parameter or an expression, `unit` is omitted or `seconds`.
+  TRUNCATES (`(int)20.7` waits 20 s). With any source but `value`, `unit` is omitted or `seconds`.
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
@@ -53,11 +54,12 @@ Record mode waits for ONE record, named by `recordId`:
   "signalWait": { "entity": "Account", "on": "modified", "changedColumns": ["UsrOnboardingCompleted"],
     "recordId": { "processParameter": "AccountIdParameter" } },
   "filter": { ... } }]
-- `on` is `modified` or `deleted`; `added` is refused (a record that does not exist yet has no Id to wait on).
+- `on` is `modified` (the default) or `deleted`; `added` is refused (a record that does not exist yet has no Id to wait on).
   `changedColumns` only with `modified`: it then fires only when one of those columns changes; omitted, any column.
   Columns are codes, not captions (Contact "Job title" is the lookup `Job`; `JobTitle` is "Full job title").
-- `recordId` is REQUIRED: `{ "processParameter": "<Guid or lookup parameter>" }`, `{ "sourceElement": "<element>",
-  "sourceElementParameter": "<its output>" }` or a constant `{ "recordId": "<guid>" }`.
+- `recordId` is REQUIRED, exactly one of: `{ "processParameter": "<Guid or lookup parameter>" }`,
+  `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` to take one column
+  of the record that output holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
 - The record MUST exist when the run reaches the wait. An empty Id, or a record deleted before that, does not park:
   the run fails at once and the instance ends in Error. When the record may be gone, read it first and branch
   around the wait when it is not found.
@@ -131,7 +133,8 @@ exclusive gateway after it and put the conditions there (`process-branch-conditi
 
 == Read back ==
 - `buildType` is the type you built (`timerWait` ...), with its block: a constant timer as `{value, unit: "seconds"}`,
-  a single parameter as `{processParameter}`, anything else as `{expression}`; a stored 0 is reported as 0.
+  a parameter or an element output as `{processParameter}` / `{sourceElement, sourceElementParameter}`, anything else
+  as `{expression}`; a stored 0 is reported as 0. A record wait also reports `entitySchemaUId`, read-back only.
 - `useBackgroundMode` reads `true` on a timer and `false` on a throw; both replay without a refusal.
 - The `StartOffset` (timer) and `RecordId` (record wait) parameters stay listed among the element's parameters.
 
