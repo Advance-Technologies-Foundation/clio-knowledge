@@ -255,7 +255,7 @@ public sealed class IntermediateEventsGuidanceTests
             "`(int)` makes it save and TRUNCATES (`(int)20.7` waits 20 s)",
             "Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted (it is what describe reports) and `false` is refused.",
             "A page after a timer does not open on the user's screen unless the environment's `ShowProcessExecutionPageAfterTimer` setting is on",
-            "`on` is `modified` or `deleted`; `added` is refused",
+            "`on` is `modified` (the default) or `deleted`; `added` is refused",
             "`recordId` is REQUIRED",
             "An empty Id, or a record deleted before that, does not park: the run fails at once and the instance ends in Error.",
             "A raw SQL statement or an `Update` query bypasses the record events, and the wait never fires",
