@@ -38,10 +38,10 @@ None: bind what the request names and tell the user which inputs stay unbound.
 == Evidence ==
 CrtProcessBuilder 1.6.6.269; measured Dec 2026 on 10.3.1422.0 (.NET Framework) and 10.3.1416.0 (.NET); source only: late and cancelled
 calls, unsent restamped inputs, the rights and feature gates (CrtCopilot 7.8.0, platform). The empty-output guard:
-measured Dec 2026 on 10.3.1446.0 (.NET Framework), a call with no input records answering `ExecutedSuccessfully` with
+measured Dec 2026 on 10.3.1446.0 (.NET Framework) with CrtProcessBuilder 1.6.6.269, a call with no input records answering `ExecutedSuccessfully` with
 an empty output, routed past the write by the gateway. A collection handed to the Sub-agent through a Collection
 process parameter, and through a sub-process input whose item properties the caller binds: measured the same day and
 stand, also after a designer save. The 1.6.6.270 refusals and the switch notice: from the package source and its tests. The shipped-process recipe:
-measured Dec 2026 on 10.3.1446.0 (.NET Framework) with a shipped case Sub-agent of six inputs: its package held four
+measured Dec 2026 on 10.3.1446.0 (.NET Framework) with CrtProcessBuilder 1.6.6.271 and a shipped case Sub-agent of six inputs: its package held four
 processes, one of them the caller, which binds all six. The 1.6.6.272 notices (a shared caption's selection, the inputs a
 switch adds): from the package source and its tests.

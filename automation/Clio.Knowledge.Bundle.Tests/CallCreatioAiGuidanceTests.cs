@@ -304,7 +304,9 @@ public sealed class CallCreatioAiGuidanceTests
             "describe them one by one (never edit); STOP at the first whose `creatioAi.agent` is the Sub-agent: it is the model. None: bind what the request names and tell the user which inputs stay unbound.",
             "columnPath: \"ManagerName\" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: \"CopilotIntentSchemaManager\" } } }",
             "columnPath: \"SysPackage.Name\" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 1, value: \"<package>\" } } }, processes: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: \"ManagerName\" }",
-            "with a shipped case Sub-agent of six inputs: its package held four processes, one of them the caller, which binds all six."
+            "measured Dec 2026 on 10.3.1446.0 (.NET Framework) with CrtProcessBuilder 1.6.6.271 and a shipped case Sub-agent of six inputs",
+            "measured Dec 2026 on 10.3.1446.0 (.NET Framework) with CrtProcessBuilder 1.6.6.269, a call with no input records",
+            "its package held four processes, one of them the caller, which binds all six."
         ];
         string[] missing = [.. clauses.Where(clause => !details.Contains(clause, StringComparison.Ordinal))];
 
