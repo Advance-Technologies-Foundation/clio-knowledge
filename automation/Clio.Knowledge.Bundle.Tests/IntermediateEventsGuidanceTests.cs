@@ -31,9 +31,16 @@ public sealed class IntermediateEventsGuidanceTests
 
     /// <summary>The confirm-before-save gate of a throw signal, worded on the save rather than on a tool.</summary>
     private const string ThrowGate =
-        "STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow` that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the listeners, so you cannot promise there are none), and how often it fires (once per run; once per record or per pass when it sits on a per-record or loop path), and get an explicit yes BEFORE you call the tool. That covers a create or an `addElement` with a throw, a `setElement` that changes its name, `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.";
+        "STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow` that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the listeners, so you cannot promise there are none), and how often it fires (once per run; once per record or per pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task, an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a create or an `addElement` with a throw, a `setElement` that changes its name, `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.";
 
     private const string ItemId = "process-intermediate-events";
+
+    private const string DetailsItemId = "process-intermediate-events-details";
+
+    private const string DetailsPath = "guidance/mcp/guides/processes/intermediate-events-details.md";
+
+    /// <summary>The details article's design target, in response characters; it holds read-back, one pairing and evidence.</summary>
+    private const int DetailsDesignTargetResponseCharacters = 6_000;
 
     private const string ArticlePath = "guidance/mcp/guides/processes/intermediate-events.md";
 
@@ -224,19 +231,26 @@ public sealed class IntermediateEventsGuidanceTests
             "DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.",
             "A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none before an edit gets a notice instead: wire it or remove it.",
             "keeps the run Running until it is cancelled",
-            "the element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply throw may terminate (a terminate inside it ends the whole run).",
-            "Neither the event sub-process nor its message start is built or changed by these tools.",
+            "runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.",
             "Message elements write no element-log row"
         ];
 
         // Act
         string section = Regex.Match(guide, @"== Messages: a jump inside ONE run ==(?<body>.+?)== ").Groups["body"].Value;
-        string[] missing = [.. clauses.Where(clause => !section.Contains(clause, StringComparison.Ordinal))];
+        string pairing = Regex.Match(ReadCollapsed(DetailsPath), @"== A message pair with an event sub-process ==(?<body>.+?)== ").Groups["body"].Value;
+        string[] pairingClauses =
+        [
+            "the element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply throw may terminate (a terminate inside it ends the whole run).",
+            "Neither the event sub-process nor its message start is built or changed by these tools."
+        ];
+        string[] missing = [.. clauses.Where(clause => !section.Contains(clause, StringComparison.Ordinal)),
+            .. pairingClauses.Where(clause => !pairing.Contains(clause, StringComparison.Ordinal))];
 
         // Assert
         using (new AssertionScope())
         {
             section.Should().NotBeEmpty(because: "anti-vacuity: the messages have their own section");
+            pairing.Should().NotBeEmpty(because: "anti-vacuity: the details article owns the event sub-process pairing");
             missing.Should().BeEmpty(
                 because: "each of these is a measured run-time behaviour a green save does not show. Missing: "
                     + string.Join(" | ", missing));
@@ -255,8 +269,11 @@ public sealed class IntermediateEventsGuidanceTests
             "`months` and `years` are refused (no fixed length)",
             "A decimal result is refused at save by the platform",
             "`(int)` makes it save and TRUNCATES (`(int)20.7` waits 20 s)",
-            "Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted (it is what describe reports) and `false` is refused: omit it.",
-            "A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting, off by default",
+            "Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted and `false` is refused: omit it.",
+            "unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting, off by default.",
+            "TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their screen after it.",
+            "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records that are due (`process-timer-start`) instead of a long wait.",
+            "TELL THE USER when you build one: only a save made through the application (a page, a process, an OData call) releases the wait, a raw SQL update does not; and a record deleted before the run reaches the wait fails the run.",
             "So does a record the user running the process cannot read",
             "`on` is `modified` (the default) or `deleted`; `added` is refused",
             "`recordId` is REQUIRED",
@@ -281,11 +298,12 @@ public sealed class IntermediateEventsGuidanceTests
             "do not imitate it with a parallel split (both branches run on); offer the designer instead.",
             "strip them before you replay the block.",
             ".NET Core (.NET 8 and later) and PostgreSQL are not measured",
-            "The builder's own refusals and notices (refused units, refused `useBackgroundMode` values, the unwired-wait refusal) are the package's contract and its tests, not runs."
+            "The builder's own refusals and notices (refused units, refused `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules) are the package's contract and its tests, not runs."
         ];
 
         // Act
-        string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
+        string pair = guide + " " + ReadCollapsed(DetailsPath);
+        string[] missing = [.. clauses.Where(clause => !pair.Contains(clause, StringComparison.Ordinal))];
 
         // Assert
         missing.Should().BeEmpty(
@@ -358,6 +376,37 @@ public sealed class IntermediateEventsGuidanceTests
             staleDescriptions.Should().BeEmpty(because: "no manifest description may still call an intermediate event read-only or unbuildable");
             timerStart.Should().NotContain("intermediate timer: read-only",
                 because: "the timer start must not send a wait inside a run to a read-only element");
+        }
+    }
+
+    [Test]
+    [Description("The details article is registered, routed, and reached from the guide it was split out of.")]
+    public void DetailsGuide_ShouldBeRegistered_AndReachedFromTheGuide()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+        using JsonDocument source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "bundle-source.json")));
+        JsonElement resource = source.RootElement.GetProperty("resources").EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == DetailsItemId);
+        string guide = ReadCollapsed(ArticlePath);
+        string routing = ReadCollapsed(ProcessGuideSet.ProcessRoutingPath);
+
+        // Act
+        int responseCharacters = ProcessGuideResponseSizeTests.ResponseSize(repositoryRoot, DetailsPath);
+        TestContext.WriteLine($"{DetailsItemId}: {responseCharacters:N0} response characters of {DetailsDesignTargetResponseCharacters:N0}");
+
+        // Assert
+        using (new AssertionScope())
+        {
+            resource.GetProperty("sourcePath").GetString().Should().Be(DetailsPath, because: "the manifest names the source file");
+            resource.GetProperty("role").GetString().Should().Be("guidance", because: "it is guidance like its parent");
+            resource.GetProperty("description").GetString().Should().EndWith(
+                "Split out of process-intermediate-events, which keeps every build rule and is read first.",
+                because: "an agent choosing a guide must read the parent first");
+            guide.Should().Contain("`process-intermediate-events-details`", because: "the parent points at what it moved out");
+            routing.Should().Contain("-> name=process-intermediate-events-details", because: "routing reaches the details article");
+            responseCharacters.Should().BeLessThanOrEqualTo(DetailsDesignTargetResponseCharacters,
+                because: "the details article holds read-back, one pairing and evidence, not build rules");
         }
     }
 

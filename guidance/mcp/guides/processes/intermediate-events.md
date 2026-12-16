@@ -13,7 +13,8 @@ Gate: use these five types only when the `create-business-process` contract (`ge
 reply names it in its SHAPE line, so read `detail: "full"` only when the short one does not. Otherwise this clio does
 not carry them: build no intermediate event, and tell the user that a clio update adds them.
 Read each element back: `describe-business-process element=<name>` reports `buildType` (lower case: `timerwait`,
-`signalwait`, `signalthrow`, `messagewait`, `messagethrow`) and the block in the shape you wrote it, so a described block replays into `addElement` (strip the read-back-only members, below).
+`signalwait`, `signalthrow`, `messagewait`, `messagethrow`) and the block in the shape you wrote it, so a described block replays into `addElement` once you strip the
+read-back-only members (`process-intermediate-events-details`).
 
 == Which one ==
 - Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
@@ -45,12 +46,16 @@ What it does at run time:
   survives a restart: a timer due while the application restarted fired late, not never (one observation).
   Cancelling the run removes the job. A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
-  (it is what describe reports) and `false` is refused: omit it. A page after a timer does not open on the user's
-  screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting,
-  off by default, on top of the background-page rule `process-element-catalog` owns; the step still waits in the performer's
-  task list. Say so when the user expects a page right after the wait.
+  and `false` is refused: omit it. A page after a timer does not open on the user's screen (the background-page rule
+  `process-element-catalog` owns) unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
+  value, not a system setting, off by default. The step still waits in the performer's task list.
+- TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their
+  screen after it.
 - Every parked timer is a job on the environment's shared scheduler. To act on many records at a set time, prefer
   ONE timer start that reads the due records (`process-timer-start`) to one parked run per record.
+- TELL THE USER, for "a month later" or a fixed calendar date: a wait counts seconds and refuses months, so
+  recommend a timer start that runs daily and picks the records that are due (`process-timer-start`) instead of a
+  long wait.
 
 == signalWait ==
 Record mode waits for ONE record, named by `recordId`:
@@ -74,6 +79,8 @@ Record mode waits for ONE record, named by `recordId`:
 - Only a change saved through the entity layer releases it (a page, a Modify data element, an OData update). A raw SQL
   statement or an `Update` query bypasses the record events, and the wait never fires: ask how the record is
   changed when the user names an integration or a script.
+- TELL THE USER when you build one: only a save made through the application (a page, a process, an OData call)
+  releases the wait, a raw SQL update does not; and a record deleted before the run reaches the wait fails the run.
 - A record wait runs the following elements in the background by default, as the designer saves it; both values of
   `useBackgroundMode` are accepted.
 Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinished" }` (prefix from
@@ -89,7 +96,8 @@ and every run on the environment, including ones you did not build.
   that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST
   state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the
   listeners, so you cannot promise there are none), and how often it fires (once per run; once per record or per
-  pass when it sits on a per-record or loop path), and get an explicit yes BEFORE you call the tool. That covers a
+  pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task,
+  an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a
   create or an `addElement` with a throw, a `setElement` that changes its name,
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
   A throw whose name equals the process's OWN custom-signal start starts the process again on every throw: never
@@ -118,12 +126,8 @@ token that reaches a wait from any element other than a same-name throw stops th
   before an edit gets a notice instead: wire it or remove it. One that no throw of its name
   releases keeps the run Running until it is cancelled; the write answers with a notice for an unmatched wait or a
   throw that reaches nothing: fix the name or add the partner.
-- With a designer-built event sub-process that starts on a message start "Start X" and ends with a throw "End X",
-  modify may add `messageThrow "Start X"` and then `messageWait "End X"` to the main flow: the throw starts the
-  sub-process at once and its reply throw continues the wait. Two rules hold or the main flow never continues: the
-  element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply
-  throw may terminate (a terminate inside it ends the whole run). Neither the event sub-process nor its message start
-  is built or changed by these tools.
+- A pair with a designer-built EVENT SUB-PROCESS (the main flow throws to its message start and waits for its
+  reply) runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.
 - A message needs no signal confirmation (it never leaves its run). Message elements write no element-log row: check the
   element AFTER them when you trace a run.
 
@@ -159,18 +163,4 @@ after it and put the conditions there. Existing ones are kept.
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version; edit in place only after the user confirms no run waits.
 
-== Read back ==
-- `buildType` is the type you built, lower case (`timerwait` ...), with its block: a constant timer as `{value, unit: "seconds"}`,
-  a parameter or an element output as `{processParameter}` / `{sourceElement, sourceElementParameter}`, anything else
-  as `{expression}`; a stored 0 is reported as 0. A record wait also reports `entitySchemaUId` and `recordId.display`: read-back only,
-  strip them before you replay the block.
-- `useBackgroundMode` reads `true` on a timer and `false` on a throw; both replay without a refusal.
-- The `StartOffset` (timer) and `RecordId` (any `signalWait`, cleared in custom mode) parameters stay listed among
-  the element's parameters.
-
-Evidence: designer saves of every kind and runs on Creatio 10.3 (.NET Framework, MSSQL), December 2026; job, record
-link and parked-run state read after the runs, the job table for the timer runs; the first runs were of
-interpreted (not compiled) processes. The builder's own refusals and notices (refused units, refused
-`useBackgroundMode` values, the unwired-wait refusal) are the package's contract and its tests, not runs. .NET Core (.NET 8 and later) and PostgreSQL are not measured; the custom-signal letter-case
-behaviour is the MSSQL collation's. Not run: a message wait across an application restart, a date-difference timer
-formula.
+Read back and evidence (what was run, on which versions, what was not measured): `process-intermediate-events-details`.
