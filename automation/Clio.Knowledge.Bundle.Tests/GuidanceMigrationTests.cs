@@ -51,6 +51,7 @@ public sealed class GuidanceMigrationTests
         "process-web-service-details",
         "process-send-chat-message",
         "process-call-creatio-ai",
+        "process-call-creatio-ai-details",
         "process-timer-start",
         "process-data-elements-details",
         "process-perform-task-details",

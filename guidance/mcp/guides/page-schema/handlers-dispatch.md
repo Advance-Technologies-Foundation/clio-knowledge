@@ -58,3 +58,25 @@ Dialogs from a handler
     $context: request.$context,
     scopes: [...request.scopes]
   });
+
+- Structure text longer than a line or two so the rendered dialog shows the conclusion first, followed by labelled lines, bullets for lists, and important numbers set apart. Put the conclusion in `title`; avoid a run-on paragraph that buries it.
+- On Creatio 10.3.1338, `data.message` supports a string or an array of parts. For a simple string, use `\n` for a new line, a blank line between blocks, and a literal `•` at the start of a list item:
+
+  ```js
+  message: "Total: 3\n\nItems:\n• First\n• Second"
+  ```
+
+  For a text-heavy message, use the parts array to make the hierarchy explicit. A `divider` draws a line and a `block` displays a caption with its content indented beneath it:
+
+  ```js
+  title: "Review complete",
+  message: [
+    { type: "plain-text", message: "3 items checked" },
+    { type: "divider" },
+    { type: "block", title: "Items", content: [
+      { type: "plain-text", message: "• First\n• Second" }
+    ] }
+  ]
+  ```
+
+  HTML is not rendered on 10.3.1338: tags such as `<b>` and `<ul>` appear as literal text, so they do not produce bold or real lists. Verify the rendered dialog. If it still shows one paragraph regardless of the supplied form, or the content cannot be expressed with these forms, use a modal page with labelled fields instead. Applicability to other Creatio versions is unverified.

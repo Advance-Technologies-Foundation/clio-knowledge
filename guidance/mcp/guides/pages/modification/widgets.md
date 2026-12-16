@@ -8,8 +8,7 @@ home page: `dashboard-and-home-page-layout`; a desktop: `desktop-page`. A widget
 `widget-color-and-icon`. A widget's payload: `indicator-widget`, `chart-widget`, `list-widget` and
 `get-component-info` on the target environment.
 
-A check "on the rendered page" follows `core-rules` ("Verification in browser preference"): on automatic, run it in
-the browser; on manual, tell the user what to check, and never report it as passed. What the page code shows
+A check "on the rendered page" runs as *How a check runs* in `page-modification-design` says. What the page code shows
 (`layoutConfig`, `text.fontSizeMode`, `text.template`, `legend.enabled`, `expanded`) is checked with `get-page` every
 time. Dates of the product decisions and the evidence for platform facts: *Evidence*.
 
@@ -100,9 +99,10 @@ Charts on a data tab
 - **On a data tab a chart is supporting information, so it is low (pass/fail on the rendered page).** A chart that
   sits openly above the records it sums up is at most 6 grid rows: `rowSpan` 6 in a `crt.GridContainer` with the
   default rows (`minmax(max-content, 32px)`, `get-component-info crt.GridContainer`): 192 px plus the 5 row gaps of
-  that grid (232 px at `small`, 272 px at `medium`); in a grid with other rows, that rendered height. That is the
-  chart floor of `dashboard-and-home-page-layout` (*Widget catalog: type, when to use, default size*), never its
-  default 9, and never taller to make room for a legend. Such a chart sits in a `crt.GridContainer`: in a
+  that grid (232 px at `small`, 272 px at `medium`); in a grid with other rows, that rendered height. Six rows are the
+  minimum for a chart in `dashboard-and-home-page-layout` (*Widget catalog: type, when to use, default size*) and the
+  maximum for an open chart on a record-page data tab; never its default 9, and never taller to make room for a legend.
+  Such a chart sits in a `crt.GridContainer`: in a
   `crt.FlexContainer`, `chart-widget` requires a `height` of at least 350 px, above this cap. A row of charts takes at
   most a third of the first screen's height, and the list the charts sum up starts on the first screen of the tab.
 - **Each chart series represents one measure from an object (default).** To compare separate fields of one project,
@@ -164,4 +164,5 @@ Evidence
   2026-12-07 (an amount field's analytics), 2026-12-10 (the gauge at the lowest height its component allows, a chart
   on a data tab in a `crt.GridContainer`), 2026-12-13 (the metrics island on a template without a side column, the
   metrics block on every template, the side-column tile height) and 2026-12-14 (a record page's chart sizes from
-  `dashboard-and-home-page-layout`).
+  `dashboard-and-home-page-layout`). The rules for chart series, equal-width metric rows and adapting chart sizes to
+  the page grid were revised on 2026-12-15.

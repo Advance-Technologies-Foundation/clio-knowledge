@@ -250,7 +250,7 @@ public sealed class PageModificationWidgetsGuidanceTests
         string guide = Guide();
 
         // Assert
-        guide.Should().Contain("A check \"on the rendered page\" follows `core-rules` (\"Verification in browser preference\"): on automatic, run it in the browser; on manual, tell the user what to check, and never report it as passed.")
+        guide.Should().Contain("A check \"on the rendered page\" runs as *How a check runs* in `page-modification-design` says.")
             .And.Contain("Rule strengths, the first screen and principles 1-8: `page-modification-design`.");
         guide.Should().NotContainAny(["1470", "4.5:1", "pass/fail: checkable", "A field is required only when", "extraStyles"],
             because: "the first screen, the contrast threshold, the legend, principle 5 and the custom CSS rule belong to page-modification-design");
