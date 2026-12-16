@@ -33,7 +33,8 @@ sub-processes, boundary and non-interrupting events, the event-based gateway. De
 - `{ "value": 2, "unit": "minutes" }` - `value` a whole number above 0; `unit` `seconds`, `minutes`, `hours`, `days` or
   `weeks` (singular accepted); `months` and `years` are refused (no fixed length). Stored as seconds.
 - `{ "processParameter": "DelaySecondsParameter" }` - an Integer process parameter holding SECONDS; or
-  `{ "sourceElement": "<element>", "sourceElementParameter": "<its Integer output>" }`, also SECONDS.
+  `{ "sourceElement": "<element>", "sourceElementParameter": "<its Integer output>" }`, also SECONDS (another
+  type is refused).
 - `{ "expression": "<formula giving seconds>" }` - a formula (`process-formulas`) giving whole SECONDS. A decimal
   result is refused at save by the platform ("Cannot convert type Decimal to Int32"); `(int)` makes it save and
   TRUNCATES (`(int)20.7` waits 20 s). With any source but `value`, `unit` is omitted or `seconds`.
@@ -110,7 +111,8 @@ token that reaches a wait from any element other than a same-name throw stops th
   on its branch does not delay it: it runs late and its token then stops at the wait. End such a run with a
   terminate: whether a stopped token keeps the run Running is not measured.
 - DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.
-- A `messageWait` with no incoming flow is refused (it fails the whole run at launch). One that no throw of its name
+- A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none
+  before an edit gets a notice instead: wire it or remove it. One that no throw of its name
   releases keeps the run Running until it is cancelled; the write answers with a notice for an unmatched wait or a
   throw that reaches nothing: fix the name or add the partner.
 - With a designer-built event sub-process that starts on a message start "Start X" and ends with a throw "End X",

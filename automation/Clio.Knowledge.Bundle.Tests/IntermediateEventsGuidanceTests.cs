@@ -221,7 +221,7 @@ public sealed class IntermediateEventsGuidanceTests
             "Names match exactly, letter case included.",
             "the other branch STARTS with `messageWait \"X\"`, the wait FIRST on its branch",
             "DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.",
-            "A `messageWait` with no incoming flow is refused (it fails the whole run at launch).",
+            "A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none before an edit gets a notice instead: wire it or remove it.",
             "keeps the run Running until it is cancelled",
             "the element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply throw may terminate (a terminate inside it ends the whole run).",
             "Neither the event sub-process nor its message start is built or changed by these tools.",
