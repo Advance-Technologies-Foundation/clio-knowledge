@@ -98,18 +98,21 @@ and every run on the environment, including ones you did not build.
   `Done` or `Finished`; the throw and every catch use the same exact name.
 - Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).
 - The write answers with a notice naming the environment-wide effect: pass it on.
-Names (custom wait, throw signal, both message kinds): trimmed, not empty, at most 250 characters; `"`, `\` and line
-breaks are refused; spaces, punctuation and non-ASCII letters are allowed.
+Names (custom wait, throw signal, both message kinds): trimmed, not empty, at most 250 characters; `null`, `"`, `\`,
+line breaks and other control or invisible formatting characters are refused; spaces, punctuation and non-ASCII
+letters are allowed.
 
 == Messages: a jump inside ONE run ==
 `"messageWait": { "name": "Order recalculated" }` and `"messageThrow": { "name": "Order recalculated" }`. A throw
-message jumps to every `messageWait` with the same name in the SAME run and continues on its own outgoing flow too. It
+message jumps to the `messageWait` with the same name in the SAME run and continues on its own outgoing flow too. It
 is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a
 token that reaches a wait from any element other than a same-name throw stops there for good. Names match exactly, letter case included.
 - BUILD: after a parallel split, one branch ends its work with `messageThrow "X"`; the other branch STARTS with
   `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything placed before the wait
   on its branch does not delay it: it runs late and its token then stops at the wait. End such a run with a
   terminate: whether a stopped token keeps the run Running is not measured.
+- ONE catch per message name in a process: a new or renamed `messageWait` whose name another wait or a message
+  start of the process already uses is refused. Give each wait its own name, with a matching `messageThrow`.
 - DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.
 - A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none
   before an edit gets a notice instead: wire it or remove it. One that no throw of its name

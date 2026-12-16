@@ -201,7 +201,7 @@ public sealed class IntermediateEventsGuidanceTests
                 because: "a common name starts unrelated processes on the environment");
             section.Should().Contain("Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).",
                 because: "an agent ticking background mode on every element of a signal-started process would be refused on the throw");
-            section.Should().Contain("`\"`, `\\` and line breaks are refused",
+            section.Should().Contain("`null`, `\"`, `\\`, line breaks and other control or invisible formatting characters are refused",
                 because: "the name is written into generated code unescaped");
             guide.Should().Contain("on MSSQL the catch matches it in any letter case, but a custom-signal start matches only the exact name",
                 because: "a case difference passes one listener and silently misses the other");
@@ -216,7 +216,8 @@ public sealed class IntermediateEventsGuidanceTests
         string guide = ReadCollapsed(ArticlePath);
         string[] clauses =
         [
-            "A throw message jumps to every `messageWait` with the same name in the SAME run and continues on its own outgoing flow too.",
+            "A throw message jumps to the `messageWait` with the same name in the SAME run and continues on its own outgoing flow too.",
+            "ONE catch per message name in a process: a new or renamed `messageWait` whose name another wait or a message start of the process already uses is refused.",
             "It is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a token that reaches a wait from any element other than a same-name throw stops there for good.",
             "Names match exactly, letter case included.",
             "the other branch STARTS with `messageWait \"X\"`, the wait FIRST on its branch",
