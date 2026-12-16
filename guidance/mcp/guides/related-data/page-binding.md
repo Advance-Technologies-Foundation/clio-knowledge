@@ -6,7 +6,7 @@ object's "related pages" / "page settings" configuration. It is a different task
 related/child list to a page (see `related-list`): this guide is about WHICH page represents a record
 of the object, not about a detail shown inside a page.
 
-The tools: `create-related-page-addon` (write) and `get-related-page-addon` (read)
+The commands, both called through `clio-run`: `create-related-page-addon` (write) and `get-related-page-addon` (read)
 `create-related-page-addon` binds pages by writing the object's `RelatedPage` add-on through
 `AddonSchemaDesignerService`. One call performs the whole round-trip the Interface Designer does when
 you save related pages: read the (server auto-provisioned) add-on, replace its page list, save, reset

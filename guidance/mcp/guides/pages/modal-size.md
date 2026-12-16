@@ -1,6 +1,6 @@
 clio MCP page modal size guide
 
-Owns the size of a Freedom UI modal window: where it lives, how to read and change it, and what never changes it. Requires a clio that provides the `get-page-modal-size` and `set-page-modal-size` tools; if they are not available, say the modal window size cannot be changed and do not edit the page body.
+Owns the size of a Freedom UI modal window: where it lives, how to read and change it, and what never changes it. Requires a clio that provides the `get-page-modal-size` and `set-page-modal-size` commands, both called through `clio-run`; if they are not available, say the modal window size cannot be changed and do not edit the page body.
 
 WHERE THE SIZE LIVES
 - A modal window's size is NOT in the page body. It is `modalSettings.size` in the page's `AppearanceSettings` add-on (`<Page>AppearanceSettings`). The Page Designer writes the same add-on (Page settings -> Appearance -> Modal window size).

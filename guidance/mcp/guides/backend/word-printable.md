@@ -63,7 +63,7 @@ Read before you change anything, and keep what you read as the baseline and the 
    /0/rest/WordReportingDesignService/DownloadReportTemplate/<templateId>` returns `File` as `<Caption>.docx`. MUST
    NOT download it with `clio call-service`: it decodes the body as text and the saved file is not a valid .docx
    (measured). Use an HTTP client from a shell, or ask the user to click Download template in the designer. Prefer a
-   session from the clio MCP tool `get-browser-session` (forms login only): it returns a storageState file path, never
+   session from `get-browser-session` via `clio-run` (forms login only): it returns a storageState file path, never
    cookie values. A script reads its cookies at run time, sends `BPMCSRF` as a header, and keeps the session cookies
    (`BPMSESSIONID`, `CRT_SESSIONID`) the first response sets: the file has none, and the `CreateReport` key lives in
    the session (download, generation, file read measured on clio 8.1.0.160, Creatio 10.3.1152, 2026-12-02). Without
