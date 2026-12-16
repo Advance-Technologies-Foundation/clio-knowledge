@@ -39,7 +39,7 @@ BUSINESS RULES — mobile support boundary
 ─────────────────────────────────────────────────────────────
 Mobile Freedom UI pages do support business rules. Business rule generation works
 identically to web — mobile pages do not affect how rules are created or stored.
-The same `create-page-business-rules` / `create-entity-business-rules` tools produce
+The same `create-page-business-rules` / `create-entity-business-rules` commands (through `clio-run`) produce
 valid rules for both web and mobile pages without any mobile-specific parameters.
 
 Read `business-rules` for rule semantics; this guide adds only the mobile-specific boundary:

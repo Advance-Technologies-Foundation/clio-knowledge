@@ -220,7 +220,7 @@ public sealed class WordPrintableGuidanceTests
             "MUST NOT download it with `clio call-service`",
             "FastReport (`SysModuleReport.Type` `8def0f6d-…`) and DevExpress (`32f72c9c-…`) are different engines. Stop and say so; nothing here applies to them.",
             "run the login from a script that reads the registered clio environment settings at run time, never from the conversation or a command line that carries the password.",
-            "Prefer a session from the clio MCP tool `get-browser-session` (forms login only)",
+            "Prefer a session from `get-browser-session` via `clio-run` (forms login only)",
             "keeps the session cookies (`BPMSESSIONID`, `CRT_SESSIONID`) the first response sets: the file has none, and the `CreateReport` key lives in the session",
             "Without the CLI, do not skip it: the field list is the `caption` / `metaPathCaption` values of the `MacrosSettings` rows read in step 2.",
             "Without that tool (an older clio, no MCP) and with a login and password in the registration, log in through `ServiceModel/AuthService.svc/Login`",

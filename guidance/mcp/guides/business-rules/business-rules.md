@@ -36,7 +36,7 @@ Two levels of business rules
 
 1. Entity-level business rules
    - Scope: operate on entity schema attributes (columns).
-   - Tool: `create-entity-business-rules`
+   - Command: `create-entity-business-rules`, called through `clio-run`.
    - Supported actions: make-editable, make-read-only, make-required, make-optional, set-values, apply-filter, apply-static-filter.
    - Use when the rule should apply everywhere the entity is used, regardless of which page displays it.
    - Scope warning: an entity rule changes EVERY page and list of the object, including pages in other packages and pages the user did not ask about. When the requirement is scoped to one page (for example a Classic page's own lookup filter or field-state rule being migrated), tell the user which other Freedom UI pages of the entity it will also change (`list-pages`) and get their confirmation before creating it.
@@ -50,7 +50,7 @@ Two levels of business rules
 
 2. Page-level business rules
    - Scope: operate on page elements (UI controls from viewConfig) and page attributes (from viewModelConfig).
-   - Tool: `create-page-business-rules`
+   - Command: `create-page-business-rules`, called through `clio-run`.
    - Supported actions: hide-element, show-element, make-editable, make-read-only, make-required, make-optional.
    - Use when the rule should apply only on a specific page.
    - Element names come from `get-page` bundle.viewConfig (recursive). A data source column that is NOT surfaced on the page is addressed in a condition as `<dataSource>.<column>` (data source names come from bundle.modelConfig.dataSources).
