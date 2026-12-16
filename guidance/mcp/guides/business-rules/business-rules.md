@@ -4,12 +4,12 @@ Scope
 - Use this guide whenever the requirement involves conditional field/element visibility, editability, required state, auto-assignment of a field value, CLEARING a field value, or lookup filtering.
 - Writing into a column or clearing a column when another field changes IS a business rule. This is the most common case for two interdependent fields (changing field A auto-fills or wipes field B). Do NOT narrow business rules to only show/hide/enable/require — value population and clearing are first-class business-rule actions (`set-values`), no handler required.
 - Business rules are SEPARATE first-class artifacts in Creatio Freedom UI. They are NOT implemented as page JavaScript code, handlers, validators, or converters.
-- Do NOT write JavaScript handler or validator code to implement business-rule behavior. Use the dedicated MCP tools instead.
+- Do NOT write JavaScript handler or validator code to implement business-rule behavior. Use the dedicated commands instead, `create-page-business-rules` / `create-entity-business-rules` through `clio-run`.
 
 What is a business rule
 - A business rule is a declarative condition → action definition that Creatio evaluates at runtime.
 - It consists of a CONDITION GROUP (AND/OR of field-value comparisons) and one or more ACTIONS that fire when the condition is met.
-- Business rules are created via dedicated MCP tools, not by editing page schema bodies or writing JavaScript.
+- Business rules are created with the dedicated commands `create-page-business-rules` / `create-entity-business-rules` through `clio-run`, not by editing page schema bodies or writing JavaScript.
 
 Required MCP contract check
 - Before creating, updating, or deleting business rules (calling `create-entity-business-rules`, `update-entity-business-rules`, `delete-entity-business-rules`, or their page counterparts) call `get-tool-contract` for that tool with `detail: "full"` to get the contract and see examples (a named lookup without it is fitted to one reply, and returns a large contract in its short form, without examples).
@@ -36,7 +36,7 @@ Two levels of business rules
 
 1. Entity-level business rules
    - Scope: operate on entity schema attributes (columns).
-   - Tool: `create-entity-business-rules`
+   - Command: `create-entity-business-rules`, called through `clio-run`.
    - Supported actions: make-editable, make-read-only, make-required, make-optional, set-values, apply-filter, apply-static-filter.
    - Use when the rule should apply everywhere the entity is used, regardless of which page displays it.
    - Scope warning: an entity rule changes EVERY page and list of the object, including pages in other packages and pages the user did not ask about. When the requirement is scoped to one page (for example a Classic page's own lookup filter or field-state rule being migrated), tell the user which other Freedom UI pages of the entity it will also change (`list-pages`) and get their confirmation before creating it.
@@ -50,7 +50,7 @@ Two levels of business rules
 
 2. Page-level business rules
    - Scope: operate on page elements (UI controls from viewConfig) and page attributes (from viewModelConfig).
-   - Tool: `create-page-business-rules`
+   - Command: `create-page-business-rules`, called through `clio-run`.
    - Supported actions: hide-element, show-element, make-editable, make-read-only, make-required, make-optional.
    - Use when the rule should apply only on a specific page.
    - Element names come from `get-page` bundle.viewConfig (recursive). A data source column that is NOT surfaced on the page is addressed in a condition as `<dataSource>.<column>` (data source names come from bundle.modelConfig.dataSources).

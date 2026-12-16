@@ -34,7 +34,7 @@ public sealed class PageModalSizeGuidanceTests
             "Tell the user the page is not a modal window and change nothing",
             "keeps every other add-on field",
             "call `get-page-modal-size` with the same `package-name` that `set-page-modal-size` will write to",
-            "Requires a clio that provides the `get-page-modal-size` and `set-page-modal-size` tools",
+            "Requires a clio that provides the `get-page-modal-size` and `set-page-modal-size` commands, both called through `clio-run`",
             "name the overriding package (the `effectiveSourcePackageName` from `get-page-modal-size`, or the package the refusal text names) to the user instead of retrying with the same `package-name`"
         ];
 
