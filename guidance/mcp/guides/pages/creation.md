@@ -6,6 +6,13 @@ Canonical flow
 - Use `create-page` to create the schema. After success, call `get-page` to verify the page reads back through the canonical page flow.
 - Prefer registered clio environments; use `reg-web-app` first if the target environment is not yet registered.
 
+Choosing the page template before creation
+- The template fixes the page's skeleton and slots when the page is created; it cannot be swapped later. Choose it for the intended composition before `create-page`, from the target environment's `list-page-templates` result. Consider a side profile versus an area above tabs, record versus list or dashboard, and a mini page for quick add. Names and availability vary by environment and version; do not assume the default form page is right.
+- For a record with ordered stages, choose the template with the native stage progress bar. On a recent build it is `PageWithTabsAndProgressBarTemplate` ("Tabbed page with progress bar"); the applicable build range is unknown, so use it only if it is in that list. Confirm with the developer if several templates look similar. Do not build a default page and hand-place the bar to imitate the template's native slot. If no progress-bar template is available, choose an appropriate template from the actual list and tell the user the native progress-bar template was unavailable.
+- Set up the object's DCM case and its status stages in the same run; read get-guidance name `process-dynamic-case` for prerequisites, version boundaries and the case setup. If setup must wait for a user decision or the user declines a prerequisite, keep the selected progress-bar template and its bar component; tell the user the bar fills once the case is set up. Do not switch templates merely because the case is delayed.
+- `create-app-section` and `create-app` also scaffold list and form pages on a fixed default template. If the record needs another template, plan it up front: create the record page on the appropriate listed template and register it as the section's page, or recreate the scaffolded page.
+- If an existing page uses the wrong template, tell the user and offer to recreate it: the new page does not inherit the old page's authored body or its add and edit registrations. Create a new page on the right template, re-author the body, and update both registrations to point to it. The old page is not changed by creating the new one. Do not silently patch the old page as though its template had changed.
+
 Supported templates (subject to platform feature flags)
 - Web (schema-type: web, schemaType=9):
   * `PageWithTabsAndProgressBarTemplate` — Tabbed page with progress bar

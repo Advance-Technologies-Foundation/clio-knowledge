@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.347",
+  "libraryVersion": "1.15.352",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -164,6 +164,7 @@
       "process-web-service-details",
       "process-send-chat-message",
       "process-call-creatio-ai",
+      "process-call-creatio-ai-details",
       "process-timer-start",
       "process-dynamic-case",
       "process-dynamic-case-change",
@@ -416,6 +417,7 @@
       "docs://knowledge/com.creatio.clio/process-web-service-details",
       "docs://knowledge/com.creatio.clio/process-send-chat-message",
       "docs://knowledge/com.creatio.clio/process-call-creatio-ai",
+      "docs://knowledge/com.creatio.clio/process-call-creatio-ai-details",
       "docs://knowledge/com.creatio.clio/process-timer-start",
       "docs://knowledge/com.creatio.clio/process-dynamic-case",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-change",
@@ -2246,12 +2248,23 @@
     {
       "itemId": "process-call-creatio-ai",
       "title": "Call Creatio.ai element",
-      "description": "Owns the creatioAi block of the Creatio Call Creatio.ai process element, the call of one Sub-agent (CrtProcessBuilder 1.6.6.268 or newer; the default create-business-process contract lists it): {agent, agentUId, files, resync} on create, addElement and setElement; which Sub-agent is selectable (a Skill for Workflows, not deactivated, in development only for an AI Skill developer), finding one and its parameters; the Sub-agent's parameters copied onto the element; inputs by mapping, the refusals on outputs, collections and file slots; outputs, the fixed status outputs and branches on the outcome codes; files as email.attachments entries, the single-file entry and the empty-file hazard; retarget, re-sync and drift; notices; run time (system security context, permissions, a failed call as an outcome, a deleted Sub-agent); read-back.",
+      "description": "Owns the creatioAi block of the Creatio Call Creatio.ai process element, the call of one Sub-agent (CrtProcessBuilder 1.6.6.268 or newer; the default create-business-process contract lists it): {agent, agentUId, files, resync} on create, addElement and setElement; which Sub-agent is selectable (a Skill for Workflows, not deactivated, in development only for an AI Skill developer), finding one and its parameters; the Sub-agent's parameters copied onto the element; inputs by mapping, the refusals on outputs, collections and file slots; outputs, the fixed status outputs and branches on the outcome codes; files as email.attachments entries, the single-file entry and the empty-file hazard; retarget, re-sync and drift; notices; run time (system security context, permissions, a failed call as an outcome, a deleted Sub-agent); read-back. The execute-esq recipes that list Sub-agents and their parameters, rare run-time cases and evidence: process-call-creatio-ai-details.",
       "topicId": "creatio.process-call-creatio-ai",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-call-creatio-ai",
       "sourcePath": "guidance/mcp/guides/processes/call-creatio-ai.md",
       "bundlePath": "resources/process-call-creatio-ai.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-call-creatio-ai-details",
+      "title": "Call Creatio.ai element details",
+      "description": "Owns the execute-esq recipes that list the Sub-agents of the Creatio Call Creatio.ai process element with their status and mode, a Sub-agent's parameters before a build, and the shipped process that calls a shipped Sub-agent; the rarer build cases (an unlabelled twin branch, file entries no notice flags) and run-time cases (a service that never answers, late and cancelled answers); and the evidence behind process-call-creatio-ai. Split out of process-call-creatio-ai, which keeps every rule and is read first.",
+      "topicId": "creatio.process-call-creatio-ai-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-call-creatio-ai-details",
+      "sourcePath": "guidance/mcp/guides/processes/call-creatio-ai-details.md",
+      "bundlePath": "resources/process-call-creatio-ai-details.md",
       "mediaType": "text/plain"
     },
     {
