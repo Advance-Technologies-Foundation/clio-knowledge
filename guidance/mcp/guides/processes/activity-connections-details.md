@@ -59,9 +59,8 @@ the three-step recipe for a custom entity; read that first.
    R17–R20; R4–R6 are semantic, verify yourself; R16 fires at build time, see its line below.
    Validation pass ≠ buildable: only the "What you can build today" slice in `process-element-catalog`
    can be built — conditional flows, DEFAULT flows, the exclusive/parallel gateway ELEMENTS, Sub-process,
-   the timer start and the intermediate events are all in that slice now; inclusive/event-based gateways, message
-   starts and event sub-processes are not. The
-   exclusive gateway the platform
+   the timer start and the intermediate events (gated on the create contract) are all in that slice now;
+   inclusive/event-based gateways, message starts and event sub-processes are not. The exclusive gateway the platform
    synthesizes for a conditional branch is still a GENERATION-TIME construct and never appears as a
    graph node, so R7 and R14 do not apply to it: do not model one when you validate a planned branch,
    and do not report a process as violating them because it has one) ==

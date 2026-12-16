@@ -78,11 +78,10 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   DIFFERENT storage shape from `preconfiguredPage`; the two share only the parameter name.
 
 - Sequence flows; process-level parameters (with an optional constant default value); element-parameter mappings.
-- `useBackgroundMode` on any element that OFFERS it (it is not signal-specific, but neither is it universal —
-  four element kinds REMOVE the control outright, so a rule of the form "tick it on every element" states an
-  impossible requirement): Terminate, Start timer, the message throw and `SendEmailUserTask` remove it (evidence:
-  `process-element-catalog-details`), so a Terminate element CANNOT be put in background mode and its `false` is
-  correct, not an oversight. `EmailTemplateUserTask` — the `sendEmail`
+- `useBackgroundMode` on any element that OFFERS it (not every one does, so never require it "on every element"):
+  Terminate, Start timer, the message throw and `SendEmailUserTask` remove it (evidence:
+  `process-element-catalog-details`), the signal throw too and a timer wait locks it ON (`process-intermediate-events`),
+  so a Terminate element CANNOT be put in background mode and its `false` is correct. `EmailTemplateUserTask` — the `sendEmail`
   element kind — INSERTS the control and so does take the flag; do not confuse it with `SendEmailUserTask`,
   which does not. Do NOT set it on the elements of a signal-started process just because the process is
   signal-started: the start's own default (below) already runs the instance in a background worker up to its first
@@ -98,12 +97,11 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   (`{ "op": "setElement", "elementName": "NotifyAccountOwner", "elementUpdate": { "useBackgroundMode": false } }`):
   `true` runs it asynchronously via the background scheduler, `false` inline. OMIT it to keep the element
   kind's own default, which mirrors the visual designer's palette — a `signalStart` defaults to background
-  mode, so a signal-started process runs asynchronously and its effects appear a moment after the record is
-  saved. The platform ANDs the flag with the global `UseBackgroundProcessMode` setting (on by default), so
+  mode, so a signal-started process runs asynchronously and its effects appear just after the save. The platform ANDs the flag with the global `UseBackgroundProcessMode` setting (on by default), so
   with that setting off background mode is inactive regardless — and since the platform then does not
   persist the flag at all, `useBackgroundMode: true` is REJECTED with a clear error on such an environment
-  instead of being silently dropped. `false` is always accepted (inline execution is what that environment
-  already does). `describe-business-process` reports the effective value per element, so it round-trips.
+  instead of being silently dropped. `false` is accepted (inline is what that environment
+  already does), except on a timer wait. `describe-business-process` reports the effective value per element, so it round-trips.
 - A data source `filter` on a `signalStart` to restrict WHICH records fire the trigger:
   `process-data-source-filters`.
 - BRANCHING, declared where the flow is declared. `flows[]` takes `kind` (`sequence` | `conditional` |
@@ -150,7 +148,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   `creatioAi` block.
 - NOT yet buildable — each of these is UNSUPPORTED through `create-business-process` and MUST NOT be put
   in a build descriptor: the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated
-  page (REFUSED), message start,
+  page (REFUSED), message start, event sub-processes, boundary and non-interrupting events,
   and reading one COLUMN out of a read COLLECTION's items (a first-record read's column IS a source,
   `sourceColumn`: `process-data-elements`); all
   four Read data modes DO build: the catalog entry in `process-element-catalog-details`. A collection IS consumed now: a multi-instance
