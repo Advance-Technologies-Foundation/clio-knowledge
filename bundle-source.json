@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.353",
+  "libraryVersion": "1.15.356",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -104,6 +104,7 @@
       "page-creation",
       "page-modification",
       "page-modification-actions",
+      "page-modification-dialogs",
       "page-modification-components",
       "page-modification-containers",
       "page-modification-design",
@@ -358,6 +359,7 @@
       "docs://knowledge/com.creatio.clio/page-creation",
       "docs://knowledge/com.creatio.clio/page-modification",
       "docs://knowledge/com.creatio.clio/page-modification-actions",
+      "docs://knowledge/com.creatio.clio/page-modification-dialogs",
       "docs://knowledge/com.creatio.clio/page-modification-components",
       "docs://knowledge/com.creatio.clio/page-modification-containers",
       "docs://knowledge/com.creatio.clio/page-modification-design",
@@ -1573,6 +1575,17 @@
       "uri": "docs://knowledge/com.creatio.clio/page-modification-layout-details",
       "sourcePath": "guidance/mcp/guides/pages/modification/layout-details.md",
       "bundlePath": "resources/page-modification-layout-details.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-dialogs",
+      "title": "Page modification dialogs",
+      "description": "Design sub-guide of the page-modification family for Freedom UI pages: mini pages (template title, defining fields, valid prefilled values, one column); label position on mini pages and modals (explicit labelPosition, above on S and M); dialogs and modals (snackbar or modal, action parameters, a business rule explained once, side panels); text-heavy modals (structure, labelType typography, muted token, spacing). Its Evidence section gives the sources, the unverified claims and the decision dates.",
+      "topicId": "creatio.page-modification-dialogs",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-dialogs",
+      "sourcePath": "guidance/mcp/guides/pages/modification/dialogs.md",
+      "bundlePath": "resources/page-modification-dialogs.md",
       "mediaType": "text/plain"
     },
     {

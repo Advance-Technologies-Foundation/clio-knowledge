@@ -1,0 +1,107 @@
+clio MCP page dialogs guide
+
+This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
+checklist. Read this guide before you build a mini page, a modal or a message dialog on a Freedom UI page, and before
+you review one. It does not own component contracts: resolve every component, its properties and enums with
+`get-component-info` on the target environment. Where a component is inserted is `page-modification-containers`;
+the page template is chosen in `page-creation`.
+
+Rule strengths, what a product decision means and how a check runs (a check "on the rendered page" follows the
+`core-rules` browser verification preference): `page-modification-design`. The product decisions in this guide date
+from 2026-12-07, except those of 2026-12-10 that *Evidence* lists. *Evidence* gives the source and version of every
+registry or measured value here; a claim no source confirms is marked "not verified".
+
+Mini pages
+- **A mini page names what it creates and carries the fields that define the record (pass/fail).** The caption comes
+  from the page template, which shows *New <object>* for a new record: leave the title element (`PageTitle` on
+  shipped pages; read its name with `get-page`) as the template sets it and do not merge a `caption` into it, because
+  a hand-set caption (*Service visit*) replaces the template's. Put on it the required fields and the fields that
+  make the record meaningful at creation: each field beyond the required ones is one the user knows and needs when
+  the record is created (its type, its contact, its date); name the reason for each in the plan.
+- **Values filled in for the user are valid (pass/fail)**: a suggested number, code or date does not duplicate an
+  existing record or contradict its state. Use the platform's sequence or leave the field to the user. Check against
+  existing records and the target state; if that cannot be checked, report it as not checked.
+- **Columns follow the values (default).** One column by default; two when the fields of a row pair by meaning (a
+  number beside its date) and none of them is long text; long text (a multiline input, a description) takes the full
+  width. Labels: *Label position*. The window size: `page-modal-size`.
+
+Label position
+- **Inputs in one group share one label position, and no component is restyled to get it (default).** On a record
+  page the stand's position wins (*Precedence* in `page-modification-layout`). Prefer `above` or `left`; on a record
+  page `auto` is acceptable when it renders consistently. Never change a component's
+  `appearance` to make a position render: keep the default appearance.
+- **Every field on a mini page or a modal sets `labelPosition` explicitly (pass/fail).** The default `auto` decides by
+  the field's width (`labelPosition` in `get-component-info crt.ComboBox`), so a field without the property can render
+  its label beside the input. One position across the dialog. Check with `get-page`: every field of the dialog has a
+  `labelPosition`, none `auto`, all the same value.
+- **On an S or M page the position is `above` (pass/fail).** The size is the page's modal size, a page with no size
+  set included (`page-modal-size`). A `left` label column squeezes the input at that width; a stand whose M pages put
+  labels on the left does not override this (an exception to *Precedence* in `page-modification-layout`).
+- **On an L or XL page the position is your choice (heuristic):** `left`, `above` or another position that reads
+  cleanly at that width, the stand's own included.
+
+Dialogs and modals
+- Dialogs follow the styling of Creatio mini pages: a predictable title, button placement and hierarchy (default).
+- **Weigh the message before choosing its form: a snackbar or a modal (default).** A modal blocks the page and takes
+  focus, so it is for what the user must read or decide before going on. Short information that need not block the
+  screen is a snackbar, a background message: *Record saved*, *Process started*. A snackbar also carries an important
+  message when the page's own content matters more than the message: when required fields are empty, the page
+  highlights them, so the user needs to see the highlighted fields, not a modal listing their names over them. Use the
+  platform's notifications: the save message of `crt.SaveRecordRequest` (`showSuccessMessage`) and a process button's
+  `showNotification` (`run-process-button`). A message from a handler opens a dialog (`page-schema-handlers-dispatch`):
+  never repeat in it what a platform notification already says.
+- **A focused set of action parameters is collected in a modal, not a full page (default).** When an operation needs
+  inputs of its own before it runs (closing an opportunity with a loss reason), ask for exactly those and no field the
+  operation does not use: required ones marked, and a one-line instruction above the inputs only when the fields
+  alone do not say what to do.
+- Explanatory text comes before the fields and buttons that depend on it (default). Labels: *Label position*.
+- Dialog errors say what the user can do next, without admin-only technical text (default).
+- **A business rule is explained once, where it changes what the user does (default).** Not in the list's empty state,
+  again on top of the add dialog and again in a tooltip. A dialog that adds a record does not open with a paragraph
+  about the process behind it; the record's status after saving shows what happens next.
+- **A side panel belongs to what it sits beside (heuristic)**, and nothing the user needs lives only in a panel. When
+  reference information goes into a side panel: *Contextual side panel* in `page-modification-layout`.
+
+Text-heavy modals
+Lots of copy gets typography, spacing and hierarchy, not a wall of text.
+- **Text longer than two lines has a visible structure (pass/fail, on the rendered page)**, in every dialog: a message
+  dialog (`crt.ShowDialogRequest`) as much as a modal page. The user sees the point at once: the conclusion first,
+  then labelled lines, bullets for a list of items, and the numbers that matter set apart. A run-on paragraph that
+  buries the conclusion or strings figures into a sentence fails. How a message dialog takes its texts:
+  `page-schema-handlers-dispatch`. When a message dialog shows the text as one paragraph whatever you pass it, show
+  the result in a modal page with labelled fields instead.
+- **The shell comes from the template (pass/fail)**: the title, close icon, actions row and outer padding are not
+  restyled (`page-modification-design` principles 2 and 3). Configure only the content area.
+- **Typography through the `labelType` preset (pass/fail)**, never `labelFontSize`, `labelLineHeight` or
+  `labelStyle` (`get-component-info crt.Label`). A subheading you
+  add: `labelType: "headline-3"` (about 18/24 px). Explanatory copy: `labelType: "body"` (about 13/20 px), muted through
+  the theme token `labelColor: "var(--crt-color-text-muted)"`, never a hex value: `#757575` is the disabled text
+  colour, not the muted one. Hints: `labelType: "caption"` (about 12/16 px), muted. Weight: `labelThickness`. The
+  pixel sizes are a design reference, not verified on a stand.
+- **Spacing (default)**: *Spacing grid* in `page-modification-layout`. In the content area a control and its
+  description share a column flex with a `small` gap, blocks are separated by `medium` or `large`, and everything
+  aligns to one left edge.
+- **Long or conditional explanations go into a tooltip beside the control (default)**, with a link to the instruction
+  when there is one; the visible copy stays one line.
+- When the content still makes the dialog scroll after these steps, a full page fits better than a modal (heuristic).
+
+Evidence
+- `labelPosition` takes `left`, `right`, `above`, `hidden` and `auto` (default); `auto` puts the label on the left on
+  a field wider than 320 px; the Designer omits `auto` on save. `appearance` takes `legacy` (default) and `outline`.
+  Component registry (`crt.Input`, `crt.ComboBox`), read on 2026-12-10 from the catalog that is not tied to a version.
+- `labelType` values, `labelColor` (a CSS colour or a theme token) and `labelThickness`: registry (`crt.Label`), same
+  read.
+- Muted and disabled text: the platform's theme files give `--crt-color-text-muted` as palette neutral 600 (`#606060`)
+  and `--crt-color-text-disabled` as palette neutral 500 (`#757575`) in the default and bright themes (front-end
+  source of 2026-10-07, read on 2026-12-10; the Creatio version it shipped in is not recorded).
+- The save message: the shipped `Leads_FormPage` saves with `crt.SaveRecordRequest` and
+  `params: { showSuccessMessage: true }`, and its title is a `crt.Label` named `PageTitle` (captured with
+  `get-page` on 2026-08-26; the Creatio version is not recorded). That a mini page's title element has the same name
+  is not verified.
+- Not verified: shipped mini pages write `above` on each field with the default appearance; check a shipped mini page
+  on the target with `get-page` before relying on it.
+- Product decisions of 2026-12-07: every product decision in this guide not listed below.
+- Product decisions of 2026-12-10: the reasons for non-required mini page fields named in the plan; the two-column
+  condition; the two-line threshold of a text-heavy dialog; a scrolling dialog as the sign for a full page; a handler
+  message never repeats a platform notification; the strength (default) named on the rules that had none: dialog
+  styling, explanatory text first, dialog errors.
