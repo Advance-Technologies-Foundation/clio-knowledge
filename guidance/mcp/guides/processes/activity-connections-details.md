@@ -58,9 +58,9 @@ the three-step recipe for a custom entity; read that first.
 == Connection rules R1–R20 (validate-process-graph enforces the structural subset: R1–R3, R7–R15,
    R17–R20; R4–R6 are semantic, verify yourself; R16 fires at build time, see its line below.
    Validation pass ≠ buildable: only the "What you can build today" slice in `process-element-catalog`
-   can be built — conditional flows, DEFAULT flows, the exclusive/parallel gateway ELEMENTS, Sub-process
-   and the timer start are all in that slice now; inclusive/event-based gateways, message starts and intermediate
-   events are not. The
+   can be built — conditional flows, DEFAULT flows, the exclusive/parallel gateway ELEMENTS, Sub-process,
+   the timer start and the intermediate events are all in that slice now; inclusive/event-based gateways, message
+   starts and event sub-processes are not. The
    exclusive gateway the platform
    synthesizes for a conditional branch is still a GENERATION-TIME construct and never appears as a
    graph node, so R7 and R14 do not apply to it: do not model one when you validate a planned branch,
@@ -93,8 +93,9 @@ R11 Parallel and event-based gateways must not carry conditional/default flows.
 R12 Sequence flow: target runs after source. Multiple outgoing sequence flows = implicit parallel split.
 R13 Conditional flow originates only from a gateway or an activity - a WARNING, not an error. Four
     shipped conditional flows leave an EVENT (two a start event, two an intermediate catch signal
-    event) and they run; the server builds the shape without complaint. The finding stays because
-    the designer offers no such connection. An EMPTY condition on a conditional flow IS an error:
+    event) and they run. The server still builds one off a start event, but refuses a NEW one off an
+    intermediate event (`process-intermediate-events`). The finding stays because the designer offers
+    no such connection. An EMPTY condition on a conditional flow IS an error:
     the platform substitutes the literal `true`, giving a branch that always fires.
 R14 Default flow needs a sibling conditional flow only where the element actually BRANCHES (>1 outgoing),
     and not when a plain sibling leads into a gateway - the decision is then one element further on, which

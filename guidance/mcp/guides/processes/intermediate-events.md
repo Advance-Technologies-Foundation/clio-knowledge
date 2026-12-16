@@ -1,0 +1,141 @@
+clio MCP process-intermediate-events guide - waits and throws in the middle of a flow
+
+Scope
+This guide owns the five intermediate events the builder makes: the catch timer (`timerWait`, the designer's Wait for
+timer), the catch signal (`signalWait`, Wait for signal, in record or custom mode), the throw signal (`signalThrow`),
+the catch message (`messageWait`) and the throw message (`messageThrow`): their blocks, how to put one into an existing
+flow, the confirmation a throw signal needs, and which message pairings run. `process-modeling` owns the build recipe
+and the edit ops; `process-data-source-filters` owns the `filter` contract; `process-timer-start` owns a process that
+STARTS on a schedule; `process-data-elements` owns a process that STARTS on a record change; `process-branch-conditions`
+owns the gateway you put after a wait to branch.
+Gate: use these five types only when the `create-business-process` contract (`get-tool-contract` with
+`tool-names: ["create-business-process"]`) names `timerWait` - that clio refuses an older package up front. The short
+reply names it in its SHAPE line, so read `detail: "full"` only when the short one does not. Otherwise this clio does
+not carry them: build no intermediate event, and tell the user that a clio update adds them.
+Read each element back: `describe-business-process element=<name>` reports `buildType` and the block in the shape you
+wrote it, so a described block replays into `addElement` unchanged.
+
+== Which one ==
+- Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
+  a timer start (`process-timer-start`), not a wait.
+- Wait until ONE known record is modified or deleted (an approval's status, a document's state) -> `signalWait` in
+  record mode. React to ANY record of an object -> a record start (`process-data-elements`), not a wait.
+- Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
+- Hand over to a parallel branch of the same run -> the message pair below. A message never leaves its run.
+- A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable.
+Not buildable, refused with their own reason: message starts, event sub-processes, boundary and non-interrupting
+events, the event-based gateway. Described ones read back generically (`buildType` null); edit them in the designer.
+
+== timerWait ==
+`timerWait` takes exactly ONE of:
+- `{ "value": 2, "unit": "minutes" }` - `value` a whole number above 0; `unit` `seconds`, `minutes`, `hours`, `days` or
+  `weeks` (singular accepted); `months` and `years` are refused (no fixed length). Stored as seconds.
+- `{ "processParameter": "DelaySecondsParameter" }` - an Integer process parameter holding SECONDS.
+- `{ "expression": "<formula giving seconds>" }` - a formula (`process-formulas`) giving whole SECONDS. A decimal
+  result is refused at save by the platform ("Cannot convert type Decimal to Int32"); `(int)` makes it save and
+  TRUNCATES (`(int)20.7` waits 20 s). With a parameter or an expression, `unit` is omitted or `seconds`.
+"elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
+  "timerWait": { "value": 2, "unit": "days" } }]
+What it does at run time:
+- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and
+  survives a restart: a timer due while the application restarted fired late, not never (one observation).
+  Cancelling the run removes the job. A parameter or expression that gives 0 or less continues at once.
+- Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
+  (it is what describe reports) and `false` is refused. A page after a timer does not open on the user's screen
+  unless the environment's `ShowProcessExecutionPageAfterTimer` setting is on (off unless an administrator set it).
+  Say so when the user expects a page right after the wait.
+- Every parked timer is a job on the environment's shared scheduler. To act on many records at a set time, prefer
+  ONE timer start that reads the due records (`process-timer-start`) to one parked run per record.
+
+== signalWait ==
+Record mode waits for ONE record, named by `recordId`:
+"elements": [{ "name": "AccountOnboardingCompleted", "caption": "Account onboarding completed", "type": "signalWait",
+  "signalWait": { "entity": "Account", "on": "modified", "changedColumns": ["UsrOnboardingCompleted"],
+    "recordId": { "processParameter": "AccountIdParameter" } },
+  "filter": { ... } }]
+- `on` is `modified` or `deleted`; `added` is refused (a record that does not exist yet has no Id to wait on).
+  `changedColumns` only with `modified`: it then fires only when one of those columns changes; omitted, any column.
+  Columns are codes, not captions (Contact "Job title" is the lookup `Job`; `JobTitle` is "Full job title").
+- `recordId` is REQUIRED: `{ "processParameter": "<Guid or lookup parameter>" }`, `{ "sourceElement": "<element>",
+  "sourceElementParameter": "<its output>" }` or a constant `{ "recordId": "<guid>" }`.
+- The record MUST exist when the run reaches the wait. An empty Id, or a record deleted before that, does not park:
+  the run fails at once and the instance ends in Error. When the record may be gone, read it first and branch
+  around the wait when it is not found.
+- The optional element-level `filter` narrows which change releases it (`process-data-source-filters`); in modify,
+  `setFilter` / `clearFilter` change it. A custom-mode wait takes no filter.
+- Only a change saved through the entity layer releases it (a page, a Modify data element, an OData update). A raw SQL
+  statement or an `Update` query bypasses the record events, and the wait never fires: ask how the record is
+  changed when the user names an integration or a script.
+- A record wait runs the following elements in the background by default, as the designer saves it; both values of
+  `useBackgroundMode` are accepted.
+Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinished" }`. ANY throw of that name on the
+environment releases it, from any process. Use EXACTLY the name the throw uses: on MSSQL the catch matches it in any
+letter case, but a custom-signal start matches only the exact name, so a case difference works for one listener and
+not the other.
+
+== signalThrow ==
+`"signalThrow": { "name": "UsrOrderSyncFinished" }`. A thrown signal is ENVIRONMENT-WIDE: it starts EVERY process
+whose custom-signal start has that name and releases EVERY waiting custom `signalWait` of that name, in every process
+and every run on the environment, including ones you did not build.
+- STOP AND CONFIRM FIRST. Before a save that adds a `signalThrow` or changes its name, state the name and that every
+  process listening for it on the environment will react, and get an explicit yes BEFORE you call the tool.
+- Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
+  `Done` or `Finished`; the throw and every catch use the same exact name.
+- Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).
+- The write answers with a notice naming the environment-wide effect: pass it on.
+Names (custom wait, throw signal, both message kinds): trimmed, not empty, at most 250 characters; `"`, `\` and line
+breaks are refused; spaces, punctuation and non-ASCII letters are allowed.
+
+== Messages: a jump inside ONE run ==
+`"messageWait": { "name": "Order recalculated" }` and `"messageThrow": { "name": "Order recalculated" }`. A throw
+message jumps to every `messageWait` with the same name in the SAME run and continues on its own outgoing flow too. It
+is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a
+token that reaches a wait from any other element stops there for good. Names match exactly, letter case included.
+- BUILD: after a parallel split, one branch ends its work with `messageThrow "X"`; the other branch STARTS with
+  `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything placed before the wait
+  on its branch does not delay it: it runs late and its token then stops at the wait.
+- DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.
+- A `messageWait` with no incoming flow is refused (it fails the whole run at launch). One that no throw of its name
+  releases keeps the run Running until it is cancelled; the write answers with a notice for an unmatched wait or a
+  throw that reaches nothing: fix the name or add the partner.
+- With a designer-built event sub-process that starts on a message start "Start X" and ends with a throw "End X",
+  modify may add `messageThrow "Start X"` and then `messageWait "End X"` to the main flow: the throw starts the
+  sub-process at once and its reply throw continues the wait. Two rules hold or the main flow never continues: the
+  element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply
+  throw may terminate (a terminate inside it ends the whole run). Neither the event sub-process nor its message start
+  is built or changed by these tools.
+- A message needs no confirmation (it never leaves its run). Message elements write no element-log row: check the
+  element AFTER them when you trace a run.
+
+== Put a wait or throw into an existing flow ==
+Four operations in one `modify-business-process` request, A -> B becoming A -> W -> B:
+{ "op": "removeFlow", "source": "A", "target": "B" },
+{ "op": "addElement", "element": { "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
+  "timerWait": { "value": 2, "unit": "days" } } },
+{ "op": "addFlow", "source": "A", "target": "TwoDaysPassed" },
+{ "op": "addFlow", "source": "TwoDaysPassed", "target": "B" }
+`removeFlow` takes `source` and `target` only (`process-modeling`). A conditional or default flow OUT of an
+intermediate event is refused (the designer draws only sequence flows from an event): to branch after a wait, add an
+exclusive gateway after it and put the conditions there (`process-branch-conditions`). Existing ones are kept.
+
+== Change one in place ==
+- `setElement` with the block (`elementUpdate.timerWait`, `.signalWait`, `.signalThrow`, `.messageWait`,
+  `.messageThrow`) REPLACES that element's configuration whole: send every member you keep. Switching a `signalWait`
+  between record and custom mode clears the other mode's settings and its filter. `setSignal` and `setTimer` refuse
+  intermediate events: they are the start elements' ops.
+- The element's UId and code stay. Runs already parked keep waiting and resume on the version they started on, also
+  after the process is deactivated or a new version is made actual.
+- NEVER rename the CODE of an element that runs may be parked on, in the version they run: when the wait ends the run
+  looks the element up by its old code and fails in Error. The designer saves such a rename without a warning.
+  Rename only when the user asks, and only after confirming that no run of that version is waiting.
+
+== Read back ==
+- `buildType` is the type you built (`timerWait` ...), with its block: a constant timer as `{value, unit: "seconds"}`,
+  a single parameter as `{processParameter}`, anything else as `{expression}`; a stored 0 is reported as 0.
+- `useBackgroundMode` reads `true` on a timer and `false` on a throw; both replay without a refusal.
+- The `StartOffset` (timer) and `RecordId` (record wait) parameters stay listed among the element's parameters.
+
+Evidence: designer saves of every kind and runs on Creatio 10.3 (.NET Framework, MSSQL), December 2026; job, record
+link and parked-run tables read after each run. .NET 8 and PostgreSQL are not measured; the custom-signal letter-case
+behaviour is the MSSQL collation's. Not run: a message wait across an application restart, a date-difference timer
+formula.

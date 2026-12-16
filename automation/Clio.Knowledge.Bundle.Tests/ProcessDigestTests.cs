@@ -140,8 +140,9 @@ public sealed class ProcessDigestTests
         ("process-element-catalog", "DESTRUCTIVE — count the matching records, name the object and what the filter selects, and get an explicit yes BEFORE you build it"),
         ("process-access-rights", "and every grantee with its operations and level, and get an explicit yes before building"),
         ("process-element-catalog", "UNSUPPORTED through `create-business-process`"),
-        // The timer start left this list when it became buildable; the message start stays on it.
-        ("process-element-catalog", "the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated page (REFUSED), message start, intermediate events,"),
+        // The timer start left this list when it became buildable, and the intermediate events did when the five
+        // kinds of process-intermediate-events became buildable; the message start stays on it.
+        ("process-element-catalog", "the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated page (REFUSED), message start, and reading one COLUMN"),
         ("process-element-catalog", "reading one COLUMN out of a read COLLECTION's items"),
         ("process-element-catalog", "NOT in a build descriptor: the \"Connected to\" links of an Activity a task creates."),
         ("process-element-catalog", "`useBackgroundMode` on any element that OFFERS it"),

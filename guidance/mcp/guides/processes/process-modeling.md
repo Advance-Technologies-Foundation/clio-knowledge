@@ -139,6 +139,8 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
    * a `chatMessage` block - partial; a switch to custom needs `message` (`process-send-chat-message`);
    * a `creatioAi` block - another Sub-agent retargets the element, `resync` re-reads its Sub-agent, a sent
      `files` list REPLACES (`process-call-creatio-ai`);
+   * a `timerWait`, `signalWait`, `signalThrow`, `messageWait` or `messageThrow` block - REPLACES that element's
+     configuration whole; inserting one into a flow is a four-op recipe (`process-intermediate-events`);
    * a sendEmail `email` block - a partial update; recipients MATCH-OR-APPEND (none removable), a sent
      `email.attachments` list REPLACES (`process-send-email-attachments`; only when the FULL contract names it).
 - On a file-design-mode (FSD) stand a built process is NOT runtime-active until it is loaded FS->DB
@@ -174,7 +176,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   `process-branch-conditions` owns the same rule for `setFlow` and `setFlowCondition`.
 - Before removals, run `validate-process-graph` on the graph AS IT WILL BE after your operations, and confirm
   destructive removals with the user.
-- Constructs the builder cannot create (inclusive/event-based gateways, message starts, intermediate events;
+- Constructs the builder cannot create (inclusive/event-based gateways, message starts, event sub-processes;
   full list in `process-element-catalog`) survive a save untouched as data - but you CAN still remove or
   rewire them by name, unwarned.
 - The SUB-PROCESS element is NOT on that list - it is buildable (`type:"subProcess"`, from CrtProcessBuilder

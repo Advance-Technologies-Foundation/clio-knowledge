@@ -53,6 +53,7 @@ public sealed class GuidanceMigrationTests
         "process-call-creatio-ai",
         "process-call-creatio-ai-details",
         "process-timer-start",
+        "process-intermediate-events",
         "process-data-elements-details",
         "process-perform-task-details",
         "app-modeling-details",
