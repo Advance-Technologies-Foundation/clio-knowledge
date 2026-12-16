@@ -4,12 +4,12 @@ Scope
 - Use this guide whenever the requirement involves conditional field/element visibility, editability, required state, auto-assignment of a field value, CLEARING a field value, or lookup filtering.
 - Writing into a column or clearing a column when another field changes IS a business rule. This is the most common case for two interdependent fields (changing field A auto-fills or wipes field B). Do NOT narrow business rules to only show/hide/enable/require — value population and clearing are first-class business-rule actions (`set-values`), no handler required.
 - Business rules are SEPARATE first-class artifacts in Creatio Freedom UI. They are NOT implemented as page JavaScript code, handlers, validators, or converters.
-- Do NOT write JavaScript handler or validator code to implement business-rule behavior. Use the dedicated MCP tools instead.
+- Do NOT write JavaScript handler or validator code to implement business-rule behavior. Use the dedicated commands instead, `create-page-business-rules` / `create-entity-business-rules` through `clio-run`.
 
 What is a business rule
 - A business rule is a declarative condition → action definition that Creatio evaluates at runtime.
 - It consists of a CONDITION GROUP (AND/OR of field-value comparisons) and one or more ACTIONS that fire when the condition is met.
-- Business rules are created via dedicated MCP tools, not by editing page schema bodies or writing JavaScript.
+- Business rules are created with the dedicated commands `create-page-business-rules` / `create-entity-business-rules` through `clio-run`, not by editing page schema bodies or writing JavaScript.
 
 Required MCP contract check
 - Before creating, updating, or deleting business rules (calling `create-entity-business-rules`, `update-entity-business-rules`, `delete-entity-business-rules`, or their page counterparts) call `get-tool-contract` for that tool with `detail: "full"` to get the contract and see examples (a named lookup without it is fitted to one reply, and returns a large contract in its short form, without examples).
