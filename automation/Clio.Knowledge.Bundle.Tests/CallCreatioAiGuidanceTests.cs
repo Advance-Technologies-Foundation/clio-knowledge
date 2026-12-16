@@ -157,7 +157,7 @@ public sealed class CallCreatioAiGuidanceTests
         string[] clauses =
         [
             "a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process cannot call one;",
-            "creating or changing a Sub-agent, its prompt, parameters or LLM model: Creatio.ai's designer, not a process tool;",
+            "creating or changing a Sub-agent, its prompt or parameters: `sub-agent-authoring`; its LLM model: Creatio.ai;",
             "a Sub-agent's own actions: from a process it gets none (measured); build the action with process elements;",
             "a case step: none calls it; use a sub-process step whose process contains it.",
             "ONE of them is REQUIRED on `create-business-process` and `addElement`",
@@ -175,7 +175,7 @@ public sealed class CallCreatioAiGuidanceTests
             "a Sub-agent parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or one name used twice, case ignored: rename it in the Sub-agent.",
             "A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU",
             "when several do, ASK the user; never guess.",
-            "NONE FITS: STOP; no placeholder element."
+            "NONE FITS: STOP; no placeholder element. Propose one (`sub-agent-authoring`), create it on the user's yes; then build."
         ];
         string[] missing = [.. clauses.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
 

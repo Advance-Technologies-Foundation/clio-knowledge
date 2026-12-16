@@ -259,6 +259,7 @@
       "virtual-entities",
       "websocket-messaging",
       "web-service-registration",
+      "sub-agent-authoring",
       "web-service-maintenance",
       "web-service-soap",
       "web-service-soap-details",
@@ -512,6 +513,7 @@
       "docs://knowledge/com.creatio.clio/virtual-entities",
       "docs://knowledge/com.creatio.clio/websocket-messaging",
       "docs://knowledge/com.creatio.clio/web-service-registration",
+      "docs://knowledge/com.creatio.clio/sub-agent-authoring",
       "docs://knowledge/com.creatio.clio/web-service-maintenance",
       "docs://knowledge/com.creatio.clio/web-service-soap",
       "docs://knowledge/com.creatio.clio/web-service-soap-details",
@@ -3486,6 +3488,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/backend/virtual-entities.md",
       "bundlePath": "resources/virtual-entities.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "sub-agent-authoring",
+      "title": "Creatio.ai Sub-agent authoring",
+      "description": "Needs clio 8.1.0.176 or later. Owns get-sub-agent, create-sub-agent and modify-sub-agent for a Workflows Creatio.ai Sub-agent (the Skill a process calls with the Call Creatio.ai element): reading one or listing them, create versus modify, the required fields, the prefixed unused code, caption uniqueness across active cultures, the page's parameter types, full-replace semantics (inputs and outputs are complete lists), a product Sub-agent changed through a replacement (the package dependency and how to undo it), the callers to re-check with describe-business-process, the In development notice and the notices that keep success.",
+      "topicId": "creatio.sub-agent-authoring",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/sub-agent-authoring",
+      "sourcePath": "guidance/mcp/guides/integration/sub-agent-authoring.md",
+      "bundlePath": "resources/sub-agent-authoring.md",
       "mediaType": "text/plain"
     },
     {

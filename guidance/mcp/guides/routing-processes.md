@@ -104,7 +104,8 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - CALL a Creatio.ai Sub-agent (an AI Skill) from a process, hand it values or files, branch on its outcome - the
     Call Creatio.ai element (`callCreatioAi`; the default create contract lists it): which Sub-agent, inputs,
     outputs, status branches, files, re-sync -> name=process-call-creatio-ai; Sub-agent list recipes, the shipped
-    caller recipe, rare cases -> name=process-call-creatio-ai-details
+    caller recipe, rare cases -> name=process-call-creatio-ai-details; no Sub-agent fits, or the Sub-agent itself
+    must change (prompt, parameters, status) -> name=sub-agent-authoring
   - run ANOTHER process from this one and pass values in and out - the Sub-process element / BPMN call
     activity, and how to build it -> name=process-sub-process
   - run that called process ONCE PER ITEM of a collection - "for each record", "iterate", multi-instance:

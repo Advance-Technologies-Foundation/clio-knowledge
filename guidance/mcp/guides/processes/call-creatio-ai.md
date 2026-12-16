@@ -14,7 +14,7 @@ later elements read its outputs and branch on its outcome.
 Not this element:
 - a Skill whose Where to use is Prompt agents, a Prompt agent, a Workflow agent or a System intent: refused, a process
   cannot call one;
-- creating or changing a Sub-agent, its prompt, parameters or LLM model: Creatio.ai's designer, not a process tool;
+- creating or changing a Sub-agent, its prompt or parameters: `sub-agent-authoring`; its LLM model: Creatio.ai;
 - a Sub-agent's own actions: from a process it gets none (measured); build the action with process elements;
 - a case step: none calls it; use a sub-process step whose process contains it.
 
@@ -55,8 +55,8 @@ FINDING ONE:
 3. A SHIPPED Sub-agent (its package is not Custom or the app's; recipes in `process-call-creatio-ai-details`): BEFORE
    binding, find the shipped process that calls it, describe it (never edit) and bind each input alike; tell the user
    which stay unbound and why.
-4. NONE FITS: STOP; no placeholder element. The user creates the Sub-agent in Creatio.ai (a Skill, Where to use =
-   Workflows, activated); then build.
+4. NONE FITS: STOP; no placeholder element. Propose one (`sub-agent-authoring`), create it on the user's yes; then
+   build.
 
 == Inputs: mappings ==
 The element gets one parameter per Sub-agent input and output, same name and type. Bind an input as any mapping
