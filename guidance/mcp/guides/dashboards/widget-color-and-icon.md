@@ -1,12 +1,14 @@
 clio MCP widget color and icon guide
 
 Use this guide whenever you choose a color for a Freedom UI ANALYTICAL widget (a metric/indicator or a
-chart) or an icon for a metric tile on a DASHBOARD or a HOME PAGE, new or existing, so the widget is
-readable on its white card and looks like Creatio's own product dashboards.
+chart), or an icon for a metric tile on a DASHBOARD or HOME PAGE, new or existing, so the widget is
+readable on its white card and looks like Creatio's own product dashboards. For metric icons on record
+pages, follow `page-modification-widgets`.
 
-This guide is the single owner of the widget color palette and the metric icon rule on dashboards and
-home pages. It does NOT own where a widget goes, how big it is, its card theme or its title and text:
-those are in `dashboard-and-home-page-layout`. For the rest of the runtime payload read `indicator-widget`
+This guide is the single owner of the widget color palette and the metric icon rule on dashboards and home
+pages. It does NOT own where a widget goes, how big it is, its card theme or its title and text: for a
+dashboard or home page those are in `dashboard-and-home-page-layout`; for a record page see
+`page-modification-widgets`. For the rest of the runtime payload read `indicator-widget`
 (`crt.IndicatorWidget`) or `chart-widget` (`crt.ChartWidget`) and call `get-component-info`.
 
 Evidence: the colors and icons below were read with `get-page` from the 9 stock analytics dashboards and
@@ -39,12 +41,28 @@ stock dashboards:
 | Good result | `forest-green` | First contact resolution |
 | A separate category | `vivid-purple` or `navy-blue` | Emails, calls |
 
-On a chart, don't recolor bars per value; the stock Accounts analytics dashboard's series use `blue`
-and `burnt-coral`.
+**Metric meaning (MUST; product decision of 2026-11-28; fixed color at zero, 2026-12-04).** A metric
+signaling a problem (overdue, failed, over the limit) takes a negative or attention color; a neutral
+count never does. A tile has one color, fixed in `config.layout.color`, not one per value: a problem
+count keeps that color at zero. Different tiles may have different colors from the palette above. The
+title carries the meaning too.
+
+**Status series (DEFAULT; product decision of 2026-12-03).** When chart series represent values of a status-like
+lookup, align each series with its status chip color: a bar stacked by status or a line per health value
+should not draw Red in green. For the lookup's chip colors, read `get-guidance name=lookup-colors`.
+When no lookup colors are set, use the default widget palette above. A chart with status on its axis,
+such as requests by status, has one series in one color; don't recolor its bars per value. The stock
+Accounts analytics dashboard's series use `blue` and `burnt-coral`.
+
+Chip colors and widget presets are different palettes. The chart designer offers named series colors
+rather than an arbitrary chip color (observed on Creatio 10.3.1446, 2026-12-15). Choose an allowed
+widget color with the same meaning when an exact match is unavailable or fails the widget contrast
+rules above, and tell the user about the mismatch. Preset-colored chart types that ignore
+`series[*].color` cannot follow this series rule; see `get-guidance name=chart-widget`.
 
 ## Icon
 
-Every metric tile MUST carry an icon (`config.layout.icon.iconName`) chosen by meaning; every metric on
+On a dashboard or home page, every metric tile MUST carry an icon (`config.layout.icon.iconName`) chosen by meaning; every metric on
 the stock dashboards has one. Examples:
 
 | Meaning | `iconName` |
@@ -67,4 +85,4 @@ the stock dashboards has one. Examples:
 
 - No `orange-red`, `orange`, `light-green` or `turquoise` in any widget; every color follows meaning and
   one meaning keeps one color on the page.
-- Every metric tile has an icon chosen by meaning.
+- Every dashboard or home page metric tile has an icon chosen by meaning.
