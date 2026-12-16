@@ -376,6 +376,14 @@ public sealed class LocalizationGuidanceTests
             because: "it answered 200 while every custom page of the package was missing its file");
         translation.Should().NotContain("the observable sign is that `0/conf/content/resources/<culture>/ConfigurationConstantsResources.js` answers 404",
             because: "that probe reported a healthy culture while the custom pages did not load");
+        translation.Should().Contain("was activated after the last save of a translated page",
+            because: "this trigger makes the check run when the shell loads and only the pages lack their files");
+        translation.Should().Contain("The package's other custom pages last saved before the activation can lack their files too, even when every translated page has its own: tell the user",
+            because: "translating one page must not hide that its sibling pages do not load in the culture");
+        translation.Should().Contain("This was observed on Creatio 10.1 cloud only; on any other version or hosting it is EXPERIMENTAL",
+            because: "the page save was observed on one version, and the instruction itself must say so");
+        translation.Should().Contain("then set it back with a second call: EXPERIMENTAL on every version",
+            because: "nobody has measured that the file survives setting the value back");
         translation.Should().Contain("with no fallback to `en-US`",
             because: "the agent must know that users in the culture are blocked, not shown English text");
         translation.Should().Contain("404 in both: the probe path is wrong, so correct it and draw no conclusion from any probe",
