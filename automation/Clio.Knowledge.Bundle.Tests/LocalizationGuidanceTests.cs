@@ -378,14 +378,20 @@ public sealed class LocalizationGuidanceTests
             because: "that probe reported a healthy culture while the custom pages did not load");
         translation.Should().Contain("with no fallback to `en-US`",
             because: "the agent must know that users in the culture are blocked, not shown English text");
-        translation.Should().Contain("run a FULL configuration compile",
-            because: "the shell of a culture without generated files still needs the compile");
+        translation.Should().Contain("404 in both: the probe path is wrong, so correct it and draw no conclusion from any probe",
+            because: "a wrong base path answers 404 everywhere and must not lead to a compile");
+        translation.Should().Contain("Only when the shell does not load (missing page files alone do not need it), run a FULL configuration compile",
+            because: "the compile affects every user of the environment, and a page save brings back a page's file without it");
         translation.Should().Contain("A finished compile is not proof either: probe every page again",
             because: "a compile was reported as finished while the page files were still missing");
         translation.Should().Contain("a `localize-page` call with unchanged values saves nothing",
             because: "only a save that changes a value regenerates the page's file");
         translation.Should().Contain("STOP and tell the user",
             because: "repeating a heavy compile does not bring back a file that a page save did not create");
+        translation.Should().Contain("Do not repeat the compile",
+            because: "the agent must not answer a missing file with one heavy compile after another");
+        translation.Should().Contain("Not tested: `compile-configuration --all` from the CLI on 10.1, a page save on 10.3, and setting a changed value back",
+            because: "the reader must see which parts of the step nobody has measured");
         translation.Should().Contain("10.1.796.0",
             because: "the failed compile must carry the version it was observed on");
         translation.Should().Contain("10.3.1163",
