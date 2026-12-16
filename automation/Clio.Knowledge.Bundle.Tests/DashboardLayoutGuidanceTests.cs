@@ -312,7 +312,23 @@ public sealed class DashboardLayoutGuidanceTests
     }
 
     [Test]
-    [Description("The color guide makes an icon mandatory on every metric tile and keys the overdue icons by measure.")]
+    [Description("Metric and status-series colors follow meaning, with a fixed tile color and accessible fallback.")]
+    public void ColorAndIconGuide_ShouldChooseColorsByMeaningAndStatus()
+    {
+        string color = Flatten(Section(Read(ColorAndIconPath), "## Color"));
+
+        color.Should().ContainAll([
+            "MUST; product decision of 2026-11-28", "2026-12-04", "DEFAULT; product decision of 2026-12-03",
+            "overdue, failed, over the limit", "a neutral count never does", "`config.layout.color`",
+            "keeps that color at zero", "get-guidance name=lookup-colors", "no lookup colors are set",
+            "default widget palette", "status on its axis", "don't recolor its bars per value",
+            "named series colors", "Creatio 10.3.1446", "fails the widget contrast rules", "same meaning",
+            "ignore `series[*].color`"
+        ]);
+    }
+
+    [Test]
+    [Description("The color guide requires icons on dashboard and home page metric tiles and keys overdue icons by measure.")]
     public void ColorAndIconGuide_ShouldRequireAnIconOnEveryMetricTile()
     {
         // Arrange
@@ -323,7 +339,7 @@ public sealed class DashboardLayoutGuidanceTests
         string slaBreach = Lines(section).Single(line => line.Contains("`message-warning-icon`", StringComparison.Ordinal));
 
         // Assert
-        Flatten(section).Should().ContainAll(["MUST carry an icon", "`config.layout.icon.iconName`", "by meaning"]);
+        Flatten(section).Should().ContainAll(["dashboard or home page", "MUST carry an icon", "`config.layout.icon.iconName`", "by meaning"]);
         section.Should().ContainAll(["`clock-icon`", "`coins-icon`", "`bell-icon`", "`checkmark-filled-icon`"],
             because: "the agent needs concrete icon names to choose from");
         hourglass.Should().Contain("Elapsed or waiting time").And.NotContain("SLA",
