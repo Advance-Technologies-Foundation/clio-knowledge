@@ -63,8 +63,10 @@ instead: a filter on `Code` there is silently ignored.
 - `description`: what the Sub-agent does; the model reads it to decide when the Sub-agent applies. Write it for the
   model, not as a label.
 - `status`: `Active` (default), `InDevelopment` or `Deactivated`.
-- `culture`: the culture the captions are written in, an ACTIVE culture of the environment; default `en-US`. Another
-  culture is refused: a value in an inactive culture is stored where no user sees it.
+- `culture`: the culture of the captions you send, an ACTIVE culture of the environment; default `en-US`. Another
+  culture is refused: a value in an inactive culture is stored where no user sees it. `create-sub-agent` writes the
+  caption and each parameter caption in EVERY active culture, `culture` first: the platform refuses a new Sub-agent
+  whose caption lacks the connected user's culture.
 
 == Caption uniqueness ==
 REFUSED: a caption equal, trimmed and ignoring case, to that of another Active or In development Workflows Sub-agent
@@ -81,8 +83,9 @@ offers:
 `Integer`, `Float2`, `Money`, `CompositeObjectList` (a collection: INPUTS ONLY, never an output).
 The page's own names (`Text (500)`, `Unlimited text`, `Decimal`, `Currency`, `Unique identifier`, `Collection`) and
 the type UIds are accepted too. A bare `Text` is REFUSED as ambiguous: choose `LongText` or `MaxSizeText`.
-A name the Call Creatio.ai element reserves (its fixed parameters, `Files<N>`) makes the element refuse the
-Sub-agent later: `process-call-creatio-ai` lists them.
+REFUSED: a name the Call Creatio.ai element already uses, ignoring case: `ExecutionStatus`, `ExecutionStatusId`,
+`ErrorMessage`, `WarningMessage`, `ResponseText`, `IntentSchemaUId`, `CopilotSessionId`, `CopilotRootSessionId`, and
+the files slots `Files1`, `Files2`, ... The process tools cannot call a Sub-agent that has such a parameter.
 
 == modify-sub-agent: full-replace semantics ==
 Pass `code` and at least one of `caption`, `prompt`, `description`, `status`, `inputs`, `outputs`; `package-name` only
@@ -99,6 +102,9 @@ for a product Sub-agent. An empty `prompt` or `description` is refused.
   `Text` included (which a new parameter cannot take); a new parameter needs a type from the list above.
 - `caption` is written in `culture`; the caption rule above applies to the new caption and to a change of status to
   Active or In development.
+- A Sub-agent that answers with a JSON structure (set on the Sub-agent page) keeps NO outputs: every save clears them.
+  `outputs` with any output is REFUSED for it and nothing is saved. Do not switch it yourself; tell the user it is
+  switched to output parameters on the Sub-agent page.
 - MUST: before removing or retyping a parameter, deactivating, or changing a Sub-agent you did not create in this task,
   tell the user that every process calling it is affected and get a yes. Deactivating sends every caller down its
   failure branch (outcome `InactiveIntent`).
