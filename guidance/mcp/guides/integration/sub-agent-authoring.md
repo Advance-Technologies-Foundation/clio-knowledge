@@ -165,4 +165,9 @@ Evidence: clio 8.1.0.176 unit tests and MCP end-to-end tests; measured Dec 2026 
 notice, deactivation, and a product Sub-agent changed through a replacement in a custom package, then deleted with
 its dependency removed; seven isolated agent runs on that stand (create, a process calling an existing Sub-agent, a
 duplicate caption, an added input, a product replacement, In development, deactivation), where the ignored `Code`
-filter on `CopilotIntent` was measured. .NET 8 and PostgreSQL: not measured.
+filter on `CopilotIntent` was measured. Measured on the same stand, against the clio build before these rules: a
+create in `ru-RU` refused (caption not filled in) and saved with the captions in every active culture; reserved
+names (`files1`, `ExecutionStatus`, `errorMessage`) refused with nothing created; a Sub-agent switched to a JSON
+structure on the Sub-agent page lost its outputs, a later `outputs` was saved empty and reported as success, now
+refused, while the element of a process calling it was reported out of sync.
+.NET 8 and PostgreSQL: not measured.
