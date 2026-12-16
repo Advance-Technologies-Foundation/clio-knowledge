@@ -28,7 +28,7 @@ public sealed class ListWidgetGuidanceTests
         string[] entryPoints =
         [
             "routing.md", "pages/modification/index.md", "pages/modification/containers.md",
-            "dashboards/index.md", "dashboards/layout.md"
+            "dashboards/index.md", "dashboards/layout.md", "dashboards/home-page.md"
         ];
 
         // Assert
