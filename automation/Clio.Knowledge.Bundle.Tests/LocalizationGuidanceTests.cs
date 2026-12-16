@@ -356,6 +356,46 @@ public sealed class LocalizationGuidanceTests
             because: "a cross-article citation uses the canonical get-guidance form");
     }
 
+    [Test]
+    [Description("Pins that a translated page is checked by its own resource file after a culture is activated, and that the full compile is not proof.")]
+    public void PageTranslationGuide_ShouldProbeEachPageAfterCultureActivation()
+    {
+        // Arrange
+        string guidesRoot = Path.Combine(FindRepositoryRoot(), "guidance", "mcp", "guides");
+
+        // Act
+        string translation = File.ReadAllText(Path.Combine(guidesRoot, "page-schema", "translation.md"));
+        string localizableValues = File.ReadAllText(Path.Combine(guidesRoot, "localizable-values.md"));
+
+        // Assert
+        translation.Should().Contain("`0/conf/content/resources/<culture>/<Schema>Resources.js`",
+            because: "only the page's own file shows whether that page loads in the culture");
+        translation.Should().Contain("the same page's `en-US` file as the control",
+            because: "a page without any resources has no file in any culture, which is not a fault");
+        translation.Should().Contain("`ConfigurationConstantsResources.js` answering 200 is NOT proof",
+            because: "it answered 200 while every custom page of the package was missing its file");
+        translation.Should().NotContain("the observable sign is that `0/conf/content/resources/<culture>/ConfigurationConstantsResources.js` answers 404",
+            because: "that probe reported a healthy culture while the custom pages did not load");
+        translation.Should().Contain("with no fallback to `en-US`",
+            because: "the agent must know that users in the culture are blocked, not shown English text");
+        translation.Should().Contain("run a FULL configuration compile",
+            because: "the shell of a culture without generated files still needs the compile");
+        translation.Should().Contain("A finished compile is not proof either: probe every page again",
+            because: "a compile was reported as finished while the page files were still missing");
+        translation.Should().Contain("a `localize-page` call with unchanged values saves nothing",
+            because: "only a save that changes a value regenerates the page's file");
+        translation.Should().Contain("STOP and tell the user",
+            because: "repeating a heavy compile does not bring back a file that a page save did not create");
+        translation.Should().Contain("10.1.796.0",
+            because: "the failed compile must carry the version it was observed on");
+        translation.Should().Contain("10.3.1163",
+            because: "the failed compile must carry the version it was observed on");
+        localizableValues.Should().NotContain("a full configuration compile must follow",
+            because: "the compile alone does not make every page load in the culture");
+        localizableValues.Should().Contain("`get-guidance name=page-schema-translation` workflow step 7 owns the compile and the per-page check",
+            because: "the activation check has one owner");
+    }
+
     private static string FindRepositoryRoot()
     {
         DirectoryInfo? current = new(TestContext.CurrentContext.TestDirectory);
