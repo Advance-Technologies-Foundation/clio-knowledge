@@ -1,12 +1,14 @@
 clio MCP widget color and icon guide
 
 Use this guide whenever you choose a color for a Freedom UI ANALYTICAL widget (a metric/indicator or a
-chart) or an icon for a metric tile on a Freedom UI page, new or existing, so the widget is
-readable on its white card and looks like Creatio's own product dashboards.
+chart), or an icon for a metric tile on a DASHBOARD or HOME PAGE, new or existing, so the widget is
+readable on its white card and looks like Creatio's own product dashboards. For metric icons on record
+pages, follow `page-modification-widgets`.
 
-This guide is the single owner of the widget color palette and the metric icon rule. It does NOT own where
-a widget goes, how big it is, its card theme or its title and text:
-those are in `dashboard-and-home-page-layout`. For the rest of the runtime payload read `indicator-widget`
+This guide is the single owner of the widget color palette and the metric icon rule on dashboards and home
+pages. It does NOT own where a widget goes, how big it is, its card theme or its title and text: for a
+dashboard or home page those are in `dashboard-and-home-page-layout`; for a record page see
+`page-modification-widgets`. For the rest of the runtime payload read `indicator-widget`
 (`crt.IndicatorWidget`) or `chart-widget` (`crt.ChartWidget`) and call `get-component-info`.
 
 Evidence: the colors and icons below were read with `get-page` from the 9 stock analytics dashboards and
@@ -60,7 +62,7 @@ rules above, and tell the user about the mismatch. Preset-colored chart types th
 
 ## Icon
 
-Every metric tile MUST carry an icon (`config.layout.icon.iconName`) chosen by meaning; every metric on
+On a dashboard or home page, every metric tile MUST carry an icon (`config.layout.icon.iconName`) chosen by meaning; every metric on
 the stock dashboards has one. Examples:
 
 | Meaning | `iconName` |
@@ -83,4 +85,4 @@ the stock dashboards has one. Examples:
 
 - No `orange-red`, `orange`, `light-green` or `turquoise` in any widget; every color follows meaning and
   one meaning keeps one color on the page.
-- Every metric tile has an icon chosen by meaning.
+- Every dashboard or home page metric tile has an icon chosen by meaning.

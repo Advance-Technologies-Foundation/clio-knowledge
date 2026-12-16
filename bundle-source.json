@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.343",
+  "libraryVersion": "1.15.353",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -117,6 +117,7 @@
       "page-modification-overview",
       "page-modification-standard-components",
       "page-modification-template-supplied-parts",
+      "page-modification-widgets",
       "page-modal-size",
       "page-schema-converters",
       "page-schema-creatio-devkit-common",
@@ -164,6 +165,7 @@
       "process-web-service-details",
       "process-send-chat-message",
       "process-call-creatio-ai",
+      "process-call-creatio-ai-details",
       "process-timer-start",
       "process-dynamic-case",
       "process-dynamic-case-change",
@@ -246,6 +248,7 @@
       "sys-setting-tests",
       "sys-settings",
       "sys-settings-shipping",
+      "sys-settings-delete",
       "word-printable",
       "word-printable-template",
       "word-printable-troubleshooting",
@@ -256,6 +259,7 @@
       "virtual-entities",
       "websocket-messaging",
       "web-service-registration",
+      "sub-agent-authoring",
       "web-service-maintenance",
       "web-service-soap",
       "web-service-soap-details",
@@ -367,6 +371,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-overview",
       "docs://knowledge/com.creatio.clio/page-modification-standard-components",
       "docs://knowledge/com.creatio.clio/page-modification-template-supplied-parts",
+      "docs://knowledge/com.creatio.clio/page-modification-widgets",
       "docs://knowledge/com.creatio.clio/page-modal-size",
       "docs://knowledge/com.creatio.clio/page-schema-converters",
       "docs://knowledge/com.creatio.clio/page-schema-creatio-devkit-common",
@@ -414,6 +419,7 @@
       "docs://knowledge/com.creatio.clio/process-web-service-details",
       "docs://knowledge/com.creatio.clio/process-send-chat-message",
       "docs://knowledge/com.creatio.clio/process-call-creatio-ai",
+      "docs://knowledge/com.creatio.clio/process-call-creatio-ai-details",
       "docs://knowledge/com.creatio.clio/process-timer-start",
       "docs://knowledge/com.creatio.clio/process-dynamic-case",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-change",
@@ -496,6 +502,7 @@
       "docs://knowledge/com.creatio.clio/sys-setting-tests",
       "docs://knowledge/com.creatio.clio/sys-settings",
       "docs://knowledge/com.creatio.clio/sys-settings-shipping",
+      "docs://knowledge/com.creatio.clio/sys-settings-delete",
       "docs://knowledge/com.creatio.clio/word-printable",
       "docs://knowledge/com.creatio.clio/word-printable-template",
       "docs://knowledge/com.creatio.clio/word-printable-troubleshooting",
@@ -506,6 +513,7 @@
       "docs://knowledge/com.creatio.clio/virtual-entities",
       "docs://knowledge/com.creatio.clio/websocket-messaging",
       "docs://knowledge/com.creatio.clio/web-service-registration",
+      "docs://knowledge/com.creatio.clio/sub-agent-authoring",
       "docs://knowledge/com.creatio.clio/web-service-maintenance",
       "docs://knowledge/com.creatio.clio/web-service-soap",
       "docs://knowledge/com.creatio.clio/web-service-soap-details",
@@ -1568,6 +1576,17 @@
       "mediaType": "text/plain"
     },
     {
+      "itemId": "page-modification-widgets",
+      "title": "Page modification widgets",
+      "description": "Design sub-guide of the page-modification family for metrics, gauges, charts and list widgets on a Freedom UI record page: where widgets go (their own island in the side column or first in the tab of their data, the one field-grid exception), the side column's small tiles and when a gauge belongs there, charts on a data tab (a named question, values told apart, field number format, beside their data, an Analytics tab only from four charts, at most 6 grid rows, a series for each measure, an expansion panel for a chart with a legend), and metric rows (one size, one-line titles, full rows, values never cut). Default and heuristic rules are dated product decisions; dashboard sizes, widget colours and widget payloads stay with their own guides.",
+      "topicId": "creatio.page-modification-widgets",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-widgets",
+      "sourcePath": "guidance/mcp/guides/pages/modification/widgets.md",
+      "bundlePath": "resources/page-modification-widgets.md",
+      "mediaType": "text/plain"
+    },
+    {
       "itemId": "page-modification-design",
       "title": "Page design",
       "description": "Entry card for how a Freedom UI web page looks: the principles every page follows (native look, no-code first and custom CSS last, density, required fields on the first screen, colour never the only signal, contrast and accessible names), what pass/fail, default and heuristic mean, product decisions versus platform facts, and the table from a page change, or a review of a page, to the ONE design sub-guide to read.",
@@ -2242,12 +2261,23 @@
     {
       "itemId": "process-call-creatio-ai",
       "title": "Call Creatio.ai element",
-      "description": "Owns the creatioAi block of the Creatio Call Creatio.ai process element, the call of one Sub-agent (CrtProcessBuilder 1.6.6.268 or newer; the default create-business-process contract lists it): {agent, agentUId, files, resync} on create, addElement and setElement; which Sub-agent is selectable (a Skill for Workflows, not deactivated, in development only for an AI Skill developer), finding one and its parameters; the Sub-agent's parameters copied onto the element; inputs by mapping, the refusals on outputs, collections and file slots; outputs, the fixed status outputs and branches on the outcome codes; files as email.attachments entries, the single-file entry and the empty-file hazard; retarget, re-sync and drift; notices; run time (system security context, permissions, a failed call as an outcome, a deleted Sub-agent); read-back.",
+      "description": "Owns the creatioAi block of the Creatio Call Creatio.ai process element, the call of one Sub-agent (CrtProcessBuilder 1.6.6.268 or newer; the default create-business-process contract lists it): {agent, agentUId, files, resync} on create, addElement and setElement; which Sub-agent is selectable (a Skill for Workflows, not deactivated, in development only for an AI Skill developer), finding one and its parameters; the Sub-agent's parameters copied onto the element; inputs by mapping, the refusals on outputs, collections and file slots; outputs, the fixed status outputs and branches on the outcome codes; files as email.attachments entries, the single-file entry and the empty-file hazard; retarget, re-sync and drift; notices; run time (system security context, permissions, a failed call as an outcome, a deleted Sub-agent); read-back. The execute-esq recipes that list Sub-agents and their parameters, rare run-time cases and evidence: process-call-creatio-ai-details.",
       "topicId": "creatio.process-call-creatio-ai",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-call-creatio-ai",
       "sourcePath": "guidance/mcp/guides/processes/call-creatio-ai.md",
       "bundlePath": "resources/process-call-creatio-ai.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-call-creatio-ai-details",
+      "title": "Call Creatio.ai element details",
+      "description": "Owns the execute-esq recipes that list the Sub-agents of the Creatio Call Creatio.ai process element with their status and mode, a Sub-agent's parameters before a build, and the shipped process that calls a shipped Sub-agent; the rarer build cases (an unlabelled twin branch, file entries no notice flags) and run-time cases (a service that never answers, late and cancelled answers); and the evidence behind process-call-creatio-ai. Split out of process-call-creatio-ai, which keeps every rule and is read first.",
+      "topicId": "creatio.process-call-creatio-ai-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-call-creatio-ai-details",
+      "sourcePath": "guidance/mcp/guides/processes/call-creatio-ai-details.md",
+      "bundlePath": "resources/process-call-creatio-ai-details.md",
       "mediaType": "text/plain"
     },
     {
@@ -3330,7 +3360,7 @@
     {
       "itemId": "sys-settings",
       "title": "System settings MCP operations",
-      "description": "Canonical MCP guidance for the Creatio sys-settings surface (read, create, change the value or the properties): tool order, changing a setting's name, description, caching or personal flag with update-sys-setting-definition, supported value-type-names and aliases, Lookup resolution, SecureText masking, Date/Time TZ caveat, and Binary file upload and exact-byte readback through clio-run when the download contract is available. Indexes sys-settings-shipping, which owns shipping a setting with its package and re-binding it after a definition change.",
+      "description": "Canonical MCP guidance for the Creatio sys-settings surface (read, create, change the value or the properties, delete): tool order, changing a setting's name, description, caching or personal flag with update-sys-setting-definition, supported value-type-names and aliases, Lookup resolution, SecureText masking, Date/Time TZ caveat, and Binary file upload and exact-byte readback through clio-run when the download contract is available. Indexes sys-settings-shipping, which owns shipping a setting with its package and re-binding it after a definition change, and sys-settings-delete, which owns deleting a setting.",
       "topicId": "creatio.sys-settings",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/sys-settings",
@@ -3344,12 +3374,23 @@
     {
       "itemId": "sys-settings-shipping",
       "title": "Shipping a system setting with a package",
-      "description": "Owns shipping a system setting with the package that reads it as the SysSettings_<Code> / SysSettingsValue_<Code> binding pair: the row columns and the typed value column, setting the value before binding it, reading the row ids, the bound-Id check against the Name-first match, SecureText and Lookup values, changing a setting that already shipped, re-binding the definition after a definition change (and what targets keep), and the file system mode rule. Split out of sys-settings.",
+      "description": "Owns shipping a system setting with the package that reads it as the SysSettings_<Code> / SysSettingsValue_<Code> binding pair: the row columns and the typed value column, setting the value before binding it, reading the row ids, the bound-Id check against the Name-first match, SecureText and Lookup values, changing a setting that already shipped, re-binding the definition after a definition change (and what targets keep), removing a setting from a package before deleting it, and the file system mode rule. Split out of sys-settings.",
       "topicId": "creatio.sys-settings-shipping",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/sys-settings-shipping",
       "sourcePath": "guidance/mcp/guides/backend/sys-settings-shipping.md",
       "bundlePath": "resources/sys-settings-shipping.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "sys-settings-delete",
+      "title": "Deleting a system setting",
+      "description": "Needs clio 8.1.0.175 or later. Owns deleting a system setting with delete-sys-setting: what a delete removes and what it cannot see, the preview, the user's explicit yes and the confirm with plan-checksum, plan-changed, the refusals (bound-in-package and the separate yes for keep-package-bindings, foreign-package, code-without-prefix, forbidden, not-found) and what to do after the call. Split out of sys-settings.",
+      "topicId": "creatio.sys-settings-delete",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/sys-settings-delete",
+      "sourcePath": "guidance/mcp/guides/backend/sys-settings-delete.md",
+      "bundlePath": "resources/sys-settings-delete.md",
       "mediaType": "text/plain"
     },
     {
@@ -3447,6 +3488,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/backend/virtual-entities.md",
       "bundlePath": "resources/virtual-entities.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "sub-agent-authoring",
+      "title": "Creatio.ai Sub-agent authoring",
+      "description": "Needs clio 8.1.0.176 or later. Owns get-sub-agent, create-sub-agent and modify-sub-agent for a Workflows Creatio.ai Sub-agent (the Skill a process calls with the Call Creatio.ai element): reading one or listing them, create versus modify, the required fields, the prefixed unused code, caption uniqueness across active cultures, the page's parameter types, full-replace semantics (inputs and outputs are complete lists), a product Sub-agent changed through a replacement (the package dependency and how to undo it), the callers to re-check with describe-business-process, the In development notice and the notices that keep success.",
+      "topicId": "creatio.sub-agent-authoring",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/sub-agent-authoring",
+      "sourcePath": "guidance/mcp/guides/integration/sub-agent-authoring.md",
+      "bundlePath": "resources/sub-agent-authoring.md",
       "mediaType": "text/plain"
     },
     {

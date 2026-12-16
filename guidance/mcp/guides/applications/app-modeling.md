@@ -63,7 +63,7 @@ Application modeling guardrails
 
 Git-first workspace: capture DB-first schemas before pushing
 - This rule owns the create -> capture -> review -> push ordering for a workspace deployed with `push-workspace`.
-- After any DB-first schema creation (e.g. `create-entity-schema`, `create-lookup`, `sync-schemas`), MUST capture the affected package with the `restore-workspace` tool (CLI alias `pull-workspace`) before the next push; creation in Creatio does not put the schema in Git.
+- After any DB-first schema creation (e.g. `create-entity-schema`, `create-lookup`, `sync-schemas`), MUST capture the affected package with `restore-workspace` through `clio-run` (CLI alias `pull-workspace`) before the next push; creation in Creatio does not put the schema in Git.
 - Preserve uncommitted local work before pulling; confirm source environment, package selection and destination workspace; review the diff and verify the new schema's identity, metadata and resources are in the package to be published. Only then `push-workspace` to the intended target — a push from an older snapshot can remove DB-only schemas absent from it, so never use a push to capture server-side changes.
 - When the workspace `AGENTS.md` prohibits `push-workspace` (an FSM workspace), keep using its prescribed filesystem workflow instead. `export-schema` and tool-contract assumptions: `app-modeling-details`.
 

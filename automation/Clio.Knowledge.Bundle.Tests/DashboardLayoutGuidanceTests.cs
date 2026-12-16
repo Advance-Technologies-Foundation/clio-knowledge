@@ -328,7 +328,7 @@ public sealed class DashboardLayoutGuidanceTests
     }
 
     [Test]
-    [Description("The color guide makes an icon mandatory on every metric tile and keys the overdue icons by measure.")]
+    [Description("The color guide requires icons on dashboard and home page metric tiles and keys overdue icons by measure.")]
     public void ColorAndIconGuide_ShouldRequireAnIconOnEveryMetricTile()
     {
         // Arrange
@@ -339,7 +339,7 @@ public sealed class DashboardLayoutGuidanceTests
         string slaBreach = Lines(section).Single(line => line.Contains("`message-warning-icon`", StringComparison.Ordinal));
 
         // Assert
-        Flatten(section).Should().ContainAll(["MUST carry an icon", "`config.layout.icon.iconName`", "by meaning"]);
+        Flatten(section).Should().ContainAll(["dashboard or home page", "MUST carry an icon", "`config.layout.icon.iconName`", "by meaning"]);
         section.Should().ContainAll(["`clock-icon`", "`coins-icon`", "`bell-icon`", "`checkmark-filled-icon`"],
             because: "the agent needs concrete icon names to choose from");
         hourglass.Should().Contain("Elapsed or waiting time").And.NotContain("SLA",

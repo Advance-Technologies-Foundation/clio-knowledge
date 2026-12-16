@@ -165,7 +165,7 @@
 - Complete filter — Contacts created in May of the current year (a relative macro AND a date-part check combined in one AND group): `{ "items": { "thisYear": { "filterType": 1, "comparisonType": 3, "isEnabled": true, "trimDateTimeParameterToDate": true, "dataValueType": 7, "leftExpression": { "expressionType": 0, "columnPath": "CreatedOn" }, "rightExpression": { "expressionType": 1, "functionType": 1, "macrosType": 19 } }, "inMay": { "filterType": 1, "comparisonType": 3, "isEnabled": true, "leftExpression": { "expressionType": 1, "functionType": 3, "datePartType": 3, "functionArgument": { "expressionType": 0, "columnPath": "CreatedOn" } }, "rightExpression": { "expressionType": 2, "parameter": { "dataValueType": 4, "value": 5 } } } }, "logicalOperation": 0, "isEnabled": true, "filterType": 6, "rootSchemaName": "Contact" }`.
 
 ## Validate before saving
-- Validate the whole tree by running it: wrap the filter group in a SelectQuery (COUNT(Id)) and call the `execute-esq` tool against a live environment. A parse error or an obviously wrong count exposes a malformed filter before you save it to a page. See `esq` for the SelectQuery envelope.
+- Validate the whole tree by running it: wrap the filter group in a SelectQuery (COUNT(Id)) and run it through `clio-run` with `command: "execute-esq"` against a live environment. A parse error or an obviously wrong count exposes a malformed filter before you save it to a page. See `esq` for the SelectQuery envelope.
 
 ## Related guidance
 - Read `esq` for the SelectQuery envelope, columns/select, expression building blocks, the forward/backward reference grammar, aggregations, and the master enum tables.
