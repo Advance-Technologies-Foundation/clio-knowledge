@@ -15,5 +15,5 @@ Pick the dashboard guide that matches the task (a dashboard is a page inheriting
   name=chart-widget (charts), plus get-component-info for its exact contract
 - READ or CHANGE who can access a dashboard (grant/revoke read/edit/delete), and ship those grants
   with the dashboard's package so they survive a transfer -> get-guidance name=dashboard-rights
-- SHOW a list of records -> `crt.ListWidget`, not a custom component unless the user asks for one;
-  its binding or cloning -> get-guidance name=list-widget
+- The user asks for a list of records -> MUST use `crt.ListWidget`; its binding or cloning ->
+  get-guidance name=list-widget
