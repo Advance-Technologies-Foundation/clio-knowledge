@@ -1,10 +1,10 @@
 clio MCP page dialogs guide
 
 This is a design sub-guide of `page-modification`. Read `page-modification` FIRST and follow its pre-edit GATE
-checklist. Read this guide before you build a mini page, a modal, a message dialog on a
-Freedom UI page, and before you review one. It does not own component contracts: resolve every component, its
-properties and enums with `get-component-info` on the target environment. Where a component is inserted is
-`page-modification-containers`; the page template is chosen in `page-creation`.
+checklist. Read this guide before you build a mini page, a modal or a message dialog on a Freedom UI page, and before
+you review one. It does not own component contracts: resolve every component, its properties and enums with
+`get-component-info` on the target environment. Where a component is inserted is `page-modification-containers`;
+the page template is chosen in `page-creation`.
 
 Rule strengths, what a product decision means and how a check runs (a check "on the rendered page" follows the
 `core-rules` browser verification preference): `page-modification-design`. The product decisions in this guide date
