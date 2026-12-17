@@ -125,9 +125,8 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
    setTimer (`process-timer-start`) / setMethods / setElement, which changes element-level fields in place:
    * `useBackgroundMode` where the element OFFERS it (some kinds do not:
      `process-element-catalog`);
-   * `caption` on any element - renames it IN PLACE: code name, UId, flows, mappings and parked runs stay.
-     Written in the user's language (the others keep theirs) and trimmed; the caption describe returned is no
-     change, empty text is refused, an older package refuses the key. NEVER remove and re-add an element to rename it;
+   * `caption` on any element - renames it IN PLACE, code and UId kept (rules: `process-modeling-details`); NEVER
+     remove and re-add an element to rename it;
    * `readData` / `changeData` / `addData` on the matching data element only (partial-update,
      mode-switch and retarget rules: `process-read-data`, `process-data-elements`, `process-add-data`);
    * `deleteData` on a Delete data element only - MUST: a target retarget clears the record filter, and
@@ -142,8 +141,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
    * a `chatMessage` block - partial; a switch to custom needs `message` (`process-send-chat-message`);
    * a `creatioAi` block - another Sub-agent retargets the element, `resync` re-reads its Sub-agent, a sent
      `files` list REPLACES (`process-call-creatio-ai`);
-   * a `timerWait`, `signalWait`, `signalThrow`, `messageWait` or `messageThrow` block - REPLACES that element's
-     configuration whole; inserting one into a flow is a four-op recipe and a `signalThrow` needs the user's yes first
+   * an intermediate event's block - REPLACES it whole; a `signalThrow` needs the user's yes first
      (`process-intermediate-events`);
    * a sendEmail `email` block - a partial update; recipients MATCH-OR-APPEND (none removable), a sent
      `email.attachments` list REPLACES (`process-send-email-attachments`; only when the FULL contract names it).

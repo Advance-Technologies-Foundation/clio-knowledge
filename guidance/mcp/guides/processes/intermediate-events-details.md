@@ -16,27 +16,38 @@ Check both rules BEFORE you add the pair:
   `eventSubProcess` block. Its `elements[]` lists every element inside, at any depth: `name`, `type`, and
   `buildType`, `caption`, `message` and `signal` when set (`message` on a message start, catch or throw; `signal` on
   a custom signal start, catch or throw; a record signal has none). Its `flows[]` lists `name`, `source` and
-  `target`, the ends named; these flows are NOT in the top-level `flows` list.
+  `target`, the ends named, and from CrtProcessBuilder 1.6.6.276 also `kind`, `condition` and `label`, as the
+  top-level flows do; these flows are NOT in the top-level `flows` list.
 - Find the message start whose `message` is "Start X": the element its flow leads to must not be a parallel
-  gateway. Follow the flows from the reply throw whose `message` is "End X": nothing reachable after it may be a
-  terminate end.
-- When a rule fails, do not add the pair: tell the user the sub-process must be changed in the designer first.
+  gateway (`type` `ProcessSchemaParallelGateway`). Follow the flows from the reply throw whose `message` is "End X":
+  nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).
+- When a rule fails, do not add the pair: tell the user what to change in the designer first. For the gateway: put
+  an ordinary element between the message start and the parallel gateway. For the terminate: replace each terminate
+  end after the reply throw with a plain end event.
   Nothing inside the frame is editable through `modify-business-process`.
 After a re-draw (`process-diagram-layout`), the event sub-process frames sit below the main flow.
 
 == Read back ==
-- `buildType` is the type you built, lower case (`timerwait` ...), with its block: a constant timer as
-  `{value, unit: "seconds"}`, a parameter or an element output as `{processParameter}` /
-  `{sourceElement, sourceElementParameter}`, anything else as `{expression}`; a stored 0 is reported as 0. A record
-  wait also reports `entitySchemaUId` and `recordId.display`: read-back only, strip them before you replay the block.
+- `buildType` is the type you built, lower case (`timerwait`, `signalwait`, `signalthrow`, `messagewait`,
+  `messagethrow`; the blocks: `process-intermediate-events`), with its block, which replays into `addElement` once
+  you strip the read-back-only members. A constant timer reads back in seconds (2 days as `{ "value": 172800, "unit": "seconds" }`), a parameter or an
+  element output as `{processParameter}` / `{sourceElement, sourceElementParameter}`, anything else as
+  `{expression}`; a stored 0 reads back as 0 but is refused on replay. A record wait also reports `entitySchemaUId`
+  and `recordId.display`: read-back only, strip them before you replay the block.
+- An event the builder does not make (a boundary event, a message start) reads back generically, `buildType` null.
 - `useBackgroundMode` reads `true` on a timer and `false` on a throw; both replay without a refusal.
-- The `StartOffset` (timer) and `RecordId` (any `signalWait`, cleared in custom mode) parameters stay listed among
-  the element's parameters.
+- The `StartOffset` parameter (timer) and, in record mode only, `RecordId` (`signalWait`) stay listed among the
+  element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.
 
 == Evidence ==
-Designer saves of every kind and runs on Creatio 10.3 (.NET Framework, MSSQL), December 2026; job, record link and
-parked-run state read after the runs, the job table for the timer runs; the first runs were of interpreted (not
-compiled) processes. The builder's own refusals and notices (refused units, refused `useBackgroundMode` values, the
-unwired-wait refusal, one catch per message name, the name rules) are the package's contract and its tests, not runs.
+Designer saves of every kind and runs, December 2026, on Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted
+processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); job, record link and parked-run
+state read after the runs, the job table for the timer runs. Builds and edits through these tools: 10.3.1455.0 with
+CrtProcessBuilder 1.6.6.274 and 1.6.6.275. The builder's own refusals and notices (refused units, refused
+`useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
+notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.276, not runs. Three are new in
+1.6.6.276: the message-name check counts catches and message starts inside event sub-processes (before it, only
+top-level ones), a filter dropped by an entity or mode switch is reported in a notice (before it, silently), and
+`eventSubProcess.flows[]` carries `kind`, `condition` and `label`.
 .NET Core (.NET 8 and later) and PostgreSQL are not measured; the custom-signal letter-case behaviour is the MSSQL
 collation's. Not run: a message wait across an application restart, a date-difference timer formula.

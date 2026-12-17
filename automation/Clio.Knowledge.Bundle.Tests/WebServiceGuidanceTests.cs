@@ -239,7 +239,7 @@ public sealed class WebServiceGuidanceTests
             "`timeoutSeconds`: whole seconds, an overall limit; `0`, or absent on create and `addElement`: none (absent on `setElement`: kept).",
             "EVERY parameter of the element is replaced by the new method's and every input binding on them is dropped, `RequestBody` included;",
             "the answer lists every dropped input binding WITH its value, as `addMapping` `mapping` objects, so one call re-applies those whose target name the new method still has; a binding no mapping can write (a system value or setting, a stored mapping) is listed apart, with its stored source: re-bind it in the Process Designer;",
-            "a service change ALWAYS renames the caption to `<service caption, or its name> <N>`",
+            "a service change renames the caption to `<service caption, or its name> <N>`, unless the same `setElement` carries a `caption`, which wins,",
             "a registered service that cannot be read (open and save it in Studio > Web services)",
             "the Process Designer adds that dependency when it saves (while `AutoAddPackageDependenciesInProcesses` is on, the default), this tool does not.",
             "REFUSED, nothing written, while anything - another element, a process parameter, a flow condition, a formula - reads ANY other parameter of the element: an output, a nested item, an input, `RequestBody`.",

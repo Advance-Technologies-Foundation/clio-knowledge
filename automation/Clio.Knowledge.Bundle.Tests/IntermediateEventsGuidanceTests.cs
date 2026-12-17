@@ -31,7 +31,7 @@ public sealed class IntermediateEventsGuidanceTests
 
     /// <summary>The confirm-before-save gate of a throw signal, worded on the save rather than on a tool.</summary>
     private const string ThrowGate =
-        "STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow` that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the listeners, so you cannot promise there are none), and how often it fires (once per run; once per record or per pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task, an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a create or an `addElement` with a throw, a `setElement` that changes its name, `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.";
+        "STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow` that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the listeners, so you cannot promise there are none), and how often it fires (once per run; once per record or per pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task, an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`, `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.";
 
     private const string ItemId = "process-intermediate-events";
 
@@ -40,7 +40,7 @@ public sealed class IntermediateEventsGuidanceTests
     private const string DetailsPath = "guidance/mcp/guides/processes/intermediate-events-details.md";
 
     /// <summary>The details article's design target, in response characters; it holds read-back, one pairing and evidence.</summary>
-    private const int DetailsDesignTargetResponseCharacters = 6_000;
+    private const int DetailsDesignTargetResponseCharacters = 8_000;
 
     private const string ArticlePath = "guidance/mcp/guides/processes/intermediate-events.md";
 
@@ -132,7 +132,7 @@ public sealed class IntermediateEventsGuidanceTests
             }
             details.Should().Contain("a boundary or non-interrupting one is not built",
                 because: "the builder claims only the plain intermediate kinds; a boundary variant is described generically");
-            modeling.Should().Contain("a `timerWait`, `signalWait`, `signalThrow`, `messageWait` or `messageThrow` block - REPLACES that element's configuration whole; inserting one into a flow is a four-op recipe and a `signalThrow` needs the user's yes first (`process-intermediate-events`)",
+            modeling.Should().Contain("an intermediate event's block - REPLACES it whole; a `signalThrow` needs the user's yes first (`process-intermediate-events`)",
                 because: "process-modeling lists what setElement does per block and names the owner of each");
             routing.Should().Contain("WAIT inside a run (a delay, one record's change, another process's signal), THROW a signal to other processes (confirm first), or hand over between parallel branches with a message",
                 because: "an agent asked to wait or to notify other processes finds the guide from the routing map, not from the block name it does not know yet");
@@ -224,7 +224,8 @@ public sealed class IntermediateEventsGuidanceTests
         string[] clauses =
         [
             "A throw message jumps to the `messageWait` with the same name in the SAME run and continues on its own outgoing flow too.",
-            "ONE catch per message name in a process: a new or renamed `messageWait` whose name another wait or a message start of the process already uses is refused.",
+            "ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message or a message start anywhere in the process, inside an event sub-process too, already uses its name",
+            "TELL THE USER when a wait is left unmatched: the run stays Running at that wait until someone cancels it.",
             "It is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a token that reaches a wait from any element other than a same-name throw stops there for good.",
             "Names match exactly, letter case included.",
             "the other branch STARTS with `messageWait \"X\"`, the wait FIRST on its branch",
@@ -244,8 +245,10 @@ public sealed class IntermediateEventsGuidanceTests
             "Neither the event sub-process nor its message start is built or changed by these tools.",
             "Run `describe-business-process element=<event sub-process name>`. The element carries a read-only `eventSubProcess` block.",
             "these flows are NOT in the top-level `flows` list.",
-            "the element its flow leads to must not be a parallel gateway.",
-            "nothing reachable after it may be a terminate end.",
+            "the element its flow leads to must not be a parallel gateway (`type` `ProcessSchemaParallelGateway`).",
+            "nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).",
+            "replace each terminate end after the reply throw with a plain end event.",
+            "from CrtProcessBuilder 1.6.6.276 also `kind`, `condition` and `label`, as the top-level flows do;",
             "Nothing inside the frame is editable through `modify-business-process`."
         ];
         string[] missing = [.. clauses.Where(clause => !section.Contains(clause, StringComparison.Ordinal)),
@@ -284,11 +287,19 @@ public sealed class IntermediateEventsGuidanceTests
             "`recordId` is REQUIRED",
             "An empty Id, or a record deleted before that, does not park: the run fails at once and the instance ends in Error.",
             "A raw SQL statement or an `Update` query bypasses the record events, and the wait never fires",
-            "A record wait runs the following elements in the background by default",
+            "Every new `signalWait`, record or custom mode, runs the following elements in the background by default",
+            "TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on the environment, from any process; nothing else releases it.",
+            "pointing a record wait at another `entity` clears the filter too: re-issue `setFilter` after it in the same request when one is still wanted",
+            "A described block is not always what you wrote (a timer constant comes back in seconds): read `process-intermediate-events-details` before you replay one.",
+            "A constant timer reads back in seconds (2 days as `{ \"value\": 172800, \"unit\": \"seconds\" }`)",
+            "a stored 0 reads back as 0 but is refused on replay.",
+            "the message-name check counts catches and message starts inside event sub-processes (before it, only top-level ones)",
+            "in record mode only, `RecordId` (`signalWait`) stay listed among the element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.",
             "{ \"op\": \"removeFlow\", \"source\": \"A\", \"target\": \"B\" }, { \"op\": \"addElement\", \"element\": {",
             "{ \"op\": \"addFlow\", \"source\": \"A\", \"target\": \"TwoDaysPassed\" }, { \"op\": \"addFlow\", \"source\": \"TwoDaysPassed\", \"target\": \"B\" }",
-            "You MUST carry what A -> B was onto the new A -> W flow: when describe shows it conditional or default, or labelled, put its `kind`, `condition` and `label` on that `addFlow`; W -> B stays a plain sequence flow.",
-            "re-describe A and check its branch order and default flow (`process-branch-conditions`)",
+            "You MUST carry what A -> B was onto the new A -> W flow, exactly as describe shows it: its `kind`, its `condition` or its `results` (a branch on an activity result: `process-activity-result-branches`), and its `label`; W -> B stays a plain sequence flow.",
+            "The re-added flow goes to the END of `flows[]`: when A has conditional siblings after it, remove and re-add each of them after it, in their order, in the same request",
+            "re-describe A and check its branch order and default flow.",
             "First `describe-business-process mode=full`, and on an existing process read `isActiveVersion`",
             "A conditional or default flow OUT of an intermediate event is refused",
             "add an exclusive gateway after it and put the conditions there.",
@@ -305,7 +316,8 @@ public sealed class IntermediateEventsGuidanceTests
             "do not imitate it with a parallel split (both branches run on); offer the designer instead.",
             "strip them before you replay the block.",
             ".NET Core (.NET 8 and later) and PostgreSQL are not measured",
-            "The builder's own refusals and notices (refused units, refused `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules) are the package's contract and its tests, not runs."
+            "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.276, not runs."
         ];
 
         // Act
@@ -435,6 +447,34 @@ public sealed class IntermediateEventsGuidanceTests
             because: "a larger addition should be reviewed, or split, rather than absorbed");
         replyBytes.Should().BeLessThanOrEqualTo(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes,
             because: "a reply over the inline rule is spilled to a file and read back in pieces");
+    }
+
+    [Test]
+    [Description("The in-place caption rename keeps its rules in process-modeling-details: it wins over a derived caption, any setElement re-synchronizes a calling element, and the package floor is clio's.")]
+    public void CaptionRename_ShouldBeOwnedByTheModelingDetails()
+    {
+        // Arrange
+        string modeling = ReadCollapsed(ModelingPath);
+        string details = ReadCollapsed("guidance/mcp/guides/processes/process-modeling-details.md");
+        string[] clauses =
+        [
+            "renames the element: its code, UId and flows stay, so runs parked on it keep resuming.",
+            "the caption describe returned is no change, and empty text is refused.",
+            "It is applied after every other block of the same `setElement`, so it wins over a caption a retarget derives",
+            "Any `setElement` on a Sub-process, Pre-configured page or Call Creatio.ai element, a caption-only one too, re-synchronizes it with what it calls",
+            "clio requires CrtProcessBuilder 1.6.6.275 or later for `modify-business-process`: an older package is refused before anything is sent, with the install hint."
+        ];
+
+        // Act
+        string[] missing = [.. clauses.Where(clause => !details.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        using (new AssertionScope())
+        {
+            modeling.Should().Contain("`caption` on any element - renames it IN PLACE, code and UId kept (rules: `process-modeling-details`); NEVER remove and re-add an element to rename it;",
+                because: "process-modeling keeps the pointer and the hazard, the details article the rules");
+            missing.Should().BeEmpty(because: "Missing: " + string.Join(" | ", missing));
+        }
     }
 
     private static string ReadCollapsed(string relativePath) =>
