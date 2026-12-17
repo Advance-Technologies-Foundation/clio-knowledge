@@ -24,20 +24,22 @@ and `--outputs` take the JSON array as a string.
 Read-only: it reads through DataService and writes nothing, so it is safe on a product Sub-agent (the designer's read
 writes a rights row each time). Never read a Sub-agent through `execute-esq` or `odata-read` on `CopilotIntent`
 instead: a filter on `Code` there is silently ignored.
-- LIST, without `code`: `sub-agents` `[{code, caption, status, package, writable, description, replaced-in}]`, sorted
-  by code, no prompt and no parameters. Narrow it with `search` (text in the code or in a caption in any culture,
+- LIST, without `code`: `sub-agents` `[{code, caption, status, package, writable, description, replaced-in, inputs,
+  outputs}]`, sorted by code, inputs and outputs as `[{name, type}]`, no prompt. The parameters are read once per
+  Sub-agent listed, so a long list is slower: narrow it. Narrow it with `search` (text in the code or in a caption in any culture,
   case ignored), `package-name` (the Sub-agent's package or a package that replaces it) and `status` (`Active`,
   `InDevelopment`, `Deactivated`). A list over the reply budget is cut, with a notice saying how many were left out:
   narrow it, never conclude that a Sub-agent left out does not exist.
 - ONE, with `code`: `sub-agent` `{code, uid, package, writable, caption, status, mode, description, prompt, inputs,
-  outputs, replacements}` with the values IN EFFECT: for a replaced product Sub-agent, the replacement's values, and
-  `replacements` `[{uid, package}]` with a notice. `writable: false`: a Creatio-maintained package, so
+  outputs, replacements}` with the values IN EFFECT: for a replaced product Sub-agent, the replacement's caption,
+  status, description, prompt, inputs and outputs, while `uid` and `package` stay the product's, and `replacements`
+  `[{uid, package}]` with a notice. Tell the user the values shown are the replacement's. `writable: false`: a Creatio-maintained package, so
   `modify-sub-agent` needs a writable `package-name` (== A product Sub-agent ==). It also lists `callers`: every
   process version whose Call Creatio.ai elements call the Sub-agent or a replacement of it (== Callers ==), so you
   can show the user what a change affects BEFORE the change.
 - Refused, nothing read: list filters sent together with `code`, an unknown `status`, a code that breaks the code
-  rule, no such Sub-agent, a code of another kind of schema or of a Prompt agents (chat) Sub-agent (the error says
-  which).
+  rule, no such Sub-agent, a code of another kind of schema, of a Prompt agents (chat) Sub-agent, of a Creatio.ai
+  Agent or of a system Creatio.ai skill (the error says which).
 
 == Create or modify ==
 - Before creating, look for a Sub-agent that already does the job (`get-sub-agent` with `search`). One fits: use it, or
@@ -117,8 +119,10 @@ A Sub-agent in a Creatio-maintained package cannot be saved where it is. `modify
 Sub-agent page does: it saves a REPLACEMENT in the writable package `package-name` names (required here; an existing
 replacement in that package is updated in place).
 - Every process that calls the product Sub-agent then runs the replacement, product processes included.
-- The save makes `package-name` depend on the product package. The answer's `replacement` names
-  `{uid, package, updated-in-place, dependency}`; tell the user about the dependency.
+- The save makes `package-name` depend on the package of the schema the replacement extends: the product package, or,
+  when a replacement already exists in another package, THAT package. The answer's `replacement` names
+  `{uid, package, updated-in-place, dependency}`, where `dependency` is what the save added, read before and after
+  it (absent when nothing was added or it could not be read; a notice says which). Tell the user about it.
 - MUST: get the user's yes for the replacement and the package before the call; name both.
 - Undo: delete the replacement by its UId and package, never by code alone: it carries the product Sub-agent's code.
   The notice gives the command (`delete-schema <code> --remote --schema-uid <uid> --package-name <package>`), and
@@ -179,16 +183,10 @@ product Sub-agent writes another rights row each time.
 - A read refused with "The platform refused to read CopilotIntent" while another Sub-agent is being saved: nothing was
   changed; repeat the call a few seconds later, once.
 
-Evidence: clio 8.1.0.176 unit tests and MCP end-to-end tests; measured Dec 2026 on Creatio 10.3
-(.NET Framework, MSSQL): create, the code, caption, package and inactive-culture refusals, modify, the In development
-notice, deactivation, and a product Sub-agent changed through a replacement in a custom package, then deleted with
-its dependency removed; seven isolated agent runs on that stand (create, a process calling an existing Sub-agent, a
-duplicate caption, an added input, a product replacement, In development, deactivation), where the ignored `Code`
-filter on `CopilotIntent` was measured. Measured on the same stand, against the clio build before these rules: a
-create in `ru-RU` refused (caption not filled in) and saved with the captions in every active culture; reserved
-names (`files1`, `ExecutionStatus`, `errorMessage`) refused with nothing created; a Sub-agent switched to a JSON
-structure on the Sub-agent page lost its outputs, a later `outputs` was saved empty and reported as success, now
-refused, while the element of a process calling it was reported out of sync.
-The rights-binding warning is the Sub-agent page's own (`SchemaAccessRightBindingInstruction` in CrtCopilot). A
-replacement after a product update: not measured.
-.NET 8 and PostgreSQL: not measured.
+Evidence: clio unit and MCP end-to-end tests; measured Dec 2026 on Creatio 10.3 (.NET Framework, MSSQL): create,
+its refusals (code, caption, package, inactive culture, reserved names), modify, In development, deactivation, a JSON
+structure clearing outputs, product replacements in one and in three chained packages (each depending on the previous
+replacement's package) deleted with their dependencies; seven isolated agent runs, where the ignored `Code` filter on
+`CopilotIntent` was measured; an Agent and a system skill are not `CopilotIntent` rows; `CopilotIntentParameter`
+serves one Sub-agent per read. Rights binding: the Sub-agent page's own warning (CrtCopilot). Not measured: a
+replacement after a product update, .NET 8, PostgreSQL.
