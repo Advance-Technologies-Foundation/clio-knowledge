@@ -32,7 +32,9 @@ instead: a filter on `Code` there is silently ignored.
 - ONE, with `code`: `sub-agent` `{code, uid, package, writable, caption, status, mode, description, prompt, inputs,
   outputs, replacements}` with the values IN EFFECT: for a replaced product Sub-agent, the replacement's values, and
   `replacements` `[{uid, package}]` with a notice. `writable: false`: a Creatio-maintained package, so
-  `modify-sub-agent` needs a writable `package-name` (== A product Sub-agent ==).
+  `modify-sub-agent` needs a writable `package-name` (== A product Sub-agent ==). It also lists `callers`: every
+  process version whose Call Creatio.ai elements call the Sub-agent or a replacement of it (== Callers ==), so you
+  can show the user what a change affects BEFORE the change.
 - Refused, nothing read: list filters sent together with `code`, an unknown `status`, a code that breaks the code
   rule, no such Sub-agent, a code of another kind of schema or of a Prompt agents (chat) Sub-agent (the error says
   which).
@@ -58,7 +60,7 @@ instead: a filter on `Code` there is silently ignored.
 - `code`: starts with the environment's schema-name prefix, case-sensitive (`Usr` by default): a letter, then letters,
   digits or `_`, at most 41 characters. No schema may use it, in any package and of any type: the platform refuses
   only a duplicate among Sub-agents, but two schemas of one name in a package break the package export.
-- `caption`: the title in the element's Sub-agent list.
+- `caption`: the title in the element's Sub-agent list; at most 250 characters (a longer one is refused).
 - `prompt`: the instructions the model follows; reference an input as `[#Name#]`.
 - `description`: what the Sub-agent does; the model reads it to decide when the Sub-agent applies. Write it for the
   model, not as a label.
@@ -81,8 +83,8 @@ and must be distinct among ALL inputs and outputs, ignoring case. The types are 
 offers:
 `Date`, `Time`, `DateTime`, `Guid`, `Boolean`, `LongText` (text up to 500 characters), `MaxSizeText` (unlimited text),
 `Integer`, `Float2`, `Money`, `CompositeObjectList` (a collection: INPUTS ONLY, never an output).
-The page's own names (`Text (500)`, `Unlimited text`, `Decimal`, `Currency`, `Unique identifier`, `Collection`) and
-the type UIds are accepted too. A bare `Text` is REFUSED as ambiguous: choose `LongText` or `MaxSizeText`.
+The page's own names (`Text (500 characters)`, `Unlimited length text`, `Text (500)`, `Unlimited text`, `Decimal`,
+`Currency`, `Unique identifier`, `Collection`) and the type UIds are accepted too. A bare `Text` is REFUSED as ambiguous: choose `LongText` or `MaxSizeText`.
 REFUSED: a name the Call Creatio.ai element already uses, ignoring case: `ExecutionStatus`, `ExecutionStatusId`,
 `ErrorMessage`, `WarningMessage`, `ResponseText`, `IntentSchemaUId`, `CopilotSessionId`, `CopilotRootSessionId`, and
 the files slots `Files1`, `Files2`, ... The process tools cannot call a Sub-agent that has such a parameter.
@@ -94,7 +96,7 @@ for a product Sub-agent. An empty `prompt` or `description` is refused.
   and saves it whole. Where to use, the LLM model, the JSON response schema and the captions of other cultures stay.
 - `inputs` and `outputs` are COMPLETE lists, not patches: a stored parameter you leave out is REMOVED, `[]` removes
   all, an omitted list keeps them. MUST: read the Sub-agent with `get-sub-agent` (`code`) first, and send every stored
-  parameter you keep plus the new one.
+  parameter you keep plus the new one. A notice names every stored parameter the list removed: relay it.
 - `prompt` and `description` replace the whole stored text. To add to or change part of a prompt (a product
   Sub-agent's above all), read it with `get-sub-agent` and send the whole text with your
   change; never send only the new sentence.
@@ -105,9 +107,10 @@ for a product Sub-agent. An empty `prompt` or `description` is refused.
 - A Sub-agent that answers with a JSON structure (set on the Sub-agent page) keeps NO outputs: every save clears them.
   `outputs` with any output is REFUSED for it and nothing is saved. Do not switch it yourself; tell the user it is
   switched to output parameters on the Sub-agent page.
-- MUST: before removing or retyping a parameter, deactivating, or changing a Sub-agent you did not create in this task,
-  tell the user that every process calling it is affected and get a yes. Deactivating sends every caller down its
-  failure branch (outcome `InactiveIntent`).
+- MUST: before removing or retyping a parameter, changing the status, or changing a Sub-agent you did not create in
+  this task, read it with `get-sub-agent` (`code`), show the user its `callers`, and get a yes. Deactivating sends
+  every caller down its failure branch (outcome `InactiveIntent`); In development does the same for a caller that
+  runs with the permissions of a user without `CanDevelopAISkills`.
 
 == A product Sub-agent: the replacement ==
 A Sub-agent in a Creatio-maintained package cannot be saved where it is. `modify-sub-agent` changes it as the
@@ -117,17 +120,29 @@ replacement in that package is updated in place).
 - The save makes `package-name` depend on the product package. The answer's `replacement` names
   `{uid, package, updated-in-place, dependency}`; tell the user about the dependency.
 - MUST: get the user's yes for the replacement and the package before the call; name both.
-- Undo: delete the replacement in the package the answer named (it carries the product Sub-agent's code, so check the
-  package before deleting), then remove the dependency with `remove-package-dependency`. Do both only on the user's
-  yes.
+- Undo: delete the replacement by its UId and package, never by code alone: it carries the product Sub-agent's code.
+  The notice gives the command (`delete-schema <code> --remote --schema-uid <uid> --package-name <package>`), and
+  then remove the dependency with `remove-package-dependency`. Do both only on the user's yes.
+- After a product update: the replacement keeps its own full copy (prompt, description, inputs, outputs) and still
+  wins over the product package, so what the update changed in the product Sub-agent does not reach any process
+  while the replacement exists. Tell the user when you save one; after an update, compare the replacement with the
+  product Sub-agent before keeping it.
 - A Sub-agent that already has a replacement in ANOTHER package is reported with a notice, and that replacement's
   callers are listed too: a process may run that replacement rather than your change. Tell the user.
 
+== Another environment: access rights ==
+A Sub-agent moved to another environment in a package (its own or a replacement) is not available to users there
+until its access rights are bound to that package by hand; the Sub-agent page warns about it too. Neither tool binds
+them. When the package is meant for another environment, tell the user to bind the rights before exporting it.
+
 == Callers: re-check them ==
-When inputs or outputs change, the Sub-agent is deactivated or a replacement is saved, `callers` lists every process
-version that calls it, in ALL packages (yours, other writable ones and Creatio-maintained ones) and every version,
+`get-sub-agent` with `code` lists them before a change. After one, when inputs or outputs change, the status changes or
+a replacement is saved, `callers` lists every process version that calls it, in ALL packages (yours, other writable ones and Creatio-maintained ones) and every version,
 not only the active one: `{process, caption, package, version, active, writable, elements}`. A process
 whose metadata cannot be read, or whose element takes the Sub-agent from a parameter, is listed too.
+- Only Call Creatio.ai elements of processes are scanned: a Freedom UI page or code (a script task, a user task, a
+  service) that calls the Sub-agent is not listed. An empty `callers` is "no process element calls it", never "nothing
+  calls it": say so to the user.
 - For each caller: `describe-business-process` (`process-name` with `element=<name>`) and read `inSync` and `drift` of
   its `creatioAi` block. Re-sync a writable caller's element as `process-call-creatio-ai` (== Changing it ==) says;
   its reader guard decides whether a removed or retyped parameter can go. Report a caller that is not writable to
@@ -148,9 +163,10 @@ Nothing is compiled and the site does not restart: a process can call the Sub-ag
 == Notices: the save stands ==
 Every notice comes with `success: true`. Relay each one; never repeat the call because of one: a repeated save of a
 product Sub-agent writes another rights row each time.
-- In development: saved, but only users with the `CanDevelopAISkills` operation can select or run it (a run under a
-  user without it ends `InactiveIntent`); on an environment without that operation nobody can. Tell the user to
-  activate it before a process that calls it goes live.
+- In development: saved, but only users with the `CanDevelopAISkills` operation can select it in the Call Creatio.ai
+  element; on an environment without that operation nobody can. A process that already calls it still runs it,
+  unless the process runs with the permissions of a user without the operation: that call ends `InactiveIntent`. Tell
+  the user to activate it before a process that calls it goes live.
 - The element's Sub-agent list fails after the save: the Call Creatio.ai element cannot list Sub-agents for anyone.
   Tell the user; a duplicate caption is the usual cause.
 - A step after the save failed (the list read, the rights check, the caller scan, the read-back): the Sub-agent is
@@ -158,7 +174,10 @@ product Sub-agent writes another rights row each time.
 - The platform's answer to the create was lost and the code was then found stored: created. When it was not found,
   the outcome is reported as UNKNOWN, not refused: read the code with `get-sub-agent`
   before any retry.
-- The replacement's package dependency, a replacement in another package, callers to re-sync: above.
+- The replacement's package dependency, a replacement in another package, removed parameters, callers to re-sync:
+  above.
+- A read refused with "The platform refused to read CopilotIntent" while another Sub-agent is being saved: nothing was
+  changed; repeat the call a few seconds later, once.
 
 Evidence: clio 8.1.0.176 unit tests and MCP end-to-end tests; measured Dec 2026 on Creatio 10.3
 (.NET Framework, MSSQL): create, the code, caption, package and inactive-culture refusals, modify, the In development
@@ -170,4 +189,6 @@ create in `ru-RU` refused (caption not filled in) and saved with the captions in
 names (`files1`, `ExecutionStatus`, `errorMessage`) refused with nothing created; a Sub-agent switched to a JSON
 structure on the Sub-agent page lost its outputs, a later `outputs` was saved empty and reported as success, now
 refused, while the element of a process calling it was reported out of sync.
+The rights-binding warning is the Sub-agent page's own (`SchemaAccessRightBindingInstruction` in CrtCopilot). A
+replacement after a product update: not measured.
 .NET 8 and PostgreSQL: not measured.
