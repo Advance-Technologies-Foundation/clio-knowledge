@@ -183,9 +183,9 @@ of one, so `kind: "sequence"` there is normalised to `default` and a notice says
 when the gateway already has a default: that flow has nothing left to become, and you must give it a
 condition or re-kind the existing default first — to `conditional`: re-kinding the gateway's OWN default to
 `sequence` is a TRAP that silently does nothing (it stays the default, and the next `setFlow` is refused
-again). Remove-and-add is guarded by nothing and loses the position as well: do it and the
+again). Remove-and-add is guarded by nothing and keeps the position only within one request: do it and the
 exclusive branch becomes a parallel one, with `describe` reporting `kind: "sequence"` on both flows — which
-reads exactly like "condition cleared, as asked".
+reads like "condition cleared, as asked".
 
 To CHANGE a condition rather than clear it, call `setFlowCondition` again: it overwrites in place and keeps
 the flow's position. To make a branch always taken, set its condition to `true` and leave the kind alone —

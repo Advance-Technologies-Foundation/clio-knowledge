@@ -102,8 +102,8 @@ modify safety rule; read that first. Nothing here relaxes a rule stated there.
 - Any `setElement` on a Sub-process, Pre-configured page or Call Creatio.ai element, a caption-only one too,
   re-synchronizes it with what it calls, so its mappings follow the callee: a binding whose target the callee no
   longer has is dropped and reported (`process-sub-process`, `process-preconfigured-page`, `process-call-creatio-ai`).
-- clio requires CrtProcessBuilder 1.6.6.275 or later for `modify-business-process`: an older package is refused
-  before anything is sent, with the install hint.
+- A CrtProcessBuilder older than clio's floor is refused up front, before anything is sent; the refusal names the
+  floor and the install hint.
 - Never remove and re-add an element to rename it: it gets a new UId and code, its mappings are lost, and a run
   parked on it fails when it resumes.
 

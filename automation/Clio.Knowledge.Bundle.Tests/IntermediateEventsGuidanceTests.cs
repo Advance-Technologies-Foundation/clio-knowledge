@@ -248,7 +248,7 @@ public sealed class IntermediateEventsGuidanceTests
             "the element its flow leads to must not be a parallel gateway (`type` `ProcessSchemaParallelGateway`).",
             "nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).",
             "replace each terminate end after the reply throw with a plain end event.",
-            "from CrtProcessBuilder 1.6.6.276 also `kind`, `condition` and `label`, as the top-level flows do;",
+            "the ends named, and `kind`, `condition` and `label`, as the top-level flows do;",
             "Nothing inside the frame is editable through `modify-business-process`."
         ];
         string[] missing = [.. clauses.Where(clause => !section.Contains(clause, StringComparison.Ordinal)),
@@ -298,8 +298,7 @@ public sealed class IntermediateEventsGuidanceTests
             "{ \"op\": \"removeFlow\", \"source\": \"A\", \"target\": \"B\" }, { \"op\": \"addElement\", \"element\": {",
             "{ \"op\": \"addFlow\", \"source\": \"A\", \"target\": \"TwoDaysPassed\" }, { \"op\": \"addFlow\", \"source\": \"TwoDaysPassed\", \"target\": \"B\" }",
             "You MUST carry what A -> B was onto the new A -> W flow, exactly as describe shows it: its `kind`, its `condition` or its `results` (a branch on an activity result: `process-activity-result-branches`), and its `label`; W -> B stays a plain sequence flow.",
-            "The re-added flow goes to the END of `flows[]`: when A has conditional siblings after it, remove and re-add each of them after it, in their order, in the same request",
-            "re-describe A and check its branch order and default flow.",
+            "In one request the new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`); re-describe A and check its branch order and default flow.",
             "First `describe-business-process mode=full`, and on an existing process read `isActiveVersion`",
             "A conditional or default flow OUT of an intermediate event is refused",
             "add an exclusive gateway after it and put the conditions there.",
@@ -308,7 +307,7 @@ public sealed class IntermediateEventsGuidanceTests
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An in-place edit of THAT version is what they resume on",
             "on a version whose runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`)",
             "No tool shows whether runs are parked on a version.",
-            "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling`). Code and UId stay, so parked runs keep resuming.",
+            "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
             "Never remove and re-add a wait to rename it: a run parked on it fails when the wait ends.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
             "The designer's \"Save current version\" saves such a rename without a warning.",
@@ -462,7 +461,7 @@ public sealed class IntermediateEventsGuidanceTests
             "the caption describe returned is no change, and empty text is refused.",
             "It is applied after every other block of the same `setElement`, so it wins over a caption a retarget derives",
             "Any `setElement` on a Sub-process, Pre-configured page or Call Creatio.ai element, a caption-only one too, re-synchronizes it with what it calls",
-            "clio requires CrtProcessBuilder 1.6.6.275 or later for `modify-business-process`: an older package is refused before anything is sent, with the install hint."
+            "A CrtProcessBuilder older than clio's floor is refused up front, before anything is sent; the refusal names the floor and the install hint."
         ];
 
         // Act

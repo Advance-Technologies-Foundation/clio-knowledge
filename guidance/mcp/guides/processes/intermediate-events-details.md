@@ -16,8 +16,7 @@ Check both rules BEFORE you add the pair:
   `eventSubProcess` block. Its `elements[]` lists every element inside, at any depth: `name`, `type`, and
   `buildType`, `caption`, `message` and `signal` when set (`message` on a message start, catch or throw; `signal` on
   a custom signal start, catch or throw; a record signal has none). Its `flows[]` lists `name`, `source` and
-  `target`, the ends named, and from CrtProcessBuilder 1.6.6.276 also `kind`, `condition` and `label`, as the
-  top-level flows do; these flows are NOT in the top-level `flows` list.
+  `target`, the ends named, and `kind`, `condition` and `label`, as the top-level flows do; these flows are NOT in the top-level `flows` list.
 - Find the message start whose `message` is "Start X": the element its flow leads to must not be a parallel
   gateway (`type` `ProcessSchemaParallelGateway`). Follow the flows from the reply throw whose `message` is "End X":
   nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).
