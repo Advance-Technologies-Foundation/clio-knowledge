@@ -297,10 +297,10 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
 
         // Assert
         guide.Should().Contain("- no add (`+`) button and no import in its panel header;")
-            .And.Contain("- inline adding and editing off;")
+            .And.Contain("- inline adding and editing off (`features.editable`);")
             .And.Contain("- a row menu with Open only: rows still open, a read-only list is for looking records up;")
             .And.Contain("- no bulk action that changes records when rows are selected (the platform adds bulk Delete by default).")
-            .And.Contain("How to set each: `get-component-info crt.DataGrid` (`features`, `rowToolbarItems`, `bulkActions`)")
+            .And.Contain("How: `get-component-info crt.DataGrid` (`rowToolbarItems`, `bulkActions`)")
             .And.Contain("Check on the rendered page that one row, and a selection of several rows, offer nothing that changes a record.");
         guide.Should().NotContainAny(["itemsCreation: false", "edit-row-action", "crt.UpdateRecordRequest"],
             because: "how each control is set is owned by the crt.DataGrid registry entry; the guide states what the user gets");

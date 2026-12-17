@@ -169,12 +169,12 @@ Read-only detail
 add (`+`) button is not enough: rows edited in place, a row menu and a bulk action on selected rows still create,
 change or delete records. A read-only detail has:
 - no add (`+`) button and no import in its panel header;
-- inline adding and editing off;
+- inline adding and editing off (`features.editable`);
 - a row menu with Open only: rows still open, a read-only list is for looking records up;
 - no bulk action that changes records when rows are selected (the platform adds bulk Delete by default).
 
-How to set each: `get-component-info crt.DataGrid` (`features`, `rowToolbarItems`, `bulkActions`) and
-`get-component-info composite='Expanded list'` (the panel's toolbar); the wiring: `related-list`. Check on the
+How: `get-component-info crt.DataGrid` (`rowToolbarItems`, `bulkActions`) and `get-component-info
+composite='Expanded list'` (the panel's toolbar); the wiring: `related-list`. Check on the
 rendered page that one row, and a selection of several rows, offer nothing that changes a record.
 
 Section list page
