@@ -44,9 +44,12 @@ processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL);
 state read after the runs, the job table for the timer runs. Builds and edits through these tools: 10.3.1455.0 with
 CrtProcessBuilder 1.6.6.274 and 1.6.6.275. The builder's own refusals and notices (refused units, refused
 `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
-notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.276, not runs. Three are new in
+notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.277, not runs. Three are new in
 1.6.6.276: the message-name check counts catches and message starts inside event sub-processes (before it, only
 top-level ones), a filter dropped by an entity or mode switch is reported in a notice (before it, silently), and
-`eventSubProcess.flows[]` carries `kind`, `condition` and `label`.
+`eventSubProcess.flows[]` carries `kind`, `condition` and `label`. In 1.6.6.277 the check counts only what the
+platform's generated code turns into a message case: a catch message at any level and a message start inside an
+event sub-process; a top-level message start and an inherited element no longer count (before it, a wait sharing
+such a name was refused although the process compiles).
 .NET Core (.NET 8 and later) and PostgreSQL are not measured; the custom-signal letter-case behaviour is the MSSQL
 collation's. Not run: a message wait across an application restart, a date-difference timer formula.

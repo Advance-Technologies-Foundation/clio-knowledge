@@ -121,8 +121,9 @@ token that reaches a wait from any element other than a same-name throw stops th
   on its branch does not delay it: it runs late and its token then stops at the wait. End such a run with a
   terminate: whether a stopped token keeps the run Running is not measured.
 - ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message
-  or a message start anywhere in the process, inside an event sub-process too, already uses its name. Give each wait
-  its own name, with a matching `messageThrow`.
+  at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does
+  not count, nor does an element inherited from a parent process. Give each wait its own name, with a matching
+  `messageThrow`.
 - DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.
 - A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none
   before an edit gets a notice instead: wire it or remove it. One that no throw of its name

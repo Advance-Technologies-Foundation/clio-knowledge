@@ -224,7 +224,7 @@ public sealed class IntermediateEventsGuidanceTests
         string[] clauses =
         [
             "A throw message jumps to the `messageWait` with the same name in the SAME run and continues on its own outgoing flow too.",
-            "ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message or a message start anywhere in the process, inside an event sub-process too, already uses its name",
+            "ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does not count, nor does an element inherited from a parent process.",
             "TELL THE USER when a wait is left unmatched: the run stays Running at that wait until someone cancels it.",
             "It is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a token that reaches a wait from any element other than a same-name throw stops there for good.",
             "Names match exactly, letter case included.",
@@ -316,7 +316,7 @@ public sealed class IntermediateEventsGuidanceTests
             "strip them before you replay the block.",
             ".NET Core (.NET 8 and later) and PostgreSQL are not measured",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
-            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.276, not runs."
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.277, not runs."
         ];
 
         // Act
