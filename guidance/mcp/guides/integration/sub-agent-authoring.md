@@ -63,8 +63,10 @@ instead: a filter on `Code` there is silently ignored.
 - `description`: what the Sub-agent does; the model reads it to decide when the Sub-agent applies. Write it for the
   model, not as a label.
 - `status`: `Active` (default), `InDevelopment` or `Deactivated`.
-- `culture`: the culture the captions are written in, an ACTIVE culture of the environment; default `en-US`. Another
-  culture is refused: a value in an inactive culture is stored where no user sees it.
+- `culture`: the culture of the captions you send, an ACTIVE culture of the environment; default `en-US`. Another
+  culture is refused: a value in an inactive culture is stored where no user sees it. `create-sub-agent` writes the
+  caption and each parameter caption in EVERY active culture, `culture` first: the platform refuses a new Sub-agent
+  whose caption lacks the connected user's culture.
 
 == Caption uniqueness ==
 REFUSED: a caption equal, trimmed and ignoring case, to that of another Active or In development Workflows Sub-agent
@@ -81,8 +83,9 @@ offers:
 `Integer`, `Float2`, `Money`, `CompositeObjectList` (a collection: INPUTS ONLY, never an output).
 The page's own names (`Text (500)`, `Unlimited text`, `Decimal`, `Currency`, `Unique identifier`, `Collection`) and
 the type UIds are accepted too. A bare `Text` is REFUSED as ambiguous: choose `LongText` or `MaxSizeText`.
-A name the Call Creatio.ai element reserves (its fixed parameters, `Files<N>`) makes the element refuse the
-Sub-agent later: `process-call-creatio-ai` lists them.
+REFUSED: a name the Call Creatio.ai element already uses, ignoring case: `ExecutionStatus`, `ExecutionStatusId`,
+`ErrorMessage`, `WarningMessage`, `ResponseText`, `IntentSchemaUId`, `CopilotSessionId`, `CopilotRootSessionId`, and
+the files slots `Files1`, `Files2`, ... The process tools cannot call a Sub-agent that has such a parameter.
 
 == modify-sub-agent: full-replace semantics ==
 Pass `code` and at least one of `caption`, `prompt`, `description`, `status`, `inputs`, `outputs`; `package-name` only
@@ -99,6 +102,9 @@ for a product Sub-agent. An empty `prompt` or `description` is refused.
   `Text` included (which a new parameter cannot take); a new parameter needs a type from the list above.
 - `caption` is written in `culture`; the caption rule above applies to the new caption and to a change of status to
   Active or In development.
+- A Sub-agent that answers with a JSON structure (set on the Sub-agent page) keeps NO outputs: every save clears them.
+  `outputs` with any output is REFUSED for it and nothing is saved. Do not switch it yourself; tell the user it is
+  switched to output parameters on the Sub-agent page.
 - MUST: before removing or retyping a parameter, deactivating, or changing a Sub-agent you did not create in this task,
   tell the user that every process calling it is affected and get a yes. Deactivating sends every caller down its
   failure branch (outcome `InactiveIntent`).
@@ -159,4 +165,9 @@ Evidence: clio 8.1.0.176 unit tests and MCP end-to-end tests; measured Dec 2026 
 notice, deactivation, and a product Sub-agent changed through a replacement in a custom package, then deleted with
 its dependency removed; seven isolated agent runs on that stand (create, a process calling an existing Sub-agent, a
 duplicate caption, an added input, a product replacement, In development, deactivation), where the ignored `Code`
-filter on `CopilotIntent` was measured. .NET 8 and PostgreSQL: not measured.
+filter on `CopilotIntent` was measured. Measured on the same stand, against the clio build before these rules: a
+create in `ru-RU` refused (caption not filled in) and saved with the captions in every active culture; reserved
+names (`files1`, `ExecutionStatus`, `errorMessage`) refused with nothing created; a Sub-agent switched to a JSON
+structure on the Sub-agent page lost its outputs, a later `outputs` was saved empty and reported as success, now
+refused, while the element of a process calling it was reported out of sync.
+.NET 8 and PostgreSQL: not measured.
