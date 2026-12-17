@@ -145,7 +145,9 @@ First `describe-business-process mode=full`, and on an existing process read `is
 `removeFlow` takes `source` and `target` only (`process-modeling`). You MUST carry what A -> B was onto the new
 A -> W flow, exactly as describe shows it: its `kind`, its `condition` or its `results` (a branch on an activity
 result: `process-activity-result-branches`), and its `label`; W -> B stays a plain sequence flow. In one request the
-new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`);
+new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`). That
+holds for ONE insertion from A per request: with two, the new flows fill consecutive places from the lowest freed
+one, in the order written, so a branch can move ahead of one it followed. Insert after one flow of A per request;
 re-describe A and check its branch order and default flow. Do not insert into a
 flow out of a synthesized gateway (`process-modeling`). A conditional or default flow OUT of an intermediate event is
 refused (the designer draws only sequence flows from an event): to branch after a wait, add an exclusive gateway

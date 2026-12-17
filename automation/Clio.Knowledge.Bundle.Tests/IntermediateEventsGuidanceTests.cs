@@ -298,7 +298,7 @@ public sealed class IntermediateEventsGuidanceTests
             "{ \"op\": \"removeFlow\", \"source\": \"A\", \"target\": \"B\" }, { \"op\": \"addElement\", \"element\": {",
             "{ \"op\": \"addFlow\", \"source\": \"A\", \"target\": \"TwoDaysPassed\" }, { \"op\": \"addFlow\", \"source\": \"TwoDaysPassed\", \"target\": \"B\" }",
             "You MUST carry what A -> B was onto the new A -> W flow, exactly as describe shows it: its `kind`, its `condition` or its `results` (a branch on an activity result: `process-activity-result-branches`), and its `label`; W -> B stays a plain sequence flow.",
-            "In one request the new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`); re-describe A and check its branch order and default flow.",
+            "In one request the new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`). That holds for ONE insertion from A per request: with two, the new flows fill consecutive places from the lowest freed one, in the order written, so a branch can move ahead of one it followed. Insert after one flow of A per request; re-describe A and check its branch order and default flow.",
             "First `describe-business-process mode=full`, and on an existing process read `isActiveVersion`",
             "A conditional or default flow OUT of an intermediate event is refused",
             "add an exclusive gateway after it and put the conditions there.",
