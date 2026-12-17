@@ -38,7 +38,7 @@ workplace binding.
 3. `get-page` to verify the schema reads back.
 4. Add the approved widgets, laid out and styled per the guides named above. Author each widget's
    payload per `indicator-widget` (metrics) / `chart-widget` (charts) / `list-widget` (a list of
-   records: MUST be `crt.ListWidget`) and edit the page body per `page-modification`. A home page is
+   records, `crt.ListWidget`) and edit the page body per `page-modification`. A home page is
    standalone: it has no `DashboardDS` page-data filter, so ignore that dashboard-only binding.
 5. Choose and read the target workplace(s): read `SysWorkplace` (select `Id`, `Name`, `HomePageUId`)
    via `odata-read` or `execute-esq` — if one path errors, try the other. A workplace has one home

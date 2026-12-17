@@ -105,7 +105,6 @@ precondition kept next to the instruction it guards - names that guide as the ow
 - Access rights (default record rules): turn record permissions on/off for an object, set which rights a NEW record gets by who created it ("records created by role X are visible to role Y"), or apply those rules to existing records -> name=default-record-rights
 - Access rights (object-level): who may read/create/edit/delete ANY record of an entity (the "Object permissions" / SysEntitySchemaOperationRight layer; get-object-rights / set-object-rights), including making a portal section's object available to external users -> name=object-rights; for CRUD access supplied by SYSTEM operations instead -> name=entity-operation-access
 - Access rights (column-level): who may see or edit one COLUMN (field) of an object, per role - the "Column permissions" layer and its switch (get-column-rights / set-column-rights) -> name=column-rights; a field's visibility or editability on pages only (the control's state, the data stays reachable) -> name=business-rules
-- A list of records on a dashboard or home page (MUST be `crt.ListWidget`) -> name=dashboard-and-home-page-layout
 - Web ListWidget / entity-backed DataGrid binding, cloning, or a persistent loading placeholder -> name=list-widget
 - SQL views exposed as entities, IsDBView, or packaging a database view -> name=db-view-entities
 - Entity CRUD access supplied by system operations (AdministratedByOperations / SysEntityRightByAdminOperation) -> name=entity-operation-access

@@ -170,7 +170,7 @@ for one, and never in a banned color.
 | A value compared across categories (few categories, or ranking) | Bar / Column chart |
 | How a value changes over time (trend, dynamics) | Line / Spline chart |
 | A "X vs Y" comparison (e.g. Accepted vs Missed) | Bar/Column (grouped) or Line if over time |
-| A list of records (latest, top N, my open items) | List widget: MUST be `crt.ListWidget` |
+| A list of records (latest, top N, my open items) | List widget (`crt.ListWidget`) |
 | A multi-dimension table of aggregates | Pivot table |
 | External content (report, page, embed) | Web page widget |
 
