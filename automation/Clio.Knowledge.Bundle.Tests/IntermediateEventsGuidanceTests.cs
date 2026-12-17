@@ -330,6 +330,8 @@ public sealed class IntermediateEventsGuidanceTests
         // Assert
         missing.Should().BeEmpty(
             because: "none of these is visible from a green build. Missing: " + string.Join(" | ", missing));
+        pair.Should().NotContainEquivalentOf("refused on replay",
+            because: "a timer with no wait of its own now reads back as an empty block that replays");
     }
 
     [Test]
