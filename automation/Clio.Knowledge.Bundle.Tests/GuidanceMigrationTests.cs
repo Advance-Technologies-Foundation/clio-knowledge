@@ -98,6 +98,7 @@ public sealed class GuidanceMigrationTests
         "page-modification-layout",
         "page-modification-layout-details",
         "page-modification-design",
+        "page-modification-dialogs",
         "page-modification-widgets",
         "page-modification-fields-and-lists",
         "page-modification-fields-and-lists-details",

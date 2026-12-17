@@ -96,7 +96,7 @@ public sealed class SubAgentAuthoringGuidanceTests
     }
 
     [Test]
-    [Description("The guide states full-replace semantics, the user's yes before a change that affects callers, the product replacement with its dependency and undo, the caller re-check and the notices that keep success.")]
+    [Description("The guide states full-replace semantics, the user's yes before a change that affects callers, the product replacement with its dependency, undo by UId and package and its state after a product update, the access-rights binding for another environment, the caller re-check and the notices that keep success.")]
     public void Guide_ShouldStateTheModifyRules()
     {
         // Arrange
@@ -107,15 +107,22 @@ public sealed class SubAgentAuthoringGuidanceTests
         [
             "`inputs` and `outputs` are COMPLETE lists, not patches: a stored parameter you leave out is REMOVED, `[]` removes all, an omitted list keeps them.",
             "Without `type` it keeps its stored type, `Text` included",
-            "MUST: before removing or retyping a parameter, deactivating, or changing a Sub-agent you did not create in this task, tell the user that every process calling it is affected and get a yes.",
+            "MUST: before removing or retyping a parameter, changing the status, or changing a Sub-agent you did not create in this task, read it with `get-sub-agent` (`code`), show the user its `callers`, and get a yes.",
             "Every process that calls the product Sub-agent then runs the replacement, product processes included.",
-            "The save makes `package-name` depend on the product package.",
+            "The save makes `package-name` depend on the package of the schema the replacement extends: the product package, or, when a replacement already exists in another package, THAT package.",
+            "Tell the user the values shown are the replacement's.",
             "MUST: get the user's yes for the replacement and the package before the call; name both.",
             "then remove the dependency with `remove-package-dependency`.",
             "For each caller: `describe-business-process`",
-            "A notice that the callers are UNKNOWN (the scan failed) is not \"none\"",
+            "A notice that the callers are UNKNOWN (the scan failed, or a read by code outlasted 60 seconds) is not \"none\"",
             "Every notice comes with `success: true`. Relay each one; never repeat the call because of one",
-            "only users with the `CanDevelopAISkills` operation can select or run it",
+            "only users with the `CanDevelopAISkills` operation can select it in the Call Creatio.ai element",
+            "A process that already calls it still runs it, unless the process runs with the permissions of a user without the operation",
+            "An empty `callers` is \"no process element calls it\", never \"nothing calls it\"",
+            "delete the replacement by its UId and package, never by code alone",
+            "A notice names every stored parameter the list removed",
+            "the replacement keeps its own full copy",
+            "until its access rights are bound to that package by hand",
             "the outcome is reported as UNKNOWN, not refused",
             "in ALL packages (yours, other writable ones and Creatio-maintained ones) and every version, not only the active one",
             "`prompt` and `description` replace the whole stored text.",
@@ -143,7 +150,7 @@ public sealed class SubAgentAuthoringGuidanceTests
             "Never read a Sub-agent through `execute-esq` or `odata-read` on `CopilotIntent` instead: a filter on `Code` there is silently ignored.",
             "Narrow it with `search` (text in the code or in a caption in any culture, case ignored), `package-name`",
             "narrow it, never conclude that a Sub-agent left out does not exist.",
-            "with the values IN EFFECT: for a replaced product Sub-agent, the replacement's values",
+            "with the values IN EFFECT: for a replaced product Sub-agent, the replacement's caption",
             "`writable: false`: a Creatio-maintained package, so `modify-sub-agent` needs a writable `package-name`",
             "Refused, nothing read: list filters sent together with `code`",
             "MUST: read the Sub-agent with `get-sub-agent` (`code`) first, and send every stored parameter you keep plus the new one.",

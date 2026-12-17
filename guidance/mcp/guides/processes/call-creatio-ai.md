@@ -45,7 +45,7 @@ names one, the element already calls one, or only one of them can be called: tha
 notice names it from 1.6.6.272). Several callable: only those are listed; none: every code. Codes differing only
 in case, unless `agentUId` names one; `agent` and `agentUId` naming two; a Sub-agent that cannot be read; a Sub-agent
 parameter named like one of the element's fixed parameters or a files slot (`Files<N>`), not a valid identifier, or
-one name used twice, case ignored: rename it in the Sub-agent.
+one name used twice, case ignored: rename it in the Sub-agent. Those names are listed once, in `sub-agent-authoring`.
 FINDING ONE:
 1. A build naming an unknown Sub-agent saves nothing and lists the Sub-agents a process may call FOR YOU (code and
    caption; from 1.6.6.270 up to 100, the closest names first). Pick the one that fits; when several do, ASK the
