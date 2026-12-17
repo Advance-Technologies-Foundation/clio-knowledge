@@ -114,7 +114,7 @@ public sealed class SubAgentAuthoringGuidanceTests
             "MUST: get the user's yes for the replacement and the package before the call; name both.",
             "then remove the dependency with `remove-package-dependency`.",
             "For each caller: `describe-business-process`",
-            "A notice that the callers are UNKNOWN (the scan failed) is not \"none\"",
+            "A notice that the callers are UNKNOWN (the scan failed, or a read by code outlasted 60 seconds) is not \"none\"",
             "Every notice comes with `success: true`. Relay each one; never repeat the call because of one",
             "only users with the `CanDevelopAISkills` operation can select it in the Call Creatio.ai element",
             "A process that already calls it still runs it, unless the process runs with the permissions of a user without the operation",

@@ -21,12 +21,12 @@ CLI: `clio get-sub-agent`, `clio create-sub-agent` and `clio modify-sub-agent` t
 and `--outputs` take the JSON array as a string.
 
 == Reading a Sub-agent: get-sub-agent ==
-Read-only: it reads through DataService and writes nothing, so it is safe on a product Sub-agent (the designer's read
+Read-only: it reads through DataService and writes nothing to the environment, so it is safe on a product Sub-agent (the designer's read
 writes a rights row each time). Never read a Sub-agent through `execute-esq` or `odata-read` on `CopilotIntent`
 instead: a filter on `Code` there is silently ignored.
 - LIST, without `code`: `sub-agents` `[{code, caption, status, package, writable, description, replaced-in, inputs,
   outputs}]`, sorted by code, inputs and outputs as `[{name, type}]`, no prompt. The parameters are read once per
-  Sub-agent listed, so a long list is slower: narrow it. Narrow it with `search` (text in the code or in a caption in any culture,
+  Sub-agent, for the first 50 only (a notice says so; absent parameters are unknown, not none). Narrow it with `search` (text in the code or in a caption in any culture,
   case ignored), `package-name` (the Sub-agent's package or a package that replaces it) and `status` (`Active`,
   `InDevelopment`, `Deactivated`). A list over the reply budget is cut, with a notice saying how many were left out:
   narrow it, never conclude that a Sub-agent left out does not exist.
@@ -132,7 +132,8 @@ replacement in that package is updated in place).
   while the replacement exists. Tell the user when you save one; after an update, compare the replacement with the
   product Sub-agent before keeping it.
 - A Sub-agent that already has a replacement in ANOTHER package is reported with a notice, and that replacement's
-  callers are listed too: a process may run that replacement rather than your change. Tell the user.
+  callers are listed too: a process may run that replacement rather than your change, and deleting yours brings
+  that one back, not the product Sub-agent. Tell the user.
 
 == Another environment: access rights ==
 A Sub-agent moved to another environment in a package (its own or a replacement) is not available to users there
@@ -152,7 +153,7 @@ whose metadata cannot be read, or whose element takes the Sub-agent from a param
   its reader guard decides whether a removed or retyped parameter can go. Report a caller that is not writable to
   the user: it keeps its stale parameters until its owner re-syncs it.
 - `callers` lists versions: which one to edit is `process-versions`.
-- A notice that the callers are UNKNOWN (the scan failed) is not "none": tell the user, and do not report the change
+- A notice that the callers are UNKNOWN (the scan failed, or a read by code outlasted 60 seconds) is not "none": tell the user, and do not report the change
   as safe for callers.
 - The first scan on an environment reads every process and can take tens of seconds; later scans read only processes
   changed since.
