@@ -294,6 +294,7 @@ public sealed class IntermediateEventsGuidanceTests
             "A constant timer reads back in seconds (2 days as `{ \"value\": 172800, \"unit\": \"seconds\" }`)",
             "a stored 0 reads back as 0 but is refused on replay.",
             "the message-name check counts catches and message starts inside event sub-processes (before it, only top-level ones)",
+            "In 1.6.6.277 the check counts only what the platform's generated code turns into a message case: a catch message at any level and a message start inside an event sub-process; a top-level message start and an inherited element no longer count",
             "in record mode only, `RecordId` (`signalWait`) stay listed among the element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.",
             "{ \"op\": \"removeFlow\", \"source\": \"A\", \"target\": \"B\" }, { \"op\": \"addElement\", \"element\": {",
             "{ \"op\": \"addFlow\", \"source\": \"A\", \"target\": \"TwoDaysPassed\" }, { \"op\": \"addFlow\", \"source\": \"TwoDaysPassed\", \"target\": \"B\" }",
