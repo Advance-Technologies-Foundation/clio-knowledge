@@ -290,9 +290,12 @@ public sealed class IntermediateEventsGuidanceTests
             "Every new `signalWait`, record or custom mode, runs the following elements in the background by default",
             "TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on the environment, from any process; nothing else releases it.",
             "pointing a record wait at another `entity` clears the filter too: re-issue `setFilter` after it in the same request when one is still wanted",
-            "A described block is not always what you wrote (a timer constant comes back in seconds): read `process-intermediate-events-details` before you replay one.",
+            "A described block is not always what you wrote (a timer constant comes back in seconds, a timer with no wait of its own as `{}`): read `process-intermediate-events-details` before you replay one.",
             "A constant timer reads back in seconds (2 days as `{ \"value\": 172800, \"unit\": \"seconds\" }`)",
-            "a stored 0 reads back as 0 but is refused on replay.",
+            "A timer with NO WAIT OF ITS OWN (a stored 0 or less, or none; shipped processes store 0 and set the offset from a script) reads back as an EMPTY block, `\"timerWait\": {}`, which replays.",
+            "It is not a way to write a zero wait: `addElement` with `{}` stores 0 with a notice that the timer continues at once; `setElement` with `{}` changes nothing on such a timer and is REFUSED on a timer that has a wait.",
+            "`{ \"value\": 0 }`, or only a blank member or `unit`, stays refused.",
+            "In 1.6.6.278 a timer with no wait of its own reads back as `{}`, which replays (before it, as a refused `{ \"value\": 0 }`).",
             "the message-name check counts catches and message starts inside event sub-processes (before it, only top-level ones)",
             "In 1.6.6.277 the check counts only what the platform's generated code turns into a message case: a catch message at any level and a message start inside an event sub-process; a top-level message start and an inherited element no longer count",
             "in record mode only, `RecordId` (`signalWait`) stay listed among the element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.",
@@ -317,7 +320,7 @@ public sealed class IntermediateEventsGuidanceTests
             "strip them before you replay the block.",
             ".NET Core (.NET 8 and later) and PostgreSQL are not measured",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
-            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.277, not runs."
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.278, not runs."
         ];
 
         // Act

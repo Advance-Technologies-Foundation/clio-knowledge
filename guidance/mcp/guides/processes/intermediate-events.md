@@ -13,7 +13,8 @@ Gate: use these five types only when the `create-business-process` contract (`ge
 reply names it in its SHAPE line, so read `detail: "full"` only when the short one does not. Otherwise this clio does
 not carry them: build no intermediate event, and tell the user that a clio update adds them.
 Read each element back with `describe-business-process element=<name>`: its `buildType` (lower case: `timerwait`
-...) and its block. A described block is not always what you wrote (a timer constant comes back in seconds): read
+...) and its block. A described block is not always what you wrote (a timer constant comes back in seconds, a timer with no wait of its
+own as `{}`): read
 `process-intermediate-events-details` before you replay one.
 
 == Which one ==
