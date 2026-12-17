@@ -241,7 +241,12 @@ public sealed class IntermediateEventsGuidanceTests
         string[] pairingClauses =
         [
             "the element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply throw may terminate (a terminate inside it ends the whole run).",
-            "Neither the event sub-process nor its message start is built or changed by these tools."
+            "Neither the event sub-process nor its message start is built or changed by these tools.",
+            "Run `describe-business-process element=<event sub-process name>`. The element carries a read-only `eventSubProcess` block.",
+            "these flows are NOT in the top-level `flows` list.",
+            "the element its flow leads to must not be a parallel gateway.",
+            "nothing reachable after it may be a terminate end.",
+            "Nothing inside the frame is editable through `modify-business-process`."
         ];
         string[] missing = [.. clauses.Where(clause => !section.Contains(clause, StringComparison.Ordinal)),
             .. pairingClauses.Where(clause => !pairing.Contains(clause, StringComparison.Ordinal))];
@@ -292,6 +297,8 @@ public sealed class IntermediateEventsGuidanceTests
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An in-place edit of THAT version is what they resume on",
             "on a version whose runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`)",
             "No tool shows whether runs are parked on a version.",
+            "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling`). Code and UId stay, so parked runs keep resuming.",
+            "Never remove and re-add a wait to rename it: a run parked on it fails when the wait ends.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
             "The designer's \"Save current version\" saves such a rename without a warning.",
             "Not buildable, refused by name (the full list: `process-element-catalog`): message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway.",

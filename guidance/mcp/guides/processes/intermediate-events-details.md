@@ -11,6 +11,18 @@ sub-process at once and its reply throw continues the wait. Two rules hold or th
 element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply
 throw may terminate (a terminate inside it ends the whole run). Neither the event sub-process nor its message start
 is built or changed by these tools.
+Check both rules BEFORE you add the pair:
+- Run `describe-business-process element=<event sub-process name>`. The element carries a read-only
+  `eventSubProcess` block. Its `elements[]` lists every element inside, at any depth: `name`, `type`, and
+  `buildType`, `caption`, `message` and `signal` when set (`message` on a message start, catch or throw; `signal` on
+  a custom signal start, catch or throw; a record signal has none). Its `flows[]` lists `name`, `source` and
+  `target`, the ends named; these flows are NOT in the top-level `flows` list.
+- Find the message start whose `message` is "Start X": the element its flow leads to must not be a parallel
+  gateway. Follow the flows from the reply throw whose `message` is "End X": nothing reachable after it may be a
+  terminate end.
+- When a rule fails, do not add the pair: tell the user the sub-process must be changed in the designer first.
+  Nothing inside the frame is editable through `modify-business-process`.
+After a re-draw (`process-diagram-layout`), the event sub-process frames sit below the main flow.
 
 == Read back ==
 - `buildType` is the type you built, lower case (`timerwait` ...), with its block: a constant timer as

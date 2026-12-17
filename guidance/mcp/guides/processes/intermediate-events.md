@@ -158,6 +158,9 @@ after it and put the conditions there. Existing ones are kept.
 - NEVER rename the CODE of an element that runs may be parked on, in the version they run: when the wait ends the run
   looks the element up by its old code and fails in Error. The designer's "Save current version" saves such a rename without a warning.
   Rename only when the user asks, and only after confirming that no run of that version is waiting.
+- To rename an element for the user, change its CAPTION in place: `setElement` with
+  `elementUpdate: { "caption": "<new text>" }` (`process-modeling`). Code and UId stay, so parked runs keep resuming.
+  Never remove and re-add a wait to rename it: a run parked on it fails when the wait ends.
 - No tool shows whether runs are parked on a version. Removing a wait, inserting one before a parked wait or
   changing one in place edits the graph those runs resume on: on a version whose runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old

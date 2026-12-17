@@ -146,7 +146,8 @@ another element reads a slot.
   * REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader (from
     1.6.6.270 only the parameters something reads, each with why it goes).
     Remove or re-point those uses in a SEPARATE, earlier call: the check reads the process as the request found it;
-  * the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).
+  * the caption is renamed to `<new Sub-agent caption> <N>`, unless the same `setElement` carries a `caption`,
+    which wins (`process-modeling`).
 - The SAME Sub-agent (a described block sent back): not judged for eligibility again, so one ineligible since is
   kept, with a warning (1.6.6.269+); an element in sync keeps its parameters, bindings and readers, a drifted one is re-synced as by
   `resync: true`, under its reader guard, which can refuse; to avoid that, send `files` alone: its re-sync then runs
