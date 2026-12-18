@@ -228,7 +228,7 @@ The package data row is executable configuration. Decide ownership explicitly:
 - For the reference `McpServer` row, `Code`, `Name`, and `Description` are package-owned and use force
   update. `IsOnline` is administrator-owned and does not, so reinstalling the package does not
   silently reverse an operational decision to take the server offline.
-- Advance the binding descriptor's `ModifiedOnUtc` whenever its row or column policy changes. Changing
+- Advance the binding descriptor's `ModifiedOnUtc` (format: `data-bindings-details`) whenever its row or column policy changes. Changing
   only `data.json` or only `IsForceUpdate` under an unchanged descriptor timestamp may not reinstall
   the binding.
 - Keep the primary-key `Id` column as the key; it does not need force update.

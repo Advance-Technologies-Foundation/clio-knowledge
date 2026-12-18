@@ -54,7 +54,7 @@ public sealed class PackageDescriptorGuidanceTests
         TestName = "PackageDependencies_ShouldLeaveTheUnlockPolicyToDataBindings")]
     [TestCase(DataBindingsDetailsPath, "is `/Date(<milliseconds since the Unix epoch, UTC>)/`",
         TestName = "DataBindingsDetails_ShouldStateTheModifiedOnUtcFormat")]
-    [TestCase(DataBindingsDetailsPath, "When a rule here or in `data-bindings` says to advance it, write the current UTC time in this form.",
+    [TestCase(DataBindingsDetailsPath, "When any article says to advance it (the transfer rules here, `assembly-package`, `custom-mcp-tools`), write the current UTC time in this form.",
         TestName = "DataBindingsDetails_ShouldSayHowToAdvanceTheValue")]
     [TestCase(AppModelingDetailsPath, "When the argument is omitted, clio picks one of them at random",
         TestName = "AppModelingDetails_ShouldStateTheIconBackgroundDefault")]

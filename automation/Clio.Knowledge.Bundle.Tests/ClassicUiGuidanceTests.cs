@@ -16,7 +16,7 @@ public sealed class ClassicUiGuidanceTests
     private const string IndexPath = "guidance/mcp/guides/platform/classic-ui/index.md";
     private const string LayersPath = "guidance/mcp/guides/platform/classic-ui/page-layers.md";
     private const string PatternsPath = "guidance/mcp/guides/platform/classic-ui/patterns.md";
-    private const string Boundary = "clio 8.1.0.94 or later";
+    private const string Boundary = "clio 8.1.0.101 or later";
 
     private static readonly string[] ItemIds = ["classic-ui", "classic-ui-page-layers", "classic-ui-patterns"];
 
@@ -49,7 +49,20 @@ public sealed class ClassicUiGuidanceTests
         // Assert
         scope.Should().BeGreaterThan(0, because: "the article opens with its title, then its Scope paragraph");
         paragraphs[scope + 1].Should().StartWith("Boundary:").And.Contain(Boundary)
-            .And.Contain("stop and tell the user to update clio");
+            .And.Contain("stop and tell the user to update clio")
+            .And.Contain("its `childPageSchemas` is always empty",
+                because: "the tools exist from 8.1.0.94, so the boundary must say why that version is not enough");
+    }
+
+    [Test]
+    [Description("The display value of a per-type edit page names its own, later clio version.")]
+    public void ClassicUi_ShouldStateTheVersionOfTheTypeDisplayValue()
+    {
+        // Act
+        string index = Read(IndexPath);
+
+        // Assert
+        index.Should().Contain("`typeColumnDisplayValue` (clio 8.1.0.123 or later");
     }
 
     [Test]

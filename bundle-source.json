@@ -1470,7 +1470,7 @@
     {
       "itemId": "classic-ui",
       "title": "Classic UI surface",
-      "description": "Needs clio 8.1.0.94 or later. Entry article for reading a Creatio Classic UI section and finding its customizations: list-entity-client-schemas and get-classic-page-sources (the manifest file, warnings, details and child pages), the SysSchema customization census (ClientUnitSchemaManager, ExtendParent) as the completeness check, the three ways a schema attaches to a section (body references, SysModuleEdit rows, runtime resolution such as the actions dashboard), global components and a declared scope. Points to classic-ui-page-layers and classic-ui-patterns.",
+      "description": "Needs clio 8.1.0.101 or later. Entry article for reading a Creatio Classic UI section and finding its customizations: list-entity-client-schemas and get-classic-page-sources (the manifest file, warnings, details and child pages), the SysSchema customization census (ClientUnitSchemaManager, ExtendParent) as the completeness check, the three ways a schema attaches to a section (body references, SysModuleEdit rows, runtime resolution such as the actions dashboard), global components and a declared scope. Points to classic-ui-page-layers and classic-ui-patterns.",
       "topicId": "creatio.classic-ui",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/classic-ui",
@@ -1481,7 +1481,7 @@
     {
       "itemId": "classic-ui-page-layers",
       "title": "Classic UI page layers",
-      "description": "Needs clio 8.1.0.94 or later. Details article of classic-ui: the layer model of one Classic page (base and extension layers, apply order, which package a layer belongs to and why a payload's packageName is not provenance, runtime AMD module names of layers), what each diff operation (insert, merge, remove, move) changes, empty layers as counted zeros, and the fixed order for resolving a name.",
+      "description": "Needs clio 8.1.0.101 or later. Details article of classic-ui: the layer model of one Classic page (base and extension layers, apply order, which package a layer belongs to and why a payload's packageName is not provenance, runtime AMD module names of layers), what each diff operation (insert, merge, remove, move) changes, empty layers as counted zeros, and the fixed order for resolving a name.",
       "topicId": "creatio.classic-ui-page-layers",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/classic-ui-page-layers",
@@ -1492,7 +1492,7 @@
     {
       "itemId": "classic-ui-patterns",
       "title": "Classic UI page patterns",
-      "description": "Needs clio 8.1.0.94 or later. Details article of classic-ui: what recurring platform idioms in Classic page code mean (the onCardAction tag relay, CombinedMode/SeparateMode containers, business rule enums, sandbox messages, callService, a process launched through a system setting, entity-parameterized mixins, feature flags, operation permissions, SysModuleReport print menus, rebinding an inherited element, detail wiring) and where client code hands off to a service, a process or data.",
+      "description": "Needs clio 8.1.0.101 or later. Details article of classic-ui: what recurring platform idioms in Classic page code mean (the onCardAction tag relay, CombinedMode/SeparateMode containers, business rule enums, sandbox messages, callService, a process launched through a system setting, entity-parameterized mixins, feature flags, operation permissions, SysModuleReport print menus, rebinding an inherited element, detail wiring) and where client code hands off to a service, a process or data.",
       "topicId": "creatio.classic-ui-patterns",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/classic-ui-patterns",
