@@ -29,7 +29,7 @@ Preferred workflow
 - `create-app` runs Data Forge enrichment itself (optional `dataforge` diagnostics); do not require an external Data Forge preflight. Degraded Data Forge still yields the shell, with warnings and coverage flags.
 - `sync-schemas` operations are identified by `operations[*].type` in requests and results; never send `operations[*].operation`.
 - `sync-schemas` `create-lookup`, `create-entity` and `update-entity` are convergent: create-if-absent, else reconcile the missing delta (extend, never recreate), so re-running the schema operations is safe (`seed-data` is not). When a schema already exists, model an extend/reconcile step, not a synonym create.
-- After a mid-batch `sync-schemas` abort, resubmit `resume-plan.operations` (not the batch) whenever a `resume-plan` came back or the batch had `seed-data` — `seed-data` is NOT replay-safe.
+- After a mid-batch `sync-schemas` abort, resubmit `resume-plan.operations`, not the batch: `seed-data` is NOT replay-safe; on clio after 8.1.0.175 the same batch answers its stored result (`app-modeling-details`).
 - Virtual entity (no physical table): read `virtual-entities`; the object MUST be created (`is-virtual: true` on `sync-schemas` `create-entity` or `create-entity-schema`; default false) and its saved `is-virtual` flag read back (`get-app-info` / `get-entity-schema-properties`) before its `IEntityQueryExecutor` is implemented.
 - Page flow: `list-pages` -> `get-page` -> `get-component-info` when needed -> `sync-pages` or `update-page` -> `get-page` when read-back verification is required.
 - Entity-schema mutations are DB-first: a schema is usable right after a successful schema call, without compiling.
