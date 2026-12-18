@@ -29,7 +29,7 @@ installing your package: for such a workplace pass a role only after the user ex
 omit it and grant live-only (unbound) by hand (`workplaces-details`, manual placement). Such a target
 is NOT verified: surface that to the user and prefer a workplace your own package owns.
 Creatio binds a grant into your package only when the role's `SysAdminUnit` is bound there or in a
-dependency: bind a live-only role first; add a product package that ships the role as a dependency
+dependency: bind a live-only role first; add the role's product package as your dependency
 (`add-package-dependency`). The tool refuses such a role before any write, naming the fix (clio
 <CLIO-ROLE-CHECK-TBD> and later; older: `workplaces-details`). Ask the user which fix, or to grant it
 live-only by hand; never drop a role silently.

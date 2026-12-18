@@ -158,6 +158,10 @@ public sealed class ClioToolSyncGuidanceTests
         workplaces.Should().MatchRegex(
             @"The tool refuses such a role before any write, naming the fix \(clio (<[A-Z][A-Z0-9-]*TBD>|\d+(\.\d+){3}) and later;",
             because: "the pre-write refusal is gated on the first clio release that has it");
+        workplaces.Should().Contain("bind a live-only role first",
+            because: "a live-only role cannot ship as a grant until the role itself is bound");
+        workplaces.Should().Contain("add the role's product package as your dependency (`add-package-dependency`)",
+            because: "a role a product package ships binds only once that package is a dependency of the target");
         workplaces.Should().Contain("never drop a role silently",
             because: "choosing who sees the workplace stays the user's decision");
         details.Should().Contain("The binding also needs the role's own `SysAdminUnit` row bound in your package or a package it depends on",
