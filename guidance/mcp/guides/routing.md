@@ -18,6 +18,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - a case: read or change stages, disable/enable it -> name=process-dynamic-case-change; switch versions -> name=process-dynamic-case-versions; change as a new version: both in one message; send filter, remove-filter or deactivate-unfiltered, or split by type (B2B/B2C) -> name=process-dynamic-case-filters; a rare case process-dynamic-case-change points out (settings-conflict, not-in-version, stage-list-duplicate, a formula condition, an older clio, a page step a stage waits for) -> name=process-dynamic-case-change-details
 
 - Knowledge feedback: observed behavior contradicts or requires deviation from guidance -> name=knowledge-feedback
+- Planning: before a plan promises a feature, check what the agent cannot do through clio (shared list folders, stopping process runs) and what the plan offers instead -> name=agent-limits
 
 - Pages (Freedom UI): review, audit or judge the design of a page, or decide how it should look -> name=page-modification-design
 - Pages (Freedom UI): create/edit -> get-component-info (read resolvedFrom) + name=page-modification + name=page-modification-design

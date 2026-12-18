@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.365",
+  "libraryVersion": "1.15.366",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -197,6 +197,7 @@
       "object-rights",
       "default-record-rights",
       "column-rights",
+      "agent-limits",
       "reference.atf-repository-dev.models-and-relations",
       "reference.atf-repository-dev.package-and-version",
       "reference.atf-repository-dev.provider-and-context",
@@ -454,6 +455,7 @@
       "docs://knowledge/com.creatio.clio/object-rights",
       "docs://knowledge/com.creatio.clio/default-record-rights",
       "docs://knowledge/com.creatio.clio/column-rights",
+      "docs://knowledge/com.creatio.clio/agent-limits",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.models-and-relations",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.package-and-version",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.provider-and-context",
@@ -2644,6 +2646,17 @@
       "uri": "docs://knowledge/com.creatio.clio/column-rights",
       "sourcePath": "guidance/mcp/guides/operations/column-rights.md",
       "bundlePath": "resources/column-rights.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "agent-limits",
+      "title": "Agent limits",
+      "description": "Read while planning: what the agent cannot do on a Creatio site through clio, each entry marked as a platform limit (Creatio cannot do it) or a missing agent tool (Creatio can, clio has no tool), with what the plan offers instead and the step a person does by hand. Entries: shared list folders (saved views) and stopping process runs.",
+      "topicId": "creatio.agent-limits",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/agent-limits",
+      "sourcePath": "guidance/mcp/guides/operations/agent-limits.md",
+      "bundlePath": "resources/agent-limits.md",
       "mediaType": "text/plain"
     },
     {

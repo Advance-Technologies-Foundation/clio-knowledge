@@ -107,7 +107,8 @@ public sealed class GuidanceMigrationTests
         "page-modification-actions",
         "sys-settings-shipping",
         "sys-settings-delete",
-        "sub-agent-authoring"
+        "sub-agent-authoring",
+        "agent-limits"
     ];
 
     /// <summary>Legacy routes a resource declares; 0 when the property is absent. A METHOD because the
