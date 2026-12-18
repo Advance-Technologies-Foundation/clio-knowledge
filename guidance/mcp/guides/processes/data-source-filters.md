@@ -12,7 +12,9 @@ is the one contract all three share, which is why it reads as its own subject.
 == Data source filters (signalStart trigger condition / readData + changeData record filter) ==
 - A `filter` declares, high-level, WHICH records a filtered element acts on. The server serializes it to
   the platform Terrasoft.FilterGroup — you NEVER hand-write the escaped filter JSON.
-- Usable today on a `signalStart` (restrict the record trigger), on a `readData` element (restrict which
+- Usable today on a `signalStart` (restrict the record trigger), on a record-mode `signalWait` (which change of
+  the waited record releases it; a run exists then, so parameter references ARE valid there:
+  `process-intermediate-events`), on a `readData` element (restrict which
   records the read selects from), on a `changeData` element (restrict which records are updated —
   effectively mandatory there) and on a `changeAccessRights` element (which records get or lose
   permissions — MANDATORY in effect too: with NO filter the runtime acts on EVERY record of the
