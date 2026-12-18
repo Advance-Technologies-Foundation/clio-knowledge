@@ -123,7 +123,7 @@ token that reaches a wait from any element other than a same-name throw stops th
   on its branch does not delay it: it runs late and its token then stops at the wait. Lead the throw's branch
   and the waiting branch into a parallel join before the end. NEVER let the
   throw's path reach a terminate before a join: it ends the WHOLE run, the waiting branch's work included, as
-  Completed with no error (a newer package also answers with a notice).
+  Completed with no error (a newer package also warns).
 - ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message
   at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does
   not count, nor does an element inherited from a parent process. Give each wait its own name, with a matching
@@ -175,7 +175,7 @@ after it and put the conditions there. Existing ones are kept.
   `elementUpdate: { "caption": "<new text>" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.
   Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays
   Running for good, with no error; putting a wait back does not release it.
-- No tool shows before an edit whether runs are parked on a version. An in-place edit that removes or replaces a wait strands
+- No tool shows before an edit whether runs are parked on a version. An in-place edit that removes or replaces a wait, at any level, strands
   the runs stopped there: a newer package REFUSES it while the version has running instances
   (`running-instances-confirmation-required`, with the counts). Ask the user, then send it again with
   `confirm-running-instances: true`, or make it a new version. Removing a wait, inserting one before a parked wait or

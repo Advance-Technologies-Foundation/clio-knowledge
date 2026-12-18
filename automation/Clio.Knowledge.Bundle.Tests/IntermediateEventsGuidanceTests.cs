@@ -245,7 +245,7 @@ public sealed class IntermediateEventsGuidanceTests
             "keeps the run Running until it is cancelled",
             "runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.",
             "Message elements write no element-log row",
-            "Lead the throw's branch and the waiting branch into a parallel join before the end. NEVER let the throw's path reach a terminate before a join: it ends the WHOLE run, the waiting branch's work included, as Completed with no error (a newer package also answers with a notice)."
+            "Lead the throw's branch and the waiting branch into a parallel join before the end. NEVER let the throw's path reach a terminate before a join: it ends the WHOLE run, the waiting branch's work included, as Completed with no error (a newer package also warns)."
         ];
 
         // Act
@@ -327,7 +327,7 @@ public sealed class IntermediateEventsGuidanceTests
             "`setSignal` and `setTimer` refuse intermediate events",
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An in-place edit of THAT version is what they resume on",
             "on a version whose runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`)",
-            "No tool shows before an edit whether runs are parked on a version. An in-place edit that removes or replaces a wait strands the runs stopped there: a newer package REFUSES it while the version has running instances (`running-instances-confirmation-required`, with the counts). Ask the user, then send it again with `confirm-running-instances: true`, or make it a new version.",
+            "No tool shows before an edit whether runs are parked on a version. An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package REFUSES it while the version has running instances (`running-instances-confirmation-required`, with the counts). Ask the user, then send it again with `confirm-running-instances: true`, or make it a new version.",
             "A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true` (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. Other edits of a process that already throws need no flag.",
             "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
             "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error; putting a wait back does not release it.",
@@ -341,7 +341,7 @@ public sealed class IntermediateEventsGuidanceTests
             "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it,",
             "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
-            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.278, not runs."
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.279, not runs."
         ];
 
         // Act
