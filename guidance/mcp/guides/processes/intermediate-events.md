@@ -51,8 +51,8 @@ What it does at run time:
   value, not a system setting, off by default. The step still waits in the performer's task list.
 - TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their
   screen after it. The classic designer shows the wait in seconds (two days as 172800).
-- To act on many records at a set time, prefer ONE timer start that reads the due records (`process-timer-start`)
-  to one parked timer, a job on the shared scheduler, per record.
+- Many records at a set time: ONE timer start that reads the due records (`process-timer-start`), not a parked
+  timer (a scheduler job) per record.
 - TELL THE USER, for "a month later" or a fixed calendar date: a wait counts seconds and refuses months, so
   recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled
   (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.
@@ -105,12 +105,13 @@ and every run on the environment, including ones you did not build.
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
   A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
   (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. If the tool
-  rejects the flag, clio is older than the package: tell the user to update clio. Other edits of a process
+  has no such argument, or the same refusal comes back with it set, clio is older than the package: tell the user to
+  update clio (either flag). Other edits of a process
   that already throws need no flag.
   A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build
-  it only when the user asked for a self-restart and a condition ends the chain (a newer package warns). A signal
-  carries only its name, so the condition reads data each run updates (a record field), not a parameter: tell the
-  user the chain runs until that data stops it.
+  it only when the user asked for a self-restart and a condition ends the chain (a newer package's refusal names the loop). The condition
+  reads a record field each run updates, not a parameter (a signal carries only its name): tell the user the chain
+  runs until that field stops it.
 - Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
   `Done` or `Finished`; the throw and every catch use the same exact name.
 - Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).
@@ -138,7 +139,7 @@ token that reaches a wait from any element other than a same-name throw stops th
   unmatched wait or a throw that reaches nothing: fix the name or add the partner.
 - A pair with a designer-built EVENT SUB-PROCESS (the main flow throws to its message start and waits for its
   reply) runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.
-- A message needs no signal confirmation. Message elements write no element-log row: check the
+- Message elements write no element-log row: check the
   element AFTER them when you trace a run.
 
 == Put a wait or throw into an existing flow ==
@@ -170,16 +171,16 @@ after it and put the conditions there. Existing ones are kept.
   after the process is deactivated or a new version is made actual (measured on a timer and a record wait).
 - NEVER rename the CODE of an element that runs may be parked on, in the version they run: when the wait ends the run
   looks the element up by its old code and fails in Error.
-  Rename only when the user asks, and only after confirming that no run of that version is waiting.
 - To rename an element for the user, change its CAPTION in place: `setElement` with
   `elementUpdate: { "caption": "<new text>" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.
   Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays
   Running for good, with no error; putting a wait back under a new code does not release it.
-- No tool shows before an edit whether runs are parked on a version. An in-place edit that removes or replaces a wait, at any level, strands
-  the runs stopped there: a newer package REFUSES it while the version has running instances
+- An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
+  REFUSES it while the version has running instances, or when they cannot be counted
   (`running-instances-confirmation-required`, with the counts). Tell the user the counts and that the stopped runs
-  stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked (a tool
-  that rejects it: update clio); otherwise make a new version. Inserting a wait before a parked one or changing one
+  stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked;
+  otherwise make a new version. An edit that also adds or renames a throw gets ONE refusal
+  (`signal-throw-confirmation-required`) asking both: send each flag the user said yes to. Inserting a wait before a parked one or changing one
   in place also edits the graph those runs resume on: when runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version.
