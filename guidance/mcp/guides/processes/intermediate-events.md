@@ -20,7 +20,7 @@ own as `{}`): read
 - Wait until ONE known record is modified or deleted (an approval's status, a document's state) -> `signalWait` in
   record mode. React to ANY record of an object -> a record start (`process-data-elements`), not a wait.
 - Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
-- Hand over to a parallel branch of the same run -> the message pair below. A message never leaves its run.
+- Hand over to a parallel branch of the same run -> the message pair below.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
   the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a
   person before it lets the other fire too, and both branches' steps run).
@@ -33,7 +33,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 == timerWait ==
 `timerWait` takes exactly ONE of:
 - `{ "value": 2, "unit": "minutes" }` - `value` a whole number above 0; `unit` `seconds`, `minutes`, `hours`, `days` or
-  `weeks` (singular accepted); `months` and `years` are refused (no fixed length). Stored as seconds.
+  `weeks`; `months` and `years` are refused (no fixed length).
 - `{ "processParameter": "DelaySecondsParameter" }` - an Integer process parameter holding SECONDS; or
   `{ "sourceElement": "<element>", "sourceElementParameter": "<its Integer output>" }`, also SECONDS (another
   type is refused).
@@ -44,7 +44,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
 - The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and
-  survives a restart (one due during it fired late). Cancelling the run removes the job. A parameter or expression that gives 0 or less continues at once.
+  survives a restart (one due during it fired late). A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen (the background-page rule
   `process-element-catalog` owns) unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
@@ -109,9 +109,9 @@ and every run on the environment, including ones you did not build.
   update clio (either flag). Other edits of a process
   that already throws need no flag.
   A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build
-  it only when the user asked for a self-restart and a condition ends the chain (a newer package's refusal names the loop). The condition
-  reads a record field each run updates, not a parameter (a signal carries only its name): tell the user the chain
-  runs until that field stops it.
+  it only when the user asked for a self-restart and a condition ends the chain. The condition reads data the runs
+  store, such as a record field, not a parameter (a signal carries only its name): tell the user the chain runs until
+  that data stops it.
 - Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
   `Done` or `Finished`; the throw and every catch use the same exact name.
 - Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).
@@ -123,8 +123,8 @@ message jumps to the `messageWait` with the same name in the SAME run and contin
 is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a
 token that reaches a wait from any element other than a same-name throw stops there for good. Names match exactly, letter case included.
 - BUILD: after a parallel split, one branch ends its work with `messageThrow "X"`; the other branch STARTS with
-  `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything placed before the wait
-  on its branch does not delay it: it runs late and its token then stops at the wait. Lead the throw's branch
+  `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything before the wait on its
+  branch runs late, and its token then stops at the wait. Lead the throw's branch
   and the waiting branch into a parallel join before the end. Every end event is a terminate: NEVER let the
   throw's path reach one before the join: it ends the WHOLE run, the waiting branch's work included, as
   Completed with no error (a newer package also warns).
@@ -139,7 +139,7 @@ token that reaches a wait from any element other than a same-name throw stops th
   unmatched wait or a throw that reaches nothing: fix the name or add the partner.
 - A pair with a designer-built EVENT SUB-PROCESS (the main flow throws to its message start and waits for its
   reply) runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.
-- Message elements write no element-log row: check the
+- A message needs no `confirm-signal-throw`. Message elements write no element-log row: check the
   element AFTER them when you trace a run.
 
 == Put a wait or throw into an existing flow ==
@@ -159,7 +159,7 @@ one, in the order written, so a branch can move ahead of one it followed. Insert
 re-describe A and check its branch order and default flow. Do not insert into a
 flow out of a synthesized gateway (`process-modeling`). A conditional or default flow OUT of an intermediate event is
 refused: to branch after a wait, add an exclusive gateway
-after it and put the conditions there. Existing ones are kept.
+after it and put the conditions there.
 
 == Change one in place ==
 - `setElement` with the block (`elementUpdate.timerWait`, `.signalWait`, `.signalThrow`, `.messageWait`,
@@ -177,10 +177,11 @@ after it and put the conditions there. Existing ones are kept.
   Running for good, with no error; putting a wait back under a new code does not release it.
 - An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
   REFUSES it while the version has running instances, or when they cannot be counted
-  (`running-instances-confirmation-required`, with the counts). Tell the user the counts and that the stopped runs
+  (`running-instances-confirmation-required`, with the counts when they can be read). Tell the user them and that the stopped runs
   stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked;
   otherwise make a new version. An edit that also adds or renames a throw gets ONE refusal
-  (`signal-throw-confirmation-required`) asking both: send each flag the user said yes to. Inserting a wait before a parked one or changing one
+  (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the
+  throw, drop or rename it; if they decline the removal, make it a new version (which still asks about a throw). Inserting a wait before a parked one or changing one
   in place also edits the graph those runs resume on: when runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version.

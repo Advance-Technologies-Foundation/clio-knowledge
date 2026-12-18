@@ -246,6 +246,7 @@ public sealed class IntermediateEventsGuidanceTests
             "keeps the run Running until it is cancelled",
             "runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.",
             "Message elements write no element-log row",
+            "A message needs no `confirm-signal-throw`.",
             "Lead the throw's branch and the waiting branch into a parallel join before the end. Every end event is a terminate: NEVER let the throw's path reach one before the join: it ends the WHOLE run, the waiting branch's work included, as Completed with no error (a newer package also warns)."
         ];
 
@@ -296,7 +297,7 @@ public sealed class IntermediateEventsGuidanceTests
             "unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting, off by default.",
             "TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their screen after it. The classic designer shows the wait in seconds (two days as 172800).",
             "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.",
-            "A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build it only when the user asked for a self-restart and a condition ends the chain (a newer package's refusal names the loop). The condition reads a record field each run updates, not a parameter (a signal carries only its name): tell the user the chain runs until that field stops it.",
+            "A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build it only when the user asked for a self-restart and a condition ends the chain. The condition reads data the runs store, such as a record field, not a parameter (a signal carries only its name): tell the user the chain runs until that data stops it.",
             "A task deadline (\"escalate if not done in 2 days\") needs a boundary timer, not buildable. If you build a parallel timer branch instead, TELL THE USER that a real deadline is not supported and that the branch waits the full time, then acts once, without stopping the task.",
             "Unlike after a timer, a page after a record wait still opens on the user's screen.",
             "TELL THE USER when you build one: a raw SQL update does not release the wait, and a record deleted before the run reaches it fails the run.",
@@ -329,7 +330,7 @@ public sealed class IntermediateEventsGuidanceTests
             "`setSignal` and `setTimer` refuse intermediate events",
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait).",
             "Inserting a wait before a parked one or changing one in place also edits the graph those runs resume on: when runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old version.",
-            "An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package REFUSES it while the version has running instances, or when they cannot be counted (`running-instances-confirmation-required`, with the counts). Tell the user the counts and that the stopped runs stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked; otherwise make a new version. An edit that also adds or renames a throw gets ONE refusal (`signal-throw-confirmation-required`) asking both: send each flag the user said yes to.",
+            "An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package REFUSES it while the version has running instances, or when they cannot be counted (`running-instances-confirmation-required`, with the counts when they can be read). Tell the user them and that the stopped runs stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked; otherwise make a new version. An edit that also adds or renames a throw gets ONE refusal (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop or rename it; if they decline the removal, make it a new version (which still asks about a throw).",
             "A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true` (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. If the tool has no such argument, or the same refusal comes back with it set, clio is older than the package: tell the user to update clio (either flag). Other edits of a process that already throws need no flag.",
             "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
             "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error; putting a wait back under a new code does not release it.",
@@ -368,6 +369,7 @@ public sealed class IntermediateEventsGuidanceTests
             ("removing a wait gives no warning", "an in-place edit that removes a wait while runs are running is now refused with running-instances-confirmation-required"),
             ("names them in a notice", "the post-save wait-removal notice is gone; the edit is refused until the user confirms"),
             ("never build that", "a conditional self-restart (a retry) is valid; the write answers with a specific notice"),
+            ("send each flag the user said yes to", "a partial yes resent is refused again: resend only after a yes to both"),
             ("[#Delay#] * 60", "the platform refuses that formula; the refusal names the UId-token form instead"),
             ("edit in place only after the user confirms no run waits", "the running-instances confirmation is the user's yes; a new version is the other way"),
             ("with a plain end event", "every end event is a terminate at run time: there is no plain end"),
