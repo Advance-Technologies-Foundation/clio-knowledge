@@ -1,8 +1,9 @@
 clio MCP process-intermediate-events-details guide - the intermediate events' read-back, event sub-process pair and evidence
 
 A details article of the process guide set, reached through `process-intermediate-events`, which points here and keeps
-every build rule; a build starts at `process-digest`. This article owns reading an intermediate event back, the message
-pair with a designer-built event sub-process, and the evidence behind `process-intermediate-events`.
+every other build rule; a build starts at `process-digest`. This article owns the name rules, reading an intermediate
+event back, the message pair with a designer-built event sub-process, and the evidence behind
+`process-intermediate-events`.
 
 == A message pair with an event sub-process ==
 With a designer-built event sub-process that starts on a message start "Start X" and ends with a throw "End X",
@@ -25,6 +26,12 @@ Check both rules BEFORE you add the pair:
   end after the reply throw with a plain end event.
   Nothing inside the frame is editable through `modify-business-process`.
 After a re-draw (`process-diagram-layout`), the event sub-process frames sit below the main flow.
+
+== Names ==
+A custom wait's, a throw signal's and both message kinds' names are trimmed, not empty, at most 250 characters;
+`null`, `"`, `\`, line breaks and other control or invisible formatting characters are refused; spaces, punctuation
+and non-ASCII letters are allowed. Why a conditional or default flow out of an event is refused
+(`process-intermediate-events` owns the rule): the designer draws only sequence flows from an event.
 
 == Read back ==
 - `buildType` is the type you built, lower case (`timerwait`, `signalwait`, `signalthrow`, `messagewait`,
@@ -57,5 +64,14 @@ platform's generated code turns into a message case: a catch message at any leve
 event sub-process; a top-level message start and an inherited element no longer count (before it, refused although
 the process compiles). In 1.6.6.278 a timer with no wait of its own reads back as `{}`, which replays (before it, as
 a refused `{ "value": 0 }`).
-.NET Core (.NET 8 and later) and PostgreSQL are not measured; the custom-signal letter-case behaviour is the MSSQL
-collation's. Not run: a message wait across an application restart, a date-difference timer formula.
+.NET 8 is measured too: builds and runs on .NET 8 with MSSQL on 18 December 2026, and a QA pass in December 2026 on
+10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL) with CrtProcessBuilder 1.6.6.278. That pass
+measured: a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work
+skipped, while a parallel join after the throw runs both branches; a wait removed and re-added while a run is
+parked on it leaves that run Running with no error (a designer code rename fails it); a page after a record wait
+opens on the user's screen, one after a timer does not; a record wait run by a user who cannot read the record
+parks and resumes on the change; on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did
+(the collation); "whichever comes first" imitated with a parallel split ended at the first wait's terminate, which
+cancelled the other wait, and ran both branches only when a step after a wait waited for a person. One observation
+on .NET Framework: a timer due during an application restart fired late. Not run: a message wait across an
+application restart, a date-difference timer formula.

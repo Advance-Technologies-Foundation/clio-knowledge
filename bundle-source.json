@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.365",
+  "libraryVersion": "1.15.367",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -2322,7 +2322,7 @@
     {
       "itemId": "process-intermediate-events-details",
       "title": "Intermediate events details",
-      "description": "Owns reading an intermediate event back with describe-business-process (the lower-case buildType, each block's read-back shape, the read-back-only members to strip before a replay, useBackgroundMode and the parameters that stay listed), the message pair with a designer-built event sub-process (the main flow throws to its message start and waits for its reply) and the two rules it runs under, and the evidence behind process-intermediate-events: what was run, on which Creatio versions and databases, and what was not measured. Split out of process-intermediate-events, which keeps every build rule and is read first.",
+      "description": "Owns the name rules of a custom signal wait, a throw signal and both message kinds; reading an intermediate event back with describe-business-process (the lower-case buildType, each block's read-back shape, the read-back-only members to strip before a replay, useBackgroundMode and the parameters that stay listed), the message pair with a designer-built event sub-process (the main flow throws to its message start and waits for its reply) and the two rules it runs under, and the evidence behind process-intermediate-events: what was run, on which Creatio versions, runtimes (.NET Framework, .NET 8) and databases (MSSQL, PostgreSQL), and what was not run. Split out of process-intermediate-events, which keeps every other build rule and is read first.",
       "topicId": "creatio.process-intermediate-events-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-intermediate-events-details",

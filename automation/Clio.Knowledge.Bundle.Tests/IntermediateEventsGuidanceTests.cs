@@ -39,8 +39,12 @@ public sealed class IntermediateEventsGuidanceTests
 
     private const string DetailsPath = "guidance/mcp/guides/processes/intermediate-events-details.md";
 
-    /// <summary>The details article's design target, in response characters; it holds read-back, one pairing and evidence.</summary>
-    private const int DetailsDesignTargetResponseCharacters = 8_000;
+    /// <summary>
+    /// The details article's design target, in response characters; it holds the name rules, read-back, one pairing and
+    /// the evidence of both platforms (raised from 8,000 when the QA measurements and the name rules moved here, so the
+    /// guide keeps its build rules under its own target).
+    /// </summary>
+    private const int DetailsDesignTargetResponseCharacters = 10_000;
 
     private const string ArticlePath = "guidance/mcp/guides/processes/intermediate-events.md";
 
@@ -69,7 +73,7 @@ public sealed class IntermediateEventsGuidanceTests
     private const int DesignTargetResponseCharacters = 20_500;
 
     [Test]
-    [Description("The guide is registered banner-less, ungated and without a legacy route, required by the library, its description opens with the contract gate, and the element catalog, its details, process-modeling, the process routing map and the timer-start guide send the reader to it while the digest card does not list it.")]
+    [Description("The guide is registered banner-less, ungated and without a legacy route, required by the library, its description opens with the contract gate, and the element catalog, its details, process-modeling, the process routing map, the routing map's process row, the timer-start guide and the digest card send the reader to it.")]
     public void Guide_ShouldBeRegistered_AndTheEntryArticlesShouldRouteToIt()
     {
         // Arrange
@@ -90,6 +94,7 @@ public sealed class IntermediateEventsGuidanceTests
         string routing = Collapse(ProcessGuideSet.Read(repositoryRoot, ProcessGuideSet.ProcessRoutingPath));
         string timerStart = ReadCollapsed(TimerStartPath);
         string card = ReadCollapsed(DigestPath);
+        string mainRouting = Collapse(ProcessGuideSet.Read(repositoryRoot, ProcessGuideSet.RoutingPath));
 
         // Assert
         using (new AssertionScope())
@@ -130,6 +135,8 @@ public sealed class IntermediateEventsGuidanceTests
                 details.Should().Contain($"`{dataId}`->`{type}`",
                     because: "the data-id a validate or describe speaks must map to the build type an agent writes");
             }
+            catalog.Should().Contain("does not pop a page open on the user's screen (evidence: `process-element-catalog-details`; after a record wait it does: `process-intermediate-events`)",
+                because: "a page after a record wait was measured to open on the user's screen in the default background mode; the catalog's background-page rule must not promise otherwise");
             details.Should().Contain("a boundary or non-interrupting one is not built",
                 because: "the builder claims only the plain intermediate kinds; a boundary variant is described generically");
             modeling.Should().Contain("an intermediate event's block - REPLACES it whole; a `signalThrow` needs the user's yes first (`process-intermediate-events`)",
@@ -143,10 +150,12 @@ public sealed class IntermediateEventsGuidanceTests
             foreach (string type in BuildTypes)
             {
                 card.Should().NotContain(type,
-                    because: "the intermediate events stay off the digest card; agents reach them through the create contract, the catalog and routing");
+                    because: "the card names the guide, not the types; the create contract gates the types, and ProcessDigestTests holds the card's budget");
             }
-            card.Should().NotContain(ItemId,
-                because: "the card's budget is unchanged by these elements; ProcessDigestTests holds the budget itself");
+            card.Should().Contain("waits `process-intermediate-events`",
+                because: "every build reads the card first; without this pointer agents reached the guide only through the element catalog");
+            mainRouting.Should().Contain("waits and throws inside a run (a delay, a record change, a signal, a message)",
+                because: "the routing map's process row is read on every run and must name waits as process work");
         }
     }
 
@@ -208,10 +217,10 @@ public sealed class IntermediateEventsGuidanceTests
                 because: "a common name starts unrelated processes on the environment");
             section.Should().Contain("Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).",
                 because: "an agent ticking background mode on every element of a signal-started process would be refused on the throw");
-            section.Should().Contain("`null`, `\"`, `\\`, line breaks and other control or invisible formatting characters are refused",
+            ReadCollapsed(DetailsPath).Should().Contain("`null`, `\"`, `\\`, line breaks and other control or invisible formatting characters are refused",
                 because: "the name is written into generated code unescaped");
-            guide.Should().Contain("on MSSQL the catch matches it in any letter case, but a custom-signal start matches only the exact name",
-                because: "a case difference passes one listener and silently misses the other");
+            guide.Should().Contain("ALWAYS use EXACTLY the throw's name, letter case included: on PostgreSQL the catch matches only the exact name, on MSSQL any letter case; a custom-signal start, only the exact name.",
+                because: "a lower-case throw did not release a wait on PostgreSQL, and a rule read on MSSQL alone would let the agent rely on any case");
         }
     }
 
@@ -233,7 +242,8 @@ public sealed class IntermediateEventsGuidanceTests
             "A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none before an edit gets a notice instead: wire it or remove it.",
             "keeps the run Running until it is cancelled",
             "runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.",
-            "Message elements write no element-log row"
+            "Message elements write no element-log row",
+            "After the throw, join the branches with a parallel gateway or end the throw branch with a plain end. NEVER let the throw's path reach a terminate: it ends the WHOLE run, the waiting branch's work included, as Completed with no error."
         ];
 
         // Act
@@ -262,6 +272,8 @@ public sealed class IntermediateEventsGuidanceTests
             missing.Should().BeEmpty(
                 because: "each of these is a measured run-time behaviour a green save does not show. Missing: "
                     + string.Join(" | ", missing));
+            section.Should().NotContain("End such a run with a terminate",
+                because: "a terminate reached from the throw ended the whole run as Completed and skipped the waiting branch's work");
         }
     }
 
@@ -279,10 +291,12 @@ public sealed class IntermediateEventsGuidanceTests
             "`(int)` makes it save and TRUNCATES (`(int)20.7` waits 20 s)",
             "Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted and `false` is refused: omit it.",
             "unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting, off by default.",
-            "TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their screen after it.",
-            "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records that are due (`process-timer-start`) instead of a long wait.",
+            "TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their screen after it. The classic designer shows the wait in seconds (two days as 172800).",
+            "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records that are due (`process-timer-start`) instead of a long wait. Never make a month 30 days or 4 weeks.",
+            "A task deadline (\"escalate if not done in 2 days\") needs a boundary timer, not buildable. If you build a parallel timer branch instead, TELL THE USER that a real deadline is not supported and that the branch waits the full time, then acts once, without stopping the task.",
+            "Unlike after a timer, a page after a record wait still opens on the user's screen.",
             "TELL THE USER when you build one: only a save made through the application (a page, a process, an OData call) releases the wait, a raw SQL update does not; and a record deleted before the run reaches the wait fails the run.",
-            "So does a record the user running the process cannot read",
+            "A record the user running the process cannot read does not: the run parks and resumes on the change.",
             "`on` is `modified` (the default) or `deleted`; `added` is refused",
             "`recordId` is REQUIRED",
             "An empty Id, or a record deleted before that, does not park: the run fails at once and the instance ends in Error.",
@@ -310,15 +324,18 @@ public sealed class IntermediateEventsGuidanceTests
             "`setSignal` and `setTimer` refuse intermediate events",
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An in-place edit of THAT version is what they resume on",
             "on a version whose runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`)",
-            "No tool shows whether runs are parked on a version.",
+            "No tool shows whether runs are parked on a version, and removing a wait gives no warning.",
             "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
-            "Never remove and re-add a wait to rename it: a run parked on it fails when the wait ends.",
+            "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
             "The designer's \"Save current version\" saves such a rename without a warning.",
-            "Not buildable, refused by name (the full list: `process-element-catalog`): message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway.",
-            "do not imitate it with a parallel split (both branches run on); offer the designer instead.",
+            "Not buildable (the full list: `process-element-catalog`): message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
+            "offer the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a person before it lets the other fire too, and both branches' steps run).",
             "strip them before you replay the block.",
-            ".NET Core (.NET 8 and later) and PostgreSQL are not measured",
+            ".NET 8 is measured too: builds and runs on .NET 8 with MSSQL on 18 December 2026, and a QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL)",
+            "a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work skipped",
+            "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it)",
+            "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
             "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.278, not runs."
         ];
@@ -332,6 +349,17 @@ public sealed class IntermediateEventsGuidanceTests
             because: "none of these is visible from a green build. Missing: " + string.Join(" | ", missing));
         pair.Should().NotContainEquivalentOf("refused on replay",
             because: "a timer with no wait of its own now reads back as an empty block that replays");
+        foreach ((string stale, string reason) in new[]
+        {
+            ("So does a record the user running the process cannot read", "measured: such a run parks and resumes on the change"),
+            ("a run parked on it fails when the wait ends", "measured: a run parked on a removed wait stays Running with no error"),
+            ("both branches run on", "measured: the first wait's terminate ends the run and cancels the other wait"),
+            ("are not measured", ".NET 8 and PostgreSQL are measured now"),
+            (".NET 10", "there is no .NET 10 Creatio build to measure on")
+        })
+        {
+            pair.Should().NotContain(stale, because: reason);
+        }
     }
 
     [Test]
@@ -425,7 +453,7 @@ public sealed class IntermediateEventsGuidanceTests
             resource.GetProperty("sourcePath").GetString().Should().Be(DetailsPath, because: "the manifest names the source file");
             resource.GetProperty("role").GetString().Should().Be("guidance", because: "it is guidance like its parent");
             resource.GetProperty("description").GetString().Should().EndWith(
-                "Split out of process-intermediate-events, which keeps every build rule and is read first.",
+                "Split out of process-intermediate-events, which keeps every other build rule and is read first.",
                 because: "an agent choosing a guide must read the parent first");
             guide.Should().Contain("`process-intermediate-events-details`", because: "the parent points at what it moved out");
             routing.Should().Contain("-> name=process-intermediate-events-details", because: "routing reaches the details article");
