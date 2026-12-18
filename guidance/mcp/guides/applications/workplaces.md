@@ -24,15 +24,15 @@ which row it took), report `section-workplaces` and give the user `next-step` (l
 A workplace another package ships (a product one: `Sales`, `Service`, ...) is used but never bound
 into yours: the tool warns that installing your package needs that one, refuses a `position` change,
 and leaves that package's existing grants and placements to it. It still binds into your package the
-grant of every role you pass that no other package ships, and then ships it to every environment
+grant of every role you pass that no other package ships (if bindable, below), then ships it to every environment
 installing your package: for such a workplace pass a role only after the user explicitly agrees to ship its grant everywhere; otherwise
 omit it and grant live-only (unbound) by hand (`workplaces-details`, manual placement). Such a target
 is NOT verified: surface that to the user and prefer a workplace your own package owns.
-Creatio binds a grant into your package only when the role's `SysAdminUnit` is bound there or in a
-dependency: bind a live-only role first; add the role's product package as your dependency
+A grant binds only if the role's `SysAdminUnit` is bound in your package or a dependency
+(transitive: unmeasured): bind a live-only role first; add the role's package as a dependency
 (`add-package-dependency`). The tool refuses such a role before any write, naming the fix (clio
-<CLIO-ROLE-CHECK-TBD> and later; older: `workplaces-details`). Ask the user which fix, or to grant it
-live-only by hand; never drop a role silently.
+<CLIO-ROLE-CHECK-TBD> and later; older: `workplaces-details`). Ask the user which fix, or a live-only
+grant by hand; never drop a role silently.
 It takes no `confirm`, and it does not choose for you: ask the questions below FIRST, then pass the
 user's workplace and roles. Do by hand only what it does not do — deletes and removals (Deleting a
 workplace, `workplaces-details`), home pages (`home-page`, and the `My applications` check below), a

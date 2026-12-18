@@ -42,7 +42,7 @@ first — every rule it states applies here too.
   binding to "clean" the column set — `remove-data-binding-row-db` would take the live placement row
   with it.
 - Each binding appears as a `Data/<Schema>_<Suffix>/data.json` folder in the package.
-- A role grant needs its role bound in the package's reach. On Creatio 10.3 (a user report, December
+- Evidence for the role-binding rule of `workplaces`: on Creatio 10.3 (a user report, December
   2026) binding `SysAdminUnitInWorkplace` rows failed with `Data is not bound for connected object
   "SysAdminUnit" by column "SysAdminUnit"` for a live-only functional role and for an organizational
   role that `SalesEnterprise` ships while the target package did not depend on it; after
@@ -50,8 +50,9 @@ first — every rule it states applies here too.
   (`CrtBase`) bound throughout. That a transitive dependency is enough is expected from the package
   hierarchy, not measured. A clio older than the one whose `place-section-in-workplace` refuses such a
   role before writing fails after its first writes (`writes-started=true`), leaving the workplace, an
-  empty `SysAdminUnitInWorkplace_<Workplace>` binding and an unbound live grant: re-run with only the
-  roles that bind, after adding the dependency.
+  empty `SysAdminUnitInWorkplace_<Workplace>` binding and an unbound live grant: list each role that
+  still does not bind and ask the user which fix (`workplaces`), or to grant it live-only by hand,
+  before re-running; never drop a role silently.
 
 ## Manual placement — only when `place-section-in-workplace` is unavailable or fails
 Use this on a clio older than the tool, or when the tool fails for a reason its arguments cannot fix;
