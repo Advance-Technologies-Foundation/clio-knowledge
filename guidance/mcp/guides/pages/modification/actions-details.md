@@ -17,7 +17,7 @@ Evidence
   `BasePageFreedomTemplate`, `PageWithTabsFreedomTemplate`, `PageWithAreaFreedomTemplate`,
   `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
   2026-12-04).
-- Product decisions of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
+- Product decisions (sections of `page-modification-actions`) of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
   2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: a place per action. Of 2026-12-02: trimming moves
   actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per
   context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel

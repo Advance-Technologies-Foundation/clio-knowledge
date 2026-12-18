@@ -205,13 +205,17 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("when the panel shows one (*Related lists* in `page-modification-fields-and-lists`)")
             .And.Contain("A list page's quick filters: *Section list page* in `page-modification-fields-and-lists-details`.");
         string details = Regex.Replace(ReadRaw(DetailsPath), @"\s+", " ");
-        details.Should().Contain("Product decisions of 2026-11-28:")
+        details.Should().Contain("Product decisions (sections of `page-modification-actions`) of 2026-11-28:")
+            .And.Contain("Of 2026-12-17: a button beside an existing one takes its `size`")
             .And.Contain("Of 2026-12-03: *The record page header*")
             .And.StartWith("clio MCP page modification actions details guide");
         guide.Should().Contain("**A button you add beside an existing one takes that button's `size` (default)**")
             .And.Contain("Read the neighbour's `size` before writing yours (`get-page`, the template's `bundle.json`)")
             .And.Contain("so give yours the same value or none. Never a size of your own choosing")
-            .And.Contain("On a list panel's toolbar no button sets `size`.");
+            .And.Contain("in the page header, a panel toolbar or a dialog alike")
+            .And.Contain("list panel's toolbar too: copy the neighbour's `size` when it has one, and set none when it has none.");
+        guide.Should().NotContain("no button sets `size`",
+            because: "shipped list toolbars carry a size (AttachmentAddButton: medium), so the list toolbar follows the neighbour rule");
         guide.Should().NotContain("only where the page needs a count or a total",
             because: "fields-and-lists owns when a list panel shows a summary; the actions guide points to it");
         guide.Should().NotContainAny(["pass/fail: checkable by", "First screen: what a browser window", "Principles every page follows"],
