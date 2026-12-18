@@ -60,7 +60,7 @@ How a button stands:
   neighbour's `size` before writing yours (`get-page`, the template's `bundle.json`); a neighbour without `size`
   renders the component default (`get-component-info crt.Button`), so give yours the same value or none. Never a size
   of your own choosing: one row of buttons shares one height, and a filled button a step lower shows at once. On a
-  list panel's toolbar no button sets `size`.
+  list panel's toolbar too: copy the neighbour's `size` when it has one, and set none when it has none.
 - **A button is visible and active only when it can be used (default)**, by record state and user rights; an action
   that no longer applies in the current state is hidden (*Submit* once the record is under approval). How:
   `page-schema-converters`, `business-rules`.
