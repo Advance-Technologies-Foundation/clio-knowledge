@@ -67,10 +67,12 @@ public sealed class IntermediateEventsGuidanceTests
     /// <summary>
     /// This guide's design target, in the response characters of <see cref="ProcessGuideResponseSizeTests"/>. The cut
     /// after review is about 19,800 (the throw-signal gate, the insertion recipe's MUSTs and the parked-run rules grew
-    /// it); the headroom is for the final package contract. A larger addition is split into a <c>-details</c> article.
-    /// The 19,000-byte inline rule is asserted separately.
+    /// it); the headroom was for the final package contract. That contract arrived with the QA round (the throw-signal
+    /// and running-instances confirmations), so the target is 21,000, after the name rules and rarer sentences moved
+    /// to the <c>-details</c> article. A larger addition is split there too. The 19,000-byte inline rule is asserted
+    /// separately.
     /// </summary>
-    private const int DesignTargetResponseCharacters = 20_500;
+    private const int DesignTargetResponseCharacters = 21_000;
 
     [Test]
     [Description("The guide is registered banner-less, ungated and without a legacy route, required by the library, its description opens with the contract gate, and the element catalog, its details, process-modeling, the process routing map, the routing map's process row, the timer-start guide and the digest card send the reader to it.")]
@@ -325,7 +327,8 @@ public sealed class IntermediateEventsGuidanceTests
             "`setSignal` and `setTimer` refuse intermediate events",
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An in-place edit of THAT version is what they resume on",
             "on a version whose runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`)",
-            "No tool shows before an edit whether runs are parked on a version. An in-place edit that removes a wait strands the runs stopped there (a newer package names them in a notice): tell the user to check and cancel them.",
+            "No tool shows before an edit whether runs are parked on a version. An in-place edit that removes or replaces a wait strands the runs stopped there: a newer package REFUSES it while the version has running instances (`running-instances-confirmation-required`, with the counts). Ask the user, then send it again with `confirm-running-instances: true`, or make it a new version.",
+            "A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true` (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. Other edits of a process that already throws need no flag.",
             "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
             "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error; putting a wait back does not release it.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
@@ -357,7 +360,8 @@ public sealed class IntermediateEventsGuidanceTests
             ("both branches run on", "measured: the first wait's terminate ends the run and cancels the other wait"),
             ("are not measured", ".NET 8 and PostgreSQL are measured now"),
             (".NET 10", "there is no .NET 10 Creatio build to measure on"),
-            ("removing a wait gives no warning", "an in-place edit that removes a wait with running runs now answers with a notice"),
+            ("removing a wait gives no warning", "an in-place edit that removes a wait while runs are running is now refused with running-instances-confirmation-required"),
+            ("names them in a notice", "the post-save wait-removal notice is gone; the edit is refused until the user confirms"),
             ("never build that", "a conditional self-restart (a retry) is valid; the write answers with a specific notice"),
             ("[#Delay#] * 60", "the platform refuses that formula; the refusal names the UId-token form instead")
         })

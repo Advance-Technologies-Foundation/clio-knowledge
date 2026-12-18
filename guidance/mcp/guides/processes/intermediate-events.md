@@ -103,6 +103,9 @@ and every run on the environment, including ones you did not build.
   an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a
   create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`,
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
+  A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
+  (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. Other
+  edits of a process that already throws need no flag.
   A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build
   it only when the user asked for a self-restart and a condition ends the chain (a newer package warns).
 - Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
@@ -172,8 +175,10 @@ after it and put the conditions there. Existing ones are kept.
   `elementUpdate: { "caption": "<new text>" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.
   Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays
   Running for good, with no error; putting a wait back does not release it.
-- No tool shows before an edit whether runs are parked on a version. An in-place edit that removes a wait strands the runs
-  stopped there (a newer package names them in a notice): tell the user to check and cancel them. Removing a wait, inserting one before a parked wait or
+- No tool shows before an edit whether runs are parked on a version. An in-place edit that removes or replaces a wait strands
+  the runs stopped there: a newer package REFUSES it while the version has running instances
+  (`running-instances-confirmation-required`, with the counts). Ask the user, then send it again with
+  `confirm-running-instances: true`, or make it a new version. Removing a wait, inserting one before a parked wait or
   changing one in place edits the graph those runs resume on: on a version whose runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version; edit in place only after the user confirms no run waits.
