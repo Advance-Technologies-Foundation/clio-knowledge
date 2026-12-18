@@ -118,7 +118,7 @@ of two places (heuristic):**
 - a button at the right end of the panel header, set apart from the standard icons. It is the only way to put a button
   at the right end, and it has a cost: the title gets a fixed share of the header, so a long or translated title, or a
   zoom, can cut it. Take it only for a title that fits its share uncut in the first-screen window. The recipe, as the
-  shipped `SysSettings_FormPage` writes it (*Evidence*):
+  shipped `SysSettings_FormPage` writes it (*Evidence* in `page-modification-actions-details`):
   - on the panel: `fullWidthHeader: true` and a numeric `titleWidth`, the title's share of the header in percent;
   - in `tools`: one `crt.GridContainer` with two columns, `columns: ["minmax(32px, 1fr)", "max-content"]`;
   - in its first column: a `crt.FlexContainer` (`gap: "none"`) with the standard icons;
@@ -140,7 +140,7 @@ other buttons, it is `color: "outline"`; beside the standard buttons (`⋮`, sea
 
 **A group's action in the main area goes into its header tools, set apart from the title by a padding (default).** The
 header keeps `fullWidthHeader: false`: the title takes the width of its own text in any language and at any zoom, and
-the tools start right after it (*Evidence*), so a button placed there bare reads as part of the title. Put the button
+the tools start right after it (*Evidence* in `page-modification-actions-details`), so a button placed there bare reads as part of the title. Put the button
 in a `crt.FlexContainer` with a left padding from the spacing grid (`padding: { left: "medium" }`), inside the one
 `crt.GridContainer` of `tools` (`get-component-info crt.ExpansionPanel`). Do not switch the header to
 `fullWidthHeader: true`: the title would get a fixed share and could be cut.
@@ -173,7 +173,7 @@ Primary and coloured buttons in any context
 Icons
 - **An icon matches its action unambiguously (default); every icon button has a tooltip and an accessible name
   (pass/fail).** The accessible name: principle 7 of `page-modification-design`. An icon-only `crt.Button`
-  (`iconPosition: "only-icon"`) shows its `caption` as the tooltip and the accessible name (*Evidence*), so the
+  (`iconPosition: "only-icon"`) shows its `caption` as the tooltip and the accessible name (*Evidence* in `page-modification-actions-details`), so the
   tooltip is written in `caption`. The icon is a registered name from the `ButtonIcon` list of
   `get-component-info crt.Button`; an unregistered name renders nothing.
 - **A set of related actions or menu items gets distinct, fitting icons (default)** from the Freedom UI library, in one
