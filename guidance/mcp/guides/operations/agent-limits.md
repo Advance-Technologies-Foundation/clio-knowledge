@@ -14,6 +14,8 @@ How to use the list
   in Creatio. Do not promise it as something you build, and do not build it another way than the entry allows.
 - The entries were checked against clio 8.1.0.175 on 2026-12-18. A newer clio may have the tool: look for it in
   `get-tool-contract` before you plan the hand-off.
+- Some requests look like limits and are not. The order of a lookup's values in a dropdown is a page setting:
+  `page-modification-field-contract` (*Lookup: order of the dropdown values*).
 - The list is not complete. A feature missing from it is not proof that you can build it; when a build step shows
   a new limit, report it as `knowledge-feedback` says.
 

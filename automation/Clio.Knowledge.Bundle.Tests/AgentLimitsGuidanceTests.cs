@@ -92,7 +92,7 @@ public sealed class AgentLimitsGuidanceTests
             .Select(resource => resource.GetProperty("itemId").GetString()!)
             .ToHashSet(StringComparer.Ordinal);
         string[] cited = ["page-modification-overview", "page-modification-fields-and-lists-details",
-            "process-intermediate-events", "knowledge-feedback"];
+            "process-intermediate-events", "knowledge-feedback", "page-modification-field-contract"];
 
         // Act
         string[] named = CitedGuide.Matches(Read(GuidePath)).Select(match => match.Groups[1].Value)
