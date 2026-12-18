@@ -199,7 +199,10 @@ public sealed class PageModificationActionsGuidanceTests
         // Assert
         guide.Should().Contain("Rule strengths, the first screen and principles 1-8: `page-modification-design`.")
             .And.Contain("follows *How a check runs* in `page-modification-design`")
-            .And.Contain("*Evidence*, in `page-modification-actions-details`.")
+            .And.Contain("*Evidence*, in `page-modification-actions-details`.");
+        Regex.Matches(guide, @"\(\*Evidence\*\)").Should().BeEmpty(
+            because: "the evidence lives in page-modification-actions-details, so every citation names that article");
+        guide.Should().Contain("(*Evidence* in `page-modification-actions-details`)")
             .And.Contain("What a button or menu item caption says, and how short it is: *Buttons and actions* in `page-modification-labels-and-text`.")
             .And.Contain("Checkbox or switch: *Special and choice controls* in `page-modification-fields-and-lists`.")
             .And.Contain("when the panel shows one (*Related lists* in `page-modification-fields-and-lists`)")
