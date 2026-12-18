@@ -11,7 +11,8 @@ namespace Clio.Knowledge.Bundle.Tests;
 /// (<c>timerWait</c>, <c>signalWait</c>, <c>signalThrow</c>, <c>messageWait</c>, <c>messageThrow</c>), the confirmation
 /// a throw signal needs, the insertion recipe and the message pairings that run. It is registered as
 /// <c>process-timer-start</c> is - banner-less, ungated, no legacy route, loaded on demand - and reached from the
-/// element catalog, its details, process-modeling and the process routing map. It stays OFF the process digest card.
+/// element catalog, its details, process-modeling and the process routing map. The process digest card names it among
+/// its articles ("waits") and lists none of its build types.
 /// </summary>
 /// <remarks>
 /// TRIM ALARMS: every clause below is a run-time fact an agent cannot see from a green build (a missing record fails
@@ -42,9 +43,10 @@ public sealed class IntermediateEventsGuidanceTests
     /// <summary>
     /// The details article's design target, in response characters; it holds the name rules, read-back, one pairing and
     /// the evidence of both platforms (raised from 8,000 when the QA measurements and the name rules moved here, so the
-    /// guide keeps its build rules under its own target, and to 10,500 for the runs of the package's two confirmations).
+    /// guide keeps its build rules under its own target, to 10,500 for the runs of the package's two confirmations, and to
+    /// 11,000 for the .NET 8 stand's runs of 1.6.6.279 and 1.6.6.280).
     /// </summary>
-    private const int DetailsDesignTargetResponseCharacters = 10_500;
+    private const int DetailsDesignTargetResponseCharacters = 11_000;
 
     private const string ArticlePath = "guidance/mcp/guides/processes/intermediate-events.md";
 
@@ -260,7 +262,7 @@ public sealed class IntermediateEventsGuidanceTests
             "Run `describe-business-process element=<event sub-process name>`. The element carries a read-only `eventSubProcess` block.",
             "these flows are NOT in the top-level `flows` list.",
             "the element its flow leads to must not be a parallel gateway (`type` `ProcessSchemaParallelGateway`).",
-            "nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).",
+            "nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`, or the legacy `ProcessSchemaEndEvent`, which runs as a terminate too).",
             "For the terminate: every end event is a terminate, so leave the reply throw as the last element of its path.",
             "the ends named, and `kind`, `condition` and `label`, as the top-level flows do;",
             "Nothing inside the frame is editable through `modify-business-process`."
@@ -330,19 +332,20 @@ public sealed class IntermediateEventsGuidanceTests
             "`setSignal` and `setTimer` refuse intermediate events",
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait).",
             "Inserting a wait before a parked one or changing one in place also edits the graph those runs resume on: when runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old version.",
-            "An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package REFUSES it while the version has running instances, or when they cannot be counted (`running-instances-confirmation-required`, with the counts when they can be read). Tell the user them and that the stopped runs stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked; otherwise make a new version. An edit that also adds or renames a throw gets ONE refusal (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop or rename it; if they decline the removal, make it a new version (which still asks about a throw).",
-            "A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true` (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. If the tool has no such argument, or the same refusal comes back with it set, clio is older than the package: tell the user to update clio (either flag). Other edits of a process that already throws need no flag.",
+            "An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package REFUSES it while the version has running instances, or when they cannot be counted (`running-instances-confirmation-required`, with the counts when they can be read). Tell the user the counts and that the stopped runs stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked; otherwise make a new version. If the modify contract lacks `confirm-running-instances`, nothing may refuse: ask the user first, or make a new version. An edit that also adds or renames a throw gets ONE refusal (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop or rename it; if they decline the removal, make it a new version (which still asks about a throw).",
+            "A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true` (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. If the tool has no such argument, or the same refusal comes back with it set, clio is older than the package: tell the user to update clio (the same for `confirm-running-instances`). Other edits of a process that already throws need no flag.",
             "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
             "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error; putting a wait back under a new code does not release it.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
             "the designer's \"Save current version\" saved a code rename without a warning.",
             "(a designer code rename fails it; removing the wait in the designer warned \"Process has several running instances\");",
             "come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too); 1.6.6.280 asks both in one refusal when one edit needs both, refuses a removal whose runs cannot be counted, and names the self-restart loop in the throw refusal.",
-            "Run in December 2026 with 1.6.6.279: removing a wait a timer run was parked on was refused, naming the wait and the runs stopped at it; adding a throw was refused, naming the signal and the runs waiting for it;",
+            ".NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with 1.6.6.278; with 1.6.6.279, removing a wait a timer run was parked on was refused, naming the wait and the runs stopped at it, and adding a throw was refused, naming the signal;",
+            "with 1.6.6.280, clio's end-to-end tests of these events ran 31 tests, 29 passed, the pair with a designer-drawn event sub-process among them, and a parallel join wrote no element-log row until all its branches arrived, so the log names the parked message wait.",
             "Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
-            "offer the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a person before it lets the other fire too, and both branches' steps run).",
+            "offer the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a person before that terminate lets the other fire too, and both branches' steps run).",
             "strip them before you replay the block.",
-            ".NET 8 is measured too: builds and runs on .NET 8 with MSSQL on 18 December 2026, and a QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL)",
+            "A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL)",
             "a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work skipped",
             "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it;",
             "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
@@ -354,9 +357,27 @@ public sealed class IntermediateEventsGuidanceTests
         string pair = guide + " " + ReadCollapsed(DetailsPath);
         string[] missing = [.. clauses.Where(clause => !pair.Contains(clause, StringComparison.Ordinal))];
 
+        // The build and confirmation rules must be in the guide itself: the details article is opened only for
+        // read-back and evidence, so a rule that moved there is one the agent does not read before it builds.
+        string[] guideOnlyPrefixes =
+        [
+            "An in-place edit that removes or replaces a wait",
+            "A newer package REFUSES a write that adds or renames a throw",
+            "A throw named like the process's OWN custom-signal start",
+            "A task deadline (",
+            "Unlike after a timer, a page after a record wait",
+            "A record the user running the process cannot read"
+        ];
+        string[] guideRules = [.. clauses.Where(clause => guideOnlyPrefixes.Any(prefix => clause.StartsWith(prefix, StringComparison.Ordinal)))];
+        string[] rulesOutsideGuide = [.. guideRules.Where(clause => !guide.Contains(clause, StringComparison.Ordinal))];
+
         // Assert
         missing.Should().BeEmpty(
             because: "none of these is visible from a green build. Missing: " + string.Join(" | ", missing));
+        guideRules.Should().HaveCount(guideOnlyPrefixes.Length, because: "anti-vacuity: each build rule is pinned once");
+        rulesOutsideGuide.Should().BeEmpty(
+            because: "a build or confirmation rule belongs in the guide the agent reads before it builds. Outside it: "
+                + string.Join(" | ", rulesOutsideGuide));
         pair.Should().NotContainEquivalentOf("refused on replay",
             because: "a timer with no wait of its own now reads back as an empty block that replays");
         foreach ((string stale, string reason) in new[]
@@ -430,6 +451,12 @@ public sealed class IntermediateEventsGuidanceTests
             readOnlyInDetails.Should().NotBeEmpty(because: "anti-vacuity: the details catalog names what is read-only");
             readOnlyInDetails.Should().NotContainEquivalentOf("intermediate", because: "the read-only marker would now be a lie");
             readOnlyInDetails.Should().Contain("Message start", because: "the message start is still read-only");
+            readOnlyInDetails.Should().Contain("a custom-signal start",
+                because: "the builder makes record signal starts only; a custom-signal start is drawn in the designer");
+            notBuildable.Should().Contain("custom-signal start",
+                because: "the signal block takes entity, on and changedColumns only, so a custom-signal start is not built");
+            readOnlyInDescription.Should().Contain("custom-signal/message starts",
+                because: "the manifest description must agree with the catalog's not-buildable list");
             cannotCreate.Should().NotBeEmpty(because: "anti-vacuity: process-modeling lists what the builder cannot create");
             cannotCreate.Should().NotContainEquivalentOf("intermediate", because: "the builder creates the five intermediate kinds now");
             cannotCreate.Should().Contain("message starts", because: "the message start is still not built");

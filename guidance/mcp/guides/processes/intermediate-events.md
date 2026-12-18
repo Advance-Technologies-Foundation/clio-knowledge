@@ -2,7 +2,7 @@ clio MCP process-intermediate-events guide - waits and throws in the middle of a
 
 Scope
 This guide owns the five intermediate events the builder makes: the catch timer (`timerWait`, the designer's Wait for
-timer), the catch signal (`signalWait`, Wait for signal, in record or custom mode), the throw signal (`signalThrow`),
+timer), the catch signal (`signalWait`, Wait for signal), the throw signal (`signalThrow`),
 the catch message (`messageWait`) and the throw message (`messageThrow`). `process-modeling` owns the build recipe
 and the edit ops; `process-data-source-filters` owns the `filter` contract; `process-branch-conditions` owns branching
 after a wait.
@@ -23,7 +23,7 @@ own as `{}`): read
 - Hand over to a parallel branch of the same run -> the message pair below.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
   the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a
-  person before it lets the other fire too, and both branches' steps run).
+  person before that terminate lets the other fire too, and both branches' steps run).
 - A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable. If you build a parallel
   timer branch instead, TELL THE USER that a real deadline is not supported and that the branch waits the full time,
   then acts once, without stopping the task.
@@ -44,7 +44,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
 - The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and
-  survives a restart (one due during it fired late). A parameter or expression that gives 0 or less continues at once.
+  survives a restart. A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
@@ -64,7 +64,7 @@ Record mode waits for ONE record, named by `recordId`:
   "filter": { ... } }]
 - `on` is `modified` (the default) or `deleted`; `added` is refused.
   `changedColumns` only with `modified`: it then fires only when one of those columns changes; omitted, any column.
-  Columns are codes, not captions (`Job`, not `JobTitle`).
+  Columns are codes, not captions.
 - `recordId` is REQUIRED, exactly one of: `{ "processParameter": "<Guid or lookup parameter>" }`,
   `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` to take one column
   of the record that output holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
@@ -76,12 +76,10 @@ Record mode waits for ONE record, named by `recordId`:
   signal start's, it may compare with a process parameter. In modify,
   `setFilter` / `clearFilter` change it. A custom-mode wait takes no filter: `setFilter` on it is refused.
 - Only a change saved through the entity layer releases it (a page, Modify data, OData). A raw SQL
-  statement or an `Update` query bypasses the record events, and the wait never fires: ask how the record is
-  changed when the user names an integration or a script.
+  statement or an `Update` query bypasses the record events, and the wait never fires: ask how the record changes when the user names an integration or a script.
 - TELL THE USER when you build one: a raw SQL update does not release the wait, and a record deleted before the run
   reaches it fails the run.
-Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinished" }` (prefix from
-`get-schema-name-prefix`). ANY throw of that name on the environment releases it, from any process. ALWAYS use
+Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinished" }`. ANY throw of that name on the environment releases it, from any process. ALWAYS use
 EXACTLY the throw's name, letter case included: on PostgreSQL the catch matches only the exact name, on MSSQL any
 letter case; a custom-signal start, only the exact name.
 - TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on
@@ -105,7 +103,7 @@ and every run on the environment, including ones you did not build.
   A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
   (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. If the tool
   has no such argument, or the same refusal comes back with it set, clio is older than the package: tell the user to
-  update clio (either flag). Other edits of a process
+  update clio (the same for `confirm-running-instances`). Other edits of a process
   that already throws need no flag.
   A throw named like the process's OWN custom-signal start (drawn in the designer: the builder makes record signal
   starts only) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
@@ -176,9 +174,10 @@ after it and put the conditions there.
   Running for good, with no error; putting a wait back under a new code does not release it.
 - An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
   REFUSES it while the version has running instances, or when they cannot be counted
-  (`running-instances-confirmation-required`, with the counts when they can be read). Tell the user them and that the stopped runs
+  (`running-instances-confirmation-required`, with the counts when they can be read). Tell the user the counts and that the stopped runs
   stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked;
-  otherwise make a new version. An edit that also adds or renames a throw gets ONE refusal
+  otherwise make a new version. If the modify contract lacks `confirm-running-instances`, nothing
+  may refuse: ask the user first, or make a new version. An edit that also adds or renames a throw gets ONE refusal
   (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the
   throw, drop or rename it; if they decline the removal, make it a new version (which still asks about a throw). Inserting a wait before a parked one or changing one
   in place also edits the graph those runs resume on: when runs may wait, prefer

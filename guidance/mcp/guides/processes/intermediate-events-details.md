@@ -20,7 +20,7 @@ Check both rules BEFORE you add the pair:
   `target`, the ends named, and `kind`, `condition` and `label`, as the top-level flows do; these flows are NOT in the top-level `flows` list.
 - Find the message start whose `message` is "Start X": the element its flow leads to must not be a parallel
   gateway (`type` `ProcessSchemaParallelGateway`). Follow the flows from the reply throw whose `message` is "End X":
-  nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).
+  nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`, or the legacy `ProcessSchemaEndEvent`, which runs as a terminate too).
 - When a rule fails, do not add the pair: tell the user what to change in the designer first. For the gateway: put
   an ordinary element between the message start and the parallel gateway. For the terminate: every end event is a
   terminate, so leave the reply throw as the last element of its path.
@@ -30,8 +30,7 @@ After a re-draw (`process-diagram-layout`), the event sub-process frames sit bel
 == Names ==
 A custom wait's, a throw signal's and both message kinds' names are trimmed, not empty, at most 250 characters;
 `null`, `"`, `\`, line breaks and other control or invisible formatting characters are refused; spaces, punctuation
-and non-ASCII letters are allowed. Why a conditional or default flow out of an event is refused
-(`process-intermediate-events` owns the rule): the designer draws only sequence flows from an event.
+and non-ASCII letters are allowed.
 
 == Read back ==
 - `buildType` is the type you built, lower case (`timerwait`, `signalwait`, `signalthrow`, `messagewait`,
@@ -51,6 +50,8 @@ and non-ASCII letters are allowed. Why a conditional or default flow out of an e
   element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.
 
 == Evidence ==
+Why a conditional or default flow out of an event is refused (`process-intermediate-events` owns the rule): the
+designer draws only sequence flows from an event.
 Designer saves of every kind and runs, December 2026, on Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted
 processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); job, record link and parked-run
 state read after the runs, the job table for the timer runs; the designer's "Save current version" saved a code
@@ -69,11 +70,12 @@ process's own start, and the two confirmations (a new or renamed throw signal; a
 version has running instances), come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too);
 1.6.6.280 asks both in one refusal when one edit needs both, refuses a removal whose runs cannot be counted, and
 names the self-restart loop in the throw refusal.
-Run in December 2026 with 1.6.6.279: removing a wait a timer run was parked on was refused, naming the wait and the
-runs stopped at it; adding a throw was refused, naming the signal and the runs waiting for it; clio's end-to-end tests
-of these events passed.
-.NET 8 is measured too: builds and runs on .NET 8 with MSSQL on 18 December 2026, and a QA pass in December 2026 on
-10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL) with CrtProcessBuilder 1.6.6.278. That pass
+.NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with
+1.6.6.278; with 1.6.6.279, removing a wait a timer run was parked on was refused, naming the wait and the runs
+stopped at it, and adding a throw was refused, naming the signal; with 1.6.6.280, clio's end-to-end tests of these
+events ran 31 tests, 29 passed, the pair with a designer-drawn event sub-process among them, and a parallel join
+wrote no element-log row until all its branches arrived, so the log names the parked message wait.
+A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL) with CrtProcessBuilder 1.6.6.278. That pass
 measured: a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work
 skipped, while a parallel join after the throw runs both branches; a wait removed and re-added while a run is
 parked on it leaves that run Running with no error (a designer code rename fails it; removing the wait in the designer warned "Process has several running
