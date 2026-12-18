@@ -151,6 +151,17 @@ public sealed class ClioToolSyncGuidanceTests
             because: "portal-sections defers this case to workplaces and forbids the manual fallback, so the owner must say the same");
         workplaces.Should().Contain("except a missing or rejected `workplace-type` for an external-user workplace",
             because: "the general manual-placement route must not catch the missing-argument case");
+        workplaces.Should().Contain("Creatio binds a grant into your package only when the role's `SysAdminUnit` is bound there or in a dependency",
+            because: "a live-only role or a role of a package that is not a dependency cannot ship as a grant");
+        workplaces.Should().NotContain("(a new one, or an existing live-only one)",
+            because: "a live-only role's grant cannot be bound, so the guidance must not promise it");
+        workplaces.Should().MatchRegex(
+            @"The tool refuses such a role before any write, naming the fix \(clio (<[A-Z][A-Z0-9-]*TBD>|\d+(\.\d+){3}) and later;",
+            because: "the pre-write refusal is gated on the first clio release that has it");
+        workplaces.Should().Contain("never drop a role silently",
+            because: "choosing who sees the workplace stays the user's decision");
+        details.Should().Contain("The binding also needs the role's own `SysAdminUnit` row bound in your package or a package it depends on",
+            because: "the manual recipe hits the same platform rule");
     }
 
     [Test]
