@@ -19,6 +19,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 
 - Knowledge feedback: observed behavior contradicts or requires deviation from guidance -> name=knowledge-feedback
 
+- Classic UI (read only): what a Classic section, record page, mini page or detail is made of, or which customizations it has -> name=classic-ui
 - Pages (Freedom UI): review, audit or judge the design of a page, or decide how it should look -> name=page-modification-design
 - Pages (Freedom UI): create/edit -> get-component-info (read resolvedFrom) + name=page-modification + name=page-modification-design
   - page-modification is the entry; after its GATE read the ONE matching sub-guide: name=page-modification-overview (save lifecycle), name=page-modification-field-contract (insert a data-bound field), name=page-modification-containers (parentName / bundle.json), name=page-modification-components (button/handler/viewConfigDiff rules)
@@ -62,6 +63,8 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - virtual entity object, IEntityQueryExecutor reads, or EntityEventListener writes -> name=virtual-entities
   - schema designer fails with "GetSchemaDesignItem returned an HTML error page" / package dependencies -> name=package-dependencies
   - the user asks for a new, separate package in the environment -> name=package-dependencies (create-package)
+  - lock or unlock a package (clio CLI), or read a package descriptor's DependsOn -> name=package-dependencies
+  - delete a schema (any type) from an environment -> name=schema-deletion
   - an object's Connections list (designer "Connections" node, `crt.Connections`) or an `EntityConnection` row -> name=process-activity-connections
   - entity business rules (create/change/remove) / auto-fill or CLEAR a field value when another field changes / lookup filtering / dependent fields -> name=business-rules; static filters -> name=business-rule-filters
 - Data: raw ESQ queries or filter work -> name=esq AND name=esq-filters
