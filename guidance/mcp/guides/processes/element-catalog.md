@@ -31,7 +31,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
 - Events: `startEvent` (Simple start), `signalStart` (record signal: add/modify/delete), `timerStart` (schedule,
   only when the create contract names it; `process-timer-start` owns its `timer` block and the confirmation it needs),
   `endEvent`.
-- Mid-flow waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, only when the create
+- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, only when the create
   contract names them: `process-intermediate-events`.
 - Activities: `userTask` referencing any task from list-user-tasks via `userTaskName`
   (aliases `readData`->ReadDataUserTask, `changeData`->ChangeDataUserTask,
@@ -147,9 +147,9 @@ code and caption; for a build, name from the Names block of `process-digest`, it
 - `callCreatioAi` (Call Creatio.ai), from CrtProcessBuilder **1.6.6.268**; the default create contract
   lists `creatioAi (callCreatioAi)`, and a clio without it refuses the block; `process-call-creatio-ai` owns its
   `creatioAi` block.
-- NOT yet buildable — each of these is UNSUPPORTED through `create-business-process` and MUST NOT be put
+- NOT yet buildable: each is UNSUPPORTED through `create-business-process` and MUST NOT be put
   in a build descriptor: the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated
-  page (REFUSED), message start, event sub-processes, boundary and non-interrupting events,
+  page (REFUSED), message start, custom-signal start, event sub-processes, boundary and non-interrupting events,
   and reading one COLUMN out of a read COLLECTION's items (a first-record read's column IS a source,
   `sourceColumn`: `process-data-elements`); all
   four Read data modes DO build: the catalog entry in `process-element-catalog-details`. A collection IS consumed now: a multi-instance

@@ -124,7 +124,7 @@ public sealed class IntermediateEventsGuidanceTests
             raw.Should().NotContain(ProcessGuideSet.SetBanner,
                 because: "the guide is loaded on demand; a banner obliges process-modeling to index it, and that article has no room left under the inline rule");
 
-            catalog.Should().Contain("- Mid-flow waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, only when the create contract names them: `process-intermediate-events`.",
+            catalog.Should().Contain("- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, only when the create contract names them: `process-intermediate-events`.",
                 because: "the catalog owns what builds today, and the five types must carry their contract gate and their owner");
             details.Should().Contain("intermediate catch/throw (BUILDABLE only when the create contract names them, owned by `process-intermediate-events`:",
                 because: "the element entry names the build types, their contract gate and the owner of their blocks");
@@ -297,7 +297,7 @@ public sealed class IntermediateEventsGuidanceTests
             "unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting, off by default.",
             "TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their screen after it. The classic designer shows the wait in seconds (two days as 172800).",
             "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.",
-            "A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build it only when the user asked for a self-restart and a condition ends the chain. The condition reads data the runs store, such as a record field, not a parameter (a signal carries only its name): tell the user the chain runs until that data stops it.",
+            "A throw named like the process's OWN custom-signal start (drawn in the designer: the builder makes record signal starts only) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Never build or offer it unbounded; tell the user the chain runs until that data stops it.",
             "A task deadline (\"escalate if not done in 2 days\") needs a boundary timer, not buildable. If you build a parallel timer branch instead, TELL THE USER that a real deadline is not supported and that the branch waits the full time, then acts once, without stopping the task.",
             "Unlike after a timer, a page after a record wait still opens on the user's screen.",
             "TELL THE USER when you build one: a raw SQL update does not release the wait, and a record deleted before the run reaches it fails the run.",
@@ -339,7 +339,7 @@ public sealed class IntermediateEventsGuidanceTests
             "(a designer code rename fails it; removing the wait in the designer warned \"Process has several running instances\");",
             "come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too); 1.6.6.280 asks both in one refusal when one edit needs both, refuses a removal whose runs cannot be counted, and names the self-restart loop in the throw refusal.",
             "Run in December 2026 with 1.6.6.279: removing a wait a timer run was parked on was refused, naming the wait and the runs stopped at it; adding a throw was refused, naming the signal and the runs waiting for it;",
-            "Not buildable (the full list: `process-element-catalog`): message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
+            "Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
             "offer the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a person before it lets the other fire too, and both branches' steps run).",
             "strip them before you replay the block.",
             ".NET 8 is measured too: builds and runs on .NET 8 with MSSQL on 18 December 2026, and a QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL)",

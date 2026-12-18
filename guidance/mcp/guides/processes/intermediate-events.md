@@ -27,7 +27,7 @@ own as `{}`): read
 - A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable. If you build a parallel
   timer branch instead, TELL THE USER that a real deadline is not supported and that the branch waits the full time,
   then acts once, without stopping the task.
-Not buildable (the full list: `process-element-catalog`): message starts, event sub-processes, boundary and
+Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and
 non-interrupting events, the event-based gateway. Edit them in the classic designer.
 
 == timerWait ==
@@ -46,8 +46,7 @@ What it does at run time:
 - The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and
   survives a restart (one due during it fired late). A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
-  and `false` is refused: omit it. A page after a timer does not open on the user's screen (the background-page rule
-  `process-element-catalog` owns) unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
+  and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
 - TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their
   screen after it. The classic designer shows the wait in seconds (two days as 172800).
@@ -65,7 +64,7 @@ Record mode waits for ONE record, named by `recordId`:
   "filter": { ... } }]
 - `on` is `modified` (the default) or `deleted`; `added` is refused.
   `changedColumns` only with `modified`: it then fires only when one of those columns changes; omitted, any column.
-  Columns are codes, not captions (Contact "Job title" is `Job`, not `JobTitle`).
+  Columns are codes, not captions (`Job`, not `JobTitle`).
 - `recordId` is REQUIRED, exactly one of: `{ "processParameter": "<Guid or lookup parameter>" }`,
   `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` to take one column
   of the record that output holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
@@ -108,10 +107,10 @@ and every run on the environment, including ones you did not build.
   has no such argument, or the same refusal comes back with it set, clio is older than the package: tell the user to
   update clio (either flag). Other edits of a process
   that already throws need no flag.
-  A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build
-  it only when the user asked for a self-restart and a condition ends the chain. The condition reads data the runs
-  store, such as a record field, not a parameter (a signal carries only its name): tell the user the chain runs until
-  that data stops it.
+  A throw named like the process's OWN custom-signal start (drawn in the designer: the builder makes record signal
+  starts only) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
+  chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Never build
+  or offer it unbounded; tell the user the chain runs until that data stops it.
 - Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
   `Done` or `Finished`; the throw and every catch use the same exact name.
 - Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).
