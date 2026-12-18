@@ -10,7 +10,7 @@ Gate: use these five types only when the `create-business-process` contract (`ge
 `tool-names: ["create-business-process"]`) names `timerWait` - that clio refuses an older package up front. The short
 reply names it in its SHAPE line, so read `detail: "full"` only when the short one does not. Otherwise this clio does
 not carry them: build no intermediate event, and tell the user that a clio update adds them.
-Read each element back with `describe-business-process element=<name>`. Before you replay a described block, read `process-intermediate-events-details`: it is not always what you wrote.
+Read each element back with `describe-business-process element=<name>`; read `process-intermediate-events-details` before you replay one.
 
 == Which one ==
 - Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
@@ -20,8 +20,7 @@ Read each element back with `describe-business-process element=<name>`. Before y
 - Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
 - Hand over to a parallel branch of the same run -> the message pair below.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
-  the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a
-  person before that terminate lets the other fire too, and both branches' steps run).
+  the designer, not a parallel split (a terminate after the first wait cancels the other, unless a step waiting for a person comes first: then both branches run).
 - A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable: offer the designer. Never imitate it with a parallel timer branch: its end terminates the run, the task's next steps included.
 Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and
 non-interrupting events, the event-based gateway. Edit them in the classic designer.
@@ -39,12 +38,14 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
-- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and survives a restart; on .NET 8 with PostgreSQL QA saw ones this builder made continue late or never (under investigation: `process-intermediate-events-details`). A parameter or expression that gives 0 or less continues at once.
+- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and survives a restart; on .NET 8 with PostgreSQL, builder-made ones were seen to continue late or never (under investigation). A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
 - TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their
   screen after it. The classic designer shows the wait in seconds (two days as 172800).
+- To act on many records at a set time, prefer ONE timer start that reads the due records (`process-timer-start`)
+  to one parked timer, a job on the shared scheduler, per record.
 - TELL THE USER, for "a month later" or a fixed calendar date: a wait counts seconds and refuses months, so
   recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled
   (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.
@@ -96,9 +97,8 @@ and every run on the environment, including ones you did not build.
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
   A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
   (`signal-throw-confirmation-required`), also on an inactive new version: set it only after the user's yes, never unasked. If, on that refusal, the tool has no such argument, or you sent it as true and got this same refusal back, clio is older than the package: tell the user to
-  update clio (also for `confirm-running-instances`). Other edits of a process that already throws need no flag. Activating a designer-saved version with a throw is not refused: that confirmation is yours alone.
-  A throw named like the process's OWN custom-signal start (drawn in the designer: the builder makes record signal
-  starts only) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
+  update clio (also for `confirm-running-instances`). Other edits of a process that already throws need no flag. Activating a designer-saved version with a throw is not refused: the confirmation is yours.
+  A throw named like the process's OWN custom-signal start (designer-drawn) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
   chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Put that check before the throw: an exclusive gateway that reads the data, with the throw only on its continue arm. Never build or offer it unbounded; tell the user the chain runs until that data stops it.
 - Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
   `Done` or `Finished`; the throw and every catch use the same exact name.
@@ -154,7 +154,7 @@ after it and put the conditions there.
   `setFilter` after it in the same request when one is still wanted. `setSignal` and `setTimer` refuse
   intermediate events: they are the start elements' ops.
 - The element's UId and code stay. Runs already parked keep waiting and resume on the version they started on, also
-  after the process is deactivated or a new version is made actual.
+  after the process is deactivated or a new version is made actual (measured on a timer and a record wait).
 - NEVER rename the CODE of an element that runs may be parked on, in the version they run: when the wait ends the run
   looks the element up by its old code and fails in Error.
 - To rename an element for the user, change its CAPTION in place: `setElement` with
