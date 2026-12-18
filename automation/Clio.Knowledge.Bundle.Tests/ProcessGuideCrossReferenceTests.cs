@@ -143,7 +143,11 @@ public sealed class ProcessGuideCrossReferenceTests
         ("`creatioAi` block", "process-call-creatio-ai"),
         // The Timer start article is added WITH this row. Keyed on the block's name as the element catalog and its
         // details write it next to the owner name; a new mention that drops the name turns this red.
-        ("`timer` block", "process-timer-start")
+        ("`timer` block", "process-timer-start"),
+        // The Intermediate events article is added WITH this row. Keyed on the throw signal's build type, the one of
+        // the five whose save needs a confirmation: the element catalog, its details, process-modeling and routing
+        // all write it next to the owner name; a new mention that drops the name turns this red.
+        ("`signalThrow`", "process-intermediate-events")
     ];
 
     // Deliberately NOT here: removeElement / removeParameter. Adding them was the literal reading of

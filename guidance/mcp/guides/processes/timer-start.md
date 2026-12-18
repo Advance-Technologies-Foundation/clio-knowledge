@@ -18,8 +18,8 @@ it for that. When it is absent (a process that calls a sub-process, a failed rea
 before a replace).
 
 == When to use it ==
-- A timer start runs the WHOLE process on a schedule, once or repeatedly. It is not a per-record delay or a wait inside a run (an intermediate timer: read-only, see
-  `process-element-catalog`).
+- A timer start runs the WHOLE process on a schedule, once or repeatedly. It is not a per-record delay or a wait inside a run (a
+  `timerWait`: `process-intermediate-events`).
 - Prefer ONE timer that reads the due records and handles each (`process-sub-process-when`, D1) to one timer per
   record or small job: every timer is a job on the environment's shared scheduler threads.
 - Schedule no more often than the work needs. The block builds nothing finer than every minute, and the platform sets
