@@ -68,7 +68,7 @@ version has running instances), come with CrtProcessBuilder 1.6.6.279 (a wait in
 names the self-restart loop in the throw refusal. 1.6.6.281 words the combined refusal as the guide does, rewords the throw question, refuses a
 removal with no schema Id as uncounted, and lists custom-signal starts as unsupported, with no near match for an unbuildable kind (for a custom-signal start from 1.6.6.282).
 .NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with
-1.6.6.278; with 1.6.6.279 the refusals named a removed wait with its parked timer run and an added throw's signal; with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.283 clio's end-to-end tests of these events passed, 33 of 33, a designer-drawn event sub-process among them.
+1.6.6.278; with 1.6.6.279 the refusals named a removed wait with its parked timer run and an added throw's signal; with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.284 clio's end-to-end tests of these events passed, 33 of 33, a designer-drawn event sub-process among them.
 A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL) with CrtProcessBuilder 1.6.6.278. That pass
 measured: a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work
 skipped, while a parallel join after the throw runs both branches; a wait removed and re-added while a run is
