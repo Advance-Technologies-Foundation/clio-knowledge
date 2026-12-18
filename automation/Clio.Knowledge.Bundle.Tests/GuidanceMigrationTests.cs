@@ -102,6 +102,7 @@ public sealed class GuidanceMigrationTests
         "page-modification-widgets",
         "page-modification-fields-and-lists",
         "page-modification-fields-and-lists-details",
+        "page-modification-actions-details",
         "page-modification-labels-and-text",
         "page-modification-labels-and-text-details",
         "page-modification-actions",

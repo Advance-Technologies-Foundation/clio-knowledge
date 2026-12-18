@@ -296,13 +296,12 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         string details = Flat(DetailsPath);
 
         // Assert
-        guide.Should().Contain("- no add (`+`) button and no import in its panel header;")
-            .And.Contain("- inline adding and editing off;")
-            .And.Contain("- a row menu with Open only: rows still open, a read-only list is for looking records up;")
-            .And.Contain("- no bulk action that changes records when rows are selected (the platform adds bulk Delete by default).")
-            .And.Contain("How to set each: `get-component-info crt.DataGrid` (`features`, `rowToolbarItems`, `bulkActions`)")
+        guide.Should().Contain("A read-only detail has no add (`+`) button and no import, no inline adding or editing, and no bulk action that changes records")
+            .And.Contain("**Ask the user whether the records may be opened (default: ask).**")
+            .And.Contain("an object without an edit page gets the strict one.")
+            .And.Contain("How, both variants: *Read-only detail* in `get-component-info crt.DataGrid` (§ 5.3)")
             .And.Contain("Check on the rendered page that one row, and a selection of several rows, offer nothing that changes a record.");
-        guide.Should().NotContainAny(["itemsCreation: false", "edit-row-action", "crt.UpdateRecordRequest"],
+        guide.Should().NotContainAny(["itemsCreation: false", "edit-row-action", "crt.UpdateRecordRequest", "features.editable", "disableLinks", "rowDoubleClick", "Open only"],
             because: "how each control is set is owned by the crt.DataGrid registry entry; the guide states what the user gets");
         details.Should().NotContain("A read-only detail", "one rule has one owner: the main guide");
         details.Should().Contain("**One list fills the work area (default)**")

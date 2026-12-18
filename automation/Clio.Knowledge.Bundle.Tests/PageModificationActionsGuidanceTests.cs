@@ -20,6 +20,7 @@ public sealed class PageModificationActionsGuidanceTests
     private const string PrintablePath = "guidance/mcp/guides/backend/word-printable.md";
     private const string LabelsPath = "guidance/mcp/guides/pages/modification/labels-and-text.md";
     private const string FieldsPath = "guidance/mcp/guides/pages/modification/fields-and-lists.md";
+    private const string DetailsPath = "guidance/mcp/guides/pages/modification/actions-details.md";
     private const string FieldsDetailsPath = "guidance/mcp/guides/pages/modification/fields-and-lists-details.md";
     private const string EntryPath = "guidance/mcp/guides/pages/modification/index.md";
 
@@ -160,8 +161,9 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**A group's action in the main area goes into its header tools, set apart from the title by a padding (default).**")
             .And.Contain("`padding: { left: \"medium\" }`")
             .And.Contain("Do not switch the header to `fullWidthHeader: true`:")
-            .And.Contain("`SysSettings_FormPage`")
-            .And.Contain("Creatio 10.3.1281 (2026-12-04)");
+            .And.Contain("`SysSettings_FormPage`");
+        Regex.Replace(ReadRaw(DetailsPath), @"\s+", " ").Should().Contain("Creatio 10.3.1281 (2026-12-04)",
+            because: "the measured panel header keeps its version and date in actions-details");
     }
 
     [Test]
@@ -197,12 +199,26 @@ public sealed class PageModificationActionsGuidanceTests
         // Assert
         guide.Should().Contain("Rule strengths, the first screen and principles 1-8: `page-modification-design`.")
             .And.Contain("follows *How a check runs* in `page-modification-design`")
-            .And.Contain("Product decisions of 2026-11-28:")
+            .And.Contain("*Evidence*, in `page-modification-actions-details`.");
+        Regex.Matches(guide, @"\(\*Evidence\*\)").Should().BeEmpty(
+            because: "the evidence lives in page-modification-actions-details, so every citation names that article");
+        guide.Should().Contain("(*Evidence* in `page-modification-actions-details`)")
             .And.Contain("What a button or menu item caption says, and how short it is: *Buttons and actions* in `page-modification-labels-and-text`.")
-            .And.Contain("Of 2026-12-03: *The record page header*")
             .And.Contain("Checkbox or switch: *Special and choice controls* in `page-modification-fields-and-lists`.")
             .And.Contain("when the panel shows one (*Related lists* in `page-modification-fields-and-lists`)")
             .And.Contain("A list page's quick filters: *Section list page* in `page-modification-fields-and-lists-details`.");
+        string details = Regex.Replace(ReadRaw(DetailsPath), @"\s+", " ");
+        details.Should().Contain("Product decisions (sections of `page-modification-actions`) of 2026-11-28:")
+            .And.Contain("Of 2026-12-17: a button beside an existing one takes its `size`")
+            .And.Contain("Of 2026-12-03: *The record page header*")
+            .And.StartWith("clio MCP page modification actions details guide");
+        guide.Should().Contain("**A button you add beside an existing one takes that button's `size` (default)**")
+            .And.Contain("Read the neighbour's `size` before writing yours (`get-page`, the template's `bundle.json`)")
+            .And.Contain("so give yours the same value or none. Never a size of your own choosing")
+            .And.Contain("in the page header, a panel toolbar or a dialog alike")
+            .And.Contain("list panel's toolbar too: copy the neighbour's `size` when it has one, and set none when it has none.");
+        guide.Should().NotContain("no button sets `size`",
+            because: "shipped list toolbars carry a size (AttachmentAddButton: medium), so the list toolbar follows the neighbour rule");
         guide.Should().NotContain("only where the page needs a count or a total",
             because: "fields-and-lists owns when a list panel shows a summary; the actions guide points to it");
         guide.Should().NotContainAny(["pass/fail: checkable by", "First screen: what a browser window", "Principles every page follows"],
