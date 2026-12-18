@@ -1,7 +1,7 @@
 Part of the process guide set. Owners win.
-0. A request produces ONE process (an asked split is built as asked); split only on D1 (per item, unless one set-based element does it all), D2 (3+ elements, 2+ places), D4 (2+ long phases): `process-sub-process-when`. Never restructure an existing process without being asked (D1 only, per item).
+0. A request produces ONE process (an asked split is built as asked); split only on D1 (per item, unless one set-based element does all), D2 (3+ elements, 2+ places), D4 (2+ long phases): `process-sub-process-when`. Never restructure an existing process without being asked (D1 only, per item).
 1. ONE START PER TRIGGER (add+change: 2 `signalStart`s; shared chain: `process-multi-start`).
-2. `validate-process-graph`; fix errors.
+2. `validate-process-graph`; fix all errors.
 3. `list-user-tasks`->`userTaskName`; key on the schema NAME (retired: `CallUserTask`, `EmailUserTask`, `SendEmailUserTask`).
 4. ONE `get-target-package` (named/app `package`); `success: false`: ask. `create-business-process`: descriptor as the JSON object itself, {name,caption,packageName,elements[{name,type,caption,block}],flows[{source,target,kind,condition,label}],parameters,mappings}.
 5. `describe-business-process mode=full`; `compile-creatio` only if save warns.

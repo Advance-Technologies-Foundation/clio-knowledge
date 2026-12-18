@@ -10,9 +10,7 @@ Gate: use these five types only when the `create-business-process` contract (`ge
 `tool-names: ["create-business-process"]`) names `timerWait` - that clio refuses an older package up front. The short
 reply names it in its SHAPE line, so read `detail: "full"` only when the short one does not. Otherwise this clio does
 not carry them: build no intermediate event, and tell the user that a clio update adds them.
-Read each element back with `describe-business-process element=<name>`. A described block is not always what you wrote (a timer constant comes back in seconds, a timer with no wait of its
-own as `{}`): read
-`process-intermediate-events-details` before you replay one.
+Read each element back with `describe-business-process element=<name>`. Before you replay a described block, read `process-intermediate-events-details`: it is not always what you wrote.
 
 == Which one ==
 - Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
@@ -24,9 +22,7 @@ own as `{}`): read
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
   the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a
   person before that terminate lets the other fire too, and both branches' steps run).
-- A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable. If you build a parallel
-  timer branch instead, TELL THE USER that a real deadline is not supported and that the branch waits the full time,
-  then acts once, without stopping the task.
+- A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable: offer the designer. Never imitate it with a parallel timer branch: its end terminates the run, the task's next steps included.
 Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and
 non-interrupting events, the event-based gateway. Edit them in the classic designer.
 
@@ -43,15 +39,12 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
-- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and
-  survives a restart. A parameter or expression that gives 0 or less continues at once.
+- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and survives a restart; on .NET 8 with PostgreSQL QA saw ones this builder made continue late or never (under investigation: `process-intermediate-events-details`). A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
 - TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their
   screen after it. The classic designer shows the wait in seconds (two days as 172800).
-- Many records at a set time: ONE timer start that reads the due records (`process-timer-start`), not a parked
-  timer (a scheduler job) per record.
 - TELL THE USER, for "a month later" or a fixed calendar date: a wait counts seconds and refuses months, so
   recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled
   (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.
@@ -102,13 +95,11 @@ and every run on the environment, including ones you did not build.
   create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`,
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
   A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
-  (`signal-throw-confirmation-required`): set it only after the user's yes, never unasked. If, on that refusal, the tool has no such argument, or it comes back with it set, clio is older than the package: tell the user to
-  update clio (also for `confirm-running-instances`). Other edits of a process
-  that already throws need no flag.
+  (`signal-throw-confirmation-required`), also on an inactive new version: set it only after the user's yes, never unasked. If, on that refusal, the tool has no such argument, or you sent it as true and got this same refusal back, clio is older than the package: tell the user to
+  update clio (also for `confirm-running-instances`). Other edits of a process that already throws need no flag. Activating a designer-saved version with a throw is not refused: that confirmation is yours alone.
   A throw named like the process's OWN custom-signal start (drawn in the designer: the builder makes record signal
   starts only) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
-  chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Never build
-  or offer it unbounded; tell the user the chain runs until that data stops it.
+  chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Put that check before the throw: an exclusive gateway that reads the data, with the throw only on its continue arm. Never build or offer it unbounded; tell the user the chain runs until that data stops it.
 - Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
   `Done` or `Finished`; the throw and every catch use the same exact name.
 - Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).
@@ -150,9 +141,7 @@ First `describe-business-process mode=full`, and on an existing process read `is
 `removeFlow` takes `source` and `target` only (`process-modeling`). You MUST carry what A -> B was onto the new
 A -> W flow, exactly as describe shows it: its `kind`, its `condition` or its `results` (a branch on an activity
 result: `process-activity-result-branches`), and its `label`; W -> B stays a plain sequence flow. In one request the
-new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`). That
-holds for ONE insertion from A per request: with two, the new flows fill consecutive places from the lowest freed
-one, in the order written, so a branch can move ahead of one it followed. Insert after one flow of A per request;
+new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`). With two insertions from A in one request a branch can move ahead of one it followed: insert after one flow of A per request;
 re-describe A and check its branch order and default flow. Do not insert into a
 flow out of a synthesized gateway (`process-modeling`). A conditional or default flow OUT of an intermediate event is
 refused: to branch after a wait, add an exclusive gateway
@@ -165,7 +154,7 @@ after it and put the conditions there.
   `setFilter` after it in the same request when one is still wanted. `setSignal` and `setTimer` refuse
   intermediate events: they are the start elements' ops.
 - The element's UId and code stay. Runs already parked keep waiting and resume on the version they started on, also
-  after the process is deactivated or a new version is made actual (measured on a timer and a record wait).
+  after the process is deactivated or a new version is made actual.
 - NEVER rename the CODE of an element that runs may be parked on, in the version they run: when the wait ends the run
   looks the element up by its old code and fails in Error.
 - To rename an element for the user, change its CAPTION in place: `setElement` with
@@ -174,11 +163,9 @@ after it and put the conditions there.
   Running for good, with no error; putting a wait back under a new code does not release it.
 - An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
   REFUSES it while the version has running instances, or when they cannot be counted
-  (`running-instances-confirmation-required`, with counts when readable). Tell the user the counts and that stopped runs
-  stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked;
+  (`running-instances-confirmation-required`, with counts when readable). Tell the user which runs would be stranded (they stay Running until cancelled); set `confirm-running-instances: true` only after a user yes to the runs a refusal counted, never unasked;
   otherwise make a new version. If the modify contract lacks `confirm-running-instances`, no refusal may come: ask the user first, or make a new version. An edit that also adds or renames a throw gets ONE refusal
-  (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the
-  throw, drop or rename it; if they decline the removal, make it a new version (set `confirm-signal-throw` there if they agreed to the throw). Inserting a wait before a parked one or changing one
+  (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop it; if they decline the removal, make it a new version (set `confirm-signal-throw` there if they agreed to the throw). Inserting a wait before a parked one or changing one
   in place also edits the graph runs resume on: when runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version.
