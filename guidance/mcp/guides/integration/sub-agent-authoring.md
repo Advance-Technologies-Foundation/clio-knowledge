@@ -127,10 +127,10 @@ replacement in that package is updated in place).
 - Undo: delete the replacement by its UId and package, never by code alone: it carries the product Sub-agent's code.
   The notice gives the command (`delete-schema <code> --remote --schema-uid <uid> --package-name <package>`), and
   then remove the dependency with `remove-package-dependency`. Do both only on the user's yes.
-- After a product update: the replacement keeps its own full copy (prompt, description, inputs, outputs) and still
-  wins over the product package, so what the update changed in the product Sub-agent does not reach any process
-  while the replacement exists. Tell the user when you save one; after an update, compare the replacement with the
-  product Sub-agent before keeping it.
+- A replacement HIDES later product updates of the Sub-agent: the replacement keeps its own full copy (prompt, description,
+  inputs, outputs) and still wins over the product package, so every process keeps running the replacement's values
+  until the replacement is deleted. Tell the user when you save one; after an update, compare the replacement with
+  the product Sub-agent before keeping it.
 - A Sub-agent that already has a replacement in ANOTHER package is reported with a notice, and that replacement's
   callers are listed too: a process may run that replacement rather than your change, and deleting yours brings
   that one back, not the product Sub-agent. Tell the user.
@@ -189,5 +189,6 @@ its refusals (code, caption, package, inactive culture, reserved names), modify,
 structure clearing outputs, product replacements in one and in three chained packages (each depending on the previous
 replacement's package) deleted with their dependencies; seven isolated agent runs, where the ignored `Code` filter on
 `CopilotIntent` was measured; an Agent and a system skill are not `CopilotIntent` rows; `CopilotIntentParameter`
-serves one Sub-agent per read. Rights binding: the Sub-agent page's own warning (CrtCopilot). Not measured: a
-replacement after a product update, .NET 8, PostgreSQL.
+serves one Sub-agent per read. QA retest Dec 2026 of the three tools on Creatio 10.3.1469 (.NET 8, PostgreSQL) and
+10.3.1468 (.NET Framework, MSSQL): the earlier defects (4 major, 14 minor) confirmed fixed on both. Rights binding:
+the Sub-agent page's own warning (CrtCopilot). Not measured: a replacement after a product update.
