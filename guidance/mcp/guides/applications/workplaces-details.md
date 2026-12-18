@@ -81,8 +81,7 @@ plus binding of `workplaces` → Ship every change as a data binding, and every 
   workplace (`SysPackageSchemaData` filtered by `SysSchema.Name = 'SysWorkplace'`): on a workplace you
   do not own, keep the grant live-only (unbound) unless the user explicitly agrees to ship it
   everywhere. The binding also needs the role's own `SysAdminUnit` row bound in your package or a
-  package it depends on (`workplaces`, the tool section); otherwise the bind fails with "Data is not
-  bound for connected object" and the grant stays live-only.
+  package it depends on (`workplaces`, the tool section; evidence below).
 - Add a section: resolve its `Id` from `SysModule` by code first — codes are NOT unique
   (`Code = 'Contact'` returns two rows on a stock environment); disambiguate by the `SysModuleId` the
   existing `SysModuleInWorkplace` rows use (the zero-GUID check does not catch a wrong-but-real
