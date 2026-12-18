@@ -179,7 +179,7 @@ after it and put the conditions there.
   otherwise make a new version. If the modify contract lacks `confirm-running-instances`, no refusal may come: ask the user first, or make a new version. An edit that also adds or renames a throw gets ONE refusal
   (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the
   throw, drop or rename it; if they decline the removal, make it a new version (set `confirm-signal-throw` there if they agreed to the throw). Inserting a wait before a parked one or changing one
-  in place also edits the graph they resume on: when runs may wait, prefer
+  in place also edits the graph runs resume on: when runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version.
 
