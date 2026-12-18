@@ -58,7 +58,7 @@ state read after the runs, the job table for the timer runs; the designer's "Sav
 rename without a warning. Builds and edits through these tools: 10.3.1455.0 with
 CrtProcessBuilder 1.6.6.274 and 1.6.6.275. The builder's own refusals and notices (refused units, refused
 `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
-notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.281, not runs. Three are new in
+notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.282, not runs. Three are new in
 1.6.6.276: the message-name check counts catches and message starts inside event sub-processes (before it, only
 top-level ones), a filter dropped by an entity or mode switch is reported in a notice (before it, silently), and
 `eventSubProcess.flows[]` carries `kind`, `condition` and `label`. In 1.6.6.277 the check counts only what the
@@ -70,7 +70,7 @@ process's own start, and the two confirmations (a new or renamed throw signal; a
 version has running instances), come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too);
 1.6.6.280 asks both in one refusal when one edit needs both, refuses a removal whose runs cannot be counted, and
 names the self-restart loop in the throw refusal. 1.6.6.281 words the combined refusal as the guide does, rewords the throw question, refuses a
-removal with no schema Id as uncounted, and lists custom-signal starts as unsupported (1.6.6.282: no near match for them).
+removal with no schema Id as uncounted, and lists custom-signal starts as unsupported, offering no near match for an unbuildable kind (for a custom-signal start from 1.6.6.282).
 .NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with
 1.6.6.278; with 1.6.6.279, removing a wait a timer run was parked on was refused, naming the wait and the runs
 stopped at it, and adding a throw was refused, naming the signal; with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.281 clio's end-to-end tests of these events passed, 32 of 32, a designer-drawn event sub-process among them.

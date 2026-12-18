@@ -340,7 +340,7 @@ public sealed class IntermediateEventsGuidanceTests
             "the designer's \"Save current version\" saved a code rename without a warning.",
             "(a designer code rename fails it; removing the wait in the designer warned \"Process has several running instances\");",
             "come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too); 1.6.6.280 asks both in one refusal when one edit needs both, refuses a removal whose runs cannot be counted, and names the self-restart loop in the throw refusal.",
-            "1.6.6.281 words the combined refusal as the guide does, rewords the throw question, refuses a removal with no schema Id as uncounted, and lists custom-signal starts as unsupported (1.6.6.282: no near match for them).",
+            "1.6.6.281 words the combined refusal as the guide does, rewords the throw question, refuses a removal with no schema Id as uncounted, and lists custom-signal starts as unsupported, offering no near match for an unbuildable kind (for a custom-signal start from 1.6.6.282).",
             ".NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with 1.6.6.278; with 1.6.6.279, removing a wait a timer run was parked on was refused, naming the wait and the runs stopped at it, and adding a throw was refused, naming the signal;",
             "with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.281 clio's end-to-end tests of these events passed, 32 of 32, a designer-drawn event sub-process among them.",
             "Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
@@ -351,7 +351,7 @@ public sealed class IntermediateEventsGuidanceTests
             "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it;",
             "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
-            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.281, not runs."
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.282, not runs."
         ];
 
         // Act
