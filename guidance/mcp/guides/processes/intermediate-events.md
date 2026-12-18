@@ -3,8 +3,7 @@ clio MCP process-intermediate-events guide - waits and throws in the middle of a
 Scope
 This guide owns the five intermediate events the builder makes: the catch timer (`timerWait`, the designer's Wait for
 timer), the catch signal (`signalWait`, Wait for signal, in record or custom mode), the throw signal (`signalThrow`),
-the catch message (`messageWait`) and the throw message (`messageThrow`): their blocks, how to put one into an existing
-flow, the confirmation a throw signal needs, and which message pairings run. `process-modeling` owns the build recipe
+the catch message (`messageWait`) and the throw message (`messageThrow`). `process-modeling` owns the build recipe
 and the edit ops; `process-data-source-filters` owns the `filter` contract; `process-branch-conditions` owns the gateway you put
 after a wait to branch.
 Gate: use these five types only when the `create-business-process` contract (`get-tool-contract` with
@@ -55,8 +54,8 @@ What it does at run time:
 - To act on many records at a set time, prefer ONE timer start that reads the due records (`process-timer-start`)
   to one parked timer, a job on the shared scheduler, per record.
 - TELL THE USER, for "a month later" or a fixed calendar date: a wait counts seconds and refuses months, so
-  recommend a timer start that runs daily and picks the records that are due (`process-timer-start`) instead of a
-  long wait. Never make a month 30 days or 4 weeks.
+  recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled
+  (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.
 
 == signalWait ==
 Record mode waits for ONE record, named by `recordId`:
@@ -104,14 +103,12 @@ and every run on the environment, including ones you did not build.
   an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a
   create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`,
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
-  A throw whose name equals the process's OWN custom-signal start starts the process again on every throw: never
-  build that.
+  A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build
+  it only when the user asked for a self-restart and a condition ends the chain (a newer package warns).
 - Make the name unique and specific: the schema prefix and what happened (`UsrOrderSyncFinished`), never a generic
   `Done` or `Finished`; the throw and every catch use the same exact name.
 - Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).
 - The write answers with a notice naming the environment-wide effect: pass it on.
-Names (custom wait, throw signal, both message kinds): a refused name says why; the rules are in
-`process-intermediate-events-details`.
 
 == Messages: a jump inside ONE run ==
 `"messageWait": { "name": "Order recalculated" }` and `"messageThrow": { "name": "Order recalculated" }`. A throw
@@ -120,9 +117,10 @@ is not a rendezvous: the wait continues when the throw fires, whether or not its
 token that reaches a wait from any element other than a same-name throw stops there for good. Names match exactly, letter case included.
 - BUILD: after a parallel split, one branch ends its work with `messageThrow "X"`; the other branch STARTS with
   `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything placed before the wait
-  on its branch does not delay it: it runs late and its token then stops at the wait. After the throw, join the
-  branches with a parallel gateway or end the throw branch with a plain end. NEVER let the throw's path reach a
-  terminate: it ends the WHOLE run, the waiting branch's work included, as Completed with no error.
+  on its branch does not delay it: it runs late and its token then stops at the wait. Lead the throw's branch
+  and the waiting branch into a parallel join before the end. NEVER let the
+  throw's path reach a terminate before a join: it ends the WHOLE run, the waiting branch's work included, as
+  Completed with no error (a newer package also answers with a notice).
 - ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message
   at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does
   not count, nor does an element inherited from a parent process. Give each wait its own name, with a matching
@@ -168,15 +166,16 @@ after it and put the conditions there. Existing ones are kept.
   after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An
   in-place edit of THAT version is what they resume on: they look their element up by code in the edited graph.
 - NEVER rename the CODE of an element that runs may be parked on, in the version they run: when the wait ends the run
-  looks the element up by its old code and fails in Error. The designer's "Save current version" saves such a rename without a warning.
+  looks the element up by its old code and fails in Error.
   Rename only when the user asks, and only after confirming that no run of that version is waiting.
 - To rename an element for the user, change its CAPTION in place: `setElement` with
   `elementUpdate: { "caption": "<new text>" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.
   Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays
-  Running for good, with no error.
-- No tool shows whether runs are parked on a version, and removing a wait gives no warning. Removing a wait, inserting one before a parked wait or
+  Running for good, with no error; putting a wait back does not release it.
+- No tool shows before an edit whether runs are parked on a version. An in-place edit that removes a wait strands the runs
+  stopped there (a newer package names them in a notice): tell the user to check and cancel them. Removing a wait, inserting one before a parked wait or
   changing one in place edits the graph those runs resume on: on a version whose runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version; edit in place only after the user confirms no run waits.
 
-Read back and evidence (what was run, on which versions, what was not measured): `process-intermediate-events-details`.
+Read back, the name rules (a refused name says why) and evidence: `process-intermediate-events-details`.

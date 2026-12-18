@@ -243,7 +243,7 @@ public sealed class IntermediateEventsGuidanceTests
             "keeps the run Running until it is cancelled",
             "runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.",
             "Message elements write no element-log row",
-            "After the throw, join the branches with a parallel gateway or end the throw branch with a plain end. NEVER let the throw's path reach a terminate: it ends the WHOLE run, the waiting branch's work included, as Completed with no error."
+            "Lead the throw's branch and the waiting branch into a parallel join before the end. NEVER let the throw's path reach a terminate before a join: it ends the WHOLE run, the waiting branch's work included, as Completed with no error (a newer package also answers with a notice)."
         ];
 
         // Act
@@ -292,7 +292,8 @@ public sealed class IntermediateEventsGuidanceTests
             "Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted and `false` is refused: omit it.",
             "unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting, off by default.",
             "TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their screen after it. The classic designer shows the wait in seconds (two days as 172800).",
-            "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records that are due (`process-timer-start`) instead of a long wait. Never make a month 30 days or 4 weeks.",
+            "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.",
+            "A throw named like the process's OWN custom-signal start starts a new run on every throw, an endless chain: build it only when the user asked for a self-restart and a condition ends the chain (a newer package warns).",
             "A task deadline (\"escalate if not done in 2 days\") needs a boundary timer, not buildable. If you build a parallel timer branch instead, TELL THE USER that a real deadline is not supported and that the branch waits the full time, then acts once, without stopping the task.",
             "Unlike after a timer, a page after a record wait still opens on the user's screen.",
             "TELL THE USER when you build one: only a save made through the application (a page, a process, an OData call) releases the wait, a raw SQL update does not; and a record deleted before the run reaches the wait fails the run.",
@@ -324,17 +325,17 @@ public sealed class IntermediateEventsGuidanceTests
             "`setSignal` and `setTimer` refuse intermediate events",
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An in-place edit of THAT version is what they resume on",
             "on a version whose runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`)",
-            "No tool shows whether runs are parked on a version, and removing a wait gives no warning.",
+            "No tool shows before an edit whether runs are parked on a version. An in-place edit that removes a wait strands the runs stopped there (a newer package names them in a notice): tell the user to check and cancel them.",
             "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
-            "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error.",
+            "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error; putting a wait back does not release it.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
-            "The designer's \"Save current version\" saves such a rename without a warning.",
+            "the designer's \"Save current version\" saves such a rename without a warning",
             "Not buildable (the full list: `process-element-catalog`): message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
             "offer the designer, not a parallel split (a terminate after the first wait cancels the other, but a step that waits for a person before it lets the other fire too, and both branches' steps run).",
             "strip them before you replay the block.",
             ".NET 8 is measured too: builds and runs on .NET 8 with MSSQL on 18 December 2026, and a QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL)",
             "a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work skipped",
-            "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it)",
+            "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it,",
             "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
             "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.278, not runs."
@@ -355,7 +356,10 @@ public sealed class IntermediateEventsGuidanceTests
             ("a run parked on it fails when the wait ends", "measured: a run parked on a removed wait stays Running with no error"),
             ("both branches run on", "measured: the first wait's terminate ends the run and cancels the other wait"),
             ("are not measured", ".NET 8 and PostgreSQL are measured now"),
-            (".NET 10", "there is no .NET 10 Creatio build to measure on")
+            (".NET 10", "there is no .NET 10 Creatio build to measure on"),
+            ("removing a wait gives no warning", "an in-place edit that removes a wait with running runs now answers with a notice"),
+            ("never build that", "a conditional self-restart (a retry) is valid; the write answers with a specific notice"),
+            ("[#Delay#] * 60", "the platform refuses that formula; the refusal names the UId-token form instead")
         })
         {
             pair.Should().NotContain(stale, because: reason);

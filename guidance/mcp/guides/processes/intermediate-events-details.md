@@ -63,15 +63,15 @@ top-level ones), a filter dropped by an entity or mode switch is reported in a n
 platform's generated code turns into a message case: a catch message at any level and a message start inside an
 event sub-process; a top-level message start and an inherited element no longer count (before it, refused although
 the process compiles). In 1.6.6.278 a timer with no wait of its own reads back as `{}`, which replays (before it, as
-a refused `{ "value": 0 }`).
+a refused `{ "value": 0 }`). The notices for a throw that reaches a terminate before a join, a wait removed while
+runs run and a throw named like the process's own start come with a package newer than 1.6.6.278 (contract, not runs).
 .NET 8 is measured too: builds and runs on .NET 8 with MSSQL on 18 December 2026, and a QA pass in December 2026 on
 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL) with CrtProcessBuilder 1.6.6.278. That pass
 measured: a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work
 skipped, while a parallel join after the throw runs both branches; a wait removed and re-added while a run is
-parked on it leaves that run Running with no error (a designer code rename fails it); a page after a record wait
+parked on it leaves that run Running with no error (a designer code rename fails it, and the designer's "Save current version" saves such a rename without a warning); a page after a record wait
 opens on the user's screen, one after a timer does not; a record wait run by a user who cannot read the record
 parks and resumes on the change; on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did
 (the collation); "whichever comes first" imitated with a parallel split ended at the first wait's terminate, which
-cancelled the other wait, and ran both branches only when a step after a wait waited for a person. One observation
-on .NET Framework: a timer due during an application restart fired late. Not run: a message wait across an
+cancelled the other wait, and ran both branches only when a step after a wait waited for a person. One observation on .NET Framework: a timer due during an application restart fired late. Not run: a message wait across an
 application restart, a date-difference timer formula.
