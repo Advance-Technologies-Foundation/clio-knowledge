@@ -79,7 +79,8 @@ Record mode waits for ONE record, named by `recordId`:
   statement or an `Update` query bypasses the record events, and the wait never fires: ask how the record changes when the user names an integration or a script.
 - TELL THE USER when you build one: a raw SQL update does not release the wait, and a record deleted before the run
   reaches it fails the run.
-Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinished" }`. ANY throw of that name on the environment releases it, from any process. ALWAYS use
+Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinished" }` (prefix from
+`get-schema-name-prefix`). ANY throw of that name on the environment releases it. ALWAYS use
 EXACTLY the throw's name, letter case included: on PostgreSQL the catch matches only the exact name, on MSSQL any
 letter case; a custom-signal start, only the exact name.
 - TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on
@@ -101,9 +102,8 @@ and every run on the environment, including ones you did not build.
   create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`,
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
   A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
-  (`signal-throw-confirmation-required`, naming the signal): set it only after the user's yes, never unasked. If the tool
-  has no such argument, or the same refusal comes back with it set, clio is older than the package: tell the user to
-  update clio (the same for `confirm-running-instances`). Other edits of a process
+  (`signal-throw-confirmation-required`): set it only after the user's yes, never unasked. If, on that refusal, the tool has no such argument, or it comes back with it set, clio is older than the package: tell the user to
+  update clio (also for `confirm-running-instances`). Other edits of a process
   that already throws need no flag.
   A throw named like the process's OWN custom-signal start (drawn in the designer: the builder makes record signal
   starts only) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
@@ -174,14 +174,13 @@ after it and put the conditions there.
   Running for good, with no error; putting a wait back under a new code does not release it.
 - An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
   REFUSES it while the version has running instances, or when they cannot be counted
-  (`running-instances-confirmation-required`, with the counts when they can be read). Tell the user the counts and that the stopped runs
+  (`running-instances-confirmation-required`, with counts when readable). Tell the user the counts and that stopped runs
   stay Running until cancelled; set `confirm-running-instances: true` only after their yes, never unasked;
-  otherwise make a new version. If the modify contract lacks `confirm-running-instances`, nothing
-  may refuse: ask the user first, or make a new version. An edit that also adds or renames a throw gets ONE refusal
+  otherwise make a new version. If the modify contract lacks `confirm-running-instances`, no refusal may come: ask the user first, or make a new version. An edit that also adds or renames a throw gets ONE refusal
   (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the
-  throw, drop or rename it; if they decline the removal, make it a new version (which still asks about a throw). Inserting a wait before a parked one or changing one
-  in place also edits the graph those runs resume on: when runs may wait, prefer
+  throw, drop or rename it; if they decline the removal, make it a new version (set `confirm-signal-throw` there if they agreed to the throw). Inserting a wait before a parked one or changing one
+  in place also edits the graph they resume on: when runs may wait, prefer
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version.
 
-Read back, the name rules (a refused name says why) and evidence: `process-intermediate-events-details`.
+Read back, the name rules and evidence: `process-intermediate-events-details`.

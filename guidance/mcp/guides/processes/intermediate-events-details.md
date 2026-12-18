@@ -69,14 +69,11 @@ a refused `{ "value": 0 }`). The notices for a throw that reaches a terminate be
 process's own start, and the two confirmations (a new or renamed throw signal; a wait removed or replaced while the
 version has running instances), come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too);
 1.6.6.280 asks both in one refusal when one edit needs both, refuses a removal whose runs cannot be counted, and
-names the self-restart loop in the throw refusal. 1.6.6.281 words the combined refusal as the guide does, names the runs waiting for a throw, refuses a
-removal with no schema Id as uncounted, and lists custom-signal starts as unsupported (no near match for an
-unbuildable kind).
+names the self-restart loop in the throw refusal. 1.6.6.281 words the combined refusal as the guide does, rewords the throw question, refuses a
+removal with no schema Id as uncounted, and lists custom-signal starts as unsupported (1.6.6.282: no near match for them).
 .NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with
 1.6.6.278; with 1.6.6.279, removing a wait a timer run was parked on was refused, naming the wait and the runs
-stopped at it, and adding a throw was refused, naming the signal; with 1.6.6.280, clio's end-to-end tests of these
-events ran 31 tests, 29 passed, the pair with a designer-drawn event sub-process among them, and a parallel join
-wrote no element-log row until all its branches arrived, so the log names the parked message wait.
+stopped at it, and adding a throw was refused, naming the signal; with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.281 clio's end-to-end tests of these events passed, 32 of 32, a designer-drawn event sub-process among them.
 A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL) with CrtProcessBuilder 1.6.6.278. That pass
 measured: a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work
 skipped, while a parallel join after the throw runs both branches; a wait removed and re-added while a run is
