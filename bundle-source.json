@@ -115,6 +115,7 @@
       "page-modification-labels-and-text-details",
       "page-modification-layout",
       "page-modification-layout-details",
+      "page-modification-lookup-order",
       "page-modification-overview",
       "page-modification-standard-components",
       "page-modification-template-supplied-parts",
@@ -373,6 +374,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-labels-and-text-details",
       "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-layout-details",
+      "docs://knowledge/com.creatio.clio/page-modification-lookup-order",
       "docs://knowledge/com.creatio.clio/page-modification-overview",
       "docs://knowledge/com.creatio.clio/page-modification-standard-components",
       "docs://knowledge/com.creatio.clio/page-modification-template-supplied-parts",
@@ -1641,7 +1643,7 @@
     {
       "itemId": "page-modification-field-contract",
       "title": "Page modification field contract",
-      "description": "Inserted-field contract sub-guide of the page-modification family: viewModelConfigDiff attribute binding, the label/resource rule, connections, the clio simple-lookup flag of a lookup column, the order of a lookup's dropdown values (the `_List` sort the Page Designer writes), static-vs-diff body forms, the canonical NumberInput payload, data-source declaration, and the validation diagnostics emitted on contract violation.",
+      "description": "Inserted-field contract sub-guide of the page-modification family: viewModelConfigDiff attribute binding, the label/resource rule, connections, the clio simple-lookup flag of a lookup column, static-vs-diff body forms, the canonical NumberInput payload, data-source declaration, and the validation diagnostics emitted on contract violation.",
       "topicId": "creatio.page-modification-field-contract",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-field-contract",
@@ -1650,6 +1652,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/pages/modification/field-contract.md",
       "bundlePath": "resources/page-modification-field-contract.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-lookup-order",
+      "title": "Page modification lookup dropdown order",
+      "description": "Sub-guide of the page-modification family, split out of page-modification-field-contract: how a Freedom UI page sets a business order of a lookup's dropdown values (ranges, stages, priorities) through the `<control attribute>_List` sort the Page Designer writes, the own-collection shape that saves but leaves the page empty, the fresh-session check, and the evidence.",
+      "topicId": "creatio.page-modification-lookup-order",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-lookup-order",
+      "sourcePath": "guidance/mcp/guides/pages/modification/lookup-order.md",
+      "bundlePath": "resources/page-modification-lookup-order.md",
       "mediaType": "text/plain"
     },
     {

@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
-/// Keeps the dropdown order recipe in page-modification-field-contract. The shape an agent improvises instead, its own
+/// Keeps the dropdown order recipe in page-modification-lookup-order. The shape an agent improvises instead, its own
 /// collection attribute over a data source it declares, saves without an error and leaves the page empty, so losing
 /// the MUST NOT or the Designer shape sends the next agent back to a page nobody can open.
 /// </summary>
@@ -13,6 +13,8 @@ namespace Clio.Knowledge.Bundle.Tests;
 public sealed class LookupDropdownOrderGuidanceTests
 {
     private const string Section = "Lookup: order of the dropdown values";
+
+    private const string GuidePath = "guidance/mcp/guides/pages/modification/lookup-order.md";
 
     private const string FieldContractPath = "guidance/mcp/guides/pages/modification/field-contract.md";
 
@@ -23,10 +25,10 @@ public sealed class LookupDropdownOrderGuidanceTests
 
     private static string Recipe()
     {
-        string contract = Flat(FieldContractPath);
-        int start = contract.IndexOf(Section, StringComparison.Ordinal);
-        start.Should().BeGreaterThan(0, because: "the recipe is a section of page-modification-field-contract");
-        return contract[start..];
+        string guide = Flat(GuidePath);
+        int start = guide.IndexOf(Section, StringComparison.Ordinal);
+        start.Should().BeGreaterThan(0, because: "the recipe is the section of page-modification-lookup-order");
+        return guide[start..];
     }
 
     [TestCase("declare `<control attribute>_List` in `viewModelConfigDiff`",
@@ -65,7 +67,20 @@ public sealed class LookupDropdownOrderGuidanceTests
         string routing = Flat(RoutingPath);
 
         // Assert
-        routing.Should().Contain("-> name=page-modification-field-contract (*" + Section + "*)",
+        routing.Should().Contain("dropdown values (ranges, stages) -> name=page-modification-lookup-order",
             because: "a planner asked for a business order must find the recipe, not a limit");
+    }
+
+    [Test]
+    [Description("page-modification-field-contract keeps a one-line pointer to the recipe it no longer holds.")]
+    public void DropdownOrder_ShouldBePointedToFromTheFieldContract()
+    {
+        // Act
+        string contract = Flat(FieldContractPath);
+
+        // Assert
+        contract.Should().Contain("not by name: `page-modification-lookup-order`",
+            because: "a reader of the field contract looking for the order must reach its owner");
+        contract.Should().NotContain(Section, because: "the recipe has one owner");
     }
 }

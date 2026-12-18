@@ -21,7 +21,7 @@ public sealed class AgentLimitsGuidanceTests
     private static readonly Regex Kind = new(@"^- Kind: (platform limit|missing agent tool)\. ",
         RegexOptions.Compiled | RegexOptions.Multiline);
 
-    private static readonly Regex CitedGuide = new(@"`([a-z0-9][a-z0-9-]*[a-z0-9])`", RegexOptions.Compiled);
+    private static readonly Regex CitedGuide = new(@"(?<!\[)`([a-z0-9][a-z0-9-]*[a-z0-9])`", RegexOptions.Compiled);
 
     private static string Root()
     {
@@ -83,7 +83,7 @@ public sealed class AgentLimitsGuidanceTests
     }
 
     [Test]
-    [Description("Every guide agent-limits sends the reader to exists in the manifest, so a pointer never dead-ends.")]
+    [Description("Every backticked name in agent-limits is a guide in the manifest or a known clio tool or option, so a dead guide citation fails.")]
     public void AgentLimits_CitedGuidesShouldExist()
     {
         // Arrange
@@ -91,15 +91,14 @@ public sealed class AgentLimitsGuidanceTests
         HashSet<string> guides = manifest.RootElement.GetProperty("resources").EnumerateArray()
             .Select(resource => resource.GetProperty("itemId").GetString()!)
             .ToHashSet(StringComparer.Ordinal);
-        string[] cited = ["page-modification-overview", "page-modification-fields-and-lists-details",
-            "process-intermediate-events", "knowledge-feedback", "page-modification-field-contract"];
+        string[] notGuides = ["get-tool-contract", "call-service", "run-process", "trigger-smoke", "cleanup"];
 
         // Act
-        string[] named = CitedGuide.Matches(Read(GuidePath)).Select(match => match.Groups[1].Value)
-            .Where(guides.Contains).Distinct().ToArray();
+        string[] unknown = CitedGuide.Matches(Read(GuidePath)).Select(match => match.Groups[1].Value)
+            .Where(name => !guides.Contains(name) && !notGuides.Contains(name)).Distinct().ToArray();
 
         // Assert
-        named.Should().BeEquivalentTo(cited, because: "the article points to exactly these owners");
+        unknown.Should().BeEmpty(because: "a backticked name that is neither a guide nor a known tool is a dead pointer");
     }
 
     [Test]

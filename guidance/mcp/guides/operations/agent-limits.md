@@ -15,7 +15,7 @@ How to use the list
 - The entries were checked against clio 8.1.0.175 on 2026-12-18. A newer clio may have the tool: look for it in
   `get-tool-contract` before you plan the hand-off.
 - Some requests look like limits and are not. The order of a lookup's values in a dropdown is a page setting:
-  `page-modification-field-contract` (*Lookup: order of the dropdown values*).
+  `page-modification-lookup-order`.
 - The list is not complete. A feature missing from it is not proof that you can build it; when a build step shows
   a new limit, report it as `knowledge-feedback` says.
 
@@ -34,8 +34,9 @@ Shared list folders (saved views)
 
 Stopping process runs
 - Kind: missing agent tool. Creatio cancels a run from the Process log (select the runs, then Cancel), and its
-  process engine service has a cancel method; clio has no tool that cancels a run you name. `trigger-smoke`
-  cancels only a still-running run of its own call, and only one that holds a record its cleanup deletes.
+  process engine service has a cancel method; clio has no tool that cancels a run you name. `run-process` (with
+  `cleanup`) and `trigger-smoke` cancel only a still-running run of their own call, and only one that holds a record
+  their cleanup deletes.
 - You MUST NOT cancel runs through a raw service call (`call-service`) or through a data write: no guide covers
   it, and a cancelled run cannot be resumed.
 - Instead:
@@ -45,11 +46,16 @@ Stopping process runs
     cancel them in System designer > Process log.
 
 Evidence
-- clio 8.1.0.175, commit
-  [`1bd4ba82d`](https://github.com/Advance-Technologies-Foundation/clio/tree/1bd4ba82d2b9ad95a8a63e9d1e134ad4f5f90889):
-  no MCP tool and no CLI verb creates a list folder or cancels a run by its id; the only cancel call is in
-  [`TriggerSmokeRunner.cs`](https://github.com/Advance-Technologies-Foundation/clio/blob/1bd4ba82d2b9ad95a8a63e9d1e134ad4f5f90889/clio/Command/RuntimeVerification/TriggerSmokeRunner.cs),
-  for the runs of its own call.
+- clio 8.1.0.175, tag commit
+  [`77d66da09`](https://github.com/Advance-Technologies-Foundation/clio/tree/77d66da09919c820b4bef51946b919fb00702b42):
+  no MCP tool and no CLI verb creates a list folder or cancels a run by its id; the only cancel request is
+  `ProcessRunMonitor.Cancel`
+  ([`ProcessRunMonitor.cs`](https://github.com/Advance-Technologies-Foundation/clio/blob/77d66da09919c820b4bef51946b919fb00702b42/clio/Command/RuntimeVerification/ProcessRunMonitor.cs),
+  `ProcessEngineService.svc/CancelExecution`), called by
+  [`RunProcessCommand.cs`](https://github.com/Advance-Technologies-Foundation/clio/blob/77d66da09919c820b4bef51946b919fb00702b42/clio/Command/RunProcessCommand.cs)
+  and
+  [`TriggerSmokeRunner.cs`](https://github.com/Advance-Technologies-Foundation/clio/blob/77d66da09919c820b4bef51946b919fb00702b42/clio/Command/RuntimeVerification/TriggerSmokeRunner.cs)
+  for the runs of their own call.
 - Observed in an agent session on Creatio 8.3.4 (December 2026): the agent could not stop running processes, and
   the user cancelled ten runs in System designer > Process log; the folder step was handed to an administrator,
   and quick filters covered most of it.
