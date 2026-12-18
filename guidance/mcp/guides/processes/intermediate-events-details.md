@@ -57,7 +57,7 @@ processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL);
 rename without a warning. Builds and edits through these tools: 10.3.1455.0 with
 CrtProcessBuilder 1.6.6.274 and 1.6.6.275. The builder's own refusals and notices (refused units, refused
 `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
-notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.282, not runs. Three are new in
+notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.283, not runs. Three are new in
 1.6.6.276: the message-name check counts catches and message starts inside event sub-processes (before it, only
 top-level ones), a filter dropped by an entity or mode switch is reported in a notice (before it, silently), and
 `eventSubProcess.flows[]` carries `kind`, `condition` and `label`. In 1.6.6.277 the check counts only a catch message at any level and a message start inside an event sub-process (before it, also a top-level message start and an inherited element, refused although the process compiles). In 1.6.6.278 a timer with no wait of its own reads back as `{}`, which replays (before it, as

@@ -351,7 +351,7 @@ public sealed class IntermediateEventsGuidanceTests
             "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it;",
             "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
-            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.282, not runs."
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.283, not runs."
         ];
 
         // Act
