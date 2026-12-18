@@ -29,6 +29,11 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
     name=process-data-elements
   - SEVERAL record starts that run the same steps (one shared chain, one record Id) ->
     name=process-multi-start
+  - WAIT inside a run (a delay, one record's change, another process's signal), THROW a signal to other processes (confirm first),
+    or hand over between parallel branches with a message: the intermediate events (`timerWait`, `signalWait`,
+    `signalThrow`, `messageWait`, `messageThrow`) -> name=process-intermediate-events
+    then, for reading one back, a message pair with an event sub-process or the evidence ->
+    name=process-intermediate-events-details
   - READ records from inside a process (one record, a collection, a count or an aggregate) ->
     name=process-read-data
   - add data (create records from a process, one or one per filtered selection) -> name=process-add-data

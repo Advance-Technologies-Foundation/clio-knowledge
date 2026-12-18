@@ -101,9 +101,12 @@ User actions: `activityUserTask` Perform task, `userQuestionUserTask` User dialo
 Events: `startEvent` Simple start, `startEventSignal` Signal start (record add/modify/delete or custom
   signal), `startEventTimer` Start timer (schedule/CRON; BUILDABLE via `type:"timerStart"` with a `timer` block,
   only when the create contract names it; owned by `process-timer-start`), `startEventMessage` Start message,
-  intermediate catch/throw (`intermediateCatchEvent*`/`intermediateThrowEvent*`), `endEvent` End/Terminate — the
-  BPMN catalog has both, but a `create-business-process` `endEvent` builds Terminate today (see N6 in `process-naming`).
-  Message start and the intermediate catch/throw events are READ-ONLY here; a timer start inside an event
+  intermediate catch/throw (BUILDABLE only when the create contract names them, owned by
+  `process-intermediate-events`: `intermediateCatchEventTimer`->`timerWait`, `intermediateCatchEventSignal`->`signalWait`,
+  `intermediateThrowEventSignal`->`signalThrow`, `intermediateCatchEventMessage`->`messageWait`,
+  `intermediateThrowEventMessage`->`messageThrow`; a boundary or non-interrupting one is not built), `endEvent`
+  End/Terminate — the BPMN catalog has both, but a `create-business-process` `endEvent` builds Terminate today (see N6
+  in `process-naming`). Message start and the event sub-process are READ-ONLY here; a timer start inside an event
   sub-process is not handled at all.
 Gateways: `exclusiveGateway` (XOR, BUILDABLE), `parallelGateway` (AND, BUILDABLE),
   `inclusiveGateway` (OR, read-only), `eventBasedGateway` (read-only) -- see

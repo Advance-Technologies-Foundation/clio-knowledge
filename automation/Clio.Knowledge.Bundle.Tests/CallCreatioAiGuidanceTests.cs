@@ -247,7 +247,7 @@ public sealed class CallCreatioAiGuidanceTests
             "a parameter of the same name is KEPT with its id, binding and readers",
             "one the new Sub-agent lacks is REMOVED with its binding: a notice names the removed and retyped parameters and the values lost with them (1.6.6.270+), and the inputs it adds (1.6.6.272+);",
             "REFUSED, nothing written, while anything reads a parameter the switch removes or retypes, naming each reader (from 1.6.6.270 only the parameters something reads, each with why it goes). Remove or re-point those uses in a SEPARATE, earlier call",
-            "the caption is ALWAYS renamed to `<new Sub-agent caption> <N>` (setElement takes no caption).",
+            "the caption is renamed to `<new Sub-agent caption> <N>`, unless the same `setElement` carries a `caption`, which wins (`process-modeling`).",
             "The SAME Sub-agent (a described block sent back): not judged for eligibility again",
             "Refused when the element calls no Sub-agent or it is not found or unreadable",
             "a drifted one is re-synced as by `resync: true`, under its reader guard, which can refuse; to avoid that, send `files` alone: its re-sync then runs only if nothing reads what it removes or retypes, else is skipped with a notice.",
