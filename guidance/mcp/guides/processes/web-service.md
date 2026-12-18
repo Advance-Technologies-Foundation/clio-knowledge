@@ -122,8 +122,8 @@ modify, target `elementName` + `elementParameter`. Mappings later in the same re
   * the answer lists every dropped input binding WITH its value, as `addMapping` `mapping` objects, so one call
     re-applies those whose target name the new method still has; a binding no mapping can write (a system value or
     setting, a stored mapping) is listed apart, with its stored source: re-bind it in the Process Designer;
-  * a service change ALWAYS renames the caption to `<service caption, or its name> <N>` and resets the timeout unless
-    the block sends one; a method change keeps both;
+  * a service change renames the caption to `<service caption, or its name> <N>`, unless the same `setElement`
+    carries a `caption`, which wins, and resets the timeout unless the block sends one; a method change keeps both;
   * REFUSED, nothing written, while anything - another element, a process parameter, a flow condition, a formula -
     reads ANY other parameter of the element: an output, a nested item, an input, `RequestBody`. A same-named output
     of the new method is a new parameter and does not keep its readers. The refusal names each reader. Remove or

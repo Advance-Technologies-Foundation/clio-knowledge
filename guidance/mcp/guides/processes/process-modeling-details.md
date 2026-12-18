@@ -5,8 +5,8 @@ This article is the authoritative owner of the evidence, version history and rea
 `process-modeling` rules, and of one rare case, in the order the core states them: what the tool
 read-backs report and why, why the element handle is `name`, why a second start used to be refused, what
 the `VwSysProcess` dirty flags are, why an unrequested optional field is left out, the version floor of
-the `removeFlow` refusal, the shipped-corpus figures and platform chain behind the Sub-process rewiring
-caveat, and the stranded mapping row - an unguarded state of a Sub-process element. Split out of
+the `removeFlow` refusal, the in-place caption rename, the shipped-corpus figures and platform chain behind the
+Sub-process rewiring caveat, and the stranded mapping row - an unguarded state of a Sub-process element. Split out of
 `process-modeling`, which keeps the tools, the descriptor, the build recipe, the compile rule and every
 modify safety rule; read that first. Nothing here relaxes a rule stated there.
 
@@ -92,6 +92,20 @@ modify safety rule; read that first. Nothing here relaxes a rule stated there.
   is not an edge case: 61 of the 416 sub-process elements in the shipped package corpus are in that
   state (scanned 2026-09-12 over the local PackageStore, 1 099 package roots; recorded in the
   CrtProcessBuilder repository as `docs/sub-process-element-capture.md`).
+
+== Renaming an element in place (setElement `caption`) ==
+- `elementUpdate: { "caption": "<new text>" }` renames the element: its code, UId and flows stay, so runs parked
+  on it keep resuming. Write the caption in the user's language (the other elements keep theirs); it is trimmed,
+  the caption describe returned is no change, and empty text is refused.
+- It is applied after every other block of the same `setElement`, so it wins over a caption a retarget derives (a
+  web service whose service changed, a Creatio.ai element pointed at another Sub-agent).
+- Any `setElement` on a Sub-process, Pre-configured page or Call Creatio.ai element, a caption-only one too,
+  re-synchronizes it with what it calls, so its mappings follow the callee: a binding whose target the callee no
+  longer has is dropped and reported (`process-sub-process`, `process-preconfigured-page`, `process-call-creatio-ai`).
+- A CrtProcessBuilder older than clio's floor is refused up front, before anything is sent; the refusal names the
+  floor and the install hint.
+- Never remove and re-add an element to rename it: it gets a new UId and code, its mappings are lost, and a run
+  parked on it fails when it resumes.
 
 == Stranded mapping row (Sub-process element) ==
 - Read this when a caller reports a mapping that resolves to nothing. The hazard is UNOBSERVED rather

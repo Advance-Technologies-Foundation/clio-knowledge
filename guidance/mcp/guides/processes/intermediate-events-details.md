@@ -1,0 +1,61 @@
+clio MCP process-intermediate-events-details guide - the intermediate events' read-back, event sub-process pair and evidence
+
+A details article of the process guide set, reached through `process-intermediate-events`, which points here and keeps
+every build rule; a build starts at `process-digest`. This article owns reading an intermediate event back, the message
+pair with a designer-built event sub-process, and the evidence behind `process-intermediate-events`.
+
+== A message pair with an event sub-process ==
+With a designer-built event sub-process that starts on a message start "Start X" and ends with a throw "End X",
+modify may add `messageThrow "Start X"` and then `messageWait "End X"` to the main flow: the throw starts the
+sub-process at once and its reply throw continues the wait. Two rules hold or the main flow never continues: the
+element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply
+throw may terminate (a terminate inside it ends the whole run). Neither the event sub-process nor its message start
+is built or changed by these tools.
+Check both rules BEFORE you add the pair:
+- Run `describe-business-process element=<event sub-process name>`. The element carries a read-only
+  `eventSubProcess` block. Its `elements[]` lists every element inside, at any depth: `name`, `type`, and
+  `buildType`, `caption`, `message` and `signal` when set (`message` on a message start, catch or throw; `signal` on
+  a custom signal start, catch or throw; a record signal has none). Its `flows[]` lists `name`, `source` and
+  `target`, the ends named, and `kind`, `condition` and `label`, as the top-level flows do; these flows are NOT in the top-level `flows` list.
+- Find the message start whose `message` is "Start X": the element its flow leads to must not be a parallel
+  gateway (`type` `ProcessSchemaParallelGateway`). Follow the flows from the reply throw whose `message` is "End X":
+  nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).
+- When a rule fails, do not add the pair: tell the user what to change in the designer first. For the gateway: put
+  an ordinary element between the message start and the parallel gateway. For the terminate: replace each terminate
+  end after the reply throw with a plain end event.
+  Nothing inside the frame is editable through `modify-business-process`.
+After a re-draw (`process-diagram-layout`), the event sub-process frames sit below the main flow.
+
+== Read back ==
+- `buildType` is the type you built, lower case (`timerwait`, `signalwait`, `signalthrow`, `messagewait`,
+  `messagethrow`; the blocks: `process-intermediate-events`), with its block, which replays into `addElement` once
+  you strip the read-back-only members. A constant timer reads back in seconds (2 days as `{ "value": 172800, "unit": "seconds" }`), a parameter or an
+  element output as `{processParameter}` / `{sourceElement, sourceElementParameter}`, anything else as
+  `{expression}`. A record wait also reports `entitySchemaUId` and `recordId.display`: read-back only, strip them
+  before you replay the block.
+- A timer with NO WAIT OF ITS OWN (a stored 0 or less, or none; shipped processes store 0 and set the offset from a
+  script) reads back as an EMPTY block, `"timerWait": {}`, which replays. It is not a way to write a zero wait:
+  `addElement` with `{}` stores 0 with a notice that the timer continues at once; `setElement` with `{}` changes nothing
+  on such a timer and is REFUSED on a timer that has a wait. `{ "value": 0 }`, or only a blank member or `unit`, stays
+  refused.
+- An event the builder does not make (a boundary event, a message start) reads back generically, `buildType` null.
+- `useBackgroundMode` reads `true` on a timer and `false` on a throw; both replay without a refusal.
+- The `StartOffset` parameter (timer) and, in record mode only, `RecordId` (`signalWait`) stay listed among the
+  element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.
+
+== Evidence ==
+Designer saves of every kind and runs, December 2026, on Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted
+processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); job, record link and parked-run
+state read after the runs, the job table for the timer runs. Builds and edits through these tools: 10.3.1455.0 with
+CrtProcessBuilder 1.6.6.274 and 1.6.6.275. The builder's own refusals and notices (refused units, refused
+`useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
+notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.278, not runs. Three are new in
+1.6.6.276: the message-name check counts catches and message starts inside event sub-processes (before it, only
+top-level ones), a filter dropped by an entity or mode switch is reported in a notice (before it, silently), and
+`eventSubProcess.flows[]` carries `kind`, `condition` and `label`. In 1.6.6.277 the check counts only what the
+platform's generated code turns into a message case: a catch message at any level and a message start inside an
+event sub-process; a top-level message start and an inherited element no longer count (before it, refused although
+the process compiles). In 1.6.6.278 a timer with no wait of its own reads back as `{}`, which replays (before it, as
+a refused `{ "value": 0 }`).
+.NET Core (.NET 8 and later) and PostgreSQL are not measured; the custom-signal letter-case behaviour is the MSSQL
+collation's. Not run: a message wait across an application restart, a date-difference timer formula.

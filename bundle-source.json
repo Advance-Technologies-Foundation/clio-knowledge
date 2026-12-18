@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.359",
+  "libraryVersion": "1.15.364",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -168,6 +168,8 @@
       "process-call-creatio-ai",
       "process-call-creatio-ai-details",
       "process-timer-start",
+      "process-intermediate-events",
+      "process-intermediate-events-details",
       "process-dynamic-case",
       "process-dynamic-case-change",
       "process-dynamic-case-change-details",
@@ -423,6 +425,8 @@
       "docs://knowledge/com.creatio.clio/process-call-creatio-ai",
       "docs://knowledge/com.creatio.clio/process-call-creatio-ai-details",
       "docs://knowledge/com.creatio.clio/process-timer-start",
+      "docs://knowledge/com.creatio.clio/process-intermediate-events",
+      "docs://knowledge/com.creatio.clio/process-intermediate-events-details",
       "docs://knowledge/com.creatio.clio/process-dynamic-case",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-change",
       "docs://knowledge/com.creatio.clio/process-dynamic-case-change-details",
@@ -1827,7 +1831,7 @@
     {
       "itemId": "process-modeling",
       "title": "Process modeling",
-      "description": "Recipe, descriptor, edits; start: process-digest. Routes: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-elements, process-custom-element-families, process-versions and process-version-writes. Each article in the set is sized to read whole; rare: process-modeling-details.",
+      "description": "Recipe; first process-digest. Index: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-intermediate-events, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-elements, process-custom-element-families, process-modeling-details, process-versions and process-version-writes. Each article in the set is sized for one read.",
       "topicId": "creatio.process-modeling",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-modeling",
@@ -1863,7 +1867,7 @@
     {
       "itemId": "process-element-catalog",
       "title": "Process element catalog",
-      "description": "Owns what create-business-process builds TODAY and what it cannot: starts (Timer start: timerStart, contract-gated; owner process-timer-start), end, user tasks, Send email, flows (kind, condition, label), parameters, mappings, useBackgroundMode, readData/changeData/addData/deleteData blocks, all 4 Read data modes, exclusive/parallel gateways, Formula (formulaTask), Sub-process (subProcess), Script task (scriptTask), Open edit page, Approval, Pre-configured page, Process file (fileProcessing), Call web service (webService, only when the FULL contract names it; owner process-web-service), Send chat message (sendChatMessage; owner process-send-chat-message) and Call Creatio.ai (callCreatioAi) -- while inclusive/event-based gateways, message starts and intermediate events remain read-only. A multi-instance Sub-process consumes a read collection. Also the data-id -> build type map, custom user-task compile rule. Data-id catalog, READ-ONLY markers: process-element-catalog-details.",
+      "description": "Owns what create-business-process builds TODAY and what it cannot: starts (Timer start: timerStart, contract-gated; owner process-timer-start), end, user tasks, Send email, flows (kind, condition, label), parameters, mappings, useBackgroundMode, readData/changeData/addData/deleteData blocks, all 4 Read data modes, exclusive/parallel gateways, Formula (formulaTask), Sub-process (subProcess), Script task (scriptTask), Open edit page, Approval, Pre-configured page, Process file (fileProcessing), Call web service (webService, only when the FULL contract names it; owner process-web-service), Send chat message (sendChatMessage; owner process-send-chat-message), Call Creatio.ai (callCreatioAi), intermediate events (gated; owner process-intermediate-events) -- while inclusive/event-based gateways, message starts and event sub-processes remain read-only. Also the data-id -> type map, custom user-task compile rule. Data-id catalog, READ-ONLY markers: process-element-catalog-details.",
       "topicId": "creatio.process-element-catalog",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-element-catalog",
@@ -2302,6 +2306,28 @@
       "uri": "docs://knowledge/com.creatio.clio/process-timer-start",
       "sourcePath": "guidance/mcp/guides/processes/timer-start.md",
       "bundlePath": "resources/process-timer-start.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-intermediate-events",
+      "title": "Intermediate events",
+      "description": "Only when the create-business-process contract names timerWait (the short reply names it). Owns the five intermediate events the builder makes mid-flow: timerWait (a delay in seconds to weeks, a parameter or an Integer formula; the following elements run in the background), signalWait in record mode (one record by recordId, modified or deleted, tracked columns, filter; a missing record fails the run) or custom mode (a signal name), signalThrow (environment-wide: confirm the name with the user first), and messageWait / messageThrow (a jump inside one run: the parallel-branch pairing, the ordering rule, the shapes that never continue, with what to tell the user); the four-op insertion recipe, setElement in place, no conditional flow out of an event, parked runs across versions and renames. Read-back, the event sub-process pair and evidence: process-intermediate-events-details. Message starts and event sub-processes stay unbuildable.",
+      "topicId": "creatio.process-intermediate-events",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-intermediate-events",
+      "sourcePath": "guidance/mcp/guides/processes/intermediate-events.md",
+      "bundlePath": "resources/process-intermediate-events.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-intermediate-events-details",
+      "title": "Intermediate events details",
+      "description": "Owns reading an intermediate event back with describe-business-process (the lower-case buildType, each block's read-back shape, the read-back-only members to strip before a replay, useBackgroundMode and the parameters that stay listed), the message pair with a designer-built event sub-process (the main flow throws to its message start and waits for its reply) and the two rules it runs under, and the evidence behind process-intermediate-events: what was run, on which Creatio versions and databases, and what was not measured. Split out of process-intermediate-events, which keeps every build rule and is read first.",
+      "topicId": "creatio.process-intermediate-events-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-intermediate-events-details",
+      "sourcePath": "guidance/mcp/guides/processes/intermediate-events-details.md",
+      "bundlePath": "resources/process-intermediate-events-details.md",
       "mediaType": "text/plain"
     },
     {

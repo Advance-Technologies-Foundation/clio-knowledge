@@ -1,0 +1,489 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using FluentAssertions;
+using FluentAssertions.Execution;
+using NUnit.Framework;
+
+namespace Clio.Knowledge.Bundle.Tests;
+
+/// <summary>
+/// Pins the <c>process-intermediate-events</c> guide: the five intermediate events the builder makes mid-flow
+/// (<c>timerWait</c>, <c>signalWait</c>, <c>signalThrow</c>, <c>messageWait</c>, <c>messageThrow</c>), the confirmation
+/// a throw signal needs, the insertion recipe and the message pairings that run. It is registered as
+/// <c>process-timer-start</c> is - banner-less, ungated, no legacy route, loaded on demand - and reached from the
+/// element catalog, its details, process-modeling and the process routing map. It stays OFF the process digest card.
+/// </summary>
+/// <remarks>
+/// TRIM ALARMS: every clause below is a run-time fact an agent cannot see from a green build (a missing record fails
+/// the run, a raw SQL write never releases a record wait, a renamed waiting element fails its parked runs, a throw
+/// signal reaches the whole environment, a message is a jump and not a rendezvous). A reword that keeps the rule updates
+/// the clause here; a trim that drops it is the failure these tests exist for.
+/// </remarks>
+[TestFixture]
+public sealed class IntermediateEventsGuidanceTests
+{
+    /// <summary>
+    /// The floor sentence, in the form <c>process-timer-start</c> uses. It names no version: the clio side of the gate is
+    /// the create contract naming <c>timerWait</c>, and that clio refuses an older package up front.
+    /// </summary>
+    private const string FloorSentence =
+        "Gate: use these five types only when the `create-business-process` contract (`get-tool-contract` with `tool-names: [\"create-business-process\"]`) names `timerWait` - that clio refuses an older package up front. The short reply names it in its SHAPE line, so read `detail: \"full\"` only when the short one does not. Otherwise this clio does not carry them: build no intermediate event, and tell the user that a clio update adds them.";
+
+    /// <summary>The confirm-before-save gate of a throw signal, worded on the save rather than on a tool.</summary>
+    private const string ThrowGate =
+        "STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow` that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the listeners, so you cannot promise there are none), and how often it fires (once per run; once per record or per pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task, an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`, `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.";
+
+    private const string ItemId = "process-intermediate-events";
+
+    private const string DetailsItemId = "process-intermediate-events-details";
+
+    private const string DetailsPath = "guidance/mcp/guides/processes/intermediate-events-details.md";
+
+    /// <summary>The details article's design target, in response characters; it holds read-back, one pairing and evidence.</summary>
+    private const int DetailsDesignTargetResponseCharacters = 8_000;
+
+    private const string ArticlePath = "guidance/mcp/guides/processes/intermediate-events.md";
+
+    private const string CatalogPath = "guidance/mcp/guides/processes/element-catalog.md";
+
+    private const string CatalogDetailsPath = "guidance/mcp/guides/processes/element-catalog-details.md";
+
+    private const string ModelingPath = "guidance/mcp/guides/processes/process-modeling.md";
+
+    private const string ConnectionsDetailsPath = "guidance/mcp/guides/processes/activity-connections-details.md";
+
+    private const string SubProcessWhenPath = "guidance/mcp/guides/processes/sub-process-when.md";
+
+    private const string TimerStartPath = "guidance/mcp/guides/processes/timer-start.md";
+
+    private const string DigestPath = "guidance/mcp/guides/processes/digest.md";
+
+    private static readonly string[] BuildTypes = ["timerWait", "signalWait", "signalThrow", "messageWait", "messageThrow"];
+
+    /// <summary>
+    /// This guide's design target, in the response characters of <see cref="ProcessGuideResponseSizeTests"/>. The cut
+    /// after review is about 19,800 (the throw-signal gate, the insertion recipe's MUSTs and the parked-run rules grew
+    /// it); the headroom is for the final package contract. A larger addition is split into a <c>-details</c> article.
+    /// The 19,000-byte inline rule is asserted separately.
+    /// </summary>
+    private const int DesignTargetResponseCharacters = 20_500;
+
+    [Test]
+    [Description("The guide is registered banner-less, ungated and without a legacy route, required by the library, its description opens with the contract gate, and the element catalog, its details, process-modeling, the process routing map and the timer-start guide send the reader to it while the digest card does not list it.")]
+    public void Guide_ShouldBeRegistered_AndTheEntryArticlesShouldRouteToIt()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+        using JsonDocument source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "bundle-source.json")));
+        JsonElement requirements = source.RootElement.GetProperty("requirements");
+
+        // Act
+        JsonElement resource = source.RootElement.GetProperty("resources")
+            .EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == ItemId);
+        string[] requiredItems = [.. requirements.GetProperty("itemIds").EnumerateArray().Select(item => item.GetString()!)];
+        string[] requiredUris = [.. requirements.GetProperty("resourceUris").EnumerateArray().Select(uri => uri.GetString()!)];
+        string raw = ProcessGuideSet.Read(repositoryRoot, ArticlePath);
+        string catalog = ReadCollapsed(CatalogPath);
+        string details = ReadCollapsed(CatalogDetailsPath);
+        string modeling = ReadCollapsed(ModelingPath);
+        string routing = Collapse(ProcessGuideSet.Read(repositoryRoot, ProcessGuideSet.ProcessRoutingPath));
+        string timerStart = ReadCollapsed(TimerStartPath);
+        string card = ReadCollapsed(DigestPath);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            resource.GetProperty("sourcePath").GetString().Should().Be(ArticlePath,
+                because: "the manifest must point at the article this fixture pins");
+            resource.GetProperty("bundlePath").GetString().Should().Be($"resources/{ItemId}.md",
+                because: "the flat resources folder names each article by its itemId");
+            resource.GetProperty("topicId").GetString().Should().Be($"creatio.{ItemId}",
+                because: "the topic is the stable cross-library identity of the guide");
+            resource.GetProperty("role").GetString().Should().Be("guidance",
+                because: "get-guidance serves only guidance resources");
+            resource.GetProperty("description").GetString().Should().StartWith(
+                "Only when the create-business-process contract names timerWait (the short reply names it).",
+                because: "a boundary that gates the whole article comes first, so the get-guidance catalog shows it before the article is opened");
+            resource.TryGetProperty("requiredFeatures", out _).Should().BeFalse(
+                because: "the clio side is gated by the create contract, not by a feature; a gated guide would be hidden while the tool accepts the block");
+            resource.TryGetProperty("legacyUris", out _).Should().BeFalse(
+                because: "the guide was born after the v0 migration and has no v0 route to preserve");
+            requiredItems.Should().Contain(ItemId,
+                because: "the library requires every item it publishes for the process tools");
+            requiredUris.Should().Contain($"docs://knowledge/com.creatio.clio/{ItemId}",
+                because: "the requirement lists the canonical route next to the item id");
+            raw.Should().NotContain(ProcessGuideSet.SetBanner,
+                because: "the guide is loaded on demand; a banner obliges process-modeling to index it, and that article has no room left under the inline rule");
+
+            catalog.Should().Contain("- Mid-flow waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, only when the create contract names them: `process-intermediate-events`.",
+                because: "the catalog owns what builds today, and the five types must carry their contract gate and their owner");
+            details.Should().Contain("intermediate catch/throw (BUILDABLE only when the create contract names them, owned by `process-intermediate-events`:",
+                because: "the element entry names the build types, their contract gate and the owner of their blocks");
+            foreach ((string dataId, string type) in new[]
+            {
+                ("intermediateCatchEventTimer", "timerWait"), ("intermediateCatchEventSignal", "signalWait"),
+                ("intermediateThrowEventSignal", "signalThrow"), ("intermediateCatchEventMessage", "messageWait"),
+                ("intermediateThrowEventMessage", "messageThrow")
+            })
+            {
+                details.Should().Contain($"`{dataId}`->`{type}`",
+                    because: "the data-id a validate or describe speaks must map to the build type an agent writes");
+            }
+            details.Should().Contain("a boundary or non-interrupting one is not built",
+                because: "the builder claims only the plain intermediate kinds; a boundary variant is described generically");
+            modeling.Should().Contain("an intermediate event's block - REPLACES it whole; a `signalThrow` needs the user's yes first (`process-intermediate-events`)",
+                because: "process-modeling lists what setElement does per block and names the owner of each");
+            routing.Should().Contain("WAIT inside a run (a delay, one record's change, another process's signal), THROW a signal to other processes (confirm first), or hand over between parallel branches with a message",
+                because: "an agent asked to wait or to notify other processes finds the guide from the routing map, not from the block name it does not know yet");
+            routing.Should().Contain("-> name=process-intermediate-events",
+                because: "the routing row must name the guide as a get-guidance topic");
+            timerStart.Should().Contain("It is not a per-record delay or a wait inside a run (a `timerWait`: `process-intermediate-events`).",
+                because: "the timer start sends a wait inside a run to the guide that owns it");
+            foreach (string type in BuildTypes)
+            {
+                card.Should().NotContain(type,
+                    because: "the intermediate events stay off the digest card; agents reach them through the create contract, the catalog and routing");
+            }
+            card.Should().NotContain(ItemId,
+                because: "the card's budget is unchanged by these elements; ProcessDigestTests holds the budget itself");
+        }
+    }
+
+    [Test]
+    [Description("The guide states the floor sentence in the process-timer-start form right after its Scope, with no version placeholder in the article or its description.")]
+    public void Guide_ShouldStateTheFloor_WithoutAPlaceholder()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+        using JsonDocument source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "bundle-source.json")));
+        Regex placeholder = new(@"<[A-Z][A-Z0-9-]*TBD>", RegexOptions.Compiled);
+
+        // Act
+        string raw = ProcessGuideSet.Read(repositoryRoot, ArticlePath);
+        string guide = Collapse(raw);
+        string description = source.RootElement.GetProperty("resources")
+            .EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == ItemId)
+            .GetProperty("description").GetString()!;
+        int scope = guide.IndexOf("Scope", StringComparison.Ordinal);
+        int gate = guide.IndexOf(FloorSentence, StringComparison.Ordinal);
+        int firstSection = guide.IndexOf("== ", StringComparison.Ordinal);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            gate.Should().BeGreaterThan(scope,
+                because: "the floor sentence follows the Scope paragraph, in the form process-timer-start uses");
+            gate.Should().BeLessThan(firstSection,
+                because: "a boundary that gates the whole article is met before anything else is read");
+            placeholder.IsMatch(raw).Should().BeFalse(
+                because: "a published body never carries an unresolved version boundary; merging publishes");
+            placeholder.IsMatch(description).Should().BeFalse(
+                because: "the manifest description is published too");
+            Regex.IsMatch(raw, @"\b1\.\d+\.\d+\.\d+\b").Should().BeFalse(
+                because: "the gate is the contract naming the types; a package cut in prose goes stale with the next cut");
+        }
+    }
+
+    [Test]
+    [Description("The throw signal is stated as environment-wide, gated on an explicit yes before a save that adds or renames one, named uniquely and exactly, and told to omit useBackgroundMode.")]
+    public void Guide_ShouldGateTheThrowSignal()
+    {
+        // Arrange
+        string guide = ReadCollapsed(ArticlePath);
+
+        // Act
+        string section = Regex.Match(guide, @"== signalThrow ==(?<body>.+?)== ").Groups["body"].Value;
+
+        // Assert
+        using (new AssertionScope())
+        {
+            section.Should().NotBeEmpty(because: "anti-vacuity: the throw signal has its own section");
+            section.Should().Contain("A thrown signal is ENVIRONMENT-WIDE: it starts EVERY enabled process whose actual version has a custom-signal start of that name and releases EVERY waiting custom `signalWait` of that name",
+                because: "a throw reaches processes the agent never built; that is what the confirmation is about");
+            section.Should().Contain(ThrowGate,
+                because: "the save is the moment the signal becomes live; a later notice comes after the fact");
+            section.Should().Contain("never a generic `Done` or `Finished`; the throw and every catch use the same exact name",
+                because: "a common name starts unrelated processes on the environment");
+            section.Should().Contain("Omit `useBackgroundMode`: the designer hides it on a throw, so `true` is refused (`false` passes).",
+                because: "an agent ticking background mode on every element of a signal-started process would be refused on the throw");
+            section.Should().Contain("`null`, `\"`, `\\`, line breaks and other control or invisible formatting characters are refused",
+                because: "the name is written into generated code unescaped");
+            guide.Should().Contain("on MSSQL the catch matches it in any letter case, but a custom-signal start matches only the exact name",
+                because: "a case difference passes one listener and silently misses the other");
+        }
+    }
+
+    [Test]
+    [Description("The message section states the jump semantics, the parallel-branch pairing with the wait first, the double-run shape not to build, the refused and never-continuing shapes, and the two rules of the event sub-process pairing.")]
+    public void Guide_ShouldStateTheMessagePairings()
+    {
+        // Arrange
+        string guide = ReadCollapsed(ArticlePath);
+        string[] clauses =
+        [
+            "A throw message jumps to the `messageWait` with the same name in the SAME run and continues on its own outgoing flow too.",
+            "ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does not count, nor does an element inherited from a parent process.",
+            "TELL THE USER when a wait is left unmatched: the run stays Running at that wait until someone cancels it.",
+            "It is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a token that reaches a wait from any element other than a same-name throw stops there for good.",
+            "Names match exactly, letter case included.",
+            "the other branch STARTS with `messageWait \"X\"`, the wait FIRST on its branch",
+            "DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.",
+            "A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none before an edit gets a notice instead: wire it or remove it.",
+            "keeps the run Running until it is cancelled",
+            "runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.",
+            "Message elements write no element-log row"
+        ];
+
+        // Act
+        string section = Regex.Match(guide, @"== Messages: a jump inside ONE run ==(?<body>.+?)== ").Groups["body"].Value;
+        string pairing = Regex.Match(ReadCollapsed(DetailsPath), @"== A message pair with an event sub-process ==(?<body>.+?)== ").Groups["body"].Value;
+        string[] pairingClauses =
+        [
+            "the element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply throw may terminate (a terminate inside it ends the whole run).",
+            "Neither the event sub-process nor its message start is built or changed by these tools.",
+            "Run `describe-business-process element=<event sub-process name>`. The element carries a read-only `eventSubProcess` block.",
+            "these flows are NOT in the top-level `flows` list.",
+            "the element its flow leads to must not be a parallel gateway (`type` `ProcessSchemaParallelGateway`).",
+            "nothing reachable after it may be a terminate end (`type` `ProcessSchemaTerminateEvent`).",
+            "replace each terminate end after the reply throw with a plain end event.",
+            "the ends named, and `kind`, `condition` and `label`, as the top-level flows do;",
+            "Nothing inside the frame is editable through `modify-business-process`."
+        ];
+        string[] missing = [.. clauses.Where(clause => !section.Contains(clause, StringComparison.Ordinal)),
+            .. pairingClauses.Where(clause => !pairing.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        using (new AssertionScope())
+        {
+            section.Should().NotBeEmpty(because: "anti-vacuity: the messages have their own section");
+            pairing.Should().NotBeEmpty(because: "anti-vacuity: the details article owns the event sub-process pairing");
+            missing.Should().BeEmpty(
+                because: "each of these is a measured run-time behaviour a green save does not show. Missing: "
+                    + string.Join(" | ", missing));
+        }
+    }
+
+    [Test]
+    [Description("The guide states the run-time facts of the timer and the signal wait, the insertion recipe, the in-place edit and the rename hazard, none of which a green build shows.")]
+    public void Guide_ShouldStateWhatAGreenBuildDoesNotShow()
+    {
+        // Arrange
+        string guide = ReadCollapsed(ArticlePath);
+        string[] clauses =
+        [
+            "Run the WHOLE process on a schedule -> a timer start (`process-timer-start`), not a wait.",
+            "`months` and `years` are refused (no fixed length)",
+            "A decimal result is refused at save by the platform",
+            "`(int)` makes it save and TRUNCATES (`(int)20.7` waits 20 s)",
+            "Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted and `false` is refused: omit it.",
+            "unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file value, not a system setting, off by default.",
+            "TELL THE USER when you build one: the steps after the wait run in the background, and no page opens on their screen after it.",
+            "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records that are due (`process-timer-start`) instead of a long wait.",
+            "TELL THE USER when you build one: only a save made through the application (a page, a process, an OData call) releases the wait, a raw SQL update does not; and a record deleted before the run reaches the wait fails the run.",
+            "So does a record the user running the process cannot read",
+            "`on` is `modified` (the default) or `deleted`; `added` is refused",
+            "`recordId` is REQUIRED",
+            "An empty Id, or a record deleted before that, does not park: the run fails at once and the instance ends in Error.",
+            "A raw SQL statement or an `Update` query bypasses the record events, and the wait never fires",
+            "Every new `signalWait`, record or custom mode, runs the following elements in the background by default",
+            "TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on the environment, from any process; nothing else releases it.",
+            "pointing a record wait at another `entity` clears the filter too: re-issue `setFilter` after it in the same request when one is still wanted",
+            "A described block is not always what you wrote (a timer constant comes back in seconds, a timer with no wait of its own as `{}`): read `process-intermediate-events-details` before you replay one.",
+            "A constant timer reads back in seconds (2 days as `{ \"value\": 172800, \"unit\": \"seconds\" }`)",
+            "A timer with NO WAIT OF ITS OWN (a stored 0 or less, or none; shipped processes store 0 and set the offset from a script) reads back as an EMPTY block, `\"timerWait\": {}`, which replays.",
+            "It is not a way to write a zero wait: `addElement` with `{}` stores 0 with a notice that the timer continues at once; `setElement` with `{}` changes nothing on such a timer and is REFUSED on a timer that has a wait.",
+            "`{ \"value\": 0 }`, or only a blank member or `unit`, stays refused.",
+            "In 1.6.6.278 a timer with no wait of its own reads back as `{}`, which replays (before it, as a refused `{ \"value\": 0 }`).",
+            "the message-name check counts catches and message starts inside event sub-processes (before it, only top-level ones)",
+            "In 1.6.6.277 the check counts only what the platform's generated code turns into a message case: a catch message at any level and a message start inside an event sub-process; a top-level message start and an inherited element no longer count",
+            "in record mode only, `RecordId` (`signalWait`) stay listed among the element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.",
+            "{ \"op\": \"removeFlow\", \"source\": \"A\", \"target\": \"B\" }, { \"op\": \"addElement\", \"element\": {",
+            "{ \"op\": \"addFlow\", \"source\": \"A\", \"target\": \"TwoDaysPassed\" }, { \"op\": \"addFlow\", \"source\": \"TwoDaysPassed\", \"target\": \"B\" }",
+            "You MUST carry what A -> B was onto the new A -> W flow, exactly as describe shows it: its `kind`, its `condition` or its `results` (a branch on an activity result: `process-activity-result-branches`), and its `label`; W -> B stays a plain sequence flow.",
+            "In one request the new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`). That holds for ONE insertion from A per request: with two, the new flows fill consecutive places from the lowest freed one, in the order written, so a branch can move ahead of one it followed. Insert after one flow of A per request; re-describe A and check its branch order and default flow.",
+            "First `describe-business-process mode=full`, and on an existing process read `isActiveVersion`",
+            "A conditional or default flow OUT of an intermediate event is refused",
+            "add an exclusive gateway after it and put the conditions there.",
+            "REPLACES that element's configuration whole: send every member you keep.",
+            "`setSignal` and `setTimer` refuse intermediate events",
+            "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait). An in-place edit of THAT version is what they resume on",
+            "on a version whose runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`)",
+            "No tool shows whether runs are parked on a version.",
+            "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
+            "Never remove and re-add a wait to rename it: a run parked on it fails when the wait ends.",
+            "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
+            "The designer's \"Save current version\" saves such a rename without a warning.",
+            "Not buildable, refused by name (the full list: `process-element-catalog`): message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway.",
+            "do not imitate it with a parallel split (both branches run on); offer the designer instead.",
+            "strip them before you replay the block.",
+            ".NET Core (.NET 8 and later) and PostgreSQL are not measured",
+            "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.278, not runs."
+        ];
+
+        // Act
+        string pair = guide + " " + ReadCollapsed(DetailsPath);
+        string[] missing = [.. clauses.Where(clause => !pair.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        missing.Should().BeEmpty(
+            because: "none of these is visible from a green build. Missing: " + string.Join(" | ", missing));
+        pair.Should().NotContainEquivalentOf("refused on replay",
+            because: "a timer with no wait of its own now reads back as an empty block that replays");
+    }
+
+    [Test]
+    [Description("No process article and no manifest description still claims, in any letter case, that the intermediate events are read-only or cannot be built, while the message start stays on every not-buildable list.")]
+    public void NoProcessArticleOrManifestDescription_ShouldClaimIntermediateEventsAreUnbuildable()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+        using JsonDocument source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "bundle-source.json")));
+        string catalog = ReadCollapsed(CatalogPath);
+        string details = ReadCollapsed(CatalogDetailsPath);
+        string modeling = ReadCollapsed(ModelingPath);
+        string connections = ReadCollapsed(ConnectionsDetailsPath);
+        string subProcessWhen = ReadCollapsed(SubProcessWhenPath);
+        string timerStart = ReadCollapsed(TimerStartPath);
+
+        // Act
+        string catalogDescription = Collapse(source.RootElement.GetProperty("resources")
+            .EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == "process-element-catalog")
+            .GetProperty("description").GetString()!);
+        string readOnlyInDescription = Regex.Match(catalogDescription, @"while (?<list>[^.]+?) remain read-only").Groups["list"].Value;
+        string notBuildable = Regex.Match(catalog, @"NOT yet buildable(?<list>.+?)== Building from a data-id").Groups["list"].Value;
+        string readOnlyInDetails = Regex.Match(details, @"in `process-naming`\)\. (?<sentence>[^.]+?) are READ-ONLY here").Groups["sentence"].Value;
+        string cannotCreate = Regex.Match(modeling, @"Constructs the builder cannot create \((?<list>[^)]+)\)").Groups["list"].Value;
+        string notInSlice = Regex.Match(connections, @"are all in that slice now; (?<list>.+?) are not\.").Groups["list"].Value;
+        string phaseRule = Regex.Match(subProcessWhen, @"A wait with no person in it (?<rule>.+?)- SIZE WITHOUT PHASES").Groups["rule"].Value;
+        string r13 = Regex.Match(connections, @"R13 (?<rule>.+?)R14 ").Groups["rule"].Value;
+        Regex staleClaim = new(@"intermediate (catch |throw )?(events?|timers?)[^.;]{0,40}?(read-only|not (yet )?buildable|cannot be built)",
+            RegexOptions.IgnoreCase);
+        string[] staleArticles = [.. ProcessGuideSet.Declared(repositoryRoot)
+            .Where(article => staleClaim.IsMatch(ReadCollapsed(article.SourcePath)))
+            .Select(article => article.ItemId)];
+        string[] staleDescriptions = [.. source.RootElement.GetProperty("resources").EnumerateArray()
+            .Where(item => staleClaim.IsMatch(Collapse(item.GetProperty("description").GetString()!)))
+            .Select(item => item.GetProperty("itemId").GetString()!)];
+
+        // Assert
+        using (new AssertionScope())
+        {
+            notBuildable.Should().NotBeEmpty(because: "anti-vacuity: the catalog lists what does not build");
+            notBuildable.Should().NotContainEquivalentOf("intermediate", because: "the intermediate events are buildable now");
+            notBuildable.Should().Contain("message start", because: "the message start is still not buildable");
+            readOnlyInDetails.Should().NotBeEmpty(because: "anti-vacuity: the details catalog names what is read-only");
+            readOnlyInDetails.Should().NotContainEquivalentOf("intermediate", because: "the read-only marker would now be a lie");
+            readOnlyInDetails.Should().Contain("Message start", because: "the message start is still read-only");
+            cannotCreate.Should().NotBeEmpty(because: "anti-vacuity: process-modeling lists what the builder cannot create");
+            cannotCreate.Should().NotContainEquivalentOf("intermediate", because: "the builder creates the five intermediate kinds now");
+            cannotCreate.Should().Contain("message starts", because: "the message start is still not built");
+            notInSlice.Should().NotBeEmpty(because: "anti-vacuity: the R1-R20 heading lists what is outside the buildable slice");
+            notInSlice.Should().NotContainEquivalentOf("intermediate", because: "a validated intermediate event is buildable now");
+            readOnlyInDescription.Should().NotBeEmpty(because: "anti-vacuity: the description lists what remains read-only");
+            readOnlyInDescription.Should().NotContainEquivalentOf("intermediate",
+                because: "a manifest description is what an MCP client shows an agent choosing a guide");
+            catalogDescription.Should().Contain("intermediate events (gated; owner process-intermediate-events)",
+                because: "the description lists what builds today and names the owner");
+            phaseRule.Should().NotBeEmpty(because: "anti-vacuity: D4 still says what a wait with no person is");
+            phaseRule.Should().NotContainEquivalentOf("read-only", because: "a plan may hold a wait now");
+            phaseRule.Should().Contain("`process-intermediate-events`", because: "the rule names the owner of the waits it counts");
+            r13.Should().NotBeEmpty(because: "anti-vacuity: R13 is still in the connection rules");
+            r13.Should().NotContain("builds the shape without complaint",
+                because: "the server refuses a new conditional flow off an intermediate event");
+            r13.Should().Contain("refuses a NEW one off an intermediate event (`process-intermediate-events`)",
+                because: "the warning stays for shipped content while the builder refuses the new shape");
+            staleArticles.Should().BeEmpty(because: "no process article may still call an intermediate event read-only or unbuildable");
+            staleDescriptions.Should().BeEmpty(because: "no manifest description may still call an intermediate event read-only or unbuildable");
+            timerStart.Should().NotContain("intermediate timer: read-only",
+                because: "the timer start must not send a wait inside a run to a read-only element");
+        }
+    }
+
+    [Test]
+    [Description("The details article is registered, routed, and reached from the guide it was split out of.")]
+    public void DetailsGuide_ShouldBeRegistered_AndReachedFromTheGuide()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+        using JsonDocument source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "bundle-source.json")));
+        JsonElement resource = source.RootElement.GetProperty("resources").EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == DetailsItemId);
+        string guide = ReadCollapsed(ArticlePath);
+        string routing = ReadCollapsed(ProcessGuideSet.ProcessRoutingPath);
+
+        // Act
+        int responseCharacters = ProcessGuideResponseSizeTests.ResponseSize(repositoryRoot, DetailsPath);
+        TestContext.WriteLine($"{DetailsItemId}: {responseCharacters:N0} response characters of {DetailsDesignTargetResponseCharacters:N0}");
+
+        // Assert
+        using (new AssertionScope())
+        {
+            resource.GetProperty("sourcePath").GetString().Should().Be(DetailsPath, because: "the manifest names the source file");
+            resource.GetProperty("role").GetString().Should().Be("guidance", because: "it is guidance like its parent");
+            resource.GetProperty("description").GetString().Should().EndWith(
+                "Split out of process-intermediate-events, which keeps every build rule and is read first.",
+                because: "an agent choosing a guide must read the parent first");
+            guide.Should().Contain("`process-intermediate-events-details`", because: "the parent points at what it moved out");
+            routing.Should().Contain("-> name=process-intermediate-events-details", because: "routing reaches the details article");
+            responseCharacters.Should().BeLessThanOrEqualTo(DetailsDesignTargetResponseCharacters,
+                because: "the details article holds read-back, one pairing and evidence, not build rules");
+        }
+    }
+
+    [Test]
+    [Description("The guide stays inside its design target and the inline reply rule.")]
+    public void Guide_ShouldStayInsideItsSizeTargets()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        int responseCharacters = ProcessGuideResponseSizeTests.ResponseSize(repositoryRoot, ArticlePath);
+        int replyBytes = GuidanceInlineReplyBudgetTests.ReplyBytes(ProcessGuideSet.Read(repositoryRoot, ArticlePath));
+        TestContext.WriteLine($"{ItemId}: {responseCharacters:N0} response characters of {DesignTargetResponseCharacters:N0}, "
+            + $"{replyBytes:N0} reply bytes of {GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes:N0}");
+
+        // Assert
+        responseCharacters.Should().BeLessThanOrEqualTo(DesignTargetResponseCharacters,
+            because: "a larger addition should be reviewed, or split, rather than absorbed");
+        replyBytes.Should().BeLessThanOrEqualTo(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes,
+            because: "a reply over the inline rule is spilled to a file and read back in pieces");
+    }
+
+    [Test]
+    [Description("The in-place caption rename keeps its rules in process-modeling-details: it wins over a derived caption, any setElement re-synchronizes a calling element, and the package floor is clio's.")]
+    public void CaptionRename_ShouldBeOwnedByTheModelingDetails()
+    {
+        // Arrange
+        string modeling = ReadCollapsed(ModelingPath);
+        string details = ReadCollapsed("guidance/mcp/guides/processes/process-modeling-details.md");
+        string[] clauses =
+        [
+            "renames the element: its code, UId and flows stay, so runs parked on it keep resuming.",
+            "the caption describe returned is no change, and empty text is refused.",
+            "It is applied after every other block of the same `setElement`, so it wins over a caption a retarget derives",
+            "Any `setElement` on a Sub-process, Pre-configured page or Call Creatio.ai element, a caption-only one too, re-synchronizes it with what it calls",
+            "A CrtProcessBuilder older than clio's floor is refused up front, before anything is sent; the refusal names the floor and the install hint."
+        ];
+
+        // Act
+        string[] missing = [.. clauses.Where(clause => !details.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        using (new AssertionScope())
+        {
+            modeling.Should().Contain("`caption` on any element - renames it IN PLACE, code and UId kept (rules: `process-modeling-details`); NEVER remove and re-add an element to rename it;",
+                because: "process-modeling keeps the pointer and the hazard, the details article the rules");
+            missing.Should().BeEmpty(because: "Missing: " + string.Join(" | ", missing));
+        }
+    }
+
+    private static string ReadCollapsed(string relativePath) =>
+        Collapse(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), relativePath));
+
+    private static string Collapse(string text) => Regex.Replace(text, @"\s+", " ");
+}

@@ -112,8 +112,8 @@ it calls.
   (qualification, approval, onboarding) that holds several steps around human work — a task, an
   approval or a page, each of which waits for a person. Count stages, not human elements: a lone task
   in an otherwise automatic flow is a step, not a phase, and does not fire D4. A wait with no person
-  in it (a timer, a signal or message catch) is read-only in this toolset (`process-element-catalog`),
-  so no plan built here holds one.
+  in it (a timer, a signal or message catch: `process-intermediate-events`) is a step too: it does not
+  make a phase, however long it waits.
 - SIZE WITHOUT PHASES: past about 30 elements with fewer than 2 phases, propose a split along the
   stages the request itself names (checking, updating, notifying), one sub-process each; when it names
   none, build one process and do not ask.
