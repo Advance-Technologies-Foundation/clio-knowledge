@@ -40,7 +40,7 @@ public sealed class PackageDescriptorGuidanceTests
         TestName = "PackageDependencies_ShouldTellTheSchemaDependsOnApart")]
     [TestCase(PackageDependenciesPath, "never by editing `DependsOn` and pushing the package",
         TestName = "PackageDependencies_ShouldKeepTheNoHandEditRuleNextToTheDescriptor")]
-    [TestCase(PackageDependenciesPath, "Neither command is an MCP tool: `clio-run` answers `unknown tool` for them.",
+    [TestCase(PackageDependenciesPath, "Neither command is an MCP tool: `get-tool-contract` does not list them and `clio-run` answers `unknown tool`.",
         TestName = "PackageDependencies_ShouldStateThatLockAndUnlockAreCliOnly")]
     [TestCase(PackageDependenciesPath, "`clio unlock-package <Name>[,<Name2>...] -e <env>`",
         TestName = "PackageDependencies_ShouldGiveTheUnlockForm")]
@@ -54,8 +54,8 @@ public sealed class PackageDescriptorGuidanceTests
         TestName = "PackageDependencies_ShouldLeaveTheUnlockPolicyToDataBindings")]
     [TestCase(DataBindingsDetailsPath, "is `/Date(<milliseconds since the Unix epoch, UTC>)/`",
         TestName = "DataBindingsDetails_ShouldStateTheModifiedOnUtcFormat")]
-    [TestCase(DataBindingsDetailsPath, "an install treats a value equal to the stored one as unchanged.",
-        TestName = "DataBindingsDetails_ShouldStateThatAnEqualValueIsUnchanged")]
+    [TestCase(DataBindingsDetailsPath, "When a rule here or in `data-bindings` says to advance it, write the current UTC time in this form.",
+        TestName = "DataBindingsDetails_ShouldSayHowToAdvanceTheValue")]
     [TestCase(AppModelingDetailsPath, "When the argument is omitted, clio picks one of them at random",
         TestName = "AppModelingDetails_ShouldStateTheIconBackgroundDefault")]
     [TestCase(AppModelingDetailsPath, "`icon-background` of `create-app` and of `create-app-section` takes the same 16 Freedom UI palette colors",

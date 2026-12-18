@@ -5,7 +5,7 @@ This article is the authoritative owner of deleting one schema from an environme
 What it deletes
 - One layer of one schema, of any workspace item type: entity, client unit (Freedom UI and Classic pages, modules), source code, process, DCM, process user task, campaign, service, add-on, Copilot intent, localization schema, SQL script, data binding, assembly.
 - It cannot be undone. Deleting an entity schema removes its metadata only: the database table, its columns and its data stay (clio 8.1.0.140 or later says so in the result). Tell the user before the call.
-- `delete-schema` is a long-tail tool: call it through `clio-run`. CLI: `clio delete-schema <SchemaName> -e <env>` with `--remote`, `--package-name`, `--schema-uid`, `--checksum`. An argument the tool does not know refuses the call.
+- `delete-schema` is a long-tail tool: call it through `clio-run`. CLI: `clio delete-schema <SchemaName> -e <env>` with `--remote`, `--package-name`, `--schema-uid`, `--checksum`. From clio 8.1.0.163 an argument the tool does not know refuses the call; an older clio ignores it without a word.
 
 MUST before the call
 - Name the exact schema, its package and the environment to the user, say that the delete cannot be undone (for an entity, that the table and data stay), and get an explicit yes in chat for THIS schema on THIS environment. The host's approval of the call is not the user's yes, and an auto-approve mode skips it.
@@ -16,6 +16,7 @@ Two modes
 - Remote mode (`remote: true`): deletes by name directly from the environment, with no workspace. Pass `schema-name` and `environment-name`. Without guard arguments it deletes the FIRST layer with that name that the platform lists, whatever package holds it, so a name with layers in several packages can lose another package's layer.
 
 Guard arguments (clio 8.1.0.163 or later)
+- MUST: before relying on a guard, confirm that `get-tool-contract` lists `package-name` for `delete-schema`. An older clio does not know the guards and ignores them without a word, so a "guarded" remote delete there still deletes the first layer with the name.
 - `package-name`: delete only the layer stored in this package. `schema-uid`: only the layer with this UId. `checksum`: only while the stored `SysSchema` checksum still equals the one you read or saved (for a page, `editable.checksum` from `get-page`).
 - In remote mode, pass `package-name` with the package the user agreed to: a wrong guess then becomes a refusal that lists the layers found, instead of a deleted layer. To undo a schema you created in this task, pass all three, taken from your own create or save result.
 - Every precondition is checked before anything is deleted. A refusal starts with `Delete refused (conflict: <reason>)` and says `Nothing was deleted.`:

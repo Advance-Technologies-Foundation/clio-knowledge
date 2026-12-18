@@ -105,8 +105,8 @@ THE PACKAGE DESCRIPTOR
 LOCKING AND UNLOCKING A PACKAGE (clio CLI)
 - `data-bindings` owns WHEN a package may be unlocked (only a package that is yours; never a
   marketplace or another publisher's package). This section owns the commands.
-- Neither command is an MCP tool: `clio-run` answers `unknown tool` for them. Run them in a
-  shell, with the same clio configuration as the MCP server (`agent-execution`).
+- Neither command is an MCP tool: `get-tool-contract` does not list them and `clio-run`
+  answers `unknown tool`. Run them in a shell, with the same clio configuration as the MCP server (`agent-execution`).
 - `clio unlock-package <Name>[,<Name2>...] -e <env>` sets each package's `InstallType` to 0
   and its `Maintainer` to the environment's `Maintainer` system setting, and keeps the
   original maintainer in the package's `Description`.

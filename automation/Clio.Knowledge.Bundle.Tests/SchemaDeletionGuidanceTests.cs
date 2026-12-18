@@ -37,6 +37,8 @@ public sealed class SchemaDeletionGuidanceTests
         TestName = "SchemaDeletion_ShouldWarnThatAnUnguardedRemoteDeleteTakesTheFirstLayer")]
     [TestCase("Guard arguments (clio 8.1.0.163 or later)",
         TestName = "SchemaDeletion_ShouldStateTheGuardBoundary")]
+    [TestCase("MUST: before relying on a guard, confirm that `get-tool-contract` lists `package-name` for `delete-schema`. An older clio does not know the guards and ignores them without a word",
+        TestName = "SchemaDeletion_ShouldCheckTheContractBeforeRelyingOnAGuard")]
     [TestCase("In remote mode, pass `package-name` with the package the user agreed to",
         TestName = "SchemaDeletion_ShouldPassThePackageInRemoteMode")]
     [TestCase("Deleting an entity schema removes its metadata only: the database table, its columns and its data stay",
