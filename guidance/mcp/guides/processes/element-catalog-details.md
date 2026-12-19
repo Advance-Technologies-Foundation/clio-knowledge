@@ -106,7 +106,7 @@ Events: `startEvent` Simple start, `startEventSignal` Signal start (record add/m
   `intermediateThrowEventSignal`->`signalThrow`, `intermediateCatchEventMessage`->`messageWait`,
   `intermediateThrowEventMessage`->`messageThrow`; a boundary or non-interrupting one is not built), `endEvent`
   End/Terminate — the BPMN catalog has both, but a `create-business-process` `endEvent` builds Terminate today (see N6
-  in `process-naming`). Message start and the event sub-process are READ-ONLY here; a timer start inside an event
+  in `process-naming`). Message start, a custom-signal start and the event sub-process are READ-ONLY here; a timer start inside an event
   sub-process is not handled at all.
 Gateways: `exclusiveGateway` (XOR, BUILDABLE), `parallelGateway` (AND, BUILDABLE),
   `inclusiveGateway` (OR, read-only), `eventBasedGateway` (read-only) -- see
