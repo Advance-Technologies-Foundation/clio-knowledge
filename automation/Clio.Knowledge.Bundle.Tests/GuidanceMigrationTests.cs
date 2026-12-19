@@ -111,7 +111,9 @@ public sealed class GuidanceMigrationTests
         "schema-deletion",
         "classic-ui",
         "classic-ui-page-layers",
-        "classic-ui-patterns"
+        "classic-ui-patterns",
+        "agent-limits",
+        "page-modification-lookup-order"
     ];
 
     /// <summary>Legacy routes a resource declares; 0 when the property is absent. A METHOD because the

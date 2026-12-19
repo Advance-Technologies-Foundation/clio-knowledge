@@ -18,11 +18,13 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - a case: read or change stages, disable/enable it -> name=process-dynamic-case-change; switch versions -> name=process-dynamic-case-versions; change as a new version: both in one message; send filter, remove-filter or deactivate-unfiltered, or split by type (B2B/B2C) -> name=process-dynamic-case-filters; a rare case process-dynamic-case-change points out (settings-conflict, not-in-version, stage-list-duplicate, a formula condition, an older clio, a page step a stage waits for) -> name=process-dynamic-case-change-details
 
 - Knowledge feedback: observed behavior contradicts or requires deviation from guidance -> name=knowledge-feedback
+- Planning: before a plan promises a feature, check what the agent cannot do through clio -> name=agent-limits
 
 - Classic UI (read only): what a Classic section, record page, mini page or detail is made of, or which customizations it has -> name=classic-ui
 - Pages (Freedom UI): review, audit or judge the design of a page, or decide how it should look -> name=page-modification-design
 - Pages (Freedom UI): create/edit -> get-component-info (read resolvedFrom) + name=page-modification + name=page-modification-design
   - page-modification is the entry; after its GATE read the ONE matching sub-guide: name=page-modification-overview (save lifecycle), name=page-modification-field-contract (insert a data-bound field), name=page-modification-containers (parentName / bundle.json), name=page-modification-components (button/handler/viewConfigDiff rules)
+  - a business order of a lookup's dropdown values (ranges, stages) -> name=page-modification-lookup-order
   - MOBILE pages (schemaType 10: `*_MobileListPage` / `*_MobileFormPage`, anything opened in the Mobile
     Designer) -> name=mobile-page-modification FIRST; it overrides the web page rules, and web rules applied
     to a mobile page can leave it unopenable. Analytics widgets on a mobile page are covered there too.

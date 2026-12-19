@@ -47,7 +47,7 @@ Lookup seeding rules
 - Seed rows do not implement defaults.
 - Generate fresh GUIDs for explicit rows at execution time.
 - Coloring lookup values (a `Color` column written through these tools): `get-guidance name=lookup-colors`.
-- Seed-data replay safety is keyed on `Name`: a row is replay-safe only when the target schema has a `Name` column AND the row carries a `Name`; rows without a `Name` (or schemas without a `Name` column) are non-convergent — a stable-`Id`, no-`Name` row PK-conflicts on replay. Re-running a `sync-schemas` batch whose seed rows carry a `Name` skips the already-present rows (no duplicates); do not add explicit `Id`s to no-`Name` rows expecting a re-run to be safe.
+- Seed-data replay safety: a row is bound to the existing record, not inserted again, when the schema has a `Name` column and a record with the row's `Name` exists, or (from clio 8.1.0.88) its `Id` is in the table; before that a stable-`Id`, no-`Name` row PK-conflicts. A row with neither gets a new `Id` and is inserted again on every run. A repeated `sync-schemas` batch: `app-modeling-details`.
 
 Verification discipline
 - Read before write when the task depends on current app, page, schema, or binding context.

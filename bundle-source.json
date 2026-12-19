@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.368",
+  "libraryVersion": "1.15.370",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -119,6 +119,7 @@
       "page-modification-labels-and-text-details",
       "page-modification-layout",
       "page-modification-layout-details",
+      "page-modification-lookup-order",
       "page-modification-overview",
       "page-modification-standard-components",
       "page-modification-template-supplied-parts",
@@ -201,6 +202,7 @@
       "object-rights",
       "default-record-rights",
       "column-rights",
+      "agent-limits",
       "reference.atf-repository-dev.models-and-relations",
       "reference.atf-repository-dev.package-and-version",
       "reference.atf-repository-dev.provider-and-context",
@@ -380,6 +382,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-labels-and-text-details",
       "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-layout-details",
+      "docs://knowledge/com.creatio.clio/page-modification-lookup-order",
       "docs://knowledge/com.creatio.clio/page-modification-overview",
       "docs://knowledge/com.creatio.clio/page-modification-standard-components",
       "docs://knowledge/com.creatio.clio/page-modification-template-supplied-parts",
@@ -462,6 +465,7 @@
       "docs://knowledge/com.creatio.clio/object-rights",
       "docs://knowledge/com.creatio.clio/default-record-rights",
       "docs://knowledge/com.creatio.clio/column-rights",
+      "docs://knowledge/com.creatio.clio/agent-limits",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.models-and-relations",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.package-and-version",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.provider-and-context",
@@ -1703,6 +1707,17 @@
       "mediaType": "text/plain"
     },
     {
+      "itemId": "page-modification-lookup-order",
+      "title": "Page modification lookup dropdown order",
+      "description": "Sub-guide of the page-modification family, split out of page-modification-field-contract: how a Freedom UI page sets a business order of a lookup's dropdown values (ranges, stages, priorities) through the `<control attribute>_List` sort the Page Designer writes, the own-collection shape that saves but leaves the page empty, the fresh-session check, and the evidence.",
+      "topicId": "creatio.page-modification-lookup-order",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-lookup-order",
+      "sourcePath": "guidance/mcp/guides/pages/modification/lookup-order.md",
+      "bundlePath": "resources/page-modification-lookup-order.md",
+      "mediaType": "text/plain"
+    },
+    {
       "itemId": "page-modification-overview",
       "title": "Page modification lifecycle",
       "description": "Page-body save-lifecycle sub-guide of the page-modification family: canonical get-page/update-page/sync-pages flow, replacing-schema concept, design-package resolution, write modes (replace/append/diff), do-not-resend-full-body, external-modification conflicts, body formatting, what survives an Interface Designer save, and known limitations.",
@@ -2696,6 +2711,17 @@
       "uri": "docs://knowledge/com.creatio.clio/column-rights",
       "sourcePath": "guidance/mcp/guides/operations/column-rights.md",
       "bundlePath": "resources/column-rights.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "agent-limits",
+      "title": "Agent limits",
+      "description": "Read while planning: what the agent cannot do on a Creatio site through clio, each entry marked as a platform limit (Creatio cannot do it) or a missing agent tool (Creatio can, clio has no tool), with what the plan offers instead and the step a person does by hand. Entries: shared list folders (saved views) and stopping process runs.",
+      "topicId": "creatio.agent-limits",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/agent-limits",
+      "sourcePath": "guidance/mcp/guides/operations/agent-limits.md",
+      "bundlePath": "resources/agent-limits.md",
       "mediaType": "text/plain"
     },
     {
