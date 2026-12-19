@@ -18,10 +18,12 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - a case: read or change stages, disable/enable it -> name=process-dynamic-case-change; switch versions -> name=process-dynamic-case-versions; change as a new version: both in one message; send filter, remove-filter or deactivate-unfiltered, or split by type (B2B/B2C) -> name=process-dynamic-case-filters; a rare case process-dynamic-case-change points out (settings-conflict, not-in-version, stage-list-duplicate, a formula condition, an older clio, a page step a stage waits for) -> name=process-dynamic-case-change-details
 
 - Knowledge feedback: observed behavior contradicts or requires deviation from guidance -> name=knowledge-feedback
+- Planning: before a plan promises a feature, check what the agent cannot do through clio -> name=agent-limits
 
 - Pages (Freedom UI): review, audit or judge the design of a page, or decide how it should look -> name=page-modification-design
 - Pages (Freedom UI): create/edit -> get-component-info (read resolvedFrom) + name=page-modification + name=page-modification-design
   - page-modification is the entry; after its GATE read the ONE matching sub-guide: name=page-modification-overview (save lifecycle), name=page-modification-field-contract (insert a data-bound field), name=page-modification-containers (parentName / bundle.json), name=page-modification-components (button/handler/viewConfigDiff rules)
+  - a business order of a lookup's dropdown values (ranges, stages) -> name=page-modification-lookup-order
   - MOBILE pages (schemaType 10: `*_MobileListPage` / `*_MobileFormPage`, anything opened in the Mobile
     Designer) -> name=mobile-page-modification FIRST; it overrides the web page rules, and web rules applied
     to a mobile page can leave it unopenable. Analytics widgets on a mobile page are covered there too.
@@ -50,7 +52,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 - Creatio work ON A SCHEDULE or at a set time -> a timer-start process: name=process-digest, then
   name=process-timer-start. NEVER your client's own cron or scheduler tool
 - Business processes (BPMN): build or change a process - elements, flows, parameters, mappings, formulas,
-  filters, record signals, and the "Connected to" links of the activity a task creates -> name=process-digest
+  filters, record signals, waits and throws inside a run (a delay, a record change, a signal, a message), and the "Connected to" links of the activity a task creates -> name=process-digest
   ALONE and FIRST: request it in a call of its own and read it before you request any other process
   article, then the article of each element you use (process-digest's Articles list)
   - EVERY other process row - which article per element or need (parameters, files, formulas, branches,

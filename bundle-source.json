@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.366",
+  "libraryVersion": "1.15.370",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -115,6 +115,7 @@
       "page-modification-labels-and-text-details",
       "page-modification-layout",
       "page-modification-layout-details",
+      "page-modification-lookup-order",
       "page-modification-overview",
       "page-modification-standard-components",
       "page-modification-template-supplied-parts",
@@ -197,6 +198,7 @@
       "object-rights",
       "default-record-rights",
       "column-rights",
+      "agent-limits",
       "reference.atf-repository-dev.models-and-relations",
       "reference.atf-repository-dev.package-and-version",
       "reference.atf-repository-dev.provider-and-context",
@@ -372,6 +374,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-labels-and-text-details",
       "docs://knowledge/com.creatio.clio/page-modification-layout",
       "docs://knowledge/com.creatio.clio/page-modification-layout-details",
+      "docs://knowledge/com.creatio.clio/page-modification-lookup-order",
       "docs://knowledge/com.creatio.clio/page-modification-overview",
       "docs://knowledge/com.creatio.clio/page-modification-standard-components",
       "docs://knowledge/com.creatio.clio/page-modification-template-supplied-parts",
@@ -454,6 +457,7 @@
       "docs://knowledge/com.creatio.clio/object-rights",
       "docs://knowledge/com.creatio.clio/default-record-rights",
       "docs://knowledge/com.creatio.clio/column-rights",
+      "docs://knowledge/com.creatio.clio/agent-limits",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.models-and-relations",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.package-and-version",
       "docs://knowledge/com.creatio.clio/reference.atf-repository-dev.provider-and-context",
@@ -1651,6 +1655,17 @@
       "mediaType": "text/plain"
     },
     {
+      "itemId": "page-modification-lookup-order",
+      "title": "Page modification lookup dropdown order",
+      "description": "Sub-guide of the page-modification family, split out of page-modification-field-contract: how a Freedom UI page sets a business order of a lookup's dropdown values (ranges, stages, priorities) through the `<control attribute>_List` sort the Page Designer writes, the own-collection shape that saves but leaves the page empty, the fresh-session check, and the evidence.",
+      "topicId": "creatio.page-modification-lookup-order",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-lookup-order",
+      "sourcePath": "guidance/mcp/guides/pages/modification/lookup-order.md",
+      "bundlePath": "resources/page-modification-lookup-order.md",
+      "mediaType": "text/plain"
+    },
+    {
       "itemId": "page-modification-overview",
       "title": "Page modification lifecycle",
       "description": "Page-body save-lifecycle sub-guide of the page-modification family: canonical get-page/update-page/sync-pages flow, replacing-schema concept, design-package resolution, write modes (replace/append/diff), do-not-resend-full-body, external-modification conflicts, body formatting, what survives an Interface Designer save, and known limitations.",
@@ -1867,7 +1882,7 @@
     {
       "itemId": "process-element-catalog",
       "title": "Process element catalog",
-      "description": "Owns what create-business-process builds TODAY and what it cannot: starts (Timer start: timerStart, contract-gated; owner process-timer-start), end, user tasks, Send email, flows (kind, condition, label), parameters, mappings, useBackgroundMode, readData/changeData/addData/deleteData blocks, all 4 Read data modes, exclusive/parallel gateways, Formula (formulaTask), Sub-process (subProcess), Script task (scriptTask), Open edit page, Approval, Pre-configured page, Process file (fileProcessing), Call web service (webService, only when the FULL contract names it; owner process-web-service), Send chat message (sendChatMessage; owner process-send-chat-message), Call Creatio.ai (callCreatioAi), intermediate events (gated; owner process-intermediate-events) -- while inclusive/event-based gateways, message starts and event sub-processes remain read-only. Also the data-id -> type map, custom user-task compile rule. Data-id catalog, READ-ONLY markers: process-element-catalog-details.",
+      "description": "Owns what create-business-process builds TODAY and what it cannot: starts (Timer start: timerStart, contract-gated; owner process-timer-start), end, user tasks, Send email, flows (kind, condition, label), parameters, mappings, useBackgroundMode, readData/changeData/addData/deleteData blocks, all 4 Read data modes, exclusive/parallel gateways, Formula (formulaTask), Sub-process (subProcess), Script task (scriptTask), Open edit page, Approval, Pre-configured page, Process file (fileProcessing), Call web service (webService, only when the FULL contract names it; owner process-web-service), Send chat message (sendChatMessage; owner process-send-chat-message), Call Creatio.ai (callCreatioAi), intermediate events (gated; owner process-intermediate-events), while inclusive/event-based gateways, custom-signal/message starts and event sub-processes remain read-only. Also the data-id -> type map, custom user-task compile rule. Data-id catalog, READ-ONLY markers: process-element-catalog-details.",
       "topicId": "creatio.process-element-catalog",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-element-catalog",
@@ -2311,7 +2326,7 @@
     {
       "itemId": "process-intermediate-events",
       "title": "Intermediate events",
-      "description": "Only when the create-business-process contract names timerWait (the short reply names it). Owns the five intermediate events the builder makes mid-flow: timerWait (a delay in seconds to weeks, a parameter or an Integer formula; the following elements run in the background), signalWait in record mode (one record by recordId, modified or deleted, tracked columns, filter; a missing record fails the run) or custom mode (a signal name), signalThrow (environment-wide: confirm the name with the user first), and messageWait / messageThrow (a jump inside one run: the parallel-branch pairing, the ordering rule, the shapes that never continue, with what to tell the user); the four-op insertion recipe, setElement in place, no conditional flow out of an event, parked runs across versions and renames. Read-back, the event sub-process pair and evidence: process-intermediate-events-details. Message starts and event sub-processes stay unbuildable.",
+      "description": "Only when the create-business-process contract names timerWait (the short reply names it). Owns the five intermediate events the builder makes mid-flow: timerWait (a delay in seconds to weeks, a parameter or an Integer formula; the following elements run in the background), signalWait in record mode (one record by recordId, modified or deleted, tracked columns, filter; a missing record fails the run) or custom mode (a signal name), signalThrow (environment-wide: confirm the name with the user first), and messageWait / messageThrow (a jump inside one run: the parallel-branch pairing, the ordering rule, the shapes that never continue, with what to tell the user); the four-op insertion recipe, setElement in place, no conditional flow out of an event, parked runs across versions and renames. Read-back, the event sub-process pair and evidence: process-intermediate-events-details. Custom-signal and message starts and event sub-processes stay unbuildable.",
       "topicId": "creatio.process-intermediate-events",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-intermediate-events",
@@ -2322,7 +2337,7 @@
     {
       "itemId": "process-intermediate-events-details",
       "title": "Intermediate events details",
-      "description": "Owns reading an intermediate event back with describe-business-process (the lower-case buildType, each block's read-back shape, the read-back-only members to strip before a replay, useBackgroundMode and the parameters that stay listed), the message pair with a designer-built event sub-process (the main flow throws to its message start and waits for its reply) and the two rules it runs under, and the evidence behind process-intermediate-events: what was run, on which Creatio versions and databases, and what was not measured. Split out of process-intermediate-events, which keeps every build rule and is read first.",
+      "description": "Owns the name rules of a custom signal wait, a throw signal and both message kinds; reading an intermediate event back with describe-business-process (the lower-case buildType, each block's read-back shape, the read-back-only members to strip before a replay, useBackgroundMode and the parameters that stay listed), the message pair with a designer-built event sub-process (the main flow throws to its message start and waits for its reply) and the two rules it runs under, and the evidence behind process-intermediate-events: what was run, on which Creatio versions, runtimes (.NET Framework, .NET 8) and databases (MSSQL, PostgreSQL), and what was not run. Split out of process-intermediate-events, which keeps every other build rule and is read first.",
       "topicId": "creatio.process-intermediate-events-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-intermediate-events-details",
@@ -2644,6 +2659,17 @@
       "uri": "docs://knowledge/com.creatio.clio/column-rights",
       "sourcePath": "guidance/mcp/guides/operations/column-rights.md",
       "bundlePath": "resources/column-rights.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "agent-limits",
+      "title": "Agent limits",
+      "description": "Read while planning: what the agent cannot do on a Creatio site through clio, each entry marked as a platform limit (Creatio cannot do it) or a missing agent tool (Creatio can, clio has no tool), with what the plan offers instead and the step a person does by hand. Entries: shared list folders (saved views) and stopping process runs.",
+      "topicId": "creatio.agent-limits",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/agent-limits",
+      "sourcePath": "guidance/mcp/guides/operations/agent-limits.md",
+      "bundlePath": "resources/agent-limits.md",
       "mediaType": "text/plain"
     },
     {

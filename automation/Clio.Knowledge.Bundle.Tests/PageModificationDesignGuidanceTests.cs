@@ -32,7 +32,8 @@ public sealed class PageModificationDesignGuidanceTests
     // Guides page-modification names that govern how a write is made, not how the page looks: reached through its GATE only.
     private static readonly string[] NonDesignGuides =
     [
-        "page-modification-overview", "page-modification-field-contract", "page-modification-components", "list-widget",
+        "page-modification-overview", "page-modification-field-contract", "page-modification-lookup-order",
+        "page-modification-components", "list-widget",
         "business-rules", "page-schema-converters", "page-schema-handlers", "page-schema-handlers-dispatch",
         "when-to-use-requests", "page-schema-validators", "page-schema-creatio-devkit-common", "esq-filters-frontend",
     ];
