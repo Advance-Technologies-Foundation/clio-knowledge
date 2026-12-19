@@ -104,8 +104,9 @@ modify safety rule; read that first. Nothing here relaxes a rule stated there.
   longer has is dropped and reported (`process-sub-process`, `process-preconfigured-page`, `process-call-creatio-ai`).
 - A CrtProcessBuilder older than clio's floor is refused up front, before anything is sent; the refusal names the
   floor and the install hint.
-- Never remove and re-add an element to rename it: it gets a new UId and code, its mappings are lost, and a run
-  parked on it fails when it resumes.
+- Never remove and re-add an element to rename it: it gets a new UId and code and its mappings are lost. A run
+  stopped at a removed wait stays Running for good, with no error; an in-place removal while runs are running needs
+  the user's confirmation or a new version (`process-intermediate-events`).
 
 == Stranded mapping row (Sub-process element) ==
 - Read this when a caller reports a mapping that resolves to nothing. The hazard is UNOBSERVED rather
