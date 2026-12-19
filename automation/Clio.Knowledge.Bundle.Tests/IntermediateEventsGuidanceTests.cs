@@ -418,6 +418,35 @@ public sealed class IntermediateEventsGuidanceTests
     }
 
     [Test]
+    [Description("The lost-timer note blames a second application instance left by a restart, for processes saved after it started, whoever built them; the details article keeps measured counts apart from the unverified QA cause, and the old builder-only wording is gone.")]
+    public void TimerLossNote_ShouldNameTheSecondInstance_AndNotBlameTheBuilder()
+    {
+        // Arrange
+        string guide = ReadCollapsed(ArticlePath);
+        string details = ReadCollapsed(DetailsPath);
+
+        // Act
+        string pair = guide + " " + details;
+
+        // Assert
+        using (new AssertionScope())
+        {
+            guide.Should().Contain("a second app instance a restart left can delay or lose waits of processes saved after it started, whoever built them.",
+                because: "measured: builder- and designer-made timers saved after the second instance started were lost alike");
+            details.Should().Contain("When a restart left a second instance (Common.log: two OnStart seconds apart, no Application_End between), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never;",
+                because: "the details article carries the discriminating sign and the measured counts");
+            details.Should().Contain("QA's split likely too (not verified).",
+                because: "the QA stand was never checked for a second instance, so its cause stays an inference");
+            pair.Should().NotContain("builder-made ones were seen",
+                because: "the loss is not builder-specific: designer-made timers saved after the second instance started were lost too");
+            pair.Should().NotContainEquivalentOf("under investigation",
+                because: "the timer loss is explained now; no open investigation remains in these articles");
+            pair.Should().NotContain("two OnStart in Common.log)",
+                because: "two OnStart lines alone do not discriminate: every restart writes one; the sign is two seconds apart with no Application_End between");
+        }
+    }
+
+    [Test]
     [Description("No process article and no manifest description still claims, in any letter case, that the intermediate events are read-only or cannot be built, while the message start stays on every not-buildable list.")]
     public void NoProcessArticleOrManifestDescription_ShouldClaimIntermediateEventsAreUnbuildable()
     {

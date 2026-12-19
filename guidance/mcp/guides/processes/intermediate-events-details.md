@@ -53,13 +53,13 @@ and non-ASCII letters are allowed.
 Why a conditional or default flow out of an event is refused (`process-intermediate-events` owns the rule): the
 designer draws only sequence flows from an event.
 Designer saves of every kind and runs, December 2026, on Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted
-processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); job, record link and parked-run state read after the runs, the job table for the timer runs; the designer's "Save current version" saved a code
+processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); state read after the runs; the designer's "Save current version" saved a code
 rename without a warning. Builds and edits through these tools: 10.3.1455.0 with
-CrtProcessBuilder 1.6.6.274 and 1.6.6.275. The builder's own refusals and notices (refused units, refused
+CrtProcessBuilder 1.6.6.274 and 1.6.6.275. The builder's own refusals and notices (refused units and
 `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
 notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.284, not runs. Three are new in
 1.6.6.276: the message-name check counts catches and message starts inside event sub-processes (before it, only
-top-level ones), a filter dropped by an entity or mode switch is reported in a notice (before it, silently), and
+top-level ones), a filter an entity or mode switch drops gets a notice (before it, silently), and
 `eventSubProcess.flows[]` carries `kind`, `condition` and `label`. In 1.6.6.277 the check counts only a catch message at any level and a message start inside an event sub-process (before it, also a top-level message start and an inherited element, refused although the process compiles). In 1.6.6.278 a timer with no wait of its own reads back as `{}`, which replays (before it, as
 a refused `{ "value": 0 }`). The notices for a throw that reaches a terminate before a join and a throw named like the
 process's own start, and the two confirmations (a new or renamed throw signal; a wait removed or replaced while the
@@ -77,5 +77,5 @@ instances"); a page after a record wait
 opens on the user's screen, one after a timer does not; a record wait run by a user who cannot read the record
 parks and resumes on the change; on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did
 (the collation); "whichever comes first" imitated with a parallel split ended at the first wait's terminate, which
-cancelled the other wait, and ran both branches only when a step after a wait waited for a person. One observation on .NET Framework: a timer due during an application restart fired late. QA's lost .NET 8 timers: a second instance a restart left resumes no process saved after it started. With 1.6.6.284 builder 9/21, designer 10/20 never. Not run: a message wait across an
+cancelled the other wait, and ran both branches only when a step after a wait waited for a person. On .NET Framework a timer due in a restart fired late. When a restart left a second instance (Common.log: two OnStart seconds apart, no Application_End between), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never; QA's split likely too (not verified). Not run: a message wait across an
 application restart, a date-difference timer formula.

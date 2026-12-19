@@ -38,7 +38,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
-- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and survives a restart; a second instance a restart left (two OnStart in Common.log) makes waits late or never, whatever built them. A parameter or expression that gives 0 or less continues at once.
+- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and survives a restart; a second app instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
