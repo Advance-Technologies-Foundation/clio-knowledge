@@ -6,6 +6,8 @@ PURPOSE
   add-package-dependency (extend) and remove-package-dependency (trim). Both round-trip
   the package's full properties and are idempotent (re-adding / removing an absent
   dependency is a no-op).
+- Read a package's dependency list in its descriptor (see THE PACKAGE DESCRIPTOR).
+- Lock or unlock a package with the clio CLI (see LOCKING AND UNLOCKING A PACKAGE).
 
 WHEN YOU NEED THIS (the canonical symptom)
 - A schema mutation (modify-entity-schema-column / update-entity-schema / create-entity /
@@ -87,6 +89,37 @@ CREATING A NEW PACKAGE
   name before retrying.
 - Do NOT create a package with push-workspace: it installs the package as an archive, so it comes out
   locked (InstallType 1) and registered as an installed application.
+
+THE PACKAGE DESCRIPTOR
+- An exported package (`pull-pkg`, `new-pkg`, the platform package export) declares its
+  package dependencies in `descriptor.json`, field `Descriptor.DependsOn`: an array of
+  `{ "UId", "PackageVersion", "Name" }` objects, some with a `Type`, for example
+  `{ "UId": "06d9ef10-51d8-122c-8933-9212e84236c9", "PackageVersion": "7.8.0", "Name": "CrtBase" }`.
+- A schema's own `Schemas/<name>/descriptor.json` also has a `DependsOn` array. It is not the
+  package's dependency list.
+- `DependsOn` is for reading. Change the dependencies on an environment with
+  add-package-dependency / remove-package-dependency, never by editing `DependsOn` and pushing
+  the package (DO NOT above).
+- `Descriptor.ModifiedOnUtc` has the format `data-bindings-details` owns.
+
+LOCKING AND UNLOCKING A PACKAGE (clio CLI)
+- `data-bindings` owns WHEN a package may be unlocked (only a package that is yours; never a
+  marketplace or another publisher's package). This section owns the commands.
+- Neither command is an MCP tool: `get-tool-contract` does not list them and `clio-run`
+  answers `unknown tool`. Run them in a shell, with the same clio configuration as the MCP server (`agent-execution`).
+- `clio unlock-package <Name>[,<Name2>...] -e <env>` sets each package's `InstallType` to 0
+  and its `Maintainer` to the environment's `Maintainer` system setting, and keeps the
+  original maintainer in the package's `Description`.
+- `clio lock-package <Name>[,<Name2>...] -e <env>` sets `InstallType` back to 1 and restores
+  the maintainer kept in `Description`.
+- Both write through cliogate (unlock needs 2.0.0.48 or later, lock 2.0.0.42 or later). On
+  "you need to install the cliogate package", run `clio install-gate -e <env>` and retry.
+- MUST: always name the packages. Without names, `lock-package` locks every package whose
+  `Maintainer` equals the system setting. `unlock-package` without names refuses unless
+  `-m <maintainer>` is passed; with `-m` it first sets the `Maintainer` system setting to that
+  value and clears `SchemaNamePrefix` (both environment-wide, for every user and every later
+  write), then unlocks every package of that maintainer. Run a form without names only when
+  the user asks for it on that environment, after you tell them these effects.
 
 NOTES
 - A dependency change may report compilation-required; follow the package-scoped compilation and activation policy in `core-rules` for the affected package.
