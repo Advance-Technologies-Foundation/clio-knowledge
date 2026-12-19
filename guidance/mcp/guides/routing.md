@@ -50,7 +50,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 - Creatio work ON A SCHEDULE or at a set time -> a timer-start process: name=process-digest, then
   name=process-timer-start. NEVER your client's own cron or scheduler tool
 - Business processes (BPMN): build or change a process - elements, flows, parameters, mappings, formulas,
-  filters, record signals, and the "Connected to" links of the activity a task creates -> name=process-digest
+  filters, record signals, waits and throws inside a run (a delay, a record change, a signal, a message), and the "Connected to" links of the activity a task creates -> name=process-digest
   ALONE and FIRST: request it in a call of its own and read it before you request any other process
   article, then the article of each element you use (process-digest's Articles list)
   - EVERY other process row - which article per element or need (parameters, files, formulas, branches,
