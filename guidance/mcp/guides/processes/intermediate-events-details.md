@@ -77,5 +77,5 @@ instances"); a page after a record wait
 opens on the user's screen, one after a timer does not; a record wait run by a user who cannot read the record
 parks and resumes on the change; on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did
 (the collation); "whichever comes first" imitated with a parallel split ended at the first wait's terminate, which
-cancelled the other wait, and ran both branches only when a step after a wait waited for a person. One observation on .NET Framework: a timer due during an application restart fired late. Under investigation, on .NET 8 with PostgreSQL QA's parked timers: builder-made 17 on time, 4 late, 7 never; designer-made 9 on time, 11 late, 0 never. Not run: a message wait across an
+cancelled the other wait, and ran both branches only when a step after a wait waited for a person. One observation on .NET Framework: a timer due during an application restart fired late. QA's lost .NET 8 timers: a second instance a restart left resumes no process saved after it started. With 1.6.6.284 builder 9/21, designer 10/20 never. Not run: a message wait across an
 application restart, a date-difference timer formula.
