@@ -431,18 +431,22 @@ public sealed class IntermediateEventsGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            guide.Should().Contain("a second app instance a restart left can delay or lose waits of processes saved after it started, whoever built them.",
+            guide.Should().Contain("on .NET 8 a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them.",
                 because: "measured: builder- and designer-made timers saved after the second instance started were lost alike");
             details.Should().Contain("When a restart left a second instance (Common.log: two OnStart seconds apart, no Application_End between), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never;",
                 because: "the details article carries the discriminating sign and the measured counts");
-            details.Should().Contain("QA's split likely too (not verified).",
-                because: "the QA stand was never checked for a second instance, so its cause stays an inference");
+            details.Should().Contain("QA's (builder 7/28, designer 0/20 never) likely too, not verified. Cure (not run): end that process on the host; re-saving cannot help.",
+                because: "the QA stand was never checked for a second instance, so its cause stays an inference shown with its counts, and the cure is untested");
+            guide.Should().Contain("Read back, the name rules, evidence and a lost timer's sign and cure: `process-intermediate-events-details`.",
+                because: "the guide names no sign of the second instance itself, so it must point to the article that does");
+            details.Should().Contain("Once on .NET Framework a timer due during a restart fired late.",
+                because: "a single observation must read as one, not as measured behavior");
             pair.Should().NotContain("builder-made ones were seen",
                 because: "the loss is not builder-specific: designer-made timers saved after the second instance started were lost too");
             pair.Should().NotContainEquivalentOf("under investigation",
                 because: "the timer loss is explained now; no open investigation remains in these articles");
-            pair.Should().NotContain("two OnStart in Common.log)",
-                because: "two OnStart lines alone do not discriminate: every restart writes one; the sign is two seconds apart with no Application_End between");
+            guide.Should().NotContain("OnStart",
+                because: "the sign lives only in the details article, where it carries its discriminating condition: two OnStart lines seconds apart with no Application_End between");
         }
     }
 

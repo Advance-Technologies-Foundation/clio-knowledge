@@ -38,7 +38,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
-- The run parks; a one-shot scheduler job continues it when the time is up. A parked timer holds no worker and survives a restart; a second app instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
+- The run parks; a one-shot scheduler job continues it when due. A parked timer holds no worker and survives a restart; on .NET 8 a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
@@ -79,8 +79,7 @@ EXACTLY the throw's name, letter case included: on PostgreSQL the catch matches 
 letter case; a custom-signal start, only the exact name.
 - TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on
   the environment, from any process; nothing else releases it.
-Every new `signalWait`, record or custom mode, runs the following elements in the background by default, as the
-designer saves it; both values of `useBackgroundMode` are accepted. Unlike after a timer, a page after a record wait
+Every new `signalWait`, record or custom mode, runs the following elements in the background by default; both values of `useBackgroundMode` are accepted. Unlike after a timer, a page after a record wait
 still opens on the user's screen.
 
 == signalThrow ==
@@ -170,4 +169,4 @@ after it and put the conditions there.
   `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old
   version.
 
-Read back, the name rules and evidence: `process-intermediate-events-details`.
+Read back, the name rules, evidence and a lost timer's sign and cure: `process-intermediate-events-details`.
