@@ -134,3 +134,4 @@ Common validation diagnostics
 Lookup: dropdown or selection window
 Which lookups take a dropdown is `page-modification-fields-and-lists` (*Lookups*). How a `crt.ComboBox` picks a dropdown or the selection window, which setting wins and where the Page Designer writes it: `get-component-info` for `crt.ComboBox`, its `mode` input.
 - The column's simple-lookup flag through clio: `simple-lookup: true` (or `false`) on the column's `add` or `modify` operation (`update-entity-schema`, `update-entity` in `sync-schemas`, or `modify-entity-schema-column`), in clio 8.0.2.27 and later.
+- A business order of the dropdown values (ranges, stages, priorities), not by name: `page-modification-lookup-order`.
