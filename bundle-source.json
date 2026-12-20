@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.369",
+  "libraryVersion": "1.15.370",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -104,6 +104,7 @@
       "page-creation",
       "page-modification",
       "page-modification-actions",
+      "page-modification-actions-details",
       "page-modification-dialogs",
       "page-modification-components",
       "page-modification-containers",
@@ -363,6 +364,7 @@
       "docs://knowledge/com.creatio.clio/page-creation",
       "docs://knowledge/com.creatio.clio/page-modification",
       "docs://knowledge/com.creatio.clio/page-modification-actions",
+      "docs://knowledge/com.creatio.clio/page-modification-actions-details",
       "docs://knowledge/com.creatio.clio/page-modification-dialogs",
       "docs://knowledge/com.creatio.clio/page-modification-components",
       "docs://knowledge/com.creatio.clio/page-modification-containers",
@@ -1500,6 +1502,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/pages/modification/index.md",
       "bundlePath": "resources/page-modification.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-actions-details",
+      "title": "Page modification actions details",
+      "description": "Continuation of page-modification-actions: the evidence for its measured values (panel headers, icon buttons, the template page group) and the dates of its product decisions.",
+      "topicId": "creatio.page-modification-actions-details",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-actions-details",
+      "sourcePath": "guidance/mcp/guides/pages/modification/actions-details.md",
+      "bundlePath": "resources/page-modification-actions-details.md",
       "mediaType": "text/plain"
     },
     {
