@@ -249,7 +249,7 @@ public sealed class IntermediateEventsGuidanceTests
             "runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.",
             "Message elements write no element-log row",
             "A message needs no `confirm-signal-throw`.",
-            "Lead the throw's branch and the waiting branch into a parallel join before the end. Every end event is a terminate: NEVER let the throw's path reach one before the join: it ends the WHOLE run, the waiting branch's work included, as Completed with no error (a newer package also warns)."
+            "Lead the throw's branch and the waiting branch into a parallel join before the end. Every end event is a terminate: NEVER let the throw's path reach one before the join: it can end the WHOLE run before the waiting branch's work runs, as Completed with no error (newer packages warn)."
         ];
 
         // Act
@@ -347,7 +347,7 @@ public sealed class IntermediateEventsGuidanceTests
             "offer the designer, not a parallel split (a terminate after the first wait cancels the other, unless a step waiting for a person comes first: then both branches run).",
             "strip them before you replay the block.",
             "A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL)",
-            "a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work skipped",
+            "a terminate reached from a message throw ended the whole run as Completed, the waiting branch's work skipped",
             "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it;",
             "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
@@ -396,6 +396,7 @@ public sealed class IntermediateEventsGuidanceTests
             ("removing a wait gives no warning", "an in-place edit that removes a wait while runs are running is now refused with running-instances-confirmation-required"),
             ("names them in a notice", "the post-save wait-removal notice is gone; the edit is refused until the user confirms"),
             ("never build that", "a conditional self-restart (a retry) is valid; the write answers with a specific notice"),
+            ("the waiting branch's work included", "branch order decides: a throw that reaches an inner join first can let the waiting branch run ahead, so a terminate CAN end the run before that work, not always"),
             ("which runs would be stranded", "the refusal gives counts, not run names: tell the user how many runs would be stranded"),
             ("the runs a refusal counted", "a refusal may count no runs; the yes is to the refusal's running-instances question"),
             ("without stopping the task", "a parallel timer branch ends in a terminate and drops the task's next steps; offer the designer"),

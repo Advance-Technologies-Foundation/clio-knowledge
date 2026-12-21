@@ -108,8 +108,7 @@ token that reaches a wait from any element other than a same-name throw stops th
   `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything before the wait on its
   branch runs late, and its token then stops at the wait. Lead the throw's branch
   and the waiting branch into a parallel join before the end. Every end event is a terminate: NEVER let the
-  throw's path reach one before the join: it ends the WHOLE run, the waiting branch's work included, as
-  Completed with no error (a newer package also warns).
+  throw's path reach one before the join: it can end the WHOLE run before the waiting branch's work runs, as Completed with no error (newer packages warn).
 - ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message
   at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does
   not count, nor does an element inherited from a parent process. Give each wait its own name, with a matching
