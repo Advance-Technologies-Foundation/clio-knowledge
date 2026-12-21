@@ -12,7 +12,7 @@ in `page-modification-labels-and-text`.
 What the page code shows is checked with `get-page`, the template's own buttons in its `bundle.json`: each button's
 container and order, its `color`, the number of primaries, the *Actions* menu, `fullWidthHeader`. A title or an icon
 row cut on screen needs the rendered page and follows *How a check runs* in `page-modification-design`. Dates of the
-product decisions and the evidence for measured values: *Evidence*.
+product decisions and the evidence for measured values: *Evidence*, in `page-modification-actions-details`.
 
 Where an action goes
 **Every action has its place, chosen by what it belongs to (default).** Tell the user the place and the reason for
@@ -55,6 +55,12 @@ How a button stands:
 - **Buttons go in a `crt.FlexContainer`, never directly on a grid (pass/fail).** The flex container adapts to caption
   length and translation and keeps the buttons' heights aligned. A button beside an input (*Calculate* beside a
   value) shares one flex container with it.
+- **A button you add beside an existing one takes that button's `size` (default)**, in the page header, a panel
+  toolbar or a dialog alike, whether the neighbour is native, from the template or the stand's own. Read the
+  neighbour's `size` before writing yours (`get-page`, the template's `bundle.json`); a neighbour without `size`
+  renders the component default (`get-component-info crt.Button`), so give yours the same value or none. Never a size
+  of your own choosing: one row of buttons shares one height, and a filled button a step lower shows at once. On a
+  list panel's toolbar too: copy the neighbour's `size` when it has one, and set none when it has none.
 - **A button is visible and active only when it can be used (default)**, by record state and user rights; an action
   that no longer applies in the current state is hidden (*Submit* once the record is under approval). How:
   `page-schema-converters`, `business-rules`.
@@ -112,7 +118,7 @@ of two places (heuristic):**
 - a button at the right end of the panel header, set apart from the standard icons. It is the only way to put a button
   at the right end, and it has a cost: the title gets a fixed share of the header, so a long or translated title, or a
   zoom, can cut it. Take it only for a title that fits its share uncut in the first-screen window. The recipe, as the
-  shipped `SysSettings_FormPage` writes it (*Evidence*):
+  shipped `SysSettings_FormPage` writes it (*Evidence* in `page-modification-actions-details`):
   - on the panel: `fullWidthHeader: true` and a numeric `titleWidth`, the title's share of the header in percent;
   - in `tools`: one `crt.GridContainer` with two columns, `columns: ["minmax(32px, 1fr)", "max-content"]`;
   - in its first column: a `crt.FlexContainer` (`gap: "none"`) with the standard icons;
@@ -134,7 +140,7 @@ other buttons, it is `color: "outline"`; beside the standard buttons (`⋮`, sea
 
 **A group's action in the main area goes into its header tools, set apart from the title by a padding (default).** The
 header keeps `fullWidthHeader: false`: the title takes the width of its own text in any language and at any zoom, and
-the tools start right after it (*Evidence*), so a button placed there bare reads as part of the title. Put the button
+the tools start right after it (*Evidence* in `page-modification-actions-details`), so a button placed there bare reads as part of the title. Put the button
 in a `crt.FlexContainer` with a left padding from the spacing grid (`padding: { left: "medium" }`), inside the one
 `crt.GridContainer` of `tools` (`get-component-info crt.ExpansionPanel`). Do not switch the header to
 `fullWidthHeader: true`: the title would get a fixed share and could be cut.
@@ -167,7 +173,7 @@ Primary and coloured buttons in any context
 Icons
 - **An icon matches its action unambiguously (default); every icon button has a tooltip and an accessible name
   (pass/fail).** The accessible name: principle 7 of `page-modification-design`. An icon-only `crt.Button`
-  (`iconPosition: "only-icon"`) shows its `caption` as the tooltip and the accessible name (*Evidence*), so the
+  (`iconPosition: "only-icon"`) shows its `caption` as the tooltip and the accessible name (*Evidence* in `page-modification-actions-details`), so the
   tooltip is written in `caption`. The icon is a registered name from the `ButtonIcon` list of
   `get-component-info crt.Button`; an unregistered name renders nothing.
 - **A set of related actions or menu items gets distinct, fitting icons (default)** from the Freedom UI library, in one
@@ -184,21 +190,5 @@ Typical mistakes
 - A list's main row action only in the row menu -> *Lists*.
 
 Evidence
-- Panel header with a list's own action at the right end: the `ValuesPanel` of the shipped `SysSettings_FormPage`
-  (*Values for users and roles*), read with `get-page` and rendered on Creatio 10.3.1281 (2026-12-04):
-  `fullWidthHeader: true`, `titleWidth: 18` (the title 277 px of a 1553 px header), the two `tools` columns and the
-  flex containers as the recipe gives them, the button `color: "outline"`.
-- With `fullWidthHeader: false` the platform ignores `titleWidth`: the title is as wide as its text and the tools
-  start 5 px after it (the Participants panel of `Tasks_FormPage`, Creatio 10.3.1281, 2026-12-04).
-- An icon-only button's tooltip and accessible name: with `iconPosition: "only-icon"` the rendered `crt.Button`
-  carries its `caption` in its title and ARIA label attributes (Creatio 10.3.1395, 2026-12-11).
-- The page group the templates ship: Save, Cancel, Close and the lock (`SetRecordRightsButton`) in the headers of
-  `BasePageFreedomTemplate`, `PageWithTabsFreedomTemplate`, `PageWithAreaFreedomTemplate`,
-  `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
-  2026-12-04).
-- Product decisions of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
-  2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: a place per action. Of 2026-12-02: trimming moves
-  actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per
-  context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel
-  header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut, a panel-header button's
-  look.
+The sources and versions of the measured values, and the dates of the product decisions:
+`page-modification-actions-details`.
