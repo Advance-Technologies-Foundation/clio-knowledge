@@ -44,9 +44,10 @@ public sealed class IntermediateEventsGuidanceTests
     /// The details article's design target, in response characters; it holds the name rules, read-back, one pairing and
     /// the evidence of both platforms (raised from 8,000 when the QA measurements and the name rules moved here, so the
     /// guide keeps its build rules under its own target, to 10,500 for the runs of the package's two confirmations, and to
-    /// 11,000 for the .NET 8 stand's runs of 1.6.6.279 and 1.6.6.280).
+    /// 11,000 for the .NET 8 stand's runs of 1.6.6.279 and 1.6.6.280, to 11,600 for the 1.6.6.287 runs: a throw in its own
+    /// inner split/join before a terminate, and the count of processes a throw starts).
     /// </summary>
-    private const int DetailsDesignTargetResponseCharacters = 11_000;
+    private const int DetailsDesignTargetResponseCharacters = 11_600;
 
     private const string ArticlePath = "guidance/mcp/guides/processes/intermediate-events.md";
 
@@ -72,10 +73,11 @@ public sealed class IntermediateEventsGuidanceTests
     /// after review is about 19,800 (the throw-signal gate, the insertion recipe's MUSTs and the parked-run rules grew
     /// it); the headroom was for the final package contract. That contract arrived with the QA round (the throw-signal
     /// and running-instances confirmations), so the target is 21,000, after the name rules and rarer sentences moved
-    /// to the <c>-details</c> article. A larger addition is split there too. The 19,000-byte inline rule is asserted
-    /// separately.
+    /// to the <c>-details</c> article. A larger addition is split there too. It is 21,100 since the page after a signal
+    /// wait names the default's step too (set the flag on the wait, or tell the user). The 19,000-byte inline rule is
+    /// asserted separately.
     /// </summary>
-    private const int DesignTargetResponseCharacters = 21_000;
+    private const int DesignTargetResponseCharacters = 21_100;
 
     [Test]
     [Description("The guide is registered banner-less, ungated and without a legacy route, required by the library, its description opens with the contract gate, and the element catalog, its details, process-modeling, the process routing map, the routing map's process row, the timer-start guide and the digest card send the reader to it.")]
@@ -301,7 +303,7 @@ public sealed class IntermediateEventsGuidanceTests
             "TELL THE USER, for \"a month later\" or a fixed calendar date: a wait counts seconds and refuses months, so recommend a timer start that runs daily and picks the records whose date has come, skipping the ones already handled (`process-timer-start`), instead of a wait. Use a fixed number of days or weeks only when the user asked for it.",
             "A throw named like the process's OWN custom-signal start (designer-drawn) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Put that check before the throw: an exclusive gateway that reads the data, with the throw only on its continue arm. Never build or offer it unbounded; tell the user the chain runs until that data stops it.",
             "A task deadline (\"escalate if not done in 2 days\") needs a boundary timer, not buildable: offer the designer. Never imitate it with a parallel timer branch: its end terminates the run, the task's next steps included.",
-            "Unlike after a timer, a page after a signal wait can open on the user's screen: set `useBackgroundMode: false` when it must (not reliable in the default).",
+            "Unlike after a timer, a page after a signal wait can open on the user's screen; in the default it may not. When it must open, set `useBackgroundMode: false` on the wait; otherwise TELL THE USER it may not open.",
             "TELL THE USER when you build one: a raw SQL update does not release the wait, and a record deleted before the run reaches it fails the run.",
             "A record the user running the process cannot read does NOT fail the run: it parks and resumes on the change.",
             "`on` is `modified` (the default) or `deleted`; `added` is refused",
@@ -338,7 +340,7 @@ public sealed class IntermediateEventsGuidanceTests
             "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error; putting a wait back under a new code does not release it.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
             "the designer's \"Save current version\" saved a code rename unwarned.",
-            "(a designer code rename fails it; the designer warns on removing it);",
+            "(a designer code rename fails it; removing the wait in the designer warned \"Process has several running instances\");",
             "come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process too); 1.6.6.280 asks both in one refusal, refuses a removal whose runs cannot be counted and names the self-restart loop in the throw refusal.",
             "1.6.6.281 rewords the refusals, refuses a removal with no schema Id as uncounted and lists custom-signal starts as unsupported (with no near match from 1.6.6.282). 1.6.6.287 counts the processes a throw starts and warns on a throw's inner split/join too.",
             ".NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with 1.6.6.278; with 1.6.6.279 the refusals named a removed wait with its parked timer run and an added throw's signal;",
@@ -396,8 +398,8 @@ public sealed class IntermediateEventsGuidanceTests
             ("removing a wait gives no warning", "an in-place edit that removes a wait while runs are running is now refused with running-instances-confirmation-required"),
             ("names them in a notice", "the post-save wait-removal notice is gone; the edit is refused until the user confirms"),
             ("never build that", "a conditional self-restart (a retry) is valid; the write answers with a specific notice"),
-            ("the waiting branch's work included", "branch order decides: a throw that reaches an inner join first can let the waiting branch run ahead, so a terminate CAN end the run before that work, not always"),
-            ("which runs would be stranded", "the refusal gives counts, not run names: tell the user how many runs would be stranded"),
+            ("the waiting branch's work included", "the shape decides: with the throw in its own inner split/join the waiting step ran in both flow orders, with the throw straight to the terminate the terminate won, so a terminate CAN end the run before that work, not always"),
+            ("which runs would be stranded", "from CrtProcessBuilder 1.6.6.287 the refusal gives counts, not run names: tell the user how many runs would be stranded"),
             ("the runs a refusal counted", "a refusal may count no runs; the yes is to the refusal's running-instances question"),
             ("without stopping the task", "a parallel timer branch ends in a terminate and drops the task's next steps; offer the designer"),
             ("drop or rename it", "a renamed throw is asked about again; the package's combined refusal says drop it"),
@@ -432,11 +434,11 @@ public sealed class IntermediateEventsGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            guide.Should().Contain("under IIS a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them; stuck runs stay Running until cancelled.",
+            guide.Should().Contain("under IIS (.NET, not .NET Framework) a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them.",
                 because: "measured: builder- and designer-made timers saved after the second instance started were lost alike");
-            details.Should().Contain("When the IIS restart helper left a second instance (Common.log: two \"OnStart - Application started\" lines seconds apart, no Application_End between; port 5000 is no sign on a shared host, where another Creatio may answer), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never;",
+            details.Should().Contain("When a restart under IIS left a second Creatio instance running outside IIS (Common.log: two \"OnStart - Application started\" lines seconds apart, no Application_End between; port 5000 answering proves nothing: on a shared host another Creatio may answer it), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never;",
                 because: "the details article carries the discriminating sign and the measured counts");
-            details.Should().Contain("QA's (builder 7/28, designer 0/20 never) likely too, not verified. Cure (not run): end that process on the host; re-saving cannot help; stuck runs stay Running until cancelled. A retest in December 2026 on 10.3.1486.0 (.NET 8, PostgreSQL) and 10.3.1499.0 (.NET Framework, MSSQL) with 1.6.6.284: 79 of 79 30-second timers, builder- and designer-made, fired on time; on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait.",
+            details.Should().Contain("QA's (builder 7/28, designer 0/20 never) likely too, not verified. Cure (not run): end that process on the host; re-saving cannot help; stuck runs stay Running until cancelled. A retest in December 2026 on 10.3.1486.0 (.NET 8, PostgreSQL) and 10.3.1499.0 (.NET Framework, MSSQL) with 1.6.6.284: 79 of 79 30-second timers, builder- and designer-made, fired on time; on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait (that run's background mode not recorded; a custom-mode wait with it off was not run).",
                 because: "the QA stand was never checked for a second instance, so its cause stays an inference shown with its counts, and the cure is untested");
             guide.Should().Contain("Read back, the name rules, evidence and a lost timer's sign and cure: `process-intermediate-events-details`.",
                 because: "the guide names no sign of the second instance itself, so it must point to the article that does");
@@ -446,9 +448,11 @@ public sealed class IntermediateEventsGuidanceTests
                 because: "the loss is not builder-specific: designer-made timers saved after the second instance started were lost too");
             pair.Should().NotContainEquivalentOf("under investigation",
                 because: "the timer loss is explained now; no open investigation remains in these articles");
+            guide.Should().NotContain("stuck runs stay Running",
+                because: "one owner: the details article carries the cure and that stuck runs stay Running until cancelled");
             guide.Should().NotContain("on .NET 8 a second instance",
                 because: "the second instance comes from the IIS restart helper, not from the runtime: the guide says under IIS");
-            details.Should().Contain("port 5000 is no sign on a shared host",
+            details.Should().Contain("port 5000 answering proves nothing: on a shared host another Creatio may answer it",
                 because: "on a shared host port 5000 can answer with a different Creatio while every timer fires; the Common.log lines are the sign");
             guide.Should().NotContain("OnStart",
                 because: "the sign lives only in the details article, where it carries its discriminating condition: two OnStart lines seconds apart with no Application_End between");
@@ -457,7 +461,7 @@ public sealed class IntermediateEventsGuidanceTests
 
     [Test]
     [Description("A page after a signal wait is promised only with background mode off, as measured: no article claims the default background mode opens it, and the page after a timer stays closed.")]
-    public void PageAfterASignalWait_ShouldOpenOnlyWithBackgroundModeOff()
+    public void PageAfterASignalWait_ShouldBePromisedOnlyWithBackgroundModeOff()
     {
         // Arrange
         string guide = ReadCollapsed(ArticlePath);
@@ -470,11 +474,11 @@ public sealed class IntermediateEventsGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            guide.Should().Contain("Unlike after a timer, a page after a signal wait can open on the user's screen: set `useBackgroundMode: false` when it must (not reliable in the default).",
+            guide.Should().Contain("Unlike after a timer, a page after a signal wait can open on the user's screen; in the default it may not. When it must open, set `useBackgroundMode: false` on the wait; otherwise TELL THE USER it may not open.",
                 because: "on .NET 8 with PostgreSQL the page did not open in 3 of 3 default runs and opened with background mode off; the guide names that condition and no platform split");
             guide.Should().Contain("A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on",
                 because: "after a timer no page opened, as stated before");
-            details.Should().Contain("on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait.",
+            details.Should().Contain("on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait (that run's background mode not recorded; a custom-mode wait with it off was not run).",
                 because: "the evidence carries the retest that contradicts the earlier pass");
             all.Should().NotContain("still opens on the user's screen",
                 because: "the default background mode was measured not to open the page");
