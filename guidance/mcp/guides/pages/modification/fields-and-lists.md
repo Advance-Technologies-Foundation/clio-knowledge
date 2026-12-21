@@ -165,17 +165,16 @@ Tell the user the choice for each list. A lookup is not a related list. Build th
   the user the reason; a list whose size or total nobody asks about gets none.
 
 Read-only detail
-**A read-only detail changes no record from any of its controls (pass/fail on the rendered page).** Hiding only the
-add (`+`) button is not enough: rows edited in place, a row menu and a bulk action on selected rows still create,
-change or delete records. A read-only detail has:
-- no add (`+`) button and no import in its panel header;
-- inline adding and editing off;
-- a row menu with Open only: rows still open, a read-only list is for looking records up;
-- no bulk action that changes records when rows are selected (the platform adds bulk Delete by default).
+**A read-only detail changes no record from any of its controls (pass/fail on the rendered page).** Hiding the add
+(`+`) button is not enough. A read-only detail has no add (`+`) button and no import, no inline adding or editing, and
+no bulk action that changes records (the platform adds bulk Delete by default).
+**Ask the user whether the records may be opened (default: ask).** Open in the row menu, a double click and the cell
+links all open the record's editable page: close all of them (strict), or keep one Open item; an object without an
+edit page gets the strict one.
 
-How to set each: `get-component-info crt.DataGrid` (`features`, `rowToolbarItems`, `bulkActions`) and
-`get-component-info composite='Expanded list'` (the panel's toolbar); the wiring: `related-list`. Check on the
-rendered page that one row, and a selection of several rows, offer nothing that changes a record.
+How, both variants: *Read-only detail* in `get-component-info crt.DataGrid` (§ 5.3); the toolbar: `get-component-info
+composite='Expanded list'`; the wiring: `related-list`. Check on the rendered page that one row, and a selection of
+several rows, offer nothing that changes a record.
 
 Section list page
 The rules of a section list page (one list, starting view, sort, counters, quick filters) and where its filters,
