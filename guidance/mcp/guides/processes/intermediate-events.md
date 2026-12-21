@@ -38,7 +38,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
-- The run parks; a one-shot scheduler job continues it when due. A parked timer holds no worker and survives a restart; under IIS (.NET, not .NET Framework) a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
+- The run parks; a one-shot scheduler job continues it when due. A parked timer holds no worker and survives a restart; under IIS on .NET a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
@@ -76,7 +76,7 @@ Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinis
 EXACTLY the throw's name, letter case included: on PostgreSQL the catch matches only the exact name, on MSSQL any
 letter case; a custom-signal start, only the exact name.
 - TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires from any process on the environment; nothing else releases it.
-A new `signalWait` of either mode runs the following elements in the background by default; both `useBackgroundMode` values are accepted. Unlike after a timer, a page after a signal wait can open on the user's screen; in the default it may not. When it must open, set `useBackgroundMode: false` on the wait; otherwise TELL THE USER it may not open.
+A new `signalWait` of either mode runs the following elements in the background by default; both `useBackgroundMode` values are accepted. Unlike after a timer, a page after a signal wait can open on the user's screen; in the default it may not. When it must open, set `useBackgroundMode: false` on the wait (measured on a record wait); otherwise TELL THE USER it may not open.
 
 == signalThrow ==
 `"signalThrow": { "name": "UsrOrderSyncFinished" }`. A thrown signal is ENVIRONMENT-WIDE: it starts EVERY enabled
