@@ -50,23 +50,20 @@ and non-ASCII letters are allowed.
   element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.
 
 == Evidence ==
-A conditional or default flow out of an event is refused (`process-intermediate-events`) as the
-designer draws only sequence flows from one.
+A conditional or default flow out of an event is refused because the designer draws only sequence flows from one.
 Designer saves of every kind and runs, December 2026, on Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted
-processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); job and run state read after the runs; the designer's "Save current version" saved a code
-rename without a warning. Builds and edits through these tools: 10.3.1455.0,
+processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); job and run state read after the runs; the designer's "Save current version" saved a code rename unwarned. Builds and edits through these tools: 10.3.1455.0,
 CrtProcessBuilder 1.6.6.274 and .275. The builder's own refusals and notices (refused units and
 `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
-notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.284, not runs. From 1.6.6.276 a dropped filter gets a notice and `eventSubProcess.flows[]` carries `kind`, `condition` and `label`; from 1.6.6.277 the message-name check counts only a catch message at any level and a message start inside an event sub-process; from 1.6.6.278 a timer with no wait of its own reads back as `{}`. The notices for a throw reaching a terminate before a join or named like the
+notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.287, not runs. From 1.6.6.276 a dropped filter gets a notice and `eventSubProcess.flows[]` carries `kind`, `condition` and `label`; from 1.6.6.277 the message-name check counts only a catch message at any level and a message start inside an event sub-process; from 1.6.6.278 a timer with no wait of its own reads back as `{}`. The notices for a throw reaching a terminate before a join or named like the
 process's own start, and the two confirmations (a new or renamed throw; a wait removed or replaced
-with runs running), come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too);
-1.6.6.280 asks both in one refusal, refuses a removal whose runs cannot be counted and names the self-restart loop in the throw refusal. 1.6.6.281 rewords the refusals, refuses a removal with no schema Id as uncounted and lists custom-signal starts as unsupported (with no near match from 1.6.6.282).
+with runs running), come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process too);
+1.6.6.280 asks both in one refusal, refuses a removal whose runs cannot be counted and names the self-restart loop in the throw refusal. 1.6.6.281 rewords the refusals, refuses a removal with no schema Id as uncounted and lists custom-signal starts as unsupported (with no near match from 1.6.6.282). 1.6.6.287 counts the processes a throw starts and warns on a throw's inner split/join too.
 .NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with
 1.6.6.278; with 1.6.6.279 the refusals named a removed wait with its parked timer run and an added throw's signal; with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.284 clio's end-to-end tests of these events passed, 33 of 33, a designer-drawn event sub-process among them.
 A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL) with CrtProcessBuilder 1.6.6.278 measured: a terminate reached from a message throw ends the whole run as Completed, the waiting branch's work
 skipped, while a parallel join after the throw runs both branches; a wait removed and re-added while a run is
-parked on it leaves that run Running with no error (a designer code rename fails it; removing the wait in the designer warned "Process has several running
-instances"); a page after a record wait opened on the user's screen, one after a timer did not; a record wait run by a user who cannot read the record
+parked on it leaves that run Running with no error (a designer code rename fails it; the designer warns on removing it); a page after a record wait opened on the user's screen, one after a timer did not; a record wait run by a user who cannot read the record
 resumed on the change; on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did
 (the collation); a "whichever comes first" parallel split ended at the first wait's terminate,
 cancelling the other wait, unless a step after a wait waited for a person. Once on .NET Framework a timer due during a restart fired late. When the IIS restart helper left a second instance (Common.log: two "OnStart - Application started" lines seconds apart, no Application_End between; port 5000 is no sign on a shared host, where another Creatio may answer), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never; QA's (builder 7/28, designer 0/20 never) likely too, not verified. Cure (not run): end that process on the host; re-saving cannot help; stuck runs stay Running until cancelled. A retest in December 2026 on 10.3.1486.0 (.NET 8, PostgreSQL) and 10.3.1499.0 (.NET Framework, MSSQL) with 1.6.6.284: 79 of 79 30-second timers, builder- and designer-made, fired on time; on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait. Not run: a message wait across an

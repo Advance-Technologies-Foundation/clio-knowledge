@@ -332,15 +332,15 @@ public sealed class IntermediateEventsGuidanceTests
             "To act on many records at a set time, prefer ONE timer start that reads the due records (`process-timer-start`) to one parked timer, a job on the shared scheduler, per record.",
             "Runs already parked keep waiting and resume on the version they started on, also after the process is deactivated or a new version is made actual (measured on a timer and a record wait).",
             "Inserting a wait before a parked one or changing one in place also edits the graph runs resume on: when runs may wait, prefer `modify-business-process-as-new-version` (`process-version-writes`) and tell the user parked runs finish on the old version.",
-            "An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package REFUSES it while the version has running instances or they cannot be counted (`running-instances-confirmation-required`). Tell the user which runs would be stranded, or that they could not be counted (they stay Running until cancelled); set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked; otherwise make a new version. If the modify contract lacks that flag, no refusal may come: ask the user first or make a new version. An edit that also adds or renames a throw gets ONE refusal (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop it; if they decline the removal, make it a new version (with `confirm-signal-throw` if they agreed to the throw).",
+            "An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package REFUSES it while the version has running instances or they cannot be counted (`running-instances-confirmation-required`). Tell the user how many runs would be stranded (or that they could not be counted) and that they stay Running until cancelled; set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked; otherwise make a new version. If the modify contract lacks that flag, no refusal may come: ask the user first or make a new version. An edit that also adds or renames a throw gets ONE refusal (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop it; if they decline the removal, make it a new version (with `confirm-signal-throw` if they agreed to the throw).",
             "A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true` (`signal-throw-confirmation-required`), also on an inactive new version: set it only after the user's yes, never unasked. If, on that refusal, the tool has no such argument, or you sent it as true and got this same refusal back, clio is older than the package: tell the user to update clio (also for `confirm-running-instances`). Other edits of a process that already throws need no flag. Activating a designer-saved version with a throw is not refused: the confirmation is yours.",
             "To rename an element for the user, change its CAPTION in place: `setElement` with `elementUpdate: { \"caption\": \"<new text>\" }` (`process-modeling-details`). Code and UId stay, so parked runs keep resuming.",
             "Never remove and re-add a wait to rename it: the new wait has a new code, and a run parked on the old one stays Running for good, with no error; putting a wait back under a new code does not release it.",
             "NEVER rename the CODE of an element that runs may be parked on, in the version they run",
-            "the designer's \"Save current version\" saved a code rename without a warning.",
-            "(a designer code rename fails it; removing the wait in the designer warned \"Process has several running instances\");",
-            "come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process counts too); 1.6.6.280 asks both in one refusal, refuses a removal whose runs cannot be counted and names the self-restart loop in the throw refusal.",
-            "1.6.6.281 rewords the refusals, refuses a removal with no schema Id as uncounted and lists custom-signal starts as unsupported (with no near match from 1.6.6.282).",
+            "the designer's \"Save current version\" saved a code rename unwarned.",
+            "(a designer code rename fails it; the designer warns on removing it);",
+            "come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process too); 1.6.6.280 asks both in one refusal, refuses a removal whose runs cannot be counted and names the self-restart loop in the throw refusal.",
+            "1.6.6.281 rewords the refusals, refuses a removal with no schema Id as uncounted and lists custom-signal starts as unsupported (with no near match from 1.6.6.282). 1.6.6.287 counts the processes a throw starts and warns on a throw's inner split/join too.",
             ".NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with 1.6.6.278; with 1.6.6.279 the refusals named a removed wait with its parked timer run and an added throw's signal;",
             "with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.284 clio's end-to-end tests of these events passed, 33 of 33, a designer-drawn event sub-process among them.",
             "Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`) and message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
@@ -351,7 +351,7 @@ public sealed class IntermediateEventsGuidanceTests
             "a wait removed and re-added while a run is parked on it leaves that run Running with no error (a designer code rename fails it;",
             "on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did",
             "Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0",
-            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.284, not runs."
+            "are the package's contract and its tests up to CrtProcessBuilder 1.6.6.287, not runs."
         ];
 
         // Act
@@ -396,6 +396,7 @@ public sealed class IntermediateEventsGuidanceTests
             ("removing a wait gives no warning", "an in-place edit that removes a wait while runs are running is now refused with running-instances-confirmation-required"),
             ("names them in a notice", "the post-save wait-removal notice is gone; the edit is refused until the user confirms"),
             ("never build that", "a conditional self-restart (a retry) is valid; the write answers with a specific notice"),
+            ("which runs would be stranded", "the refusal gives counts, not run names: tell the user how many runs would be stranded"),
             ("the runs a refusal counted", "a refusal may count no runs; the yes is to the refusal's running-instances question"),
             ("without stopping the task", "a parallel timer branch ends in a terminate and drops the task's next steps; offer the designer"),
             ("drop or rename it", "a renamed throw is asked about again; the package's combined refusal says drop it"),

@@ -156,7 +156,7 @@ refused: branch in an exclusive gateway after it.
   Running for good, with no error; putting a wait back under a new code does not release it.
 - An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
   REFUSES it while the version has running instances or they cannot be counted
-  (`running-instances-confirmation-required`). Tell the user which runs would be stranded, or that they could not be counted (they stay Running until cancelled); set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked;
+  (`running-instances-confirmation-required`). Tell the user how many runs would be stranded (or that they could not be counted) and that they stay Running until cancelled; set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked;
   otherwise make a new version. If the modify contract lacks that flag, no refusal may come: ask the user first or make a new version. An edit that also adds or renames a throw gets ONE refusal
   (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop it; if they decline the removal, make it a new version (with `confirm-signal-throw` if they agreed to the throw). Inserting a wait before a parked one or changing one
   in place also edits the graph runs resume on: when runs may wait, prefer
