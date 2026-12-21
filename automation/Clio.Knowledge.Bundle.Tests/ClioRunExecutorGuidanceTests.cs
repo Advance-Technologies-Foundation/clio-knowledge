@@ -15,7 +15,7 @@ namespace Clio.Knowledge.Bundle.Tests;
 public sealed class ClioRunExecutorGuidanceTests
 {
     [Test]
-    [Description("The DataForge guide runs the destructive DataForge tools through clio-run and keeps the note for older clio builds.")]
+    [Description("The DataForge guide runs the destructive DataForge tools through clio-run and tells older clio builds, which have no clio-run, to call them by name.")]
     public void DataForgeGuide_ShouldRunDestructiveToolsThroughClioRun()
     {
         // Arrange
@@ -29,8 +29,11 @@ public sealed class ClioRunExecutorGuidanceTests
         guide.Should().Contain(
             "Invoke the destructive DataForge tools `dataforge-initialize` and `dataforge-update` through the same `clio-run` executor",
             because: "clio-run dispatches destructive long-tail tools; clio-run-destructive is only a deprecated alias");
-        guide.Should().Contain("clio builds older than 8.1.0.72 reject destructive tools in `clio-run`",
-            because: "the bundle still declares clio 8.1.0.x compatible, and clio-run accepts destructive tools only from 8.1.0.72");
+        guide.Should().Contain(
+            "clio builds older than 8.1.0.72 have no `clio-run` executor: there every tool, the DataForge tools included, is listed in `tools/list`, so call `dataforge-initialize` and `dataforge-update` by their own names.",
+            because: "the bundle still declares clio 8.1.0.x compatible, and clio-run first shipped in 8.1.0.72");
+        guide.Should().NotContain("reject destructive tools in `clio-run`",
+            because: "no released clio-run ever refused a destructive tool: the refusal was removed in the release that first shipped clio-run");
     }
 
     [Test]
