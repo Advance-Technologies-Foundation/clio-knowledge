@@ -150,6 +150,9 @@ The default is two layers together:
   the child has no section of its own (`related-page-binding`; the add button: `related-list` (*Mechanism A*)).
 - **Only a small list skips the pages (heuristic):** three columns or fewer, each a short value (a tag, a date, an
   amount), and no long text. A list with more columns gets a page as well as inline editing.
+- **Every related list keeps the `+` of the *Expanded list* composite in its panel header (pass/fail on the rendered
+  page)**, inline adding on or off: the inline row is added to it, never in its place. Only a small list may add by
+  the inline row alone; a read-only list has no add action (*Read-only detail*).
 
 Tell the user the choice for each list. A lookup is not a related list. Build the list with `related-list` and
 `get-component-info composite='Expanded list'`.
@@ -189,6 +192,7 @@ Typical mistakes
 - Columns keep their default widths, cutting values while the right part stays empty, or every column of the object
   is shown -> *List columns*.
 - A panel header unlike the Designer's: a stretched title, a bare chevron, glued toolbar icons -> *Related lists*.
+- A related list adds only by the inline row at its end, with no `+` in its panel header -> *Related lists*.
 
 Evidence
 - Column default widths: the data table's width constants in the platform UI source, read on 2026-12-10; not measured
@@ -196,10 +200,4 @@ Evidence
 - `fitContent` and the default bulk actions on `crt.DataGrid`, the `crt.Summaries` binding, `crt.Switch`,
   `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry, read on 2026-12-10 from the catalog not tied
   to a version.
-- Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field
-  width, group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page
-  per related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
-  Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
-  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display
-  name is not a page rule; with inline editing off, the page adds and edits; a read-only detail changes no record
-  from any control).
+- Product decisions of 2026-11-28, except those dated in `page-modification-fields-and-lists-details` (*Evidence*).
