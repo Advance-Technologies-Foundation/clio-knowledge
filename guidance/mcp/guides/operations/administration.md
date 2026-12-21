@@ -122,7 +122,18 @@ do not claim the client guarantees secret-free logs on every Creatio version.
 ## Roles, memberships and functional associations
 
 Create roles with a new GUID, name, type and existing parent-id. Types 0, 1, 3 and 6 use create;
-type 2 uses ensure-manager. Update may rename or move a compatible non-manager role; cycles and
+type 2 uses ensure-manager.
+
+A functional role (type 6) that an app needs goes into the app's package: pass package=<the app's
+package> (--package on the command line) to manage-role action=create. clio checks the binding
+before it creates the role and binds the role right after, so the role installs with the app.
+Without package the role exists on this site only, and a later call that binds rows naming it
+(record or object rights with package) fails with "Data is not bound for connected object
+SysAdminUnit". package applies only to create and only to type 6, and needs clio 8.1.0.176 or
+later; an older clio refuses it as unknown, so bind the role with create-data-binding-db before
+granting it rights. A create that reports the role NOT bound to the package still created the
+role: inspect it and bind it, do not create it again. Leave package out for a role that stays on
+this site. Update may rename or move a compatible non-manager role; cycles and
 cross-connection-type moves are rejected. Root/system roles and roles with direct members or children
 cannot be deleted by this flow. Remove or move dependencies deliberately before deleting a custom role.
 
