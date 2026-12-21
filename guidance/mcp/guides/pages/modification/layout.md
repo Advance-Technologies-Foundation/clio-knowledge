@@ -38,7 +38,8 @@ Page composition
 
 Islands
 - On a complex record page, prefer islands: record header; profile island for key stable data; metrics, widgets and
-  charts; related record profiles; progress bar; tabs and collapsible expansion panels for secondary information.
+  charts; related record profiles; progress bar. Secondary information goes into tabs, and inside a tab into
+  expansion panels, which are not islands.
 - Avoid mixing one-column and two-column fields in one group unless it improves reading flow.
 - **A new island takes the island recipe, not the Designer defaults.** A new island (a `crt.GridContainer` or a
   card-style group), as the Designer names each setting and as the page code writes it:
@@ -50,10 +51,14 @@ Islands
     write it (renders white, Creatio 10.3.1404)
 
   Other properties: `get-component-info crt.GridContainer`.
-- **A collapsible island takes the same recipe on the panel itself, in keywords only (pass/fail).** When an island
-  collapses (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look
+- **A collapsible island in the side column takes the same recipe on the panel itself, in keywords only
+  (pass/fail).** When a side-column island collapses (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look
   goes on the panel: the same `borderRadius` and `padding`, and no `color` (a panel has no colour setting and renders
   white). How the panel renders each value: `get-component-info crt.ExpansionPanel`.
+- **A panel inside a tab is not an island (pass/fail).** A field group or related list on a tab is a plain
+  `crt.ExpansionPanel` with no `borderRadius`, `color` or island padding: the panel host already draws the card, and a
+  radius keyword adds a 1 px border inside it that native tab panels do not have. Set them only where the native page
+  on the same template draws them.
 - **Plain grid for inputs (not an island) (default).** A bare `crt.GridContainer` that only lays out inputs inside
   an island, panel or tab has no card chrome: Column spacing Large and Row spacing None
   (`gap: { columnGap: "large", rowGap: "none" }`), Border radius None (`borderRadius: "none"`), no padding
