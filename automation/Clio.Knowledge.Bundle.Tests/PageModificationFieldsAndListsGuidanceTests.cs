@@ -388,6 +388,31 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     }
 
     [Test]
+    [Description("Every related list keeps the Expanded list header '+' beside inline add; only a small list adds by the inline row alone, and a read-only list has no add action (decision of 2026-12-22).")]
+    public void RelatedLists_ShouldKeepTheHeaderAddButtonBesideInlineAdd()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+        string details = Flat(DetailsPath);
+        string relatedList = Flat(RelatedListPath);
+
+        // Assert
+        guide.Should().Contain("**Every related list keeps the `+` of the *Expanded list* composite in its panel header (pass/fail on the rendered page)**, inline adding on or off: the inline row is added to it, never in its place. Only a small list may add by the inline row alone; a read-only list has no add action (*Read-only detail*).")
+            .And.Contain("- A related list adds only by the inline row at its end, with no `+` in its panel header -> *Related lists*.")
+            .And.Contain($"Product decisions of 2026-11-28, except those dated in `{DetailsId}` (*Evidence*).");
+        details.Should().Contain("2026-12-22 (every related list keeps the `+` in its panel header, inline adding on or off; the inline row alone only on a small list)",
+            because: "the decision behind the rule is dated in the -details evidence");
+        relatedList.Should().Contain("Inline add comes IN ADDITION to the composite's header add button, never instead of it: every related list keeps the header `+` (Mechanism A)")
+            .And.Contain("Only a small list (three columns or fewer, each a short value: `page-modification-fields-and-lists` (*Related lists*)) may add by the inline row alone")
+            .And.Contain("A list the task calls read-only has no add action at all")
+            .And.Contain("Product decision of 2026-12-22")
+            .And.Contain("- Removing the composite's header add button because inline add is on.");
+        relatedList.Should().NotContainAny(
+            ["omits the composite's header add button", "the inline add row IS the add affordance"],
+            because: "a builder that read this removed the + from every related list, and users could not see how to add a record");
+    }
+
+    [Test]
     [Description("related-list keeps only the add mechanics: the defaults moved to the guide, and no rule there contradicts 'inline always on plus a page'.")]
     public void RelatedList_ShouldPointToTheGuideForDefaults()
     {
