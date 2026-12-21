@@ -3,8 +3,7 @@ clio MCP process-intermediate-events guide - waits and throws in the middle of a
 Scope
 This guide owns the five intermediate events the builder makes: the catch timer (`timerWait`, the designer's Wait for
 timer), the catch signal (`signalWait`, Wait for signal), the throw signal (`signalThrow`),
-the catch message (`messageWait`) and the throw message (`messageThrow`). `process-modeling` owns the build recipe
-and the edit ops; `process-data-source-filters` owns the `filter` contract; `process-branch-conditions` owns branching
+the catch message (`messageWait`) and the throw message (`messageThrow`). `process-branch-conditions` owns branching
 after a wait.
 Gate: use these five types only when the `create-business-process` contract (`get-tool-contract` with
 `tool-names: ["create-business-process"]`) names `timerWait` - that clio refuses an older package up front. The short
@@ -15,14 +14,14 @@ Read each element back with `describe-business-process element=<name>`; read `pr
 == Which one ==
 - Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
   a timer start (`process-timer-start`), not a wait.
-- Wait until ONE known record is modified or deleted (an approval's status, a document's state) -> `signalWait` in
+- Wait until ONE known record is modified or deleted -> `signalWait` in
   record mode. React to ANY record of an object -> a record start (`process-data-elements`), not a wait.
 - Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
 - Hand over to a parallel branch of the same run -> the message pair below.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
   the designer, not a parallel split (a terminate after the first wait cancels the other, unless a step waiting for a person comes first: then both branches run).
 - A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable: offer the designer. Never imitate it with a parallel timer branch: its end terminates the run, the task's next steps included.
-Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and
+Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`) and message starts, event sub-processes, boundary and
 non-interrupting events, the event-based gateway. Edit them in the classic designer.
 
 == timerWait ==
@@ -38,7 +37,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
-- The run parks; a one-shot scheduler job continues it when due. A parked timer holds no worker and survives a restart; on .NET 8 a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
+- The run parks; a one-shot scheduler job continues it when due. A parked timer holds no worker and survives a restart; under IIS on .NET 8 a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
@@ -60,12 +59,10 @@ Record mode waits for ONE record, named by `recordId`:
   `changedColumns` only with `modified`: it then fires only when one of those columns changes; omitted, any column.
   Columns are codes, not captions.
 - `recordId` is REQUIRED, exactly one of: `{ "processParameter": "<Guid or lookup parameter>" }`,
-  `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` to take one column
-  of the record that output holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
+  `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` for one column of the record it holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
 - The record MUST exist when the run reaches the wait. An empty Id, or a record deleted before that, does not park:
-  the run fails at once and the instance ends in Error. A record the user running the process cannot read does NOT fail
-  the run: it parks and resumes on the change. When the record may be gone, read it first and branch around the wait
-  when it is not found.
+  the run fails at once, in Error. A record the user running the process cannot read does NOT fail
+  the run: it parks and resumes on the change. When the record may be gone, read it first and branch around the wait when it is not found.
 - The optional element-level `filter` narrows which change releases it (`process-data-source-filters`); unlike a
   signal start's, it may compare with a process parameter. In modify,
   `setFilter` / `clearFilter` change it. A custom-mode wait takes no filter: `setFilter` on it is refused.
@@ -74,28 +71,24 @@ Record mode waits for ONE record, named by `recordId`:
 - TELL THE USER when you build one: a raw SQL update does not release the wait, and a record deleted before the run
   reaches it fails the run.
 Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinished" }` (prefix from
-`get-schema-name-prefix`). ANY throw of that name on the environment releases it. ALWAYS use
+`get-schema-name-prefix`). ALWAYS use
 EXACTLY the throw's name, letter case included: on PostgreSQL the catch matches only the exact name, on MSSQL any
 letter case; a custom-signal start, only the exact name.
-- TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on
-  the environment, from any process; nothing else releases it.
-Every new `signalWait`, record or custom mode, runs the following elements in the background by default; both values of `useBackgroundMode` are accepted. Unlike after a timer, a page after a record wait
-still opens on the user's screen.
+- TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires from any process on the environment; nothing else releases it.
+A new `signalWait` of either mode runs the following elements in the background by default; both `useBackgroundMode` values are accepted. Unlike after a timer, a page after a signal wait can open on the user's screen; in the default it may not. When it must open, set `useBackgroundMode: false` on the wait (measured on a record wait); otherwise TELL THE USER it may not open.
 
 == signalThrow ==
 `"signalThrow": { "name": "UsrOrderSyncFinished" }`. A thrown signal is ENVIRONMENT-WIDE: it starts EVERY enabled
-process whose actual version has a custom-signal start of that name and releases EVERY waiting custom `signalWait` of that name, in every process
-and every run on the environment, including ones you did not build.
+process whose actual version has a custom-signal start of that name and releases EVERY waiting custom `signalWait` of that name, including ones you did not build.
 - STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow`
   that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST
-  state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the
-  listeners, so you cannot promise there are none), and how often it fires (once per run; once per record or per
+  state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool names them), the refusal's counts (below, if any), and how often it fires (once per run; once per record or per
   pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task,
-  an approval or a page, holds the throw until that element completes), and get an explicit yes BEFORE you call the tool. That covers a
+  an approval or a page, holds the throw until that element completes), and get an explicit yes before the call that lets it fire. That covers a
   create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`,
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
   A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
-  (`signal-throw-confirmation-required`), also on an inactive new version: set it only after the user's yes, never unasked. If, on that refusal, the tool has no such argument, or you sent it as true and got this same refusal back, clio is older than the package: tell the user to
+  (`signal-throw-confirmation-required`), also on an inactive new version, and counts the runs waiting for the name and the enabled processes it starts. If the tool's contract has that flag, send the write WITHOUT it first, give the user those counts (missing: unknown) and resend with it only after the yes, never unasked; else ask first. Saved instead (an older package): tell the user at once it is live; remove it unless they agree. If, on that refusal, the tool has no such argument, or you sent it as true and got this same refusal back, clio is older than the package: tell the user to
   update clio (also for `confirm-running-instances`). Other edits of a process that already throws need no flag. Activating a designer-saved version with a throw is not refused: the confirmation is yours.
   A throw named like the process's OWN custom-signal start (designer-drawn) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
   chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Put that check before the throw: an exclusive gateway that reads the data, with the throw only on its continue arm. Never build or offer it unbounded; tell the user the chain runs until that data stops it.
@@ -113,8 +106,7 @@ token that reaches a wait from any element other than a same-name throw stops th
   `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything before the wait on its
   branch runs late, and its token then stops at the wait. Lead the throw's branch
   and the waiting branch into a parallel join before the end. Every end event is a terminate: NEVER let the
-  throw's path reach one before the join: it ends the WHOLE run, the waiting branch's work included, as
-  Completed with no error (a newer package also warns).
+  throw's path reach one before the join: it can end the WHOLE run before the waiting branch's work runs, as Completed with no error (newer packages warn).
 - ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message
   at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does
   not count, nor does an element inherited from a parent process. Give each wait its own name, with a matching
@@ -137,14 +129,13 @@ First `describe-business-process mode=full`, and on an existing process read `is
   "timerWait": { "value": 2, "unit": "days" } } },
 { "op": "addFlow", "source": "A", "target": "TwoDaysPassed" },
 { "op": "addFlow", "source": "TwoDaysPassed", "target": "B" }
-`removeFlow` takes `source` and `target` only (`process-modeling`). You MUST carry what A -> B was onto the new
+You MUST carry what A -> B was onto the new
 A -> W flow, exactly as describe shows it: its `kind`, its `condition` or its `results` (a branch on an activity
 result: `process-activity-result-branches`), and its `label`; W -> B stays a plain sequence flow. In one request the
 new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`). With two insertions from A in one request a branch can move ahead of one it followed: insert after one flow of A per request;
 re-describe A and check its branch order and default flow. Do not insert into a
 flow out of a synthesized gateway (`process-modeling`). A conditional or default flow OUT of an intermediate event is
-refused: to branch after a wait, add an exclusive gateway
-after it and put the conditions there.
+refused: branch in an exclusive gateway after it.
 
 == Change one in place ==
 - `setElement` with the block (`elementUpdate.timerWait`, `.signalWait`, `.signalThrow`, `.messageWait`,
@@ -162,7 +153,7 @@ after it and put the conditions there.
   Running for good, with no error; putting a wait back under a new code does not release it.
 - An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
   REFUSES it while the version has running instances or they cannot be counted
-  (`running-instances-confirmation-required`). Tell the user which runs would be stranded, or that they could not be counted (they stay Running until cancelled); set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked;
+  (`running-instances-confirmation-required`): send the edit without the flag first (a save means none waited there). Tell the user how many runs it says it would strand (or that they could not be counted) and that they stay Running until cancelled; set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked;
   otherwise make a new version. If the modify contract lacks that flag, no refusal may come: ask the user first or make a new version. An edit that also adds or renames a throw gets ONE refusal
   (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop it; if they decline the removal, make it a new version (with `confirm-signal-throw` if they agreed to the throw). Inserting a wait before a parked one or changing one
   in place also edits the graph runs resume on: when runs may wait, prefer

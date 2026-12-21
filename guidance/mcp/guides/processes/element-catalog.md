@@ -89,7 +89,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   token only for a start event and a Sub-process (a multi-instance one only in its iteration flow: `process-sub-process`). It matters on an element that WAITS (a task, a page, a catch event, a
   Sub-process), where it decides whether the work after that element runs inside the request that completes it
   or is queued; set it there only when the request asks for that. A background run by default does not pop a page open on
-  the user's screen (evidence: `process-element-catalog-details`; after a record wait it does:
+  the user's screen (evidence: `process-element-catalog-details`; after a signal wait:
   `process-intermediate-events`), and an `openEditPage` step with the flag ON was
   measured not to resume - `process-open-edit-page` owns that rule and `process-open-edit-page-details` the
   measurement. With the `UseBackgroundProcessMode` feature
