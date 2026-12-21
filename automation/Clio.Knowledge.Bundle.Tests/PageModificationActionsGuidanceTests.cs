@@ -189,6 +189,28 @@ public sealed class PageModificationActionsGuidanceTests
     }
 
     [Test]
+    [Description("The Actions menu button takes no icon, an icon name is never invented, and the standard list icons copy the Expanded list recipe without displayType (ENG-110929).")]
+    public void Guide_ShouldKeepActionsButtonIconAndStandardListIconRules()
+    {
+        // Act
+        string guide = Guide();
+        string details = Regex.Replace(ReadRaw(DetailsPath), @"\s+", " ");
+
+        // Assert
+        guide.Should().Contain("It takes no `icon` and no `iconPosition`: the platform draws the menu's caret for `clickMode: \"menu\"`")
+            .And.Contain("**An icon name is taken, never invented (pass/fail):** from the `ButtonIcon` list of `get-component-info crt.Button` or from a native page (`get-page`).")
+            .And.Contain("An unregistered name renders an empty area")
+            .And.Contain("**The standard icons (`+`, refresh, `⋮`, search) are written exactly as the *Expanded list* recipe writes them (pass/fail):** `get-component-info composite='Expanded list'`")
+            .And.Contain("`iconPosition: \"only-icon\"` and `color: \"default\"`, and no `displayType`.")
+            .And.Contain("A button among them copies the same properties.");
+        guide.Should().NotContain("styled like them (`displayType: \"text\"`",
+            because: "the standard list icons take no displayType; the ExpansionPanel doc example glued them together (run 1221b)");
+        guide.Should().NotContain("as the `tools` example of `get-component-info crt.ExpansionPanel` writes its icon button",
+            because: "that doc example differs from the Expanded list recipe");
+        details.Should().Contain("writes add, refresh and settings as `crt.Button` with `icon`, `iconPosition: \"only-icon\"`, `color: \"default\"` and no `displayType`");
+    }
+
+    [Test]
     [Description("The guide points to the card, labels-and-text and fields-and-lists for what they own instead of restating it, dates its product decisions, and names no toolkit, skill or vague measure.")]
     public void Guide_ShouldUseTheCard_DateDecisions_AndStayIndependentOfTheToolkit()
     {

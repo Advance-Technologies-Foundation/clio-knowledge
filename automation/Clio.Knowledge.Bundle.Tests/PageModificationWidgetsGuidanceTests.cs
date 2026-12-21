@@ -188,6 +188,22 @@ public sealed class PageModificationWidgetsGuidanceTests
     }
 
     [Test]
+    [Description("The side column holds at most four tiles, sends more to a metric row or their data tab, and fixes a cut value without stacking every tile on its own row (ENG-110929).")]
+    public void Guide_ShouldLimitSideColumnTiles()
+    {
+        // Act
+        string guide = Guide();
+
+        // Assert
+        guide.Should().Contain("**At most four tiles in the side column, two rows of two, or two or three stacked one per row (pass/fail).**")
+            .And.Contain("More metrics go to a metric row at the top of the main area or of the first tab (*Metric rows*), or to the tab that holds their data.")
+            .And.Contain("a shorter format, then size XS, then fewer tiles; never by giving every tile its own row")
+            .And.Contain("- Six tiles in the side column, or every side tile on its own row to fit a cut value -> *Side column*.");
+        guide.Should().NotContain("A long value may need wider tiles or its own row",
+            because: "that sentence let a builder stack six side tiles one per row (run 1221b)");
+    }
+
+    [Test]
     [Description("Chart rules keep their strength, the 6-row cap with its pixel height and grid, the Analytics-tab threshold and the values an agent writes.")]
     public void Guide_ShouldKeepChartRules()
     {

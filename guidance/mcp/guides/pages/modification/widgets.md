@@ -56,9 +56,11 @@ This section applies to a template with a side column, on the left or on the rig
 **The side column holds only small metrics, except for a gauge when its percentage is the page's answer (pass/fail).**
 - Tiles go two per row, value size S or XS (`text.fontSizeMode` `"small"` or `"extra-small"`), each with an icon
   (`widget-color-and-icon`), at the lowest `rowSpan` at which every tile's title and value show whole on the rendered
-  page. A long value may need wider tiles or its own row, after the steps of *A metric
-  value is never cut* in *Metric rows*. Tiles stacked one per row take twice the height, and the side column has
-  little room to spare.
+  page.
+- **At most four tiles in the side column, two rows of two, or two or three stacked one per row (pass/fail).** More
+  metrics go to a metric row at the top of the main area or of the first tab (*Metric rows*), or to the tab that holds
+  their data. A cut value is fixed by the steps of *A metric value is never cut* in *Metric rows*: a shorter format,
+  then size XS, then fewer tiles; never by giving every tile its own row, which doubles the column's height.
 - A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the
   tabs are), never in the side column.
 - **A gauge belongs there only when its percentage is the page's answer**; otherwise the value is a tile. It takes the
@@ -145,6 +147,7 @@ Typical mistakes
 - A chart taller than 6 grid rows above the list it sums up, to fit its legend -> *Charts on a data tab*.
 - Several fields of one record configured as one chart series -> *Charts on a data tab*.
 - An Analytics tab for one to three charts -> *Charts on a data tab*.
+- Six tiles in the side column, or every side tile on its own row to fit a cut value -> *Side column*.
 - Tiles of different sizes in one row, or one title on two lines beside one-line titles -> *Metric rows*.
 - Six tiles as a row of four and a row of two -> *Metric rows*.
 
@@ -165,4 +168,4 @@ Evidence
   on a data tab in a `crt.GridContainer`), 2026-12-13 (the metrics island on a template without a side column, the
   metrics block on every template, the side-column tile height) and 2026-12-14 (a record page's chart sizes from
   `dashboard-and-home-page-layout`). The rules for chart series, equal-width metric rows and adapting chart sizes to
-  the page grid were revised on 2026-12-15.
+  the page grid were revised on 2026-12-15; the side-column tile limit was added on 2026-12-21.
