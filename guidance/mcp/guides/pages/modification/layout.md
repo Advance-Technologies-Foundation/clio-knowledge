@@ -7,8 +7,8 @@ resolve every component, its properties and enums with `get-component-info` on t
 component is inserted is `page-modification-containers`; the page template is chosen in `page-creation`.
 
 Rule strengths and what a product decision means: `page-modification-design`. The product decisions in this guide
-date from 2026-12-07, except those of 2026-12-10 and 2026-12-11 that `page-modification-layout-details` (Evidence)
-lists. A measured value names its Creatio version (`page-modification-layout-details`, Evidence).
+date from 2026-12-07, except those of 2026-12-10, 2026-12-11 and 2026-12-21 that `page-modification-layout-details`
+(Evidence) lists. A measured value names its Creatio version (`page-modification-layout-details`, Evidence).
 
 Precedence. Before the first write, read the stand's conventions and stop at the first source that shows one: this page
 (`get-page`), then the other pages of the same app or package, then a shipped page on the same template. The stand owns
@@ -52,9 +52,10 @@ Islands
 
   Other properties: `get-component-info crt.GridContainer`.
 - **A collapsible island in the side column takes the same recipe on the panel itself, in keywords only
-  (pass/fail).** When a side-column island collapses (*Balance the page*), the `crt.ExpansionPanel` is the island, with no container around it, so the card look
-  goes on the panel: the same `borderRadius` and `padding`, and no `color` (a panel has no colour setting and renders
-  white). How the panel renders each value: `get-component-info crt.ExpansionPanel`.
+  (pass/fail).** When a side-column island collapses (*Balance the page*), the `crt.ExpansionPanel` is the island,
+  with no container around it, so the card look goes on the panel: the same `borderRadius` and `padding`, and no
+  `color` (a panel has no colour setting and renders white). How the panel renders each value:
+  `get-component-info crt.ExpansionPanel`.
 - **A panel inside a tab is not an island (pass/fail).** A field group or related list on a tab is a plain
   `crt.ExpansionPanel` with no `borderRadius`, `color` or island padding: the panel host already draws the card, and a
   radius keyword adds a 1 px border inside it that native tab panels do not have. Set them only where the native page

@@ -32,6 +32,9 @@ Section names in this list are sections of `page-modification-layout`.
   rendered as pixels (12 and 32 px) and a hex colour applied.
 - Island colour (*Islands*): the side islands of the shipped `Tasks_FormPage` write `color: "primary"`, rendered
   white on Creatio 10.3.1404 (2026-12-10); a colour picked in the Designer's colour field is written as a hex value.
+- Tab panel card (*Islands*): on a record page tab, the `crt.ExpansionPanel` host paints the base colour with an
+  8 px radius, and a `borderRadius` keyword on the panel adds a 1 px border inside that card; measured on Creatio
+  10.3.1338 (December 2026).
 - Profile components (*Balance the page*): `crt.ContactCompactProfile` and `crt.AccountCompactProfile` show the
   photo, name, country, city and time zone, no phone, email or job title, and need `CrtCustomer360App`: the component
   registry (`get-component-info search='profile'`), read on 2026-12-11 from the catalog that is not tied to a version;
@@ -41,8 +44,8 @@ Section names in this list are sections of `page-modification-layout`.
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
   tied to a version; confirm on the target with `environment-name`.
 - Product decisions of 2026-12-07: every default and heuristic rule of `page-modification-layout` not listed below,
-  the spacing scale, panels at full width, one chevron per page, the collapsible island recipe and the 2px alignment
-  tolerance.
+  the spacing scale, panels at full width, one chevron per page, the collapsible side-column island recipe and the 2px
+  alignment tolerance.
 - Product decisions of 2026-12-10: *Precedence* (stand and guide); the field grid (Row spacing None, Column spacing
   Large); *Balance the page* for any template with a side column; the profile island and short islands usually stay
   open (heuristic); a Contact or Account field gets that record's profile island; an empty side column goes by an
@@ -51,3 +54,5 @@ Section names in this list are sections of `page-modification-layout`.
 - Product decisions of 2026-12-11: a related-record profile island holds the profile component and three or more key
   fields of the linked record, read-only (one field or none fails, two are told to the user), and so does the island
   built by hand when `CrtCustomer360App` is not installed.
+- Product decisions of 2026-12-21: a field group or related list on a tab is a plain panel, not an island, with no
+  `borderRadius`, `color` or island padding unless the native page on the same template draws them.
