@@ -109,6 +109,10 @@ public sealed class GuidanceMigrationTests
         "sys-settings-shipping",
         "sys-settings-delete",
         "sub-agent-authoring",
+        "schema-deletion",
+        "classic-ui",
+        "classic-ui-page-layers",
+        "classic-ui-patterns",
         "agent-limits",
         "page-modification-lookup-order"
     ];

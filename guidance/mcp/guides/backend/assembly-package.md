@@ -39,7 +39,7 @@ handles the login and the CSRF header. MUST NOT copy files into the site's `Pkg`
   environment does not store them or stores a type it does not know.
 - A push whose descriptor counts as changed and carries no `"Type": 1` (absent or 0) resets the package to `Type` 0,
   and `ProjectPath` becomes whatever the descriptor carries (empty when absent).
-- Repair a reset through the descriptor: put `"Type": 1` and `ProjectPath` back, set a new `ModifiedOnUtc`, push
+- Repair a reset through the descriptor: put `"Type": 1` and `ProjectPath` back, set a new `ModifiedOnUtc` (format: `data-bindings-details`), push
   again and read back. The restoring push compiles the package itself when it has a compilable schema and ships no
   `Files/Bin/<Package>.dll`; compile the package only if the install's compile log does not list it under
   `compiled:`. Then run ONE full compile (asking first, `core-rules`): the install that reset the type compiled the
