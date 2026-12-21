@@ -180,7 +180,7 @@ public sealed class PageModificationDesignGuidanceTests
         string guide = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), GuidePath);
 
         // Assert
-        guide.Should().Contain("First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll.")
+        guide.Should().Contain("First screen: what a browser window of about 1470 × 830 px (`window.innerWidth` 1440–1600, `innerHeight` 780–880) shows before any scroll, navigation and right panels closed: the one state checked (2026-12-21).")
             .And.Contain("Product decisions of 2026-12-09, unless marked otherwise; principles 1, 2 and 7 as amended on 2026-12-10.")
             .And.Contain("Text contrast is at least 4.5:1, large text at least 3:1 (pass/fail, WCAG 2.2 SC 1.4.3)")
             .And.Contain("The user may override a product decision")
