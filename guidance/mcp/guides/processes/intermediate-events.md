@@ -15,14 +15,14 @@ Read each element back with `describe-business-process element=<name>`; read `pr
 == Which one ==
 - Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
   a timer start (`process-timer-start`), not a wait.
-- Wait until ONE known record is modified or deleted (an approval's status, a document's state) -> `signalWait` in
+- Wait until ONE known record is modified or deleted -> `signalWait` in
   record mode. React to ANY record of an object -> a record start (`process-data-elements`), not a wait.
 - Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
 - Hand over to a parallel branch of the same run -> the message pair below.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
   the designer, not a parallel split (a terminate after the first wait cancels the other, unless a step waiting for a person comes first: then both branches run).
 - A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable: offer the designer. Never imitate it with a parallel timer branch: its end terminates the run, the task's next steps included.
-Not buildable (the full list: `process-element-catalog`): custom-signal and message starts, event sub-processes, boundary and
+Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`) and message starts, event sub-processes, boundary and
 non-interrupting events, the event-based gateway. Edit them in the classic designer.
 
 == timerWait ==
@@ -38,7 +38,7 @@ non-interrupting events, the event-based gateway. Edit them in the classic desig
 "elements": [{ "name": "TwoDaysPassed", "caption": "Two days passed", "type": "timerWait",
   "timerWait": { "value": 2, "unit": "days" } }]
 What it does at run time:
-- The run parks; a one-shot scheduler job continues it when due. A parked timer holds no worker and survives a restart; on .NET 8 a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them. A parameter or expression that gives 0 or less continues at once.
+- The run parks; a one-shot scheduler job continues it when due. A parked timer holds no worker and survives a restart; under IIS a second instance a restart left can delay or lose waits of processes saved after it started, whoever built them; stuck runs stay Running until cancelled. A parameter or expression that gives 0 or less continues at once.
 - Everything after it runs in the BACKGROUND: the designer locks that on, so `useBackgroundMode: true` is accepted
   and `false` is refused: omit it. A page after a timer does not open on the user's screen unless `ShowProcessExecutionPageAfterTimer` is on: an application config-file
   value, not a system setting, off by default. The step still waits in the performer's task list.
@@ -60,12 +60,10 @@ Record mode waits for ONE record, named by `recordId`:
   `changedColumns` only with `modified`: it then fires only when one of those columns changes; omitted, any column.
   Columns are codes, not captions.
 - `recordId` is REQUIRED, exactly one of: `{ "processParameter": "<Guid or lookup parameter>" }`,
-  `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` to take one column
-  of the record that output holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
+  `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` for one column of the record it holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
 - The record MUST exist when the run reaches the wait. An empty Id, or a record deleted before that, does not park:
-  the run fails at once and the instance ends in Error. A record the user running the process cannot read does NOT fail
-  the run: it parks and resumes on the change. When the record may be gone, read it first and branch around the wait
-  when it is not found.
+  the run fails at once, in Error. A record the user running the process cannot read does NOT fail
+  the run: it parks and resumes on the change. When the record may be gone, read it first and branch around the wait.
 - The optional element-level `filter` narrows which change releases it (`process-data-source-filters`); unlike a
   signal start's, it may compare with a process parameter. In modify,
   `setFilter` / `clearFilter` change it. A custom-mode wait takes no filter: `setFilter` on it is refused.
@@ -77,15 +75,12 @@ Custom mode waits for a signal NAME: `"signalWait": { "name": "UsrOrderSyncFinis
 `get-schema-name-prefix`). ANY throw of that name on the environment releases it. ALWAYS use
 EXACTLY the throw's name, letter case included: on PostgreSQL the catch matches only the exact name, on MSSQL any
 letter case; a custom-signal start, only the exact name.
-- TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires somewhere on
-  the environment, from any process; nothing else releases it.
-Every new `signalWait`, record or custom mode, runs the following elements in the background by default; both values of `useBackgroundMode` are accepted. Unlike after a timer, a page after a record wait
-still opens on the user's screen.
+- TELL THE USER when you build a custom-mode wait: the run stays Running until a throw of that name fires from any process on the environment; nothing else releases it.
+A new `signalWait` of either mode runs the following elements in the background by default; both `useBackgroundMode` values are accepted. Unlike after a timer, a page after a signal wait can open on the user's screen: set `useBackgroundMode: false` when it must (not reliable in the default).
 
 == signalThrow ==
 `"signalThrow": { "name": "UsrOrderSyncFinished" }`. A thrown signal is ENVIRONMENT-WIDE: it starts EVERY enabled
-process whose actual version has a custom-signal start of that name and releases EVERY waiting custom `signalWait` of that name, in every process
-and every run on the environment, including ones you did not build.
+process whose actual version has a custom-signal start of that name and releases EVERY waiting custom `signalWait` of that name, in every process and run on the environment, including ones you did not build.
 - STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow`
   that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST
   state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool lists the
@@ -143,8 +138,7 @@ result: `process-activity-result-branches`), and its `label`; W -> B stays a pla
 new A -> W takes A -> B's place among A's flows, so the evaluation order stays (`process-branch-conditions`). With two insertions from A in one request a branch can move ahead of one it followed: insert after one flow of A per request;
 re-describe A and check its branch order and default flow. Do not insert into a
 flow out of a synthesized gateway (`process-modeling`). A conditional or default flow OUT of an intermediate event is
-refused: to branch after a wait, add an exclusive gateway
-after it and put the conditions there.
+refused: branch in an exclusive gateway after it.
 
 == Change one in place ==
 - `setElement` with the block (`elementUpdate.timerWait`, `.signalWait`, `.signalThrow`, `.messageWait`,
