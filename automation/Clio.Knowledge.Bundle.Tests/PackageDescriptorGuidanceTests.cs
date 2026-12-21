@@ -50,6 +50,8 @@ public sealed class PackageDescriptorGuidanceTests
         TestName = "PackageDependencies_ShouldRequireNamingThePackages")]
     [TestCase(PackageDependenciesPath, "with `-m` it first sets the `Maintainer` system setting to that value and clears `SchemaNamePrefix` (both environment-wide, for every user and every later write)",
         TestName = "PackageDependencies_ShouldStateWhatUnlockingAllChanges")]
+    [TestCase(PackageDependenciesPath, "except `Custom`. It only sets `InstallType` to 1: it restores no maintainer kept in `Description`, so a package unlocked by name keeps the environment's maintainer. To reverse a named unlock, lock the same names.",
+        TestName = "PackageDependencies_ShouldStateThatLockingAllRestoresNoMaintainer")]
     [TestCase(PackageDependenciesPath, "`data-bindings` owns WHEN a package may be unlocked",
         TestName = "PackageDependencies_ShouldLeaveTheUnlockPolicyToDataBindings")]
     [TestCase(DataBindingsDetailsPath, "is `/Date(<milliseconds since the Unix epoch, UTC>)/`",

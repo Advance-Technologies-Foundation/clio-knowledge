@@ -115,11 +115,14 @@ LOCKING AND UNLOCKING A PACKAGE (clio CLI)
 - Both write through cliogate (unlock needs 2.0.0.48 or later, lock 2.0.0.42 or later). On
   "you need to install the cliogate package", run `clio install-gate -e <env>` and retry.
 - MUST: always name the packages. Without names, `lock-package` locks every package whose
-  `Maintainer` equals the system setting. `unlock-package` without names refuses unless
-  `-m <maintainer>` is passed; with `-m` it first sets the `Maintainer` system setting to that
-  value and clears `SchemaNamePrefix` (both environment-wide, for every user and every later
-  write), then unlocks every package of that maintainer. Run a form without names only when
-  the user asks for it on that environment, after you tell them these effects.
+  `Maintainer` equals the system setting, except `Custom`. It only sets `InstallType` to 1:
+  it restores no maintainer kept in `Description`, so a package unlocked by name keeps the
+  environment's maintainer. To reverse a named unlock, lock the same names. `unlock-package`
+  without names refuses unless `-m <maintainer>` is passed; with `-m` it first sets the
+  `Maintainer` system setting to that value and clears `SchemaNamePrefix` (both
+  environment-wide, for every user and every later write), then unlocks every package of that
+  maintainer. Run a form without names only when the user asks for it on that environment,
+  after you tell them these effects.
 
 NOTES
 - A dependency change may report compilation-required; follow the package-scoped compilation and activation policy in `core-rules` for the affected package.
