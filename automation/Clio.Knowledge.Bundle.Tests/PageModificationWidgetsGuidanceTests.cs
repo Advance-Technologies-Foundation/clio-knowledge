@@ -176,7 +176,7 @@ public sealed class PageModificationWidgetsGuidanceTests
             .And.Contain("a field joins it only when it explains that metric.")
             .And.Contain("`layoutConfig` `column: 1` in the first row of that grid")
             .And.Contain("**The side column holds only small metrics, except for a gauge when its percentage is the page's answer (pass/fail).**")
-            .And.Contain("Tiles go two per row, value size S or XS")
+            .And.Contain("value size S or XS (`text.fontSizeMode` `\"small\"` or `\"extra-small\"`), each with an icon")
             .And.Contain("at the lowest `rowSpan` at which every tile's title and value show whole on the rendered page")
             .And.Contain("A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the tabs are), never in the side column.")
             .And.Contain("**A gauge belongs there only when its percentage is the page's answer**")
@@ -195,9 +195,10 @@ public sealed class PageModificationWidgetsGuidanceTests
         string guide = Guide();
 
         // Assert
-        guide.Should().Contain("**At most four tiles in the side column, two rows of two, or two or three stacked one per row (pass/fail).**")
+        guide.Should().Contain("**At most four tiles in the side column (pass/fail).**")
+            .And.Contain("Tiles go two per row, except three tiles, which stack one per row")
             .And.Contain("More metrics go to a metric row at the top of the main area or of the first tab (*Metric rows*), or to the tab that holds their data.")
-            .And.Contain("a shorter format, then size XS, then fewer tiles; never by giving every tile its own row")
+            .And.Contain("A cut value is fixed by the steps of *A metric value is never cut* in *Metric rows*, with fewer tiles in place of its last step: never by giving every tile its own row")
             .And.Contain("- Six tiles in the side column, or every side tile on its own row to fit a cut value -> *Side column*.");
         guide.Should().NotContain("A long value may need wider tiles or its own row",
             because: "that sentence let a builder stack six side tiles one per row (run 1221b)");

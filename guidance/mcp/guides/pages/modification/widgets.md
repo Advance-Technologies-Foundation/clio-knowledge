@@ -54,13 +54,14 @@ Placement
 Side column
 This section applies to a template with a side column, on the left or on the right.
 **The side column holds only small metrics, except for a gauge when its percentage is the page's answer (pass/fail).**
-- Tiles go two per row, value size S or XS (`text.fontSizeMode` `"small"` or `"extra-small"`), each with an icon
+- Tiles go two per row, except three tiles, which stack one per row (a row of two and one leaves a row half full),
+  value size S or XS (`text.fontSizeMode` `"small"` or `"extra-small"`), each with an icon
   (`widget-color-and-icon`), at the lowest `rowSpan` at which every tile's title and value show whole on the rendered
   page.
-- **At most four tiles in the side column, two rows of two, or two or three stacked one per row (pass/fail).** More
-  metrics go to a metric row at the top of the main area or of the first tab (*Metric rows*), or to the tab that holds
-  their data. A cut value is fixed by the steps of *A metric value is never cut* in *Metric rows*: a shorter format,
-  then size XS, then fewer tiles; never by giving every tile its own row, which doubles the column's height.
+- **At most four tiles in the side column (pass/fail).** More metrics go to a metric row at the top of the main area
+  or of the first tab (*Metric rows*), or to the tab that holds their data. A cut value is fixed by the steps of *A
+  metric value is never cut* in *Metric rows*, with fewer tiles in place of its last step: never by giving every tile
+  its own row, which doubles the column's height.
 - A chart (`crt.ChartWidget`) goes in the main area (the wide part of the page beside the side column, where the
   tabs are), never in the side column.
 - **A gauge belongs there only when its percentage is the page's answer**; otherwise the value is a tile. It takes the

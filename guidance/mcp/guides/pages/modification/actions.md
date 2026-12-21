@@ -133,9 +133,8 @@ of two places (heuristic):**
 
 **The standard icons (`+`, refresh, `⋮`, search) are written exactly as the *Expanded list* recipe writes them
 (pass/fail):** `get-component-info composite='Expanded list'`, each button with `icon`, `iconPosition: "only-icon"`
-and `color: "default"`. A button among them copies the same properties.
-
-Icon, text, or text with an icon (`iconPosition`), as the context needs. An action on the list that is outside the
+and `color: "default"`. A button among them takes the same `color: "default"`; whether it is an icon, text, or text
+with an icon (`iconPosition`) is chosen as the context needs, and as an icon it is `iconPosition: "only-icon"` like them. An action on the list that is outside the
 main flow of the page may go into the panel's `⋮` instead.
 
 **A panel-header button takes its look from its neighbours (default):** at the right end, or in a panel header with no

@@ -201,7 +201,8 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**An icon name is taken, never invented (pass/fail):** from the `ButtonIcon` list of `get-component-info crt.Button` or from a native page (`get-page`).")
             .And.Contain("An unregistered name renders an empty area")
             .And.Contain("**The standard icons (`+`, refresh, `⋮`, search) are written exactly as the *Expanded list* recipe writes them (pass/fail):** `get-component-info composite='Expanded list'`")
-            .And.Contain("`iconPosition: \"only-icon\"` and `color: \"default\"`. A button among them copies the same properties.")
+            .And.Contain("`iconPosition: \"only-icon\"` and `color: \"default\"`. A button among them takes the same `color: \"default\"`;")
+            .And.Contain("as an icon it is `iconPosition: \"only-icon\"` like them.")
             .And.Contain("- Standard list icons with `displayType: \"text\"` -> *Actions in a panel header*.");
         guide.Should().NotContain("styled like them (`displayType: \"text\"`",
             because: "the standard list icons are written as the Expanded list recipe writes them; the displayType copied from the ExpansionPanel doc example glued them together (run 1221b)");
