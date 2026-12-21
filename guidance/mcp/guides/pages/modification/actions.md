@@ -133,8 +133,7 @@ of two places (heuristic):**
 
 **The standard icons (`+`, refresh, `⋮`, search) are written exactly as the *Expanded list* recipe writes them
 (pass/fail):** `get-component-info composite='Expanded list'`, each button with `icon`, `iconPosition: "only-icon"`
-and `color: "default"`, and no `displayType`. A button among them copies the same properties. With
-`displayType: "text"` the icons render glued together (*Evidence* in `page-modification-actions-details`).
+and `color: "default"`. A button among them copies the same properties.
 
 Icon, text, or text with an icon (`iconPosition`), as the context needs. An action on the list that is outside the
 main flow of the page may go into the panel's `⋮` instead.

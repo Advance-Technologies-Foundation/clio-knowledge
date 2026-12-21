@@ -189,7 +189,7 @@ public sealed class PageModificationActionsGuidanceTests
     }
 
     [Test]
-    [Description("The Actions menu button takes no icon, an icon name is never invented, and the standard list icons copy the Expanded list recipe without displayType (ENG-110929).")]
+    [Description("The Actions menu button takes no icon, an icon name is never invented, and the standard list icons copy the Expanded list recipe (ENG-110929).")]
     public void Guide_ShouldKeepActionsButtonIconAndStandardListIconRules()
     {
         // Act
@@ -201,10 +201,10 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**An icon name is taken, never invented (pass/fail):** from the `ButtonIcon` list of `get-component-info crt.Button` or from a native page (`get-page`).")
             .And.Contain("An unregistered name renders an empty area")
             .And.Contain("**The standard icons (`+`, refresh, `⋮`, search) are written exactly as the *Expanded list* recipe writes them (pass/fail):** `get-component-info composite='Expanded list'`")
-            .And.Contain("`iconPosition: \"only-icon\"` and `color: \"default\"`, and no `displayType`.")
-            .And.Contain("A button among them copies the same properties.");
+            .And.Contain("`iconPosition: \"only-icon\"` and `color: \"default\"`. A button among them copies the same properties.")
+            .And.Contain("- Standard list icons with `displayType: \"text\"` -> *Actions in a panel header*.");
         guide.Should().NotContain("styled like them (`displayType: \"text\"`",
-            because: "the standard list icons take no displayType; the ExpansionPanel doc example glued them together (run 1221b)");
+            because: "the standard list icons are written as the Expanded list recipe writes them; the displayType copied from the ExpansionPanel doc example glued them together (run 1221b)");
         guide.Should().NotContain("as the `tools` example of `get-component-info crt.ExpansionPanel` writes its icon button",
             because: "that doc example differs from the Expanded list recipe");
         details.Should().Contain("writes add, refresh and settings as `crt.Button` with `icon`, `iconPosition: \"only-icon\"`, `color: \"default\"` and no `displayType`");
