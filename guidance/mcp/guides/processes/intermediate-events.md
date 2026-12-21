@@ -3,8 +3,7 @@ clio MCP process-intermediate-events guide - waits and throws in the middle of a
 Scope
 This guide owns the five intermediate events the builder makes: the catch timer (`timerWait`, the designer's Wait for
 timer), the catch signal (`signalWait`, Wait for signal), the throw signal (`signalThrow`),
-the catch message (`messageWait`) and the throw message (`messageThrow`). `process-modeling` owns the build recipe
-and the edit ops; `process-data-source-filters` owns the `filter` contract; `process-branch-conditions` owns branching
+the catch message (`messageWait`) and the throw message (`messageThrow`). `process-branch-conditions` owns branching
 after a wait.
 Gate: use these five types only when the `create-business-process` contract (`get-tool-contract` with
 `tool-names: ["create-business-process"]`) names `timerWait` - that clio refuses an older package up front. The short
@@ -83,13 +82,13 @@ A new `signalWait` of either mode runs the following elements in the background 
 process whose actual version has a custom-signal start of that name and releases EVERY waiting custom `signalWait` of that name, including ones you did not build.
 - STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow`
   that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST
-  state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool names them), what the refusal below counts, and how often it fires (once per run; once per record or per
+  state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool names them), the refusal's counts (below, if any), and how often it fires (once per run; once per record or per
   pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task,
-  an approval or a page, holds the throw until that element completes), and get an explicit yes before it can fire. That covers a
+  an approval or a page, holds the throw until that element completes), and get an explicit yes before the call that lets it fire. That covers a
   create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`,
   `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.
   A newer package REFUSES a write that adds or renames a throw without `confirm-signal-throw: true`
-  (`signal-throw-confirmation-required`), also on an inactive new version, and counts the runs waiting for the name and the enabled processes it starts. If the tool's contract has that flag, send the write WITHOUT it first, give the user those counts (a missing one is unknown) and resend with it only after the yes, never unasked; else ask first. If, on that refusal, the tool has no such argument, or you sent it as true and got this same refusal back, clio is older than the package: tell the user to
+  (`signal-throw-confirmation-required`), also on an inactive new version, and counts the runs waiting for the name and the enabled processes it starts. If the tool's contract has that flag, send the write WITHOUT it first, give the user those counts (missing: unknown) and resend with it only after the yes, never unasked; else ask first. Saved instead (an older package): tell the user at once it is live; remove it unless they agree. If, on that refusal, the tool has no such argument, or you sent it as true and got this same refusal back, clio is older than the package: tell the user to
   update clio (also for `confirm-running-instances`). Other edits of a process that already throws need no flag. Activating a designer-saved version with a throw is not refused: the confirmation is yours.
   A throw named like the process's OWN custom-signal start (designer-drawn) starts a new run on every throw, an endless chain. Before you build or confirm it, ASK what stops the
   chain: data the runs store, such as a record field, not a parameter (a signal carries only its name). Put that check before the throw: an exclusive gateway that reads the data, with the throw only on its continue arm. Never build or offer it unbounded; tell the user the chain runs until that data stops it.
@@ -154,7 +153,7 @@ refused: branch in an exclusive gateway after it.
   Running for good, with no error; putting a wait back under a new code does not release it.
 - An in-place edit that removes or replaces a wait, at any level, strands the runs stopped there: a newer package
   REFUSES it while the version has running instances or they cannot be counted
-  (`running-instances-confirmation-required`): send the edit without the flag first. Tell the user how many runs it says would be stranded (or that they could not be counted) and that they stay Running until cancelled; set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked;
+  (`running-instances-confirmation-required`): send the edit without the flag first (if saved, say it stranded them). Tell the user how many runs it says would be stranded (or that they could not be counted) and that they stay Running until cancelled; set `confirm-running-instances: true` only after a user yes to the refusal's running-instances question, never unasked;
   otherwise make a new version. If the modify contract lacks that flag, no refusal may come: ask the user first or make a new version. An edit that also adds or renames a throw gets ONE refusal
   (`signal-throw-confirmation-required`) asking both: resend only after a yes to both. If the user declines the throw, drop it; if they decline the removal, make it a new version (with `confirm-signal-throw` if they agreed to the throw). Inserting a wait before a parked one or changing one
   in place also edits the graph runs resume on: when runs may wait, prefer
