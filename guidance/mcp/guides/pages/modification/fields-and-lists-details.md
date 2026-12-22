@@ -43,8 +43,8 @@ Evidence
   more than ten fields and three columns), 2026-12-11 (no exception for a profile island; no call-to-action
   placeholder; the composed display name is not a page rule; with inline editing off, the page adds and edits; a
   read-only detail changes no record from any control) and 2026-12-21 (widths set once, six to eight columns in a
-  related list as amended on 2026-12-22, a scrolling list with the name and status in view, the list checked with
-  the panels closed).
+  list as amended on 2026-12-22, a scrolling list with the name and status in view, the list checked with the panels
+  closed).
 - For `page-modification-fields-and-lists`: `fitContent` and the default bulk actions on `crt.DataGrid`, the
   `crt.Summaries` binding, `crt.Switch`, `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry, read
   on 2026-12-10 from the catalog not tied to a version.

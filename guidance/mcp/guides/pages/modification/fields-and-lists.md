@@ -124,9 +124,9 @@ are checked there only, with data, in the first-screen window with the panels cl
   navigation panel and the right panels closed: the columns end at the list's right edge with no empty band. A list
   missing a column its user needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true`
   hugs the content).
-- **A related list on a record page shows six to eight columns (default).** The most significant ones come first, so
-  they are in view; every column added past these lands behind the horizontal scroll. The user adds a left-out
-  column with the `+` in the column header.
+- **A list shows six to eight columns (default),** the section list and a related list alike. The most significant
+  ones come first, so they are in view; every column added past these lands behind the horizontal scroll. The user
+  adds a left-out column with the `+` in the column header.
 - **A horizontal scroll is the last resort (default).** Before it, leave out the least needed columns; never cut a
   value to avoid it. A list that still scrolls is acceptable when the record's name and status stay in view: tell
   the user which list scrolls and which columns are past its edge.
@@ -189,7 +189,7 @@ Typical mistakes
 - A detail's add button is hidden but its rows still edit inline, or its rows are read-only because inline editing
   was never turned on -> *Read-only detail*, *Related lists*.
 - Columns keep their default widths or move pixels run after run, values cut while the right part stays empty, more
-  than eight columns in a related list, or a list checked again with a panel open -> *List columns*.
+  than eight columns in a list, or a list checked again with a panel open -> *List columns*.
 - A panel header unlike the Designer's: a stretched title, a bare chevron, glued toolbar icons -> *Related lists*.
 
 Evidence
