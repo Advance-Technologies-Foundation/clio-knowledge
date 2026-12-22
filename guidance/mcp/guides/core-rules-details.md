@@ -29,8 +29,12 @@ create/sleep/read/delete loop (clio 8.1.0.141 and later; `get-tool-contract` fir
   `waitingOn`, not a failure), `watch` (1-5 entities; the records that appeared come back as `created`) and
   `cleanup` (requires `watch`; deletes only the `created` records you created that are tied to this run).
 - `trigger-smoke` for a record-triggered (signal) process, which `run-process` cannot launch: `entity`,
-  `values` (the trigger record's columns), `watch` (1-5 entities, required), optionally `process` (only that
-  process's runs decide success; others are reported as `unrelated`), `timeout` and `cleanup`. It creates the
+  `values` (the trigger record's columns), `watch` (1-5 entities, required), optionally `process` (the
+  process code or caption; only that process's runs decide success; others are reported as `unrelated`),
+  `timeout` and `cleanup`. The code of a version family's root (the original process) also matches a run of any
+  of its versions when the `process` description in `get-tool-contract` says so. On an older clio, pass the
+  active version's own code: with the root's code, that version's run is listed in `unrelated` and `success` is
+  false although the process ran. It creates the
   trigger record, reports the runs it started and what they created, then, unless `cleanup=false`, deletes the
   trigger and the records that point at it through a lookup. A created record with no such lookup stays (it is
   listed in `cleanup.skipped`), so the environment is not necessarily clean afterwards. It writes and deletes
