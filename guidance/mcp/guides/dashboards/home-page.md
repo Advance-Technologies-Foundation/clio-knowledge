@@ -7,7 +7,8 @@ at it, saved as a package data binding so it ships with the package.
 
 For the generic page rules (schema-name format, template catalog, verification, designer mapping)
 read `page-creation`; for laying out and styling the page's widgets read `dashboard-and-home-page-layout`;
-for widget colors and metric icons read `widget-color-and-icon`; for the data-binding tool contract and
+for widget colors and metric icons read `widget-color-and-icon`; for a queue island (a count, what waits
+and the button that opens it) or a composed metric tile read `page-modification-metric-tiles`; for the data-binding tool contract and
 verification discipline read `data-bindings`. This guide adds only the home-page specifics and the
 workplace binding.
 

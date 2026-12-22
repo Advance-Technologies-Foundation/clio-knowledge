@@ -323,7 +323,8 @@ public sealed class DashboardLayoutGuidanceTests
             "keeps that color at zero", "get-guidance name=lookup-colors", "no lookup colors are set",
             "default widget palette", "status on its axis", "don't recolor its bars per value",
             "named series colors", "Creatio 10.3.1446", "fails the widget contrast rules", "same meaning",
-            "ignore `series[*].color`"
+            "ignore `series[*].color`", "Strong colour on small marks, medium tones on areas",
+            "never for bars or areas", "one hue and an accent, 2026-12-22", "`page-modification-metric-tiles`"
         ]);
     }
 

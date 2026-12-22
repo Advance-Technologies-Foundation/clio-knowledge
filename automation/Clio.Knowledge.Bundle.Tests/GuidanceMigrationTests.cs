@@ -100,6 +100,7 @@ public sealed class GuidanceMigrationTests
         "page-modification-design",
         "page-modification-dialogs",
         "page-modification-widgets",
+        "page-modification-metric-tiles",
         "page-modification-fields-and-lists",
         "page-modification-fields-and-lists-details",
         "page-modification-actions-details",

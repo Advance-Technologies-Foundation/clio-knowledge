@@ -125,6 +125,7 @@
       "page-modification-standard-components",
       "page-modification-template-supplied-parts",
       "page-modification-widgets",
+      "page-modification-metric-tiles",
       "page-modal-size",
       "page-schema-converters",
       "page-schema-creatio-devkit-common",
@@ -389,6 +390,7 @@
       "docs://knowledge/com.creatio.clio/page-modification-standard-components",
       "docs://knowledge/com.creatio.clio/page-modification-template-supplied-parts",
       "docs://knowledge/com.creatio.clio/page-modification-widgets",
+      "docs://knowledge/com.creatio.clio/page-modification-metric-tiles",
       "docs://knowledge/com.creatio.clio/page-modal-size",
       "docs://knowledge/com.creatio.clio/page-schema-converters",
       "docs://knowledge/com.creatio.clio/page-schema-creatio-devkit-common",
@@ -1670,6 +1672,17 @@
       "uri": "docs://knowledge/com.creatio.clio/page-modification-widgets",
       "sourcePath": "guidance/mcp/guides/pages/modification/widgets.md",
       "bundlePath": "resources/page-modification-widgets.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-modification-metric-tiles",
+      "title": "Page modification metric tiles",
+      "description": "Design sub-guide of the page-modification family for Freedom UI pages: which build a metric takes (indicator widget, its comparison, a composed tile, a home page queue island); the composed tile recipe (native containers, labels and an icon in a tinted circle, value converters, related-record values); the icon-only button that opens the related record; the indicator widget's comparison chip (comparisonProviding, the earlier period as a filter, trendColor by what is good); and the queue island with what opens its filtered list. Its Evidence section gives the stand checks and sources.",
+      "topicId": "creatio.page-modification-metric-tiles",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-modification-metric-tiles",
+      "sourcePath": "guidance/mcp/guides/pages/modification/metric-tiles.md",
+      "bundlePath": "resources/page-modification-metric-tiles.md",
       "mediaType": "text/plain"
     },
     {
