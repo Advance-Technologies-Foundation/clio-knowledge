@@ -14,11 +14,11 @@ Choose the build
   (`indicator-widget`).
 - **A number judged against an earlier period:** the indicator widget with its comparison (*Comparison chip*).
 - **Anything else in a tile** (a context line, a date, a lookup value, a value of the record or of a related record,
-  an open button): a composed tile (*Composed tile*).
+  an open button): a composed tile (*Composed metric tile*).
 - **A count of things the user acts on, with the button that opens them**, on a home page: a queue island (*Queue
   island*).
 
-Composed tile
+Composed metric tile
 One island built from native components, spaced like the native metric tile so it reads as one. No custom CSS.
 ```
 TilesRow    crt.GridContainer  columns ["minmax(32px, 1fr)" x N], rows "minmax(max-content, 32px)",
@@ -105,7 +105,7 @@ QueueN        crt.FlexContainer direction "row", wrap "nowrap", alignItems "cent
 
 Typical mistakes
 - An indicator widget asked to carry a date, a lookup or a context line -> *Choose the build*.
-- `3600`, a date string or `[object Object]` in a tile -> the converters in *Composed tile*.
+- `3600`, a date string or `[object Object]` in a tile -> the converters in *Composed metric tile*.
 - A widget preset name in `labelColor` or in `crt.Icon` `color` -> the preset's hex value.
 - A comparison built from two tiles or a label -> *Comparison chip*.
 - A queue button expected to open the filtered list -> *Queue island*.

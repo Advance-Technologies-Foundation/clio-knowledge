@@ -22,7 +22,7 @@ List columns: `page-modification-fields-and-lists` (*List columns*).
   slots*). A checkbox filter's caption is one to three words (*Paid, written off*, not *Show paid and written off*).
 - Where the filters, list actions and dashboards go: `page-modification-containers` (*List page slots*).
 
-Stage column in a list
+Stage progress in a list
 **A stage column draws its progress line by itself (platform fact).** In a list (`crt.DataGrid`), a column bound to
 the stage column of an object with an active case (`process-dynamic-case`) shows the stage name with a thin line under
 it in the stage's colour; its length is the stage's place among the top-level stages. Emit the plain lookup column
@@ -57,7 +57,7 @@ Typical mistakes
   *Section list page*.
 
 Evidence
-- *Stage column in a list* and *Selection window columns*: saved with update-page and checked on the rendered page,
+- *Stage progress in a list* and *Selection window columns*: saved with update-page and checked on the rendered page,
   Creatio 10.3.1313 (Sales and Service Enterprise), 2026-12-22. Opportunity's `Stage` column drew the line in a new
   list page with no cell settings. With `additionalColumns`, the Account window showed City and Type next to Name;
   the same field on the stock Opportunity page, same user, showed Name only and a *New* button; the window with

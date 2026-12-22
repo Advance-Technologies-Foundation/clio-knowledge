@@ -165,7 +165,7 @@ Wiring rules
   `page-modification-components` for `parentName`/`propertyName`, `page-modification-containers` (*Insertion
   index*) for `index`, and `get-component-info` for `columns`, `features`, and toolbar slots.
 
-Default sort of the list
+Default sort
 The order the list opens in is declared on its collection attribute, next to `path`:
 `"modelConfig": { "path": "ActivityDS", "sortingConfig": { "default": [ { "columnName": "StartDate", "direction": "desc" } ] } }`.
 - `columnName` is the data source column (`StartDate`), not the grid attribute code (`ActivityDS_StartDate`);
