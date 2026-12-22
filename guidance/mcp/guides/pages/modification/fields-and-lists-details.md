@@ -1,7 +1,7 @@
 clio MCP page modification fields and lists details guide
 
 This guide continues `page-modification-fields-and-lists`; read that guide first. It holds the rules of a section list
-page and the evidence for the deadline timer. Rule strengths and the principles: `page-modification-design`. A check
+page, the stage column of a list, the selection window's columns, and the evidence for the deadline timer. Rule strengths and the principles: `page-modification-design`. A check
 "on the rendered page" runs as *How a check runs* in `page-modification-design` says.
 
 Section list page
@@ -22,12 +22,47 @@ List columns: `page-modification-fields-and-lists` (*List columns*).
   slots*). A checkbox filter's caption is one to three words (*Paid, written off*, not *Show paid and written off*).
 - Where the filters, list actions and dashboards go: `page-modification-containers` (*List page slots*).
 
+Stage progress in a list
+**A stage column draws its progress line by itself (platform fact).** In a list (`crt.DataGrid`), a column bound to
+the stage column of an object with an active case (`process-dynamic-case`) shows the stage name with a thin line under
+it in the stage's colour; its length is the stage's place among the top-level stages. Emit the plain lookup column
+(`{ id, code, caption, dataValueType: 10 }`): the grid builds the cell itself. No line on an object without an active
+case, on any other lookup (a status: its chip, `lookup-colors`), on a dynamic column, or when the feature
+`DisableDataGridProgressBarStageCell` is on.
+
+Selection window columns
+**The selection window shows the name only until a column is added (platform fact).** Every lookup opens the same
+stock window (`BaseLookupPageTemplate`). Its columns come from each user's column settings for that object; with none
+saved, only the primary display column shows. A page adds columns for every user on the combobox, in
+`viewConfigDiff`, by writing its `selectionWindowIconPressed` with `additionalColumns`:
+```json
+"selectionWindowIconPressed": { "request": "crt.OpenSelectionWindowRequest", "useRelativeContext": true,
+  "params": { "itemAttributeName": "PDS_Account", "entitySchemaName": "Account",
+    "additionalColumns": [
+      { "viewMetadata": { "id": "<new guid>", "code": "MainDS_City", "caption": "#ResourceString(SelCity)#",
+                          "dataValueType": 10 },
+        "modelMetadata": { "type": "default", "name": "City", "path": "City" } } ] } }
+```
+- `code` is `MainDS_<name>`; `path` is a column of the lookup's object or a path through its lookups (`City.Country`).
+  The columns are added on every open and never saved to the user's settings; a column the user adds stays theirs.
+- **Writing `selectionWindowIconPressed` replaces what the platform builds for the field:** the field's filter
+  (`filtersConfig`, from its business rules and lookup filters) and the window's *New* button. Use it on a field with
+  no filter, or copy the filter into `filtersConfig` yourself; tell the user the window has no *New* button.
+- Add the columns that tell two records apart (an account's city and type, a contact's account and job title), and
+  name them to the user.
+
 Typical mistakes
 - Every column the object has -> `page-modification-fields-and-lists` (*List columns*).
 - A large list with no starting view, a sort by creation date, or metrics above the list that nobody acts on ->
   *Section list page*.
 
 Evidence
+- *Stage progress in a list* and *Selection window columns*: saved with update-page and checked on the rendered page,
+  Creatio 10.3.1313 (Sales and Service Enterprise), 2026-12-22. Opportunity's `Stage` column drew the line in a new
+  list page with no cell settings. With `additionalColumns`, the Account window showed City and Type next to Name;
+  the same field on the stock Opportunity page, same user, showed Name only and a *New* button; the window with
+  `additionalColumns` had no *New* button, also with `features.create.enabled: true`. The cell's conditions, the
+  window's template, the settings key and the request's parameters: the Freedom UI source, 2026-12-21.
 - Product decisions of 2026-11-28, except those of 2026-12-02 (the filter order and the checkbox-filter caption) and
   2026-12-10 (the threshold of 200 records).
 - The deadline timer of `page-modification-fields-and-lists` (*Special and choice controls*): `crt.Timer` (`control`,
