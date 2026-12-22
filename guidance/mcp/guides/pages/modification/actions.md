@@ -80,7 +80,8 @@ Buttons that look alike stand together, and within a group buttons go by priorit
   toward no limit and is the last button of the group, so it stands right before Close. Actions on the whole record
   that are outside the main flow of its current state (*Pause*, *Copy*) are items of that menu too. It is not a split
   button: a `crt.Button` with its items in `menuItems` (`crt.MenuItem`) and `clickMode: "menu"`, so the whole button
-  opens the menu (`get-component-info crt.Button`).
+  opens the menu (`get-component-info crt.Button`). It takes no `icon` and no `iconPosition`: the platform draws the
+  menu's caret for `clickMode: "menu"`.
 - **Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than these
   limits allow, every other working action goes to *Actions*, next to what it acts on or onto its list (*Where an
   action goes*). Removing an action is a separate decision for the user to make, not a side effect of the layout; tell
@@ -128,10 +129,12 @@ of two places (heuristic):**
   What `fullWidthHeader` and `titleWidth` do: `get-component-info crt.ExpansionPanel`. A summary is not part of this
   recipe: when the panel shows one (*Related lists* in `page-modification-fields-and-lists`), the button stands before
   it in the second column;
-- a Plain button among the standard icons, before search, styled like them (`displayType: "text"`,
-  `color: "default"`, as the `tools` example of `get-component-info crt.ExpansionPanel` writes its icon button).
+- a Plain button among the standard icons, before search, written like them.
 
-Icon, text, or text with an icon (`iconPosition`), as the context needs. An action on the list that is outside the
+**The standard icons (`+`, refresh, `⋮`, search) are written exactly as the *Expanded list* recipe writes them
+(pass/fail):** `get-component-info composite='Expanded list'`, each button with `icon`, `iconPosition: "only-icon"`
+and `color: "default"`. A button among them takes the same `color: "default"`; whether it is an icon, text, or text
+with an icon (`iconPosition`) is chosen as the context needs, and as an icon it is `iconPosition: "only-icon"` like them. An action on the list that is outside the
 main flow of the page may go into the panel's `⋮` instead.
 
 **A panel-header button takes its look from its neighbours (default):** at the right end, or in a panel header with no
@@ -174,8 +177,9 @@ Icons
 - **An icon matches its action unambiguously (default); every icon button has a tooltip and an accessible name
   (pass/fail).** The accessible name: principle 7 of `page-modification-design`. An icon-only `crt.Button`
   (`iconPosition: "only-icon"`) shows its `caption` as the tooltip and the accessible name (*Evidence* in `page-modification-actions-details`), so the
-  tooltip is written in `caption`. The icon is a registered name from the `ButtonIcon` list of
-  `get-component-info crt.Button`; an unregistered name renders nothing.
+  tooltip is written in `caption`.
+- **An icon name is taken, never invented (pass/fail):** from the `ButtonIcon` list of `get-component-info crt.Button`
+  or from a native page (`get-page`). An unregistered name renders an empty area, with no error.
 - **A set of related actions or menu items gets distinct, fitting icons (default)** from the Freedom UI library, in one
   style, so the items are told apart at a glance. A list page's quick filters: *Section list page* in
   `page-modification-fields-and-lists-details`.
@@ -187,6 +191,8 @@ Typical mistakes
 - A button glued to a group's title, or a group header switched to `fullWidthHeader: true` -> *Actions in a panel
   header*.
 - `⋯` in the content group, or two of them -> *The record page header*.
+- An `icon` on the *Actions* button, or an invented icon name -> *The record page header*, *Icons*.
+- Standard list icons with `displayType: "text"` -> *Actions in a panel header*.
 - A list's main row action only in the row menu -> *Lists*.
 
 Evidence
