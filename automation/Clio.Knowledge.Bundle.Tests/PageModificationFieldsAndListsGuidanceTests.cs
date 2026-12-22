@@ -287,7 +287,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     }
 
     [Test]
-    [Description("Product decisions of 2026-12-21: widths set once, at most six columns in a related list, a scrolling list with the name and status in view, and the list checked with the panels closed; the default widths and the dated decisions live in -details.")]
+    [Description("Product decisions of 2026-12-21: widths set once, six to eight columns in a related list, a scrolling list with the name and status in view, and the list checked with the panels closed; the default widths and the dated decisions live in -details.")]
     public void ListColumns_ShouldFollowTheDecisionsOf20261221()
     {
         // Act
@@ -297,14 +297,15 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         // Assert
         guide.Should().Contain("**Every column has a width, set once (default):** `width` on each column definition, the longest demo value or the header, whichever is wider, plus 16 px; spare width goes to the name column. Never move pixels between columns run after run.")
             .And.Contain("**The columns fill the list's width (pass/fail):** measured, not judged by eye, in the first-screen window with the navigation panel and the right panels closed")
-            .And.Contain("**A related list on a record page shows at most six columns (pass/fail);** the rest stay in the column settings.")
+            .And.Contain("**A related list on a record page shows six to eight columns (default).** The most significant ones come first, so they are in view; every column added past these lands behind the horizontal scroll.")
+            .And.Contain("Before it, leave out the least needed columns; never cut a value to avoid it.")
             .And.Contain("A list that still scrolls is acceptable when the record's name and status stay in view: tell the user which list scrolls and which columns are past its edge.")
             .And.Contain("never cut a value to avoid it")
-            .And.Contain("more than six columns in a related list, or a list checked again with a panel open -> *List columns*.");
-        guide.Should().NotContainAny(["Spare width goes to names, descriptions and accounts", "narrow the columns to their values", "text 250 px"],
+            .And.Contain("more than eight columns in a related list, or a list checked again with a panel open -> *List columns*.");
+        guide.Should().NotContainAny(["at most six columns", "the rest stay in the column settings", "Spare width goes to names, descriptions and accounts", "narrow the columns to their values", "text 250 px"],
             because: "spare width goes to the name column, widths are set once from the values, and the default widths moved to -details");
         details.Should().Contain("Column default widths A column without `width` takes its type's default (unverified: platform UI source, not measured; *Evidence*): text 250 px, lookup and date-time 200, number and time 120, date 100, boolean 76")
-            .And.Contain("2026-12-21 (widths set once, at most six columns in a related list, a scrolling list with the name and status in view, the list checked with the panels closed).");
+            .And.Contain("2026-12-21 (widths set once, six to eight columns in a related list as amended on 2026-12-22, a scrolling list with the name and status in view, the list checked with the panels closed).");
     }
 
     [Test]
