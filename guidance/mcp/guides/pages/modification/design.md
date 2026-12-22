@@ -37,6 +37,7 @@ Every design guide has one row. A change reads every row that matches it, and wh
 | a mini page, modal or message dialog, its fields' label position and its text | `page-modification-dialogs` |
 | colours of lookup values, status chips | `lookup-colors` |
 | a metric, gauge, chart or list widget on a record page: whether an amount field gets one, where it goes, the side column, charts on a data tab, metric rows | `page-modification-widgets` |
+| composed tiles, queue islands | `page-modification-metric-tiles` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
 | creating a dashboard page, or any other dashboard change | `dashboards` |
 | a widget's colour, a metric's icon | `widget-color-and-icon` |

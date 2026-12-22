@@ -165,6 +165,17 @@ Wiring rules
   `page-modification-components` for `parentName`/`propertyName`, `page-modification-containers` (*Insertion
   index*) for `index`, and `get-component-info` for `columns`, `features`, and toolbar slots.
 
+Default sort of the list
+The order the list opens in is declared on its collection attribute, next to `path`:
+`"modelConfig": { "path": "ActivityDS", "sortingConfig": { "default": [ { "columnName": "StartDate", "direction": "desc" } ] } }`.
+- `columnName` is the data source column (`StartDate`), not the grid attribute code (`ActivityDS_StartDate`);
+  `direction` is `asc` or `desc`; more than one entry sorts by each in turn.
+- For a `crt.DataGrid` nothing else is written: the platform adds the sorting attribute (`<Grid>_Sorting`) and the
+  grid's `sorting` binding, and the header shows the sort arrow on that column. Do not write `viewConfig.sorting`.
+- A collection bound to anything other than a `crt.DataGrid` also needs `"attributeName"` in `sortingConfig`.
+- Verified with update-page on a record page over Opportunity, Creatio 10.3.1313, 2026-12-22: an activity list with
+  `default` StartDate `desc` rendered the arrow on its *Start* header.
+
 Adding records to the detail — three mechanisms
 This guide owns only the MECHANICS of each add mechanism. WHICH ones a list gets is a design default owned by
 `page-modification-fields-and-lists` (*Related lists*). The panel / grid / toolbar STRUCTURE comes from

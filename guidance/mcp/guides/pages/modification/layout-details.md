@@ -14,7 +14,10 @@ most often; no colour, black, gray or white included, passes in every component 
 article owns the non-text check and where each colour is set, with its allowed values:
 - tabs: the `styleType` (`default`, `partiallyColored`, `fullyColored`), `headerBackgroundColor`,
   `underlineSelectedTabColor`, `tabTitleColor`, `selectedTabTitleColor` and `bodyBackgroundColor` of `crt.TabPanel`,
-  each with its own token list: `get-component-info crt.TabPanel`. The title colours take theme tokens only;
+  each with its own token list: `get-component-info crt.TabPanel`. The title colours take theme tokens only. Left at
+  `auto` (every stock record page), the inactive titles are the theme's primary blue and the active one dark grey;
+  `"tabTitleColor": "label-500"` draws the inactive titles and their icons grey (`#757575`, 4.6:1 on white), and the
+  accent stays on the active tab's underline;
 - metric and chart colours, and the palette to pick them from: `widget-color-and-icon`; which chart types colour
   their segments themselves: `chart-widget`;
 - lookup value chips: `lookup-colors`;
@@ -40,6 +43,10 @@ Section names in this list are sections of `page-modification-layout`.
   registry (`get-component-info search='profile'`), read on 2026-12-11 from the catalog that is not tied to a version;
   confirm on the target with `environment-name`.
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
+- Tab title colours: on Creatio 10.3.1313 (Sales and Service Enterprise, 2026-12-22) 17 of the 22 stock tab panels
+  read with `get-page` write `styleType` `default` and `auto` for every colour and the other 5 write none; the
+  inactive titles of the stock Account page rendered `rgb(0, 79, 214)`, the active one `rgb(68, 68, 68)`; on a test
+  page `tabTitleColor` `label-500` rendered the inactive title `rgb(117, 117, 117)`.
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
   tied to a version; confirm on the target with `environment-name`.
