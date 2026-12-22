@@ -175,6 +175,8 @@ public sealed class ClioToolSyncGuidanceTests
             "`cleanup` (requires `watch`; deletes only the `created` records you created that are tied to this run)",
             "`trigger-smoke` for a record-triggered (signal) process",
             "`entity`, `values` (the trigger record's columns), `watch` (1-5 entities, required), optionally `process`",
+            "The code of a version family's root (the original process) also matches a run of any of its versions when the `process` description in `get-tool-contract` says so.",
+            "On an older clio, pass the active version's own code",
             "A created record with no such lookup stays (it is listed in `cleanup.skipped`)",
             "`odata-delete` with `dry-run`, `ids` or `cascade`",
             "`page-smoke` only when the task needs a UI check of a Freedom UI form page",
