@@ -151,6 +151,21 @@ public sealed class ClioToolSyncGuidanceTests
             because: "portal-sections defers this case to workplaces and forbids the manual fallback, so the owner must say the same");
         workplaces.Should().Contain("except a missing or rejected `workplace-type` for an external-user workplace",
             because: "the general manual-placement route must not catch the missing-argument case");
+        workplaces.Should().Contain("A grant binds only if the role's `SysAdminUnit` is bound in your package or a dependency",
+            because: "a live-only role or a role of a package that is not a dependency cannot ship as a grant");
+        workplaces.Should().NotContain("(a new one, or an existing live-only one)",
+            because: "a live-only role's grant cannot be bound, so the guidance must not promise it");
+        workplaces.Should().MatchRegex(
+            @"The tool refuses such a role before any write, naming the fix \(clio (<[A-Z][A-Z0-9-]*TBD>|\d+(\.\d+){3}) and later;",
+            because: "the pre-write refusal is gated on the first clio release that has it");
+        workplaces.Should().Contain("bind a live-only role first",
+            because: "a live-only role cannot ship as a grant until the role itself is bound");
+        workplaces.Should().Contain("add the role's package as a dependency (`add-package-dependency`)",
+            because: "a role a product package ships binds only once that package is a dependency of the target");
+        workplaces.Should().Contain("never drop a role silently",
+            because: "choosing who sees the workplace stays the user's decision");
+        details.Should().Contain("The binding also needs the role's own `SysAdminUnit` row bound in your package or a package it depends on",
+            because: "the manual recipe hits the same platform rule");
     }
 
     [Test]
@@ -175,6 +190,8 @@ public sealed class ClioToolSyncGuidanceTests
             "`cleanup` (requires `watch`; deletes only the `created` records you created that are tied to this run)",
             "`trigger-smoke` for a record-triggered (signal) process",
             "`entity`, `values` (the trigger record's columns), `watch` (1-5 entities, required), optionally `process`",
+            "The code of a version family's root (the original process) also matches a run of any of its versions when the `process` description in `get-tool-contract` says so.",
+            "On an older clio, pass the active version's own code",
             "A created record with no such lookup stays (it is listed in `cleanup.skipped`)",
             "`odata-delete` with `dry-run`, `ids` or `cascade`",
             "`page-smoke` only when the task needs a UI check of a Freedom UI form page",

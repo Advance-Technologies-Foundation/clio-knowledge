@@ -141,7 +141,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
    * a `chatMessage` block - partial; a switch to custom needs `message` (`process-send-chat-message`);
    * a `creatioAi` block - another Sub-agent retargets the element, `resync` re-reads its Sub-agent, a sent
      `files` list REPLACES (`process-call-creatio-ai`);
-   * an intermediate event's block - REPLACES it whole; a `signalThrow` needs the user's yes first
+   * an intermediate event's block - REPLACES it whole; a `signalThrow` follows the throw question there
      (`process-intermediate-events`);
    * a sendEmail `email` block - a partial update; recipients MATCH-OR-APPEND (none removable), a sent
      `email.attachments` list REPLACES (`process-send-email-attachments`; only when the FULL contract names it).
