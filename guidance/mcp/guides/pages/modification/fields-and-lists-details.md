@@ -1,7 +1,7 @@
 clio MCP page modification fields and lists details guide
 
 This guide continues `page-modification-fields-and-lists`; read that guide first. It holds the rules of a section list
-page, the column default widths and the evidence of that guide. Rule strengths and the principles:
+page, the column default widths, the evidence for the deadline timer and the evidence of that guide. Rule strengths and the principles:
 `page-modification-design`. A check "on the rendered page" runs as *How a check runs* in `page-modification-design`
 says.
 
@@ -54,3 +54,11 @@ Evidence
   caption, state colours, `negativeTextValue`, the `Cases_FormPage` example) from the component registry, read on
   2026-12-10 from the catalog not tied to a version; confirm it on the target environment. Product decisions of
   2026-12-07 (the timer rule) and 2026-12-10 (the working horizon).
+- For `page-modification-fields-and-lists`: product decisions of 2026-11-28, except those of 2026-12-01 (a related
+  list per 1:M child), 2026-12-02 (field width, group size and caption, the placeholder sample), 2026-12-03 (metrics
+  instead of fields), 2026-12-04 (a page per related list, the small-list exception, the summary), 2026-12-06 (list
+  columns, inline editing always on, the Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of
+  more than ten fields and three columns), 2026-12-11 (no exception for a profile island; no call-to-action
+  placeholder; the composed display name is not a page rule; with inline editing off, the page adds and edits; a
+  read-only detail changes no record from any control) and 2026-12-22 (every related list keeps the `+` in its panel
+  header, inline adding on or off; the inline row alone only on a small list).

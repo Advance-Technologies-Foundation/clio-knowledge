@@ -202,8 +202,14 @@ Mechanism B — inline grid add: edit rows in the grid
 - Enable inline editing/creation on the inner `crt.DataGrid` via its `features` (fetch the exact flags from
   `get-component-info crt.DataGrid`). The grid renders an add row; the new record inherits the master foreign
   key from the `dependencies` relationship, so it is scoped to the open record with NO separate page and NO
-  navigation. This works for ANY child entity — including a section-less detail entity. A list with inline add
-  and no page omits the composite's header add button: the inline add row IS the add affordance.
+  navigation. This works for ANY child entity — including a section-less detail entity.
+- Inline add comes IN ADDITION to the composite's header add button, never instead of it: every related list keeps
+  the header `+` (Mechanism A), so the user sees how to add without scrolling to the inline row at the end of the
+  list. Only a small list (three columns or fewer, each a short value: `page-modification-fields-and-lists`
+  (*Related lists*)) may add by the inline row alone, with no page and no header button. A list the task calls
+  read-only has no add action at all (`page-modification-fields-and-lists`, *Read-only detail*). Product decision
+  of 2026-12-22, after a blind build removed the `+` from all nine related lists of a record page and left the
+  inline row as their only add action.
 - REQUIRED wiring for inline add to SAVE: the child FK column (the `attributePath` reference column, here
   `UsrContact.UsrClient`) MUST be one of the grid's columns / collection attributes. The `dependencies`
   relationship populates the FK on the new row only when that column is present in the grid; omit it and the
@@ -386,6 +392,9 @@ Common mistakes (these are why a detail shows ALL records or none — or the pag
   registering the page (`related-page-binding`), passing `entityPageName`, or adding a section — see
   "Adding records to the detail, Mechanism A". With inline add (Mechanism B), ensure the FK column is present in
   the grid collection.
+- Removing the composite's header add button because inline add is on. The inline row sits at the end of the
+  list, so the user does not see how to add; keep the header `+` beside inline add (Mechanism B). Only a small list
+  may add by the inline row alone.
 - Wiring the header add button to `crt.CreateRecordRequest` when the task asked for EXISTING records to be
   linked. That opens an add page for one new record at a time; the multi-select selection window is
   Mechanism C, and it is a handler, not a request binding.
