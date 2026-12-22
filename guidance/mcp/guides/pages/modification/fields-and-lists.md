@@ -197,5 +197,5 @@ Typical mistakes
 - A related list adds only by the inline row at its end, with no `+` in its panel header -> *Related lists*.
 
 Evidence
-- Product decisions of 2026-11-28, except those dated in `page-modification-fields-and-lists-details` (*Evidence*),
-  which also holds the column default widths and the component registry reads.
+- Product decisions of 2026-11-28, except those dated in `page-modification-fields-and-lists-details` (*Evidence*).
+  That guide also holds the column default widths and the component registry reads.
