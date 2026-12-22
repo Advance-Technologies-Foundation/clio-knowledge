@@ -89,7 +89,10 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("`padding: { top: \"medium\", bottom: \"medium\", left: \"large\", right: \"large\" }`")
             .And.Contain("- Color White (the card background): `color: \"primary\"`")
             .And.Contain("on the panel: the same `borderRadius` and `padding`, and no `color` (a panel has no colour setting and renders white)")
-            .And.Contain("**A collapsible island takes the same recipe on the panel itself, in keywords only (pass/fail).**")
+            .And.Contain("**A collapsible island in the side column takes the same recipe on the panel itself, in keywords only (pass/fail).** When a side-column island collapses (*Balance the page*)")
+            .And.Contain("**A panel inside a tab is not an island (pass/fail).** A field group or related list on a tab is a plain `crt.ExpansionPanel` with no `borderRadius`, `color` or island padding: the panel host already draws the card")
+            .And.Contain("radius keyword adds a 1 px border inside it that native tab panels do not have. Set them only where the native page on the same template draws them.")
+            .And.NotContain("tabs and collapsible expansion panels for secondary information")
             .And.Contain("the `crt.ExpansionPanel` is the island, with no container around it")
             .And.Contain("`get-component-info crt.ExpansionPanel`")
             .And.Contain("How the panel renders each value: `get-component-info crt.ExpansionPanel`.")
@@ -211,6 +214,9 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("Product decisions of 2026-12-07:")
             .And.Contain("Product decisions of 2026-12-10:")
             .And.Contain("Product decisions of 2026-12-11: a related-record profile island holds the profile component and three or more key fields of the linked record")
+            .And.Contain("Product decisions of 2026-12-21: a field group or related list on a tab is a plain panel, not an island, with no `borderRadius`, `color` or island padding")
+            .And.Contain("the `crt.ExpansionPanel` host paints the base colour with an 8 px radius, and a `borderRadius` keyword on the panel adds a 1 px border inside that card; measured on Creatio 10.3.1338")
+            .And.Contain("the collapsible side-column island recipe")
             .And.Contain("read on 2026-12-11 from the catalog that is not tied to a version");
     }
 
@@ -222,8 +228,8 @@ public sealed class PageModificationLayoutGuidanceTests
         string guide = ReadRaw(GuidePath);
 
         // Assert
-        guide.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.")
-            .And.Contain("date from 2026-12-07, except those of 2026-12-10 and 2026-12-11 that `page-modification-layout-details` (Evidence)");
+        guide.Should().Contain("Rule strengths and what a product decision means: `page-modification-design`.");
+        Guide().Should().Contain("date from 2026-12-07, except those of 2026-12-10, 2026-12-11 and 2026-12-21 that `page-modification-layout-details` (Evidence)");
         foreach (string article in new[] { guide, ReadRaw(DetailsPath) })
         {
             foreach (string forbidden in new[] { "toolkit", "skill", "creatio-ui-guidelines", "__vc" })

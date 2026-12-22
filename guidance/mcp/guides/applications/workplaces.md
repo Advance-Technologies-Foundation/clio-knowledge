@@ -31,7 +31,7 @@ is NOT verified: surface that to the user and prefer a workplace your own packag
 A grant binds only if the role's `SysAdminUnit` is bound in your package or a dependency
 (transitive: unmeasured): bind a live-only role first; add the role's package as a dependency
 (`add-package-dependency`). The tool refuses such a role before any write, naming the fix (clio
-<CLIO-ROLE-CHECK-TBD> and later; older: `workplaces-details`). Ask the user which fix, or a live-only
+8.1.0.177 and later; older: `workplaces-details`). Ask the user which fix, or a live-only
 grant by hand; never drop a role silently.
 It takes no `confirm`, and it does not choose for you: ask the questions below FIRST, then pass the
 user's workplace and roles. Do by hand only what it does not do — deletes and removals (Deleting a
