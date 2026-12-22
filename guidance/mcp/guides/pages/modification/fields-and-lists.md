@@ -113,21 +113,23 @@ Special and choice controls
 
 List columns
 For the section list and every related list. Widths and cut values exist only on the rendered page, so these rules
-are checked there only, with data, in the first-screen window (`page-modification-design`).
+are checked there only, with data, in the first-screen window with the panels closed (`page-modification-design`).
 - **Nothing is cut (pass/fail).** No value or header ends in an ellipsis; money shows the whole amount with its
   currency. The list's title and its panel's title are not cut either.
-- **Every column has a width (default):** `width` on each column definition. Without it a column takes its type's
-  default (unverified: platform UI source, not measured; *Evidence*): text 250 px, lookup and date-time 200, number
-  and time 120, date 100, boolean 76, so six text or lookup columns need 1,200 px or more. A date, a code, a count or
-  a checkbox is narrow; a name or a description is wide. Shorten a caption rather than cut it (*Overdue*, not *Is
-  overdue*).
-- **The columns fill the list's width (pass/fail):** measured, not judged by eye, the columns end at the list's right
-  edge with no empty band. Spare width goes to names, descriptions and accounts; a list missing a column its user
-  needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true` hugs the content).
-- **A horizontal scroll is the last resort (default).** Before it, narrow the columns to their values and remove the
-  least needed ones (they stay in the column settings); never cut a value to avoid it. When the columns the user
-  needs still do not fit, the list scrolls, and you tell the user which list scrolls and which columns are past its
-  edge.
+- **Every column has a width, set once (default):** `width` on each column definition, the longest demo value or
+  the header, whichever is wider, plus 16 px; spare width goes to the name column. Never move pixels between columns
+  run after run. Without a width a column takes its type's default (`page-modification-fields-and-lists-details`,
+  *Column default widths*). Shorten a caption rather than cut it (*Overdue*, not *Is overdue*).
+- **The columns fill the list's width (pass/fail):** measured, not judged by eye, in the first-screen window with the
+  navigation panel and the right panels closed: the columns end at the list's right edge with no empty band. A list
+  missing a column its user needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true`
+  hugs the content).
+- **A list shows six to eight columns (default),** the section list and a related list alike. The most significant
+  ones come first, so they are in view; every column added past these lands behind the horizontal scroll. The user
+  adds a left-out column with the `+` in the column header.
+- **A horizontal scroll is the last resort (default).** Before it, leave out the least needed columns; never cut a
+  value to avoid it. A list that still scrolls is acceptable when the record's name and status stay in view: tell
+  the user which list scrolls and which columns are past its edge.
 - **The record's name and its status come first, visible without scrolling (pass/fail)**, as does the column the user
   decides by.
 - **Height follows the rows (pass/fail):** no inner scroll, and no fixed height leaving a blank band below a short
@@ -186,20 +188,10 @@ Typical mistakes
 - A non-obvious or read-only field without a tooltip or placeholder -> *Field guidance*.
 - A detail's add button is hidden but its rows still edit inline, or its rows are read-only because inline editing
   was never turned on -> *Read-only detail*, *Related lists*.
-- Columns keep their default widths, cutting values while the right part stays empty, or every column of the object
-  is shown -> *List columns*.
+- Columns keep their default widths or move pixels run after run, values cut while the right part stays empty, more
+  than eight columns in a list, or a list checked again with a panel open -> *List columns*.
 - A panel header unlike the Designer's: a stretched title, a bare chevron, glued toolbar icons -> *Related lists*.
 
 Evidence
-- Column default widths: the data table's width constants in the platform UI source, read on 2026-12-10; not measured
-  on a stand.
-- `fitContent` and the default bulk actions on `crt.DataGrid`, the `crt.Summaries` binding, `crt.Switch`,
-  `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry, read on 2026-12-10 from the catalog not tied
-  to a version.
-- Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field
-  width, group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page
-  per related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
-  Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
-  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display
-  name is not a page rule; with inline editing off, the page adds and edits; a read-only detail changes no record
-  from any control).
+- Product decisions of 2026-11-28, except those dated in `page-modification-fields-and-lists-details` (*Evidence*),
+  which also holds the column default widths and the component registry reads.
