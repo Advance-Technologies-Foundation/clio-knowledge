@@ -146,3 +146,23 @@ section to scroll to.
       references one keeps it: `describe-business-process` reports it (including `connectedObject` and
       `connectedObjectRecord`) and never rewrites it, and `setElement` is limited to the fields both page
       types share. Say so rather than silently switching page type.
+
+== Show another page in steps that exist ==
+The usual case is a Classic UI page replaced by a Freedom UI page.
+  * FIND EVERY STEP: `clio-run` with the command `find-process-page-usages` (`get-tool-contract` gives its
+    arguments). Give the page, and for a record page its object too. Call it again with `continue-from` until `complete: true`, and
+    tell the user when `unreadable-count` is above 0. Never answer "which processes open this page" from
+    process names or from the few processes you read. If clio does not have the command, say which processes you
+    read and that the others were NOT checked.
+  * CHANGE THE PAGE AND ITS BRANCHES IN ONE REQUEST: `setElement` with `page`, `buttons` and `dataSources`, then
+    `setFlowResults` for each branch an old button chose (`process-activity-result-branches`). The new page's buttons are new results, so a request that
+    leaves such a branch as it was is refused.
+  * A condition further on that compares `PressedButtonCode` needs the new code: `<button name>_clicked`, for
+    example `RejectButton_clicked`. The button name alone is never equal, and the branch is then never taken.
+  * A Classic UI button can send a SIGNAL when it is pressed (`describe-business-process mode=full` shows it on the button).
+    A Freedom UI button does not. Add a throw signal to each branch that needs it
+    (`process-intermediate-events`; it owes a confirmation).
+  * A Classic UI page opens the record of its connected object. A Freedom UI page does not: map the record id into
+    the data source's `parameter`.
+  * READ THE WARNINGS of the call and repair what they name before you say the step is done.
+  * To make the new version of each process run: `process-version-writes`.
