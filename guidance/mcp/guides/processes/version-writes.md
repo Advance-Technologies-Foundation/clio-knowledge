@@ -110,7 +110,8 @@ whether you OFFER activation once a version exists, and it authorises no call. E
 `set-active-business-process-version` call needs its own request, naming the version to be made actual
 and the environment -- a session answer is never that request, per `core-rules`, where an answer given
 earlier in the session is not standing consent for a high-impact write. One yes to a plan that names every
-process and its activation is that request for all of them. Before each such call, say
+process, the version of each to be made actual (the new one the plan saves, or an existing one) and the
+environment is that request for all of them. Before each such call, say
 which version becomes actual and that the call re-saves the whole family; call it on the answer to
 THAT or to such a plan, not on the answer to Q2. Activating a version that carries a timer, a rollback included, or enabling
 a disabled process that has one, owes the confirmation of `process-timer-start` first.
