@@ -109,9 +109,11 @@ alone is never that yes. Q2 is a PREFERENCE, not a consent: it decides
 whether you OFFER activation once a version exists, and it authorises no call. Every
 `set-active-business-process-version` call needs its own request, naming the version to be made actual
 and the environment -- a session answer is never that request, per `core-rules`, where an answer given
-earlier in the session is not standing consent for a high-impact write. Before each such call, say
+earlier in the session is not standing consent for a high-impact write. One yes to a plan that names every
+process, the version of each to be made actual (the new one the plan saves, or an existing one) and the
+environment is that request for all of them. Before each such call, say
 which version becomes actual and that the call re-saves the whole family; call it on the answer to
-THAT, not on the answer to Q2. Activating a version that carries a timer, a rollback included, or enabling
+THAT or to such a plan, not on the answer to Q2. Activating a version that carries a timer, a rollback included, or enabling
 a disabled process that has one, owes the confirmation of `process-timer-start` first.
 
 A layout refusal RE-OPENS Q1 for that one edit, whatever the session answer was. From CrtProcessBuilder
@@ -145,14 +147,9 @@ Activating an earlier version IS the rollback, and it is bounded:
     reports it as actual afterwards like any other member (measured on CrtProcessBuilder 1.6.1.9 and
     again on 1.6.2.4). Do not refuse it yourself, and do not offer a copy or yet another
     version in its place.
-    The TOOL says otherwise and is WRONG. No shipped clio carries the correction yet, so the
-    `set-active-business-process-version` description you are reading almost certainly still says "it
-    must be the version itself, not the family root". That sentence is the defect; this article
-    supersedes it, and there is no guard behind it -- the call succeeds. No clio version is named here,
-    for the same reason the create-path paragraph names none: a number written before the fix ships
-    inverts the correction for everyone on a build past it. If a build refuses the root at RUN time,
-    that is a different thing: report the refusal rather than working around it with a direct platform
-    or OData call.
+    A clio before 8.1.0.129 says in the tool description that the root is not a valid target. That is wrong:
+    the call succeeds. If a build refuses the root at RUN time, report the refusal rather than working around
+    it with a direct platform or OData call.
   * It DELETES nothing (V6). The version you rolled back from stays in the family forever, visible and
     readable. "Roll back" here means activating an earlier member, never removing a newer one -- and if
     a builder asks you to delete the bad version, the answer is that no operation anywhere does it, not
@@ -160,6 +157,11 @@ Activating an earlier version IS the rollback, and it is bounded:
   * It is reported from a READ-BACK, not from the request. The platform logs and SWALLOWS a failure to
     deactivate a sibling, so the tool re-reads the family afterwards; a mismatch FAILS and names the
     version the environment really reports as actual. Trust that name over the one you asked for.
+    A member in a package that refuses edits (an installed application) keeps its active flag for good, and
+    package position decides which one runs. A current CrtProcessBuilder then succeeds with a warning; an older
+    one FAILS with "is active, but N sibling version(s) were left flagged active". When that text also names
+    YOUR version as actual, the activation is DONE (measured on 1.6.6.293): do not repeat it, go on with the
+    agreed plan.
   * It re-saves EVERY member of the family in one transaction -- a write nobody asked for by name,
     reported as a warning. Nothing about the other members' graphs changes.
 
@@ -172,14 +174,12 @@ That is structural: the clone is registered nowhere until the save, so a pre-sav
 any lookup can reach. If a pre-save failure claims a partial schema may still shadow the process you
 named, that message is WRONG -- believe this section, and delete nothing on its advice.
 
-Which paths still emit it, because an earlier version of this paragraph got that wrong and the mistake
-is the one worth not repeating: `modify-business-process-as-new-version` has been clean since
+Which paths still emit it: `modify-business-process-as-new-version` has been clean since
 CrtProcessBuilder 1.6.1.1. `create-business-process` has NOT -- the same fix was never applied to the
 build path, and 1.6.1.9 still answers a descriptor-validation failure with "a partially created process
 schema '<your process>' may still exist in the package and has to be deleted manually", with nothing in
-the environment to delete (measured). A fix is in flight; no version is named here until it
-ships, because naming one in advance is exactly how this paragraph came to be wrong. The package
-refusal path carries no such text at all and is clean: "Package '<name>' does not accept edits on this
+the environment to delete (measured). A fix is in flight; no version is named here until it ships. The
+package refusal path carries no such text at all and is clean: "Package '<name>' does not accept edits on this
 environment, so a new version of '<process>' cannot be saved into it."
 Either way the rule for you is the same, and does not depend on the version you are talking to: the
 message is about a draft, not about your process, and a pre-save refusal created nothing.
