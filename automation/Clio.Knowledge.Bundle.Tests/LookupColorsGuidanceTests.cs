@@ -69,7 +69,7 @@ public sealed class LookupColorsGuidanceTests
     }
 
     [Test]
-    [Description("Status-like lookups take a recommended color by the value's meaning, on every value.")]
+    [Description("Status-like lookups take a saturated color by the value's meaning, or by its level on a scale, on every value.")]
     public void LookupColorsGuide_ShouldColorStatusValuesByMeaning()
     {
         // Arrange
@@ -81,17 +81,17 @@ public sealed class LookupColorsGuidanceTests
             "the color follows the value's meaning, never the palette order",
             "During a build, or when the user asks to color the lookup, color EVERY value of the lookup, the neutral ones included",
             "When the user named only some values, color only those and offer to color the rest",
-            "when they already color by meaning, reuse their color for the same meaning instead of the table's when it is a recommended color",
+            "when they already color by meaning, reuse their color for the same meaning instead of the table's; when it is a light one, use its saturated pair",
             "An existing color that contradicts its value's meaning (green on a problem value) stays: tell the user and offer to recolor it",
-            "| positive, done, resolved, on track | `#CCF4DC` | `#D2EED0` |",
-            "| needs attention, waiting, paused | `#FFEECD` | `#FFE7CC` |",
-            "| a problem that needs action: stopped, overdue, failed, at risk | `#FFD9D0` | `#FFE0D6` |",
-            "| in progress, active, not yet judged | `#CCDEFC` | `#CCE9FB` |",
-            "| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |",
-            "Status-like lookups do not take auxiliary colors",
+            "| positive, done, resolved, on track | `#00C853` | #CCF4DD | `#22AC14` | #D3EED0 |",
+            "| needs attention, waiting, paused | `#FFAC07` | #FFEECD | `#FF8800` | #FFE7CC |",
+            "| a problem that needs action: stopped, overdue, failed, at risk | `#FF4013` | #FFD9D0 | `#FF6534` | #FFE0D6 |",
+            "| in progress, active, not yet judged | `#0058EF` | #CCDEFC | `#0091EA` | #CCE9FB |",
+            "| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#B87CCF` | #F1E5F5 | `#4F43C2` | #DCD9F3 |",
+            "Scale colors, used instead for levels neither good nor bad (temperature, priority, rating): Hot, High `#FF4013` (shows as #FFD9D0); Warm, Medium `#FFAC07` (#FFEECD); Cold, Low `#0091EA` (#CCE9FB)",
             "Any other lookup (category, type, tag: values with no state)",
             "The form field, its dropdown and list columns then show them as colored chips with no page change (Evidence)",
-            "A list column, a form `crt.ComboBox` field and its dropdown showed colored chips"
+            "in a list column, a form `crt.ComboBox` field and its dropdown: table colors 5.66 to 10.31:1"
         ];
 
         // Act
@@ -103,20 +103,20 @@ public sealed class LookupColorsGuidanceTests
     }
 
     [Test]
-    [Description("A meaning color whose chip text is under 4.5:1 stays prescribed; the user hears the ratio and the more contrasting option.")]
-    public void LookupColorsGuide_ShouldLeaveLowContrastMeaningColorsToTheUser()
+    [Description("The guide stores saturated colors, because the chip shows the stored color at 20% opacity; a light one is asked about.")]
+    public void LookupColorsGuide_ShouldStoreSaturatedColors()
     {
         // Arrange
         string[] requiredFacts =
         [
-            "Chip contrast, a product decision of 2026-12-10: chip text is under 4.5:1 for `#CCF4DC`, `#FFEECD`, `#FFE7CC`, `#F1E5F5` (Evidence)",
-            "Before writing one of them, picked or reused, tell the user the ratio",
-            "and the more contrasting option, then write their choice, or the picked color if they choose none; keep it across the app",
-            "Then apply Chip contrast (Palette) before step 4",
-            "Positive: the second shade `#D2EED0`",
-            "Neutral: the second shade `#DCD9F3`",
-            "Needs attention: none, both its shades are under 4.5:1",
-            "under 4.5:1 for `#FFEECD`, `#CCF4DC`, `#FFE7CC`, `#F1E5F5`"
+            "Creatio draws the chip in the stored color at 20% opacity, its text at half brightness (Evidence)",
+            "Store the auxiliary (saturated) color: the Nth one shows as the Nth recommended (light) one, its pair",
+            "A stored light color is lightened twice, almost to white",
+            "an existing light color (Palette) shows almost white: say so and offer its saturated pair",
+            "Then apply Chip contrast (Palette)",
+            "5.2:1 or more on every auxiliary color, 4.2 to 4.8:1 on a light one",
+            "background = 204 plus 0.2 x channel, text = channel / 2",
+            "Under 4.5:1 tell the user the ratio and a more contrasting option (a light color's pair), then write their choice, or the picked color if they choose none; keep it across the app"
         ];
 
         // Act
@@ -124,9 +124,49 @@ public sealed class LookupColorsGuidanceTests
 
         // Assert
         guide.Should().ContainAll(requiredFacts,
-            because: "page-modification-design leaves a prescribed color under 4.5:1 to the user, and lookup-colors must agree");
-        guide.Should().NotContain("need replacing; the platform draws the chip",
-            because: "the 2026-12-10 decision answers the open check");
+            because: "a light color stored as is loses its hue on the page, and page-modification-design leaves a color under 4.5:1 to the user");
+        guide.Should().NotContain("Status-like lookups do not take auxiliary colors",
+            because: "the auxiliary colors are the ones that show as the light set");
+    }
+
+    [Test]
+    [Description("The chip arithmetic of the guide holds: every table color shows as the color beside it, with text at 4.5:1 or more.")]
+    public void LookupColorsGuide_ShouldShowTheColorsTheTableNames()
+    {
+        // Arrange
+        (string Stored, string Shown)[] pairs = System.Text.RegularExpressions.Regex
+            .Matches(Guide(), @"`#(?<stored>[0-9A-F]{6})` (?:\| |\((?:shows as )?)#(?<shown>[0-9A-F]{6})")
+            .Select(match => (match.Groups["stored"].Value, match.Groups["shown"].Value))
+            .ToArray();
+
+        // Act
+        string[] mismatches = [.. pairs.Where(pair => ShownOnWhite(pair.Stored) != pair.Shown).Select(pair => pair.Stored)];
+        string[] lowContrast = [.. pairs.Where(pair => ChipContrast(pair.Stored) < 4.5).Select(pair => pair.Stored)];
+
+        // Assert
+        pairs.Should().HaveCount(13, because: "five meanings with two shades and three scale levels name what is stored and what shows");
+        mismatches.Should().BeEmpty(because: "the second color is the stored one at 20% opacity on white");
+        lowContrast.Should().BeEmpty(because: "a color the guide prescribes needs no question to the user about contrast");
+    }
+
+    private static int[] Channels(string hex) =>
+        [.. Enumerable.Range(0, 3).Select(index => Convert.ToInt32(hex.Substring(index * 2, 2), 16))];
+
+    private static string ShownOnWhite(string hex) =>
+        string.Concat(Channels(hex).Select(channel => ((int)Math.Round(204 + 0.2 * channel)).ToString("X2")));
+
+    private static double ChipContrast(string hex)
+    {
+        double background = Luminance(Channels(hex).Select(channel => 204 + 0.2 * channel));
+        double text = Luminance(Channels(hex).Select(channel => channel / 2.0));
+        return (background + 0.05) / (text + 0.05);
+    }
+
+    private static double Luminance(IEnumerable<double> channels)
+    {
+        double[] linear = [.. channels.Select(channel => channel / 255)
+            .Select(value => value <= 0.03928 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4))];
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
     }
 
     [Test]
