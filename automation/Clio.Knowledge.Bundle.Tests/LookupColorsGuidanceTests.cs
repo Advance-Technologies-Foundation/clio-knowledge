@@ -35,9 +35,9 @@ public sealed class LookupColorsGuidanceTests
 
         // Assert
         guide.Should().Contain(recommended,
-            because: "the recommended colors are picked in this order, copied verbatim from Creatio Academy");
+            because: "the recommended colors are what the auxiliary ones show as, pair by pair in this order, copied verbatim from Creatio Academy");
         guide.Should().Contain(auxiliary,
-            because: "the auxiliary colors continue the pick order after the recommended ones");
+            because: "the auxiliary colors are picked in this order");
     }
 
     [Test]
@@ -49,8 +49,9 @@ public sealed class LookupColorsGuidanceTests
         [
             "Read EVERY record of the lookup with `execute-esq`",
             "otherwise by `Name` ascending",
-            "the first palette color, recommended in their order and then auxiliary in their order, that no record of the lookup uses yet",
-            "All 32 palette colors are in use: stop and ask the user",
+            "the first auxiliary color, in their order, that no record of the lookup uses yet",
+            "a light one counts as its pair",
+            "All 16 auxiliary colors are in use: stop and ask the user",
             "Keep a value's existing color unless the user asks to recolor it",
             "Each MUST match `#RRGGBB`"
         ];
@@ -62,7 +63,7 @@ public sealed class LookupColorsGuidanceTests
         guide.Should().ContainAll(requiredFacts,
             because: "without the full value set and the first-unused rule two values get the same color");
         Read("guidance", "mcp", "guides", "applications", "lookup-colors.md").ReplaceLineEndings("\n")
-            .Should().Contain("rerun keeps the colors already written.\n       - All 32 palette colors are in use",
+            .Should().Contain("rerun keeps the colors already written.\n       - All 16 auxiliary colors are in use",
                 because: "the stop rule is nested under the palette-order branch; status-like values share meaning colors");
         guide.Should().NotContain("Find the record `Id`s with `dataforge-find-lookups`",
             because: "dataforge-find-lookups is a scored search and cannot list every value of a lookup");
@@ -110,7 +111,7 @@ public sealed class LookupColorsGuidanceTests
         string[] requiredFacts =
         [
             "Creatio draws the chip in the stored color at 20% opacity, its text at half brightness (Evidence)",
-            "Store the auxiliary (saturated) color: the Nth one shows as the Nth recommended (light) one, its pair",
+            "Store the auxiliary (saturated) color, never pick a light one: the Nth one shows as the Nth recommended (light) one, its pair",
             "A stored light color is lightened twice, almost to white",
             "an existing light color (Palette) shows almost white: say so and offer its saturated pair",
             "Then apply Chip contrast (Palette)",
