@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.389",
+  "libraryVersion": "1.15.390",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -40,6 +40,7 @@
       "workplaces",
       "workplaces-details",
       "portal-sections",
+      "sales-forecast-setup",
       "atf-repository-dev",
       "atf-repository-model-management",
       "atf-repository-tests",
@@ -304,6 +305,7 @@
       "docs://knowledge/com.creatio.clio/workplaces",
       "docs://knowledge/com.creatio.clio/workplaces-details",
       "docs://knowledge/com.creatio.clio/portal-sections",
+      "docs://knowledge/com.creatio.clio/sales-forecast-setup",
       "docs://knowledge/com.creatio.clio/atf-repository-dev",
       "docs://knowledge/com.creatio.clio/atf-repository-model-management",
       "docs://knowledge/com.creatio.clio/atf-repository-tests",
@@ -686,6 +688,17 @@
       "uri": "docs://knowledge/com.creatio.clio/portal-sections",
       "sourcePath": "guidance/mcp/guides/applications/portal-sections.md",
       "bundlePath": "resources/portal-sections.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "sales-forecast-setup",
+      "title": "Sales Forecast setup",
+      "description": "Owns setting up a Sales Forecast in the Forecast Management app end to end, in the browser: the forecast hierarchy (source, the relation field that holds the reporting line, the only row filter, the rows the page builds and no tool can), the forecast configuration (why it is never a raw record, the active flag, period and cadence), the four column types with the Value from object link field, period and conditions and the formula summary, data updates, permissions and why they need record permissions, the forecast's own tab on the Sales forecasts page through the page designer, the read-back of each step, and the UI check before the setup is reported done.",
+      "topicId": "creatio.sales-forecast-setup",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/sales-forecast-setup",
+      "sourcePath": "guidance/mcp/guides/applications/sales-forecast-setup.md",
+      "bundlePath": "resources/sales-forecast-setup.md",
       "mediaType": "text/plain"
     },
     {

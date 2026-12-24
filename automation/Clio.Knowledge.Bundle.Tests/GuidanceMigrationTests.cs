@@ -74,6 +74,7 @@ public sealed class GuidanceMigrationTests
         "m365-addin-customization",
         "default-record-rights",
         "portal-sections",
+        "sales-forecast-setup",
         "page-modal-size",
         "process-dynamic-case",
         "process-dynamic-case-change",
