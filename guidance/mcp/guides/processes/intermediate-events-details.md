@@ -32,7 +32,7 @@ BUILD, with the throw on a path that always runs:
 { "name": "OrderChangedStart", "caption": "Order changed", "type": "messageStart", "messageStart": { "name": "Order changed" } }
   Start (startEvent) -> Throw (messageThrow "Order changed") -> MainStep -> Join (parallelGateway) -> End
   OrderChangedStart -> BranchStep -> Join
-- JOIN both paths in one parallel gateway before the end. Every end event is a terminate: one that either path reaches
+- JOIN both paths in one parallel gateway before the end, each by its own flow. Every end event is a terminate: one that either path reaches
   first stops the WHOLE run: the other path's steps can be lost, and the run still shows Completed.
 - A throw that a condition can skip: put the join on the THROW'S OWN path, before that path merges with the one that
   skips it. A join after the merge waits for a branch that never began, and the run stays Running:
