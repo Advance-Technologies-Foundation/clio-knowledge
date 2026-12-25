@@ -145,3 +145,5 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - add a process ScriptTask, or write or repair its C# -> name=process-script-task; add name=esq-filters-backend when the code builds an EntitySchemaQuery
   - a process run failed or returned a wrong value and you need the VALUES its elements saw, or switch process
     tracing on or off -> name=process-tracing
+  - enable or disable (turn on, turn off, activate, deactivate) a whole business process, not one version of it
+    and not a dynamic case -> name=process-versions-details

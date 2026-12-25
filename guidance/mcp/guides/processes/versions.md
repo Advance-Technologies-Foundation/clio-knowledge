@@ -128,6 +128,7 @@ Traps in those fields, each of which reads as good news if you skip it:
   * `enabled` on a family entry is FAMILY state, not per-version state. The platform keys
     enable/disable on the root schema, so every member reports the same value; a disabled family is
     disabled whichever member you read.
+    To switch it: `process-versions-details`, "Enabling or disabling a process".
   * `IsMaxVersion` is deliberately not surfaced, so do not go looking for a "latest" flag.
 
 == Choosing an identity ==

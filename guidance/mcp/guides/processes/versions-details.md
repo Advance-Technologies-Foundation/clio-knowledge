@@ -5,9 +5,28 @@ This article is the authoritative owner of the EVIDENCE behind the version model
 which build, what was read and what was not exercised), of the REASONING behind V6 (why a version
 cannot be deleted), behind V7's name examples, and behind two field traps (why `activeVersionSource`
 names its authority, why `IsMaxVersion` is not surfaced), and of the quoted wrong advice that the
-identity rule forbids. Split out of `process-versions`, which keeps the model V1-V7, the version
+identity rule forbids. It also owns enabling and disabling a process ("Enabling or disabling a
+process"). Split out of `process-versions`, which keeps the model V1-V7, the version
 fields, the three outcomes of `isActiveVersion`, the identity and launch rules with their measurements,
 and every refusal and stop; read that first. Nothing here relaxes a rule stated there.
+
+== Enabling or disabling a process ==
+`set-business-process-enabled` (`process-name` or `process-uid`, and `enabled`) switches a business process, with
+every version of its family; any member names the family. Use it only when `get-tool-contract` lists it. Otherwise
+this clio does not carry it: tell the user that a clio update adds it, or that they can switch the process in the
+process library. A dynamic case is switched with `modify-dynamic-case` instead.
+- ASK FIRST, in both directions. Name the process and the environment, say what changes, and get an explicit yes.
+- `enabled: false`: no new instance starts, by hand, by a signal or by a timer, for any user, and the start timers
+  leave the schedule. Running instances are NOT cancelled: they continue. Say so before the yes.
+- `enabled: true`: signals start the process again and the start timers of the active version are scheduled again, so
+  it can run unattended at once. A process with a timer start also owes the confirmation of `process-timer-start`,
+  and one that throws a signal that of `process-intermediate-events`.
+- It saves no schema, creates no version and needs no compile. It does not choose which version runs
+  (`process-version-writes` owns that).
+- The state is read back after the write. On a failure read the message before you try again: the state may have
+  changed. `versions[].enabled` of `describe-business-process` shows it.
+Measured on 10.3.1447 (.NET), 2026-12-25: refused manual run, silent signal, timer state `processDisabled`, a parked
+instance that completed while its process was disabled, and all starts back after enabling.
 
 == The model (V1-V7) — evidence ==
 (These are PLATFORM facts, not authoring rules. Nothing you write changes them, and every one of them
