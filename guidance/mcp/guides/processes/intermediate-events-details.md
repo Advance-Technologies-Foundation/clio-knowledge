@@ -12,7 +12,8 @@ not carry it: build no message start, and tell the user that a clio update adds 
 alone is not enough.
 WHAT IT IS: a second entry into a run that is ALREADY going. When a `messageThrow` of the same name (letter case
 included) executes in that run, the elements after the start run too, beside the throw's own path. It NEVER launches a
-process and never hears an e-mail, a chat, a webhook or another process. TELL THE USER that when you build one.
+process and never hears an e-mail, a chat, a webhook or another process. TELL THE USER both facts when you build one: it begins no run, and a
+message from an e-mail, another system or another process does not reach it.
 Only a start OUTSIDE an event sub-process is built; one inside is designer-only. For steps that simply follow, or run
 beside others, prefer a plain flow or a parallel split.
 
@@ -47,7 +48,7 @@ BUILD, with the throw on a path that always runs:
 - NEVER throw the start's own name on the start's branch: each pass enters the start again.
 - A `messageWait` and a message start of one name both continue on one throw.
 - Create refuses a flow INTO the start, a start with no outgoing flow and one with several. Modify SAVES all
-  three, with no notice for a flow INTO the start: re-describe and check its flows yourself.
+  three, with no notice for a flow INTO the start: check its flows in the reply's digest yourself.
 
 CHANGE:
 - Add to a stored process: `addElement` with the block and `addFlow` from it, in one request with its throw and join.
@@ -61,15 +62,16 @@ CHANGE:
 { "op": "addFlow", "source": "OrderChangedStart", "target": "<the element the old start led to>" }
   First repoint whatever reads the old start's outputs (a record signal's `RecordId`): `removeElement` leaves it behind.
 - Replacing the SIMPLE start ENDS the launch by hand and by API and hangs every process that calls this one, even when a
-  signal or timer start remains. By default ADD the message start beside it. If asked to replace it,
-  you MUST first run the caller check of `process-timer-start`, tell the user this, and get an explicit yes. Name each caller in your FIRST answer.
+  signal or timer start remains. By default ADD the message start beside it. Asked to replace it: BEFORE your first
+  answer describe the process and run the caller check of `process-timer-start`; in that answer tell the user this and NAME each caller; then get an explicit yes.
 - Remove it together with the elements of its branch: a run also starts from an element left with no incoming flow.
 
 NOTICES: the save succeeded, but the shape loses work or hangs. Fix it, or tell the user. A modify reports only what
 that request caused, not what was already stored. A notice says that:
 - nothing in a run throws the start's name, so its branch never runs: add the throw, correct its name, or put it
   on a path a run reaches;
-- no start can begin a run: add a Simple start, or a signal or timer start for that trigger alone;
+- no start can begin a run: add a Simple start, or a signal or timer start for that trigger alone, AND the throw on its
+  path in THIS process: a throw in another process never helps;
 - an end is reached before the join; a parallel gateway directly follows the start; the start's branch throws its own
   name; the start leads nowhere (`addFlow` from it): the rules above;
 - the process runs COMPILED: a compiled process does not enter this start. Do not use it there.
@@ -102,7 +104,7 @@ After a re-draw (`process-diagram-layout`), the event sub-process frames sit bel
 
 == Names ==
 The name of a custom wait, a throw signal or a message start, wait or throw is trimmed, not empty, at most 250 characters;
-`null`, `"`, `\`, line breaks and other control or invisible formatting characters are refused; spaces, punctuation
+`null`, `"`, `\`, line breaks and other control or invisible formatting characters are refused (the designer does not check this, and a compiled process can break on it); spaces, punctuation
 and non-ASCII letters are allowed.
 
 == Read back ==
@@ -128,7 +130,7 @@ and non-ASCII letters are allowed.
 == Evidence ==
 A conditional or default flow out of an event is refused because the designer draws only sequence flows from one.
 Designer saves of every kind and runs, December 2026, on Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted
-processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); job and run state read after the runs; the designer's "Save current version" saved a code rename unwarned. Builds and edits through these tools: 10.3.1455.0,
+processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); the designer's "Save current version" saved a code rename unwarned. Builds and edits through these tools: 10.3.1455.0,
 CrtProcessBuilder 1.6.6.274 and .275. The builder's own refusals and notices (refused units and
 `useBackgroundMode` values, the unwired-wait refusal, one catch per message name, the name rules, the dropped-filter
 notice) are the package's contract and its tests up to CrtProcessBuilder 1.6.6.287, not runs. From 1.6.6.276 a dropped filter gets a notice and `eventSubProcess.flows[]` carries `kind`, `condition` and `label`; from 1.6.6.277 the message-name check counts only a catch message at any level and a message start inside an event sub-process; from 1.6.6.278 a timer with no wait of its own reads back as `{}`. The notices for a throw reaching a terminate before a join or named like the
@@ -141,6 +143,6 @@ A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (
 parked on it leaves that run Running with no error (a designer code rename fails it; removing the wait in the designer warned "Process has several running instances"); a page after a record wait opened on the user's screen, one after a timer did not; a record wait run by a user who cannot read the record
 resumed on the change; on PostgreSQL a lower-case throw did not release a custom wait, on MSSQL it did
 (the collation); a "whichever comes first" parallel split ended at the first wait's terminate,
-cancelling the other wait, unless a step after a wait waited for a person. Once on .NET Framework a timer due during a restart fired late. When a restart under IIS left a second Creatio instance running outside IIS (Common.log: two "OnStart - Application started" lines seconds apart, no Application_End between; port 5000 answering proves nothing: on a shared host another Creatio may answer it), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never; QA's (builder 7/28, designer 0/20 never) likely too, not verified. Cure (not run): end that process on the host; re-saving cannot help; stuck runs stay Running until cancelled. A retest in December 2026 on 10.3.1486.0 (.NET 8, PostgreSQL) and 10.3.1499.0 (.NET Framework, MSSQL) with 1.6.6.284: 79 of 79 30-second timers, builder- and designer-made, fired on time; on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait (that run's background mode not recorded; a custom-mode wait with it off was not run). On 10.3.1502.0 (.NET Framework 4.8, MSSQL) with 1.6.6.287: with the throw inside its own inner split/join before a terminate, the waiting branch's later step ran in both flow orders; with the throw straight to the terminate, the terminate won. A throw of a name an enabled, active process's custom-signal start uses was refused naming 1 process that starts on it, an unused name 0. Not run: a message wait across an
+cancelling the other wait, unless a step after a wait waited for a person. Once on .NET Framework a timer due during a restart fired late. When a restart under IIS left a second Creatio instance running outside IIS (Common.log: two "OnStart - Application started" lines seconds apart, no Application_End between; port 5000 answering proves nothing: on a shared host another Creatio may answer it), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never; QA's (builder 7/28, designer 0/20 never) likely too, not verified. Cure (not run): end that process on the host; re-saving cannot help; stuck runs stay Running until cancelled. A retest in December 2026 on 10.3.1486.0 (.NET 8, PostgreSQL) and 10.3.1499.0 (.NET Framework, MSSQL) with 1.6.6.284: 79 of 79 30-second timers, builder- and designer-made, fired on time; on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait (that run's background mode not recorded; a custom-mode wait with it off was not run). On 10.3.1502.0 (.NET Framework 4.8, MSSQL) with 1.6.6.287: with the throw inside its own inner split/join before a terminate, the waiting branch's later step ran in both flow orders; with the throw straight to the terminate, the terminate won. Not run: a message wait across an
 application restart, a date-difference timer formula.
-Message start: runs in December 2026 on 10.3.0.0 (.NET Framework, interpreted processes, CrtProcessBuilder 1.6.6.295), the start drawn in the designer, the rest built here. Measured: the joined shape ran both paths to Completed; a throw straight to an end completed with the end alone; a gateway after the start stayed Running, and fired in background mode; a wait and a start of one name both continued; a process with only a message start was refused by `run-process`, and one that called it stayed Running with it. The user requests come from Creatio Academy and community posts, not runs. Read from the platform source, not run: the repeat on its own name, a compiled process, a Simple start replaced beside a signal or timer start, an early end on the branch of the start (run only inside an event sub-process), a run that begins at an element with no incoming flow, a message-only process with an event sub-process. The skipped throw, the rename and the replacement ran on 1.6.6.296. Not run: .NET.
+Message start: runs in December 2026 on 10.3.0.0 (.NET Framework, interpreted processes, CrtProcessBuilder 1.6.6.295), the start drawn in the designer, the rest built here. Measured: the joined shape ran both paths to Completed; a throw straight to an end completed with the end alone; a gateway after the start stayed Running, and fired in background mode; a wait and a start of one name both continued; a process with only a message start was refused by `run-process`, and one that called it stayed Running with it. Read from the platform source, not run: the repeat on its own name, a compiled process, a Simple start replaced beside a signal or timer start, an early end on the branch of the start (run only inside an event sub-process), a run that begins at an element with no incoming flow, a message-only process with an event sub-process. The skipped throw, the rename and the replacement ran on 1.6.6.296. Not run: .NET.
