@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.391",
+  "libraryVersion": "1.15.392",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -2587,7 +2587,7 @@
     {
       "itemId": "process-versions-details",
       "title": "Process versions details",
-      "description": "The evidence and reasoning behind the process version model: which stand, build and date V1-V4 were read on, why V5-V6 are source-read and V7 derived, why a version cannot be deleted, why a numeric name tail proves nothing, why activeVersionSource names its authority and IsMaxVersion is not surfaced, and the quoted wrong advice the identity rule forbids. Split out of process-versions, which keeps every rule and is read first.",
+      "description": "The evidence and reasoning behind the process version model: which stand, build and date V1-V4 were read on, why V5-V6 are source-read and V7 derived, why a version cannot be deleted, why a numeric name tail proves nothing, why activeVersionSource names its authority and IsMaxVersion is not surfaced, and the quoted wrong advice the identity rule forbids. Also owns enabling and disabling a process with set-business-process-enabled: what each direction changes and the confirmation it owes. Split out of process-versions, which keeps every rule and is read first.",
       "topicId": "creatio.process-versions-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-versions-details",
