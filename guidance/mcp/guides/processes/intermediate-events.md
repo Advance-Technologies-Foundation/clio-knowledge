@@ -13,7 +13,7 @@ Read each element back with `describe-business-process element=<name>`; read `pr
 - Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
   a timer start (`process-timer-start`), not a wait.
 - Wait until ONE known record is modified or deleted -> `signalWait` in
-  record mode. React to ANY record of an object, or EVERY change of a record -> a record start (`process-data-elements`), not a wait: a loop misses changes during its steps. Wanted INSIDE this process: recommend the separate process FIRST; a wait is unreliable for it.
+  record mode. React to ANY record of an object, or EVERY change of one -> a record start (`process-data-elements`), not a wait: a loop misses changes. Wanted INSIDE this process: recommend that process FIRST. A start hears only its object: order lines need their own.
 - Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
 - Hand over to a parallel branch of the same run -> the message pair below; second start `messageStart`: `process-intermediate-events-details`.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
@@ -55,7 +55,7 @@ Record mode waits for ONE record, named by `recordId`:
   "filter": { ... } }]
 - `on` is `modified` (the default) or `deleted`; `added` is refused.
   `changedColumns` only with `modified`: it then fires only when one of those columns changes; omitted, any column.
-  Columns are codes, not captions, and only of that object: a changed child record (an order line) does not release it.
+  Columns are codes, not captions, and only of that object: a changed order line does not release an order's wait.
 - `recordId` is REQUIRED, exactly one of: `{ "processParameter": "<Guid or lookup parameter>" }`,
   `{ "sourceElement": "<element>", "sourceElementParameter": "<its output>" }` (with `sourceColumn` for one column of the record it holds), `{ "expression": "<formula>" }` or a constant `{ "value": "<record Id>" }`.
 - The record MUST exist when the run reaches the wait. An empty Id, or a record deleted before that, does not park:

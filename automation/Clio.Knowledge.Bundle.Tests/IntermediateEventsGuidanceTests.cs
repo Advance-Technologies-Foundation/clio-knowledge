@@ -704,7 +704,7 @@ public sealed class IntermediateEventsGuidanceTests
         string[] clauses =
         [
             "a second entry into a run that is ALREADY going.",
-            "It NEVER launches a process and never hears an e-mail, a chat, a webhook or another process. TELL THE USER both facts when you build one: it begins no run, and a message from an e-mail, another system or another process does not reach it.",
+            "It NEVER launches a process and never hears an e-mail, a chat, a webhook or another process. When you build one, ALWAYS write in your answer: \"It begins no run, and no e-mail, other system or other process can trigger it.\"",
             "Only a start OUTSIDE an event sub-process is built; one inside is designer-only.",
             "An e-mail, a chat or a webhook starts it -> a record start (`process-data-elements`)",
             "Another process starts it -> a Sub-process element (`process-sub-process`)",

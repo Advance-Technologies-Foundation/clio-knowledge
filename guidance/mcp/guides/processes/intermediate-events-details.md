@@ -12,8 +12,8 @@ not carry it: build no message start, and tell the user that a clio update adds 
 alone is not enough.
 WHAT IT IS: a second entry into a run that is ALREADY going. When a `messageThrow` of the same name (letter case
 included) executes in that run, the elements after the start run too, beside the throw's own path. It NEVER launches a
-process and never hears an e-mail, a chat, a webhook or another process. TELL THE USER both facts when you build one: it begins no run, and a
-message from an e-mail, another system or another process does not reach it.
+process and never hears an e-mail, a chat, a webhook or another process. When you build one, ALWAYS write in your answer:
+"It begins no run, and no e-mail, other system or other process can trigger it."
 Only a start OUTSIDE an event sub-process is built; one inside is designer-only. For steps that simply follow, or run
 beside others, prefer a plain flow or a parallel split.
 
@@ -62,7 +62,7 @@ CHANGE:
 { "op": "addFlow", "source": "OrderChangedStart", "target": "<the element the old start led to>" }
   First repoint whatever reads the old start's outputs (a record signal's `RecordId`): `removeElement` leaves it behind.
 - Replacing the SIMPLE start ENDS the launch by hand and by API and hangs every process that calls this one, even when a
-  signal or timer start remains. By default ADD the message start beside it. Asked to replace it: BEFORE your first
+  signal or timer start remains. By default ADD the message start beside it. Asked to replace it, also when you advise against it: BEFORE your first
   answer describe the process and run the caller check of `process-timer-start`; in that answer tell the user this and NAME each caller; then get an explicit yes.
 - Remove it together with the elements of its branch: a run also starts from an element left with no incoming flow.
 
