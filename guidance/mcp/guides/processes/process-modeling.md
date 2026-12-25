@@ -164,7 +164,8 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   process built earlier in the session.
 
 == Modifying an existing process — safety rules (modify-business-process) ==
-- ALWAYS `describe-business-process mode=full` first, and re-describe after the edit.
+- ALWAYS `describe-business-process mode=full` first. Confirm the edit from the write's own digest (`summary`,
+  `changes`); re-describe (`element=<name>` for one element) only for what it does not show, or when it is absent.
 - The modify path runs NO structural validation (only create validates the graph):
   `removeElement` / `removeFlow` can leave the process unreachable or with dangling paths, yet the save
   succeeds. `removeElement` also CASCADES - it deletes every flow touching the element and the

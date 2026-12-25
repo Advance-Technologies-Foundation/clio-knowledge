@@ -3,8 +3,7 @@ clio MCP process-intermediate-events guide - waits and throws in the middle of a
 Scope
 This guide owns the five intermediate events the builder makes: the catch timer (`timerWait`, the designer's Wait for
 timer), the catch signal (`signalWait`, Wait for signal), the throw signal (`signalThrow`),
-the catch message (`messageWait`) and the throw message (`messageThrow`). `process-branch-conditions` owns branching
-after a wait.
+the catch message (`messageWait`) and the throw message (`messageThrow`).
 Gate: use these five types only when the `create-business-process` contract (`get-tool-contract` with
 `tool-names: ["create-business-process"]`) names `timerWait` - that clio refuses an older package up front. The short
 reply names it in its SHAPE line, so read `detail: "full"` only when the short one does not. Otherwise this clio does
@@ -15,7 +14,7 @@ Read each element back with `describe-business-process element=<name>`; read `pr
 - Delay THIS run by a fixed time ("wait 2 days, then remind") -> `timerWait`. Run the WHOLE process on a schedule ->
   a timer start (`process-timer-start`), not a wait.
 - Wait until ONE known record is modified or deleted -> `signalWait` in
-  record mode. React to ANY record of an object -> a record start (`process-data-elements`), not a wait.
+  record mode. React to ANY record of an object, or EVERY change of a record -> a record start (`process-data-elements`), not a wait: a loop misses changes during its steps.
 - Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
 - Hand over to a parallel branch of the same run -> the message pair below; second start `messageStart`: `process-intermediate-events-details`.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer

@@ -52,7 +52,7 @@ public sealed class MultiStartGuidanceTests
     }
 
     [Test]
-    [Description("The article gates mergeFrom on the package floor and the full create-business-process contract, so a clio that does not carry it builds the Formula-per-branch fallback instead of a field it cannot send, states the boundary of what mergeFrom merges, and names the merge rules a caller acts on: the shape, one object, the type, the direction, the stable order and the refusals that keep a merge from being lost.")]
+    [Description("The article gates mergeFrom on the package floor and the create-business-process contract, whose short form counts, so a clio that does not carry it builds the Formula-per-branch fallback instead of a field it cannot send, states the boundary of what mergeFrom merges, and names the merge rules a caller acts on: the shape, one object, the type, the direction, the stable order and the refusals that keep a merge from being lost.")]
     public void Guide_ShouldGateAndStateTheMerge()
     {
         // Arrange
@@ -62,7 +62,7 @@ public sealed class MultiStartGuidanceTests
         string guide = File.ReadAllText(Path.Combine(repositoryRoot, ArticlePath)).ReplaceLineEndings("\n");
 
         // Assert
-        guide.Should().Contain("use `mergeFrom` only when the FULL `create-business-process` contract",
+        guide.Should().Contain("use `mergeFrom` only when the `create-business-process` contract",
             because: "an older clio has no mergeFrom and its typed descriptor drops the member before the server "
                 + "sees it; a server since CrtProcessBuilder 1.6.6.136 refuses an undeclared key instead");
         guide.Should().Contain("`mergeFrom` needs CrtProcessBuilder 1.6.6.153 or later on the environment",

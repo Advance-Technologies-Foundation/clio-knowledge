@@ -168,7 +168,7 @@ public sealed class IntermediateEventsGuidanceTests
                 card.Should().NotContain(type,
                     because: "the card names the guide, not the types; the create contract gates the types, and ProcessDigestTests holds the card's budget");
             }
-            card.Should().Contain("waits `process-intermediate-events`",
+            card.Should().Contain("waits/messages `process-intermediate-events`",
                 because: "every build reads the card first; without this pointer agents reached the guide only through the element catalog");
             mainRouting.Should().Contain("waits and throws inside a run (a delay, a record change, a signal, a message)",
                 because: "the routing map's process row is read on every run and must name waits as process work");
@@ -351,7 +351,7 @@ public sealed class IntermediateEventsGuidanceTests
             "the designer's \"Save current version\" saved a code rename unwarned.",
             "(a designer code rename fails it; removing the wait in the designer warned \"Process has several running instances\");",
             "come with CrtProcessBuilder 1.6.6.279 (a wait inside a removed event sub-process or expanded sub-process too); 1.6.6.280 asks both in one refusal, refuses a removal whose runs cannot be counted and names the self-restart loop in the throw refusal.",
-            "1.6.6.281 rewords the refusals, refuses a removal with no schema Id as uncounted and lists custom-signal starts as unsupported (with no near match from 1.6.6.282). 1.6.6.287 counts the processes a throw starts, asks for how many runs would be stranded and warns on a throw's inner split/join too.",
+            "1.6.6.287 counts the processes a throw starts, asks for how many runs would be stranded and warns on a throw's inner split/join too.",
             ".NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with 1.6.6.278; with 1.6.6.279 the refusals named a removed wait with its parked timer run and an added throw's signal;",
             "with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.284 clio's end-to-end tests of these events passed, 33 of 33, a designer-drawn event sub-process among them.",
             "Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`), event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
@@ -714,7 +714,7 @@ public sealed class IntermediateEventsGuidanceTests
             "stops the WHOLE run: the other path's steps can be lost, and the run still shows Completed.",
             "put the join on the THROW'S OWN path, before that path merges with the one that skips it.",
             "Start -> Check (exclusiveGateway) -conditional-> Throw -> MainStep -> Join -> LastStep -> End Check -default-> LastStep OrderChangedStart -> BranchStep -> Join",
-            "NEVER put a parallel gateway, the join included, directly after the start: it never fires and the run stays Running.",
+            "NEVER put a parallel gateway, the join included, directly after the message start: it never fires and the run stays Running.",
             "Exception: with `useBackgroundMode: true` on the start the gateway fires",
             "NEVER make it the only start: a run by hand or by API is refused or does nothing, and a process that calls this one hangs, both runs Running.",
             "NEVER throw the start's own name on the start's branch",

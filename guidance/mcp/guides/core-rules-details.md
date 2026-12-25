@@ -28,6 +28,7 @@ create/sleep/read/delete loop (clio 8.1.0.141 and later; `get-tool-contract` fir
 - `run-process` with `wait` (default true: waits for a parked run; a run parked on a user task answers
   `waitingOn`, not a failure), `watch` (1-5 entities; the records that appeared come back as `created`) and
   `cleanup` (requires `watch`; deletes only the `created` records you created that are tied to this run).
+  The process inputs go in `parameters`, keyed by parameter code.
 - `trigger-smoke` for a record-triggered (signal) process, which `run-process` cannot launch: `entity`,
   `values` (the trigger record's columns), `watch` (1-5 entities, required), optionally `process` (the
   process code or caption; only that process's runs decide success; others are reported as `unrelated`),

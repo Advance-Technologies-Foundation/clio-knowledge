@@ -60,7 +60,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
     names -> name=process-preconfigured-page
   - EVERY other process row - which article per element or need (parameters, files, formulas, branches,
     emails, sub-processes, versions, connections, tracing) and the evidence behind a rule -> name=routing-processes,
-    after process-digest; read it before editing or running an EXISTING process (which version runs comes first)
+    after process-digest; read it before editing, running or explaining an EXISTING process (which version runs comes first)
 - Entities & schemas: create/modify schema, app / schema modeling -> name=app-modeling
   - DB-first schema creation in a Git-first workspace, or preparing a workspace push after server-side changes -> name=app-modeling
   - resolve a Git conflict in a Creatio package artifact -> name=creatio-three-way-merge
