@@ -42,5 +42,26 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a process the search could not read may still open the page");
         article.Should().Contain("`<button name>_clicked`",
             because: "a condition that compares PressedButtonCode with the button name alone is never true");
+        article.Should().Contain("`step-totals`",
+            because: "steps counted by hand over a reply of several pages came out wrong");
+    }
+
+    [Test]
+    [Description("The article gives the operations that move a step and its branches. Without them agents sent `name` instead of `elementName`, the button caption without its code, and a condition instead of results, and each was refused in turn.")]
+    public void PreconfiguredPageArticle_ShouldShowTheOperationsThatMoveAStep()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+
+        // Assert
+        article.Should().Contain("{\"op\":\"setElement\",\"elementName\":\"ReviewRequest\"",
+            because: "the element is named by elementName, not by name");
+        article.Should().Contain("\"target\":\"EndRejected\",\"results\":[\"Reject | RejectButton\"]",
+            because: "the result of a button is its whole caption");
+        article.Should().Contain("`addFlow` with `\"kind\":\"conditional\",\"results\":[\"Reject | RejectButton\"]`",
+            because: "a new flow out of the step is chosen by results too");
     }
 }
