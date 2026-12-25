@@ -63,5 +63,7 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "the result of a button is its whole caption");
         article.Should().Contain("`addFlow` with `\"kind\":\"conditional\",\"results\":[\"Reject | RejectButton\"]`",
             because: "a new flow out of the step is chosen by results too");
+        article.Should().Contain("{\"op\":\"addMapping\",\"mapping\":{\"elementName\"",
+            because: "the fields of a mapping go inside 'mapping', and a flat operation is refused");
     }
 }

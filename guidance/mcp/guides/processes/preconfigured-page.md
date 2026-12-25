@@ -171,6 +171,7 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     A Freedom UI button does not. Add a throw signal to each branch that needs it
     (`process-intermediate-events`; it owes a confirmation).
   * A Classic UI page opens the record of its connected object. A Freedom UI page does not: map the record id into
-    the data source's `parameter`.
+    the data source's `parameter`: `{"op":"addMapping","mapping":{"elementName":"CheckRequest",
+    "elementParameter":"DataSource_PDS_Id","processParameter":"RequestParameter"}}`.
   * READ THE WARNINGS of the call and repair what they name before you say the step is done.
   * To make the new version of each process run: `process-version-writes`.
