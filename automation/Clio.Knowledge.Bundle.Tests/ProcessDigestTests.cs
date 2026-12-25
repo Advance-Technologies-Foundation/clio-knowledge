@@ -141,8 +141,9 @@ public sealed class ProcessDigestTests
         ("process-access-rights", "and every grantee with its operations and level, and get an explicit yes before building"),
         ("process-element-catalog", "UNSUPPORTED through `create-business-process`"),
         // The timer start left this list when it became buildable, and the intermediate events did when the five
-        // kinds of process-intermediate-events became buildable; the message start stays on it.
-        ("process-element-catalog", "the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated page (REFUSED), message start, custom-signal start, event sub-processes, boundary and non-interrupting events, and reading one COLUMN"),
+        // kinds of process-intermediate-events became buildable; the message start left it last,
+        // and the custom-signal start and the event sub-process stay on it.
+        ("process-element-catalog", "the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated page (REFUSED), custom-signal start, event sub-processes, boundary and non-interrupting events, and reading one COLUMN"),
         ("process-element-catalog", "reading one COLUMN out of a read COLLECTION's items"),
         ("process-element-catalog", "NOT in a build descriptor: the \"Connected to\" links of an Activity a task creates."),
         ("process-element-catalog", "`useBackgroundMode` on any element that OFFERS it"),

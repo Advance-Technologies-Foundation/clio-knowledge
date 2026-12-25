@@ -17,11 +17,11 @@ Read each element back with `describe-business-process element=<name>`; read `pr
 - Wait until ONE known record is modified or deleted -> `signalWait` in
   record mode. React to ANY record of an object -> a record start (`process-data-elements`), not a wait.
 - Wait until another process says so -> `signalWait` in custom mode, released by a `signalThrow` with the same name.
-- Hand over to a parallel branch of the same run -> the message pair below.
+- Hand over to a parallel branch of the same run -> the message pair below; second start `messageStart`: `process-intermediate-events-details`.
 - A wait for whichever comes first (a timer or a signal) needs an event-based gateway, which is not buildable: offer
   the designer, not a parallel split (a terminate after the first wait cancels the other, unless a step waiting for a person comes first: then both branches run).
 - A task deadline ("escalate if not done in 2 days") needs a boundary timer, not buildable: offer the designer. Never imitate it with a parallel timer branch: its end terminates the run, the task's next steps included.
-Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`) and message starts, event sub-processes, boundary and
+Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`), event sub-processes, boundary and
 non-interrupting events, the event-based gateway. Edit them in the classic designer.
 
 == timerWait ==
@@ -104,13 +104,12 @@ is not a rendezvous: the wait continues when the throw fires, whether or not its
 token that reaches a wait from any element other than a same-name throw stops there for good. Names match exactly, letter case included.
 - BUILD: after a parallel split, one branch ends its work with `messageThrow "X"`; the other branch STARTS with
   `messageWait "X"`, the wait FIRST on its branch, then the work that needs X done. Anything before the wait on its
-  branch runs late, and its token then stops at the wait. Lead the throw's branch
+  branch runs late, and its token stops at the wait. Lead the throw's branch
   and the waiting branch into a parallel join before the end. Every end event is a terminate: NEVER let the
   throw's path reach one before the join: it can end the WHOLE run before the waiting branch's work runs, as Completed with no error (newer packages warn).
 - ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message
   at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does
-  not count, nor does an element inherited from a parent process. Give each wait its own name, with a matching
-  `messageThrow`.
+  not count, nor does an element inherited from a parent process. Each pair needs its own name.
 - DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.
 - A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none
   before an edit gets a notice instead: wire it or remove it. One that no throw of its name
@@ -119,7 +118,7 @@ token that reaches a wait from any element other than a same-name throw stops th
 - A pair with a designer-built EVENT SUB-PROCESS (the main flow throws to its message start and waits for its
   reply) runs only under two rules: read them in `process-intermediate-events-details` BEFORE you add one.
 - A message needs no `confirm-signal-throw`. Message elements write no element-log row: check the
-  element AFTER them when you trace a run.
+  element AFTER them.
 
 == Put a wait or throw into an existing flow ==
 First `describe-business-process mode=full`, and on an existing process read `isActiveVersion` (`process-modeling`,

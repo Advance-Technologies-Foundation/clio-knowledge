@@ -387,7 +387,7 @@ public sealed class TimerStartGuidanceTests
         {
             notBuildable.Should().NotBeEmpty(because: "anti-vacuity: the catalog lists what does not build");
             notBuildable.Should().NotContainEquivalentOf("timer", because: "the timer start is buildable now");
-            notBuildable.Should().Contain("message start", because: "the message start is still not buildable");
+            notBuildable.Should().Contain("custom-signal start", because: "the custom-signal start is still not buildable");
             readOnlyInDetails.Should().NotBeEmpty(because: "anti-vacuity: the details catalog names what is read-only");
             readOnlyInDetails.Should().NotContainEquivalentOf("timer start", because: "the read-only marker would now be a lie");
             cannotCreate.Should().NotBeEmpty(because: "anti-vacuity: process-modeling lists what the builder cannot create");

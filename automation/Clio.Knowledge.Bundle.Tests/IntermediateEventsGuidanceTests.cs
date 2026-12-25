@@ -30,6 +30,13 @@ public sealed class IntermediateEventsGuidanceTests
     private const string FloorSentence =
         "Gate: use these five types only when the `create-business-process` contract (`get-tool-contract` with `tool-names: [\"create-business-process\"]`) names `timerWait` - that clio refuses an older package up front. The short reply names it in its SHAPE line, so read `detail: \"full\"` only when the short one does not. Otherwise this clio does not carry them: build no intermediate event, and tell the user that a clio update adds them.";
 
+    /// <summary>
+    /// The message start's own gate. It opens the section of the details article: the parent guide's gate names
+    /// <c>timerWait</c>, which a clio without the message start names too.
+    /// </summary>
+    private const string MessageStartFloorSentence =
+        "Gate: use `messageStart` only when the `create-business-process` contract (`get-tool-contract` with `tool-names: [\"create-business-process\"]`) names `messageStart` - that clio refuses an older package up front. The short reply names it in its SHAPE line, so read `detail: \"full\"` only when the short one does not. Otherwise this clio does not carry it: build no message start, and tell the user that a clio update adds it.";
+
     /// <summary>The confirm-before-save gate of a throw signal, worded on the save rather than on a tool.</summary>
     private const string ThrowGate =
         "STOP AND CONFIRM FIRST. Never add a throw the user did not ask for. Before any action after which a `signalThrow` that did not fire before, or fires a different name, sits in the enabled, active version of a process, you MUST state the name, that EVERY process and waiting run listening for it on the environment reacts (no tool names them), the refusal's counts (below, if any), and how often it fires (once per run; once per record or per pass when it sits on a per-record or loop path; an element before it that waits for a user, such as a Perform task, an approval or a page, holds the throw until that element completes), and get an explicit yes before the call that lets it fire. That covers a create or an `addElement` with a throw, a `setElement` that changes `signalThrow.name`, `set-active-business-process-version` on a version that carries one, and enabling a disabled process that does.";
@@ -41,13 +48,15 @@ public sealed class IntermediateEventsGuidanceTests
     private const string DetailsPath = "guidance/mcp/guides/processes/intermediate-events-details.md";
 
     /// <summary>
-    /// The details article's design target, in response characters; it holds the name rules, read-back, one pairing and
-    /// the evidence of both platforms (raised from 8,000 when the QA measurements and the name rules moved here, so the
+    /// The details article's design target, in response characters; it holds the message start, the name rules, read-back,
+    /// one pairing and the evidence of both platforms (raised from 8,000 when the QA measurements and the name rules moved here, so the
     /// guide keeps its build rules under its own target, to 10,500 for the runs of the package's two confirmations, and to
     /// 11,000 for the .NET 8 stand's runs of 1.6.6.279 and 1.6.6.280, to 11,600 for the 1.6.6.287 runs: a throw in its own
-    /// inner split/join before a terminate, and the count of processes a throw starts).
+    /// inner split/join before a terminate, and the count of processes a throw starts, and to 20,600 for the message start
+    /// section: the parent guide is at its own target, and the section is one element with its recipes). The next
+    /// addition of that size is split into its own article: the 19,000-byte inline rule leaves about 500 bytes.
     /// </summary>
-    private const int DetailsDesignTargetResponseCharacters = 11_600;
+    private const int DetailsDesignTargetResponseCharacters = 20_600;
 
     private const string ArticlePath = "guidance/mcp/guides/processes/intermediate-events.md";
 
@@ -128,15 +137,15 @@ public sealed class IntermediateEventsGuidanceTests
             raw.Should().NotContain(ProcessGuideSet.SetBanner,
                 because: "the guide is loaded on demand; a banner obliges process-modeling to index it, and that article has no room left under the inline rule");
 
-            catalog.Should().Contain("- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, only when the create contract names them: `process-intermediate-events`.",
-                because: "the catalog owns what builds today, and the five types must carry their contract gate and their owner");
+            catalog.Should().Contain("- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, start `messageStart`, only when the create contract names them: `process-intermediate-events`.",
+                because: "the catalog owns what builds today, and the types must carry their contract gate and their owner");
             details.Should().Contain("intermediate catch/throw (BUILDABLE only when the create contract names them, owned by `process-intermediate-events`:",
                 because: "the element entry names the build types, their contract gate and the owner of their blocks");
             foreach ((string dataId, string type) in new[]
             {
                 ("intermediateCatchEventTimer", "timerWait"), ("intermediateCatchEventSignal", "signalWait"),
                 ("intermediateThrowEventSignal", "signalThrow"), ("intermediateCatchEventMessage", "messageWait"),
-                ("intermediateThrowEventMessage", "messageThrow")
+                ("intermediateThrowEventMessage", "messageThrow"), ("startEventMessage", "messageStart")
             })
             {
                 details.Should().Contain($"`{dataId}`->`{type}`",
@@ -260,7 +269,7 @@ public sealed class IntermediateEventsGuidanceTests
         string[] pairingClauses =
         [
             "the element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply throw may terminate (a terminate inside it ends the whole run).",
-            "Neither the event sub-process nor its message start is built or changed by these tools.",
+            "Neither the event sub-process nor the message start INSIDE it is built or changed by these tools.",
             "Run `describe-business-process element=<event sub-process name>`. The element carries a read-only `eventSubProcess` block.",
             "these flows are NOT in the top-level `flows` list.",
             "the element its flow leads to must not be a parallel gateway (`type` `ProcessSchemaParallelGateway`).",
@@ -345,7 +354,7 @@ public sealed class IntermediateEventsGuidanceTests
             "1.6.6.281 rewords the refusals, refuses a removal with no schema Id as uncounted and lists custom-signal starts as unsupported (with no near match from 1.6.6.282). 1.6.6.287 counts the processes a throw starts, asks for how many runs would be stranded and warns on a throw's inner split/join too.",
             ".NET 8 is measured too, on Creatio core 10.1.38.0 (.NET 8.0.34, MSSQL) in December 2026: builds and runs with 1.6.6.278; with 1.6.6.279 the refusals named a removed wait with its parked timer run and an added throw's signal;",
             "with 1.6.6.280 a parallel join wrote no element-log row until all its branches arrived; with 1.6.6.284 clio's end-to-end tests of these events passed, 33 of 33, a designer-drawn event sub-process among them.",
-            "Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`) and message starts, event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
+            "Not buildable (the full list: `process-element-catalog`): custom-signal starts (a `signalStart` takes no `name`), event sub-processes, boundary and non-interrupting events, the event-based gateway. Edit them in the classic designer.",
             "offer the designer, not a parallel split (a terminate after the first wait cancels the other, unless a step waiting for a person comes first: then both branches run).",
             "strip them before you replay the block.",
             "A QA pass in December 2026 on 10.3.1471.0 (.NET 8, PostgreSQL) and 10.3.1474.0 (.NET Framework, MSSQL)",
@@ -491,7 +500,7 @@ public sealed class IntermediateEventsGuidanceTests
     }
 
     [Test]
-    [Description("No process article and no manifest description still claims, in any letter case, that the intermediate events are read-only or cannot be built, while the message start stays on every not-buildable list.")]
+    [Description("No process article and no manifest description still claims, in any letter case, that the intermediate events are read-only or cannot be built, and the message start left every not-buildable list while the custom-signal start and the event sub-process stay on them.")]
     public void NoProcessArticleOrManifestDescription_ShouldClaimIntermediateEventsAreUnbuildable()
     {
         // Arrange
@@ -521,6 +530,15 @@ public sealed class IntermediateEventsGuidanceTests
         string[] staleArticles = [.. ProcessGuideSet.Declared(repositoryRoot)
             .Where(article => staleClaim.IsMatch(ReadCollapsed(article.SourcePath)))
             .Select(article => article.ItemId)];
+        Regex staleMessageStartClaim = new(@"message starts?\b[^.;:]{0,60}?(read-only|unbuildable|not (yet )?buildable|cannot be built|are not\.)",
+            RegexOptions.IgnoreCase);
+        string[] staleMessageStart = [.. ProcessGuideSet.Declared(repositoryRoot)
+                .Where(article => staleMessageStartClaim.IsMatch(ReadCollapsed(article.SourcePath)
+                    .Replace("the message start inside it included, are READ-ONLY here", string.Empty, StringComparison.Ordinal)))
+                .Select(article => article.ItemId),
+            .. source.RootElement.GetProperty("resources").EnumerateArray()
+                .Where(item => staleMessageStartClaim.IsMatch(Collapse(item.GetProperty("description").GetString()!)))
+                .Select(item => $"{item.GetProperty("itemId").GetString()} (description)")];
         string[] staleDescriptions = [.. source.RootElement.GetProperty("resources").EnumerateArray()
             .Where(item => staleClaim.IsMatch(Collapse(item.GetProperty("description").GetString()!)))
             .Select(item => item.GetProperty("itemId").GetString()!)];
@@ -530,21 +548,29 @@ public sealed class IntermediateEventsGuidanceTests
         {
             notBuildable.Should().NotBeEmpty(because: "anti-vacuity: the catalog lists what does not build");
             notBuildable.Should().NotContainEquivalentOf("intermediate", because: "the intermediate events are buildable now");
-            notBuildable.Should().Contain("message start", because: "the message start is still not buildable");
+            notBuildable.Should().NotContainEquivalentOf("message start", because: "a message start outside an event sub-process is buildable now");
+            notBuildable.Should().Contain("event sub-processes", because: "the event sub-process is still drawn in the designer");
             readOnlyInDetails.Should().NotBeEmpty(because: "anti-vacuity: the details catalog names what is read-only");
             readOnlyInDetails.Should().NotContainEquivalentOf("intermediate", because: "the read-only marker would now be a lie");
-            readOnlyInDetails.Should().Contain("Message start", because: "the message start is still read-only");
-            readOnlyInDetails.Should().Contain("a custom-signal start",
+            readOnlyInDetails.Should().Contain("the event sub-process, the message start inside it included,",
+                because: "only the message start outside an event sub-process became buildable");
+            readOnlyInDetails.Should().Contain("A custom-signal start",
                 because: "the builder makes record signal starts only; a custom-signal start is drawn in the designer");
             notBuildable.Should().Contain("custom-signal start",
                 because: "the signal block takes entity, on and changedColumns only, so a custom-signal start is not built");
-            readOnlyInDescription.Should().Contain("custom-signal/message starts",
+            readOnlyInDescription.Should().NotContainEquivalentOf("message", because: "the message start is buildable now");
+            readOnlyInDescription.Should().Contain("custom-signal starts and event sub-processes",
                 because: "the manifest description must agree with the catalog's not-buildable list");
             cannotCreate.Should().NotBeEmpty(because: "anti-vacuity: process-modeling lists what the builder cannot create");
             cannotCreate.Should().NotContainEquivalentOf("intermediate", because: "the builder creates the five intermediate kinds now");
-            cannotCreate.Should().Contain("message starts", because: "the message start is still not built");
+            cannotCreate.Should().NotContainEquivalentOf("message", because: "the builder creates a message start now");
+            cannotCreate.Should().Contain("custom-signal starts", because: "the custom-signal start is still not built");
             notInSlice.Should().NotBeEmpty(because: "anti-vacuity: the R1-R20 heading lists what is outside the buildable slice");
             notInSlice.Should().NotContainEquivalentOf("intermediate", because: "a validated intermediate event is buildable now");
+            notInSlice.Should().NotContainEquivalentOf("message", because: "a validated message start is buildable now");
+            connections.Should().Contain("message=a throw in the SAME run, never a launch;",
+                because: "the start-trigger rule must not present a message as something that launches a process");
+            staleMessageStart.Should().BeEmpty(because: "no process article or description may still call the message start unbuildable");
             readOnlyInDescription.Should().NotBeEmpty(because: "anti-vacuity: the description lists what remains read-only");
             readOnlyInDescription.Should().NotContainEquivalentOf("intermediate",
                 because: "a manifest description is what an MCP client shows an agent choosing a guide");
@@ -592,7 +618,7 @@ public sealed class IntermediateEventsGuidanceTests
             guide.Should().Contain("`process-intermediate-events-details`", because: "the parent points at what it moved out");
             routing.Should().Contain("-> name=process-intermediate-events-details", because: "routing reaches the details article");
             responseCharacters.Should().BeLessThanOrEqualTo(DetailsDesignTargetResponseCharacters,
-                because: "the details article holds read-back, one pairing and evidence, not build rules");
+                because: "the details article holds one element, read-back, one pairing and evidence; more is split out");
         }
     }
 
@@ -643,6 +669,139 @@ public sealed class IntermediateEventsGuidanceTests
             missing.Should().BeEmpty(because: "Missing: " + string.Join(" | ", missing));
         }
     }
+
+    [Test]
+    [Description("The message start section opens with its own contract gate, in the process-timer-start form, before any build rule, and carries no version placeholder.")]
+    public void MessageStart_ShouldOpenWithItsContractGate()
+    {
+        // Arrange
+        string details = ReadCollapsed(DetailsPath);
+
+        // Act
+        string section = MessageStartSection(details);
+
+        // Assert
+        using (new AssertionScope())
+        {
+            section.Should().NotBeEmpty(because: "anti-vacuity: the details article owns the message start");
+            section.TrimStart().Should().StartWith(MessageStartFloorSentence,
+                because: "guidance reaches every installed clio, and an older one refuses the type; the reader must meet the gate before the recipe");
+            section.Should().Contain("A contract that names `timerWait` alone is not enough.",
+                because: "the parent guide's gate is on timerWait, which an older clio already names");
+            Regex.IsMatch(section, @"<[A-Z][A-Z0-9-]*TBD>|\b1\.\d+\.\d+\.\d+\b").Should().BeFalse(
+                because: "the gate is the contract naming the type; a version in the recipe goes stale with the next cut");
+        }
+    }
+
+    [Test]
+    [Description("The message start section states what the element is and is not, the joined shape, the rule for a skipped throw, the gateway rule with its background exception, the edit recipes with the lost manual launch, the notices and the proof of a run.")]
+    public void MessageStart_ShouldStateWhatAGreenBuildDoesNotShow()
+    {
+        // Arrange
+        string section = MessageStartSection(ReadCollapsed(DetailsPath));
+        string[] clauses =
+        [
+            "a second entry into a run that is ALREADY going.",
+            "It NEVER launches a process and never hears an e-mail, a chat, a webhook or another process. TELL THE USER that when you build one.",
+            "Only a start OUTSIDE an event sub-process is built; one inside is designer-only.",
+            "An e-mail, a chat or a webhook starts it -> a record start (`process-data-elements`)",
+            "Another process starts it -> a Sub-process element (`process-sub-process`)",
+            "\"type\": \"messageStart\", \"messageStart\": { \"name\": \"Order changed\" }",
+            "Start (startEvent) -> Throw (messageThrow \"Order changed\") -> MainStep -> Join (parallelGateway) -> End OrderChangedStart -> BranchStep -> Join",
+            "JOIN both paths in one parallel gateway before the end.",
+            "stops the WHOLE run: the other path's steps can be lost, and the run still shows Completed.",
+            "put the join on the THROW'S OWN path, before that path merges with the one that skips it.",
+            "Check (exclusiveGateway) -conditional-> Throw -> MainStep -> Join -> LastStep -> End Check -default-> LastStep OrderChangedStart -> BranchStep -> Join",
+            "NEVER put a parallel gateway, the join included, directly after the start: it never fires and the run stays Running.",
+            "Exception: with `useBackgroundMode: true` on the start the gateway fires",
+            "NEVER make it the only start: a run by hand or by API is refused or does nothing, and a process that calls this one hangs, both runs Running.",
+            "NEVER throw the start's own name on the start's branch",
+            "Modify SAVES all three, with a notice only for the start that leads nowhere",
+            "No throw follows it: rename each one in the same request:",
+            "\"elementUpdate\": { \"messageStart\": { \"name\": \"Order updated\" } }",
+            "`removeElement` deletes its flows, so add the outgoing one again: { \"op\": \"removeElement\", \"elementName\": \"<old start>\" }, { \"op\": \"addElement\",",
+            "First repoint whatever reads the old start's outputs",
+            "Replacing the SIMPLE start ENDS the launch by hand and by API and hangs every process that calls this one, even when a signal or timer start remains. By default ADD the message start beside it.",
+            "you MUST first run the caller check of `process-timer-start`, tell the user this, and get an explicit yes.",
+            "A modify reports only what that request caused, not what was already stored.",
+            "a compiled process does not enter this start.",
+            "No notice is not proof: a join that hangs because a condition skipped the throw gets none.",
+            "the element AFTER the start must have a row. The status Completed alone proves nothing."
+        ];
+
+        // Act
+        string[] missing = [.. clauses.Where(clause => !section.Contains(clause, StringComparison.Ordinal))];
+
+        // Assert
+        missing.Should().BeEmpty(
+            because: "each of these saves green and then loses work, hangs or builds the wrong trigger. Missing: " + string.Join(" | ", missing));
+    }
+
+    [Test]
+    [Description("The operation and element examples of the message start section are valid JSON and use only the frozen contract: type messageStart with a block of one name.")]
+    public void MessageStartExamples_ShouldParse_AndUseTheContract()
+    {
+        // Arrange
+        string raw = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), DetailsPath);
+        string section = Regex.Match(raw, @"== Message start ==(?<body>.+?)\n== ", RegexOptions.Singleline).Groups["body"].Value;
+
+        // Act
+        string[] lines = [.. section.Split('\n').Select(line => line.Trim().TrimEnd(',')).Where(line => line.StartsWith('{'))];
+        JsonElement[] examples = [.. lines.Select(line => JsonSerializer.Deserialize<JsonElement>(line))];
+        JsonElement[] starts = [.. examples
+            .Select(example => example.TryGetProperty("element", out JsonElement element) ? element : example)
+            .Where(element => element.TryGetProperty("type", out _))];
+
+        // Assert
+        using (new AssertionScope())
+        {
+            examples.Should().HaveCount(6, because: "one element, two renames and the three operations of a replacement");
+            starts.Should().HaveCount(2, because: "the build example and the one the replacement adds");
+            foreach (JsonElement start in starts)
+            {
+                start.GetProperty("type").GetString().Should().Be("messageStart", because: "that is the build token");
+                start.GetProperty("messageStart").EnumerateObject().Select(member => member.Name).Should().Equal(["name"],
+                    because: "the block declares the name only, and an undeclared key is refused");
+            }
+        }
+    }
+
+    [Test]
+    [Description("The read-back names the message start's buildType and block and forbids rebuilding a nested start as a top-level one, the parent guide and the routing map lead to the section, and the evidence separates measured facts from the ones only read or not run.")]
+    public void MessageStart_ShouldBeReachable_AndReadBack()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+        using JsonDocument source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(repositoryRoot, "bundle-source.json")));
+        string details = ReadCollapsed(DetailsPath);
+        string guide = ReadCollapsed(ArticlePath);
+        string routing = ReadCollapsed(ProcessGuideSet.ProcessRoutingPath);
+
+        // Act
+        string description = source.RootElement.GetProperty("resources").EnumerateArray()
+            .Single(item => item.GetProperty("itemId").GetString() == DetailsItemId)
+            .GetProperty("description").GetString()!;
+        string evidence = Regex.Match(details, "Message start: runs in December 2026(?<body>.+)$").Groups["body"].Value;
+
+        // Assert
+        using (new AssertionScope())
+        {
+            details.Should().Contain("A message start reads `buildType` `messagestart` with `\"messageStart\": { \"name\": ... }`, which replays",
+                because: "an agent must recognize the start it built and may send the block back");
+            details.Should().Contain("One INSIDE an event sub-process has no `buildType`, only `message`: never rebuild it as a `messageStart`, which is another construct.",
+                because: "a nested start rebuilt at the top level would mean something else");
+            guide.Should().Contain("second start `messageStart`: `process-intermediate-events-details`",
+                because: "the element catalog sends the reader to the parent guide, which must pass it on");
+            routing.Should().Contain("for a message start (`messageStart`: a second branch of the SAME run, started by a throw; an e-mail, a chat or another process never starts it)",
+                because: "a user who says \"start on a message\" usually means another trigger, and the routing row is read first");
+            description.Should().StartWith("Owns the message start (messageStart, only when the create contract names it)",
+                because: "the catalog of guides shows the gate before the article is opened");
+            evidence.Should().Contain("Read from the platform source, not run:", because: "a fact nobody ran must not read as a measured one");
+        }
+    }
+
+    private static string MessageStartSection(string collapsedDetails) =>
+        Regex.Match(collapsedDetails, "== Message start ==(?<body>.+?)== ").Groups["body"].Value;
 
     private static string ReadCollapsed(string relativePath) =>
         Collapse(ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), relativePath));

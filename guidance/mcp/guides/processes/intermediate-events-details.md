@@ -1,17 +1,89 @@
-clio MCP process-intermediate-events-details guide - the intermediate events' read-back, event sub-process pair and evidence
+clio MCP process-intermediate-events-details guide - the message start, the intermediate events' read-back, event sub-process pair and evidence
 
 A details article of the process guide set, reached through `process-intermediate-events`, which points here and keeps
-every other build rule; a build starts at `process-digest`. This article owns the name rules, reading an intermediate
-event back, the message pair with a designer-built event sub-process, and the evidence behind
+every other build rule; a build starts at `process-digest`. This article owns the message start (`messageStart`), the
+name rules, reading these events back, the message pair with a designer-built event sub-process, and the evidence behind
 `process-intermediate-events`.
+
+== Message start ==
+Gate: use `messageStart` only when the `create-business-process` contract (`get-tool-contract` with
+`tool-names: ["create-business-process"]`) names `messageStart` - that clio refuses an older package up front. The short
+reply names it in its SHAPE line, so read `detail: "full"` only when the short one does not. Otherwise this clio does
+not carry it: build no message start, and tell the user that a clio update adds it. A contract that names `timerWait`
+alone is not enough.
+WHAT IT IS: a second entry into a run that is ALREADY going. When a `messageThrow` of the same name (letter case
+included) executes in that run, the elements after the start run too, beside the throw's own path. It NEVER launches a
+process and never hears an e-mail, a chat, a webhook or another process. TELL THE USER that when you build one.
+Only a start OUTSIDE an event sub-process is built; one inside is designer-only. For steps that simply follow, or run
+beside others, prefer a plain flow or a parallel split.
+
+What the user asks for, and what serves it:
+- An e-mail, a chat or a webhook starts it -> a record start (`process-data-elements`) on the record Creatio saves for
+  it; find the object on the environment and confirm it with the user. A start per chat MESSAGE is not confirmed.
+- A site or another system starts it -> a `startEvent` with input parameters, run through `ProcessEngineService.svc`.
+- Another process starts it -> a Sub-process element (`process-sub-process`), or a record start on a record that
+  process changes. A custom-signal start is drawn in the designer only.
+- Continue when another process is ready -> `signalWait`; when a parallel branch is ready -> `messageWait`.
+- "Whenever X happens during the run, do these steps" -> an event sub-process, drawn in the designer, when the process
+  itself throws X. A record changed outside the process throws nothing -> a separate process with a record start.
+- Send or show a message to someone -> `process-send-email` or `process-send-chat-message`.
+- A BPMN message arrow from another pool -> ask who sends it, then pick a row above.
+
+BUILD, with the throw on a path that always runs:
+{ "name": "OrderChangedStart", "caption": "Order changed", "type": "messageStart", "messageStart": { "name": "Order changed" } }
+  Start (startEvent) -> Throw (messageThrow "Order changed") -> MainStep -> Join (parallelGateway) -> End
+  OrderChangedStart -> BranchStep -> Join
+- JOIN both paths in one parallel gateway before the end. Every end event is a terminate: one that either path reaches
+  first stops the WHOLE run: the other path's steps can be lost, and the run still shows Completed.
+- A throw that a condition can skip: put the join on the THROW'S OWN path, before that path merges with the one that
+  skips it. A join after the merge waits for a branch that never began, and the run stays Running:
+  Check (exclusiveGateway) -conditional-> Throw -> MainStep -> Join -> LastStep -> End
+  Check -default-> LastStep
+  OrderChangedStart -> BranchStep -> Join
+- NEVER put a parallel gateway, the join included, directly after the start: it never fires and the run stays Running.
+  Put a step between them. Exception: with `useBackgroundMode: true` on the start the gateway fires, and the elements
+  after the start run in the background (`process-element-catalog`). The flag is off by default.
+- NEVER make it the only start: a run by hand or by API is refused or does nothing, and a process that calls this
+  one hangs, both runs Running. Keep a start that can begin the run, with the throw on its path.
+- NEVER throw the start's own name on the start's branch: each pass enters the start again.
+- A `messageWait` and a message start of one name both continue on one throw.
+- Create refuses a flow INTO the start, a start with no outgoing flow and one with several. Modify SAVES all
+  three, with a notice only for the start that leads nowhere: re-describe and check the start's flows yourself.
+
+CHANGE:
+- Add to a stored process: `addElement` with the block and `addFlow` from it, in one request with its throw and join.
+- Rename the message in place (UId, code and flows stay). No throw follows it: rename each one in the same request:
+{ "op": "setElement", "elementName": "OrderChangedStart", "elementUpdate": { "messageStart": { "name": "Order updated" } } },
+{ "op": "setElement", "elementName": "Throw", "elementUpdate": { "messageThrow": { "name": "Order updated" } } }
+- Replace a start in ONE request; `removeElement` deletes its flows, so add the outgoing one again:
+{ "op": "removeElement", "elementName": "<old start>" },
+{ "op": "addElement", "element": { "name": "OrderChangedStart", "caption": "Order changed", "type": "messageStart", "messageStart": { "name": "Order changed" } } },
+{ "op": "addFlow", "source": "OrderChangedStart", "target": "<the element the old start led to>" }
+  First repoint whatever reads the old start's outputs (a record signal's `RecordId`): `removeElement` leaves it behind.
+- Replacing the SIMPLE start ENDS the launch by hand and by API and hangs every process that calls this one, even when a
+  signal or timer start remains. By default ADD the message start beside it. When the user asks for the replacement,
+  you MUST first run the caller check of `process-timer-start`, tell the user this, and get an explicit yes.
+- Remove it together with the elements of its branch: a run also starts from an element left with no incoming flow.
+
+NOTICES: the save succeeded, but the shape loses work or hangs. Fix it, or tell the user. A modify reports only what
+that request caused, not what was already stored. A notice says that:
+- nothing in a run throws the start's name, so its branch never runs: add the throw or correct the name;
+- no start can begin a run: add a Simple start, or a signal or timer start for that trigger alone;
+- an end is reached before the join; a parallel gateway directly follows the start; the start's branch throws its own
+  name; the start leads nowhere (`addFlow` from it): the rules above;
+- the process runs COMPILED: a compiled process does not enter this start. Do not use it there.
+No notice is not proof: a join that hangs because a condition skipped the throw gets none.
+
+PROVE A RUN: message starts and throws write no element-log row. Run the process, then read the element log
+(`process-tracing`): the element AFTER the start must have a row. The status Completed alone proves nothing.
 
 == A message pair with an event sub-process ==
 With a designer-built event sub-process that starts on a message start "Start X" and ends with a throw "End X",
 modify may add `messageThrow "Start X"` and then `messageWait "End X"` to the main flow: the throw starts the
 sub-process at once and its reply throw continues the wait. Two rules hold or the main flow never continues: the
 element right after the sub-process's message start must not be a parallel gateway, and nothing after its reply
-throw may terminate (a terminate inside it ends the whole run). Neither the event sub-process nor its message start
-is built or changed by these tools.
+throw may terminate (a terminate inside it ends the whole run). Neither the event sub-process nor the message start
+INSIDE it is built or changed by these tools.
 Check both rules BEFORE you add the pair:
 - Run `describe-business-process element=<event sub-process name>`. The element carries a read-only
   `eventSubProcess` block. Its `elements[]` lists every element inside, at any depth: `name`, `type`, and
@@ -28,7 +100,7 @@ Check both rules BEFORE you add the pair:
 After a re-draw (`process-diagram-layout`), the event sub-process frames sit below the main flow.
 
 == Names ==
-A custom wait's, a throw signal's and both message kinds' names are trimmed, not empty, at most 250 characters;
+A custom wait's, a throw signal's and a message start's, wait's and throw's names are trimmed, not empty, at most 250 characters;
 `null`, `"`, `\`, line breaks and other control or invisible formatting characters are refused; spaces, punctuation
 and non-ASCII letters are allowed.
 
@@ -44,7 +116,10 @@ and non-ASCII letters are allowed.
   `addElement` with `{}` stores 0 with a notice that the timer continues at once; `setElement` with `{}` changes nothing
   on such a timer and is REFUSED on a timer that has a wait. `{ "value": 0 }`, or only a blank member or `unit`, stays
   refused.
-- An event the builder does not make (a boundary event, a message start) reads back generically, `buildType` null.
+- A message start reads `buildType` `messagestart` with `"messageStart": { "name": ... }`, which replays; a start the designer
+  saved without a message reads a null name. One INSIDE an event sub-process has no `buildType`, only `message`: never
+  rebuild it as a `messageStart`, which is another construct.
+- An event the builder does not make (a boundary event) reads back generically, `buildType` null.
 - `useBackgroundMode` reads `true` on a timer and `false` on a throw; both replay without a refusal.
 - The `StartOffset` parameter (timer) and, in record mode only, `RecordId` (`signalWait`) stay listed among the
   element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.
@@ -67,3 +142,4 @@ resumed on the change; on PostgreSQL a lower-case throw did not release a custom
 (the collation); a "whichever comes first" parallel split ended at the first wait's terminate,
 cancelling the other wait, unless a step after a wait waited for a person. Once on .NET Framework a timer due during a restart fired late. When a restart under IIS left a second Creatio instance running outside IIS (Common.log: two "OnStart - Application started" lines seconds apart, no Application_End between; port 5000 answering proves nothing: on a shared host another Creatio may answer it), waits of processes saved after its start were lost on .NET 8, PostgreSQL, 1.6.6.284: builder 9/21, designer 10/20 never; QA's (builder 7/28, designer 0/20 never) likely too, not verified. Cure (not run): end that process on the host; re-saving cannot help; stuck runs stay Running until cancelled. A retest in December 2026 on 10.3.1486.0 (.NET 8, PostgreSQL) and 10.3.1499.0 (.NET Framework, MSSQL) with 1.6.6.284: 79 of 79 30-second timers, builder- and designer-made, fired on time; on .NET 8 a page after a record wait did not open in 3 of 3 runs in the default background mode, but did with it off and after a custom-signal wait (that run's background mode not recorded; a custom-mode wait with it off was not run). On 10.3.1502.0 (.NET Framework 4.8, MSSQL) with 1.6.6.287: with the throw inside its own inner split/join before a terminate, the waiting branch's later step ran in both flow orders; with the throw straight to the terminate, the terminate won. A throw of a name an enabled, active process's custom-signal start uses was refused naming 1 process that starts on it, an unused name 0. Not run: a message wait across an
 application restart, a date-difference timer formula.
+Message start: runs in December 2026 on 10.3.0.0 (.NET Framework, interpreted processes, CrtProcessBuilder 1.6.6.295), the start drawn in the designer, the rest built here. Measured: the joined shape ran both paths to Completed; a throw straight to an end completed with the end alone; a gateway after the start stayed Running, and fired in background mode; a wait and a start of one name both continued; a process with only a message start was refused by `run-process`, and one that called it stayed Running with it. The list of user requests rests on Creatio Academy and community posts, not on runs. No shipped business process has a message start outside an event sub-process. Read from the platform source, not run: the repeat on its own name, a compiled process, a Simple start replaced beside a signal or timer start. Not run: the skipped throw, the rename, the replacement through these tools, .NET.
