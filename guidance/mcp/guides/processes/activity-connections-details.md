@@ -74,7 +74,7 @@ R3  At least one start event, at most ONE SIMPLE start; every path reaches an en
     one start event" and refused a shape the platform ships (PublishDraftToArticle has two start
     signals). Two independent floors: CrtProcessBuilder 1.6.2.24 on the environment (older refuses the
     build) and clio 8.1.0.131 or later (older reports an R3 error first).
-R4  Terminate end kills the whole instance; Simple end ends only its path.
+R4  Every end event, the legacy Simple end included, ends the whole instance.
 R5  Start triggers: Simple=user/run; Signal(object)=record add/modify/delete; custom signal=broadcast; message=a throw in the SAME run, never a launch; timer=schedule/CRON.
 R6  Diverging gateway: 1 in, >=2 out. Converging gateway: >=2 in, 1 out.
 R7  Exclusive(OR) diverge: conditional flows + exactly one default; one path taken. Converge: first arrival, no sync.

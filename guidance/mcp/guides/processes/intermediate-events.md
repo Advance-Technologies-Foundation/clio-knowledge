@@ -109,7 +109,7 @@ token that reaches a wait from any element other than a same-name throw stops th
   throw's path reach one before the join: it can end the WHOLE run before the waiting branch's work runs, as Completed with no error (newer packages warn).
 - ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message
   at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does
-  not count, nor does an element inherited from a parent process. Each pair needs its own name.
+  not count, nor does an element inherited from a parent process. Give each wait its own name.
 - DO NOT BUILD a throw followed directly by its own wait: the element after the wait runs twice.
 - A `messageWait` with no incoming flow is refused (it fails the whole run at launch); one that already had none
   before an edit gets a notice instead: wire it or remove it. One that no throw of its name

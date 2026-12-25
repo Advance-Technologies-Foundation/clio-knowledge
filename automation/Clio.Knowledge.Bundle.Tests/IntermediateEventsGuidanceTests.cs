@@ -54,7 +54,7 @@ public sealed class IntermediateEventsGuidanceTests
     /// 11,000 for the .NET 8 stand's runs of 1.6.6.279 and 1.6.6.280, to 11,600 for the 1.6.6.287 runs: a throw in its own
     /// inner split/join before a terminate, and the count of processes a throw starts, and to 20,600 for the message start
     /// section: the parent guide is at its own target, and the section is one element with its recipes). The next
-    /// addition of that size is split into its own article: the 19,000-byte inline rule leaves about 500 bytes.
+    /// addition of that size is split into its own article: the 19,000-byte inline rule leaves about 400 bytes.
     /// </summary>
     private const int DetailsDesignTargetResponseCharacters = 20_600;
 
@@ -137,8 +137,8 @@ public sealed class IntermediateEventsGuidanceTests
             raw.Should().NotContain(ProcessGuideSet.SetBanner,
                 because: "the guide is loaded on demand; a banner obliges process-modeling to index it, and that article has no room left under the inline rule");
 
-            catalog.Should().Contain("- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, start `messageStart`, only when the create contract names them: `process-intermediate-events`.",
-                because: "the catalog owns what builds today, and the types must carry their contract gate and their owner");
+            catalog.Should().Contain("- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`: `process-intermediate-events`; start `messageStart`: `process-intermediate-events-details`; only when the create contract names them.",
+                because: "the catalog owns what builds today, and the types must carry their contract gate and the article that owns each");
             details.Should().Contain("intermediate catch/throw (BUILDABLE only when the create contract names them, owned by `process-intermediate-events`:",
                 because: "the element entry names the build types, their contract gate and the owner of their blocks");
             foreach ((string dataId, string type) in new[]
@@ -249,7 +249,7 @@ public sealed class IntermediateEventsGuidanceTests
         string[] clauses =
         [
             "A throw message jumps to the `messageWait` with the same name in the SAME run and continues on its own outgoing flow too.",
-            "ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does not count, nor does an element inherited from a parent process.",
+            "ONE catch per message name in a process: a new or renamed top-level `messageWait` is refused when a catch message at any level, or a message start INSIDE an event sub-process, already uses its name. A top-level message start does not count, nor does an element inherited from a parent process. Give each wait its own name.",
             "One that no throw of its name releases keeps the run Running until it is cancelled: TELL THE USER.",
             "It is not a rendezvous: the wait continues when the throw fires, whether or not its own branch has reached it, and a token that reaches a wait from any element other than a same-name throw stops there for good.",
             "Names match exactly, letter case included.",
@@ -568,6 +568,8 @@ public sealed class IntermediateEventsGuidanceTests
             notInSlice.Should().NotBeEmpty(because: "anti-vacuity: the R1-R20 heading lists what is outside the buildable slice");
             notInSlice.Should().NotContainEquivalentOf("intermediate", because: "a validated intermediate event is buildable now");
             notInSlice.Should().NotContainEquivalentOf("message", because: "a validated message start is buildable now");
+            connections.Should().Contain("R4 Every end event, the legacy Simple end included, ends the whole instance.",
+                because: "both end kinds run as a terminate; a rule that one ends only its path contradicts the join rule");
             connections.Should().Contain("message=a throw in the SAME run, never a launch;",
                 because: "the start-trigger rule must not present a message as something that launches a process");
             staleMessageStart.Should().BeEmpty(because: "no process article or description may still call the message start unbuildable");
@@ -711,13 +713,14 @@ public sealed class IntermediateEventsGuidanceTests
             "JOIN both paths in one parallel gateway before the end.",
             "stops the WHOLE run: the other path's steps can be lost, and the run still shows Completed.",
             "put the join on the THROW'S OWN path, before that path merges with the one that skips it.",
-            "Check (exclusiveGateway) -conditional-> Throw -> MainStep -> Join -> LastStep -> End Check -default-> LastStep OrderChangedStart -> BranchStep -> Join",
+            "Start -> Check (exclusiveGateway) -conditional-> Throw -> MainStep -> Join -> LastStep -> End Check -default-> LastStep OrderChangedStart -> BranchStep -> Join",
             "NEVER put a parallel gateway, the join included, directly after the start: it never fires and the run stays Running.",
             "Exception: with `useBackgroundMode: true` on the start the gateway fires",
             "NEVER make it the only start: a run by hand or by API is refused or does nothing, and a process that calls this one hangs, both runs Running.",
             "NEVER throw the start's own name on the start's branch",
-            "Modify SAVES all three, with a notice only for the start that leads nowhere",
-            "No throw follows it: rename each one in the same request:",
+            "Modify SAVES all three, with no notice for a flow INTO the start: re-describe and check its flows yourself.",
+            "No throw follows it: rename each one, and a `messageWait` of that name, in the same request. A throw inside an event sub-process is renamed in the designer only.",
+            "add the throw, correct its name, or put it on a path a run reaches;",
             "\"elementUpdate\": { \"messageStart\": { \"name\": \"Order updated\" } }",
             "`removeElement` deletes its flows, so add the outgoing one again: { \"op\": \"removeElement\", \"elementName\": \"<old start>\" }, { \"op\": \"addElement\",",
             "First repoint whatever reads the old start's outputs",
@@ -786,7 +789,7 @@ public sealed class IntermediateEventsGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            details.Should().Contain("A message start reads `buildType` `messagestart` with `\"messageStart\": { \"name\": ... }`, which replays",
+            details.Should().Contain("A message start reads `buildType` `messagestart` with `\"messageStart\": { \"name\": ... }`, which replays. A start the designer saved without a message reads a null name, refused when sent back: give it a name.",
                 because: "an agent must recognize the start it built and may send the block back");
             details.Should().Contain("One INSIDE an event sub-process has no `buildType`, only `message`: never rebuild it as a `messageStart`, which is another construct.",
                 because: "a nested start rebuilt at the top level would mean something else");
