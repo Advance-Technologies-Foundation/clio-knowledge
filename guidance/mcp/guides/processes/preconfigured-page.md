@@ -88,8 +88,9 @@ section to scroll to.
       parameter. They are bidirectional — a value you set pre-fills the page, and what the user entered is
       readable downstream. A page that lacks one gets it from `update-page` `page-parameters`; its fields bind
       it as `PageParameters.<name>`. A `crt.ComboBox` on a Lookup parameter gets no `items`: the platform builds
-      the list itself, and a page with its own list attribute there does not open. When the `update-page` contract has no such argument, the user adds the
-      parameter in the page designer. Do it BEFORE the element is built or its `page` is set.
+      the list itself, and a page with its own list attribute there does not open. When the `update-page` contract
+      has no such argument, the user adds the parameter in the page designer. Do it BEFORE the element is built or
+      its `page` is set.
     * WHICH RECORD did the user save? Each data source gets its OWN element parameter carrying that record's
       id, and `describe-business-process` reports it inside `preconfiguredPage.dataSources` as
       `{name, entitySchemaName, parameter}` — take the name from `parameter` (it looks like
