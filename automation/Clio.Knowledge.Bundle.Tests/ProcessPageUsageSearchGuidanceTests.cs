@@ -61,6 +61,8 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "the element is named by elementName, not by name");
         article.Should().Contain("\"target\":\"EndRejected\",\"results\":[\"Reject | RejectButton\"]",
             because: "the result of a button is its whole caption");
+        article.Should().Contain("`\"dataSources\":[]` is only for a page that declares none",
+            because: "the empty list of the example, copied for a page with data sources, leaves the step without a record");
         article.Should().Contain("`addFlow` with `\"kind\":\"conditional\",\"results\":[\"Reject | RejectButton\"]`",
             because: "a new flow out of the step is chosen by results too");
         article.Should().Contain("{\"op\":\"addMapping\",\"mapping\":{\"elementName\"",

@@ -162,6 +162,8 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
                  {"name":"RejectButton","caption":"Reject | RejectButton","event":"clicked"}],"dataSources":[]}}},
       {"op":"setFlowResults","source":"ReviewRequest","target":"EndRejected","results":["Reject | RejectButton"]}]`
     and one more `setFlowResults` for the Approve branch (`process-activity-result-branches`).
+    `"dataSources":[]` is only for a page that declares none. Otherwise pass the list from
+    `get-process-page-facts`, or the step cannot take a record.
     A button's result is its whole `caption` from `get-process-page-facts`: `Reject | RejectButton`, not `Reject`.
   * A NEW FLOW out of the step, for example to a step you put before `EndRejected`, takes the same captions:
     `addFlow` with `"kind":"conditional","results":["Reject | RejectButton"]`. A `condition` there is refused.
