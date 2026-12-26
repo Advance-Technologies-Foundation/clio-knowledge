@@ -49,22 +49,23 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     `addFlow` with `"kind":"conditional","results":["Reject | RejectButton"]`. A `condition` there is refused.
   * A condition further on that compares `PressedButtonCode` needs the new code: `<button name>_clicked`, for
     example `RejectButton_clicked`. The button name alone is never equal, and the branch is then never taken.
-  * FIND EVERYTHING THAT READS THE OLD PAGE, not only the branches next to the step. A Classic UI page often returned its choice in
-    a parameter of its own (for example `Result`), which a Freedom UI page does not fill. Search the `mode=full` description for the
-    `uid` of each such parameter: conditions of flows further on, formulas and values of other steps. Nothing warns about
-    them: the parameter is now empty, so a `!=` is always true and a `==` never. Rewrite each one, for example
-    `[#ReviewRequest.Result#] != "Approve"` becomes `[#ReviewRequest.PressedButtonCode#] != "ApproveButton_clicked"`.
+  * FIND EVERYTHING THAT READS THE OLD PAGE, not only the branches next to the step: conditions of flows further on, formulas and
+    values of other steps. A Classic UI page returns its choice (for example `Result`) and the values the user entered in
+    parameters of the step. Search the `mode=full` description for the `uid` of each of them.
+      - A value the user enters: give the new page a parameter with the SAME name and type (`process-preconfigured-page`) and
+        bind the field to it. The step then keeps its parameter, and everything that reads it stays valid.
+      - The choice: rewrite each reader to the pressed button, for example `[#ReviewRequest.Result#] != "Approve"` becomes
+        `[#ReviewRequest.PressedButtonCode#] != "ApproveButton_clicked"`.
+      - Otherwise a parameter linked to the old page is removed, and a Warning names what still read it. One that was added to
+        the step itself STAYS, empty and with NO warning: a `!=` is then always true and a `==` never.
   * A Classic UI button can send a SIGNAL when it is pressed (`describe-business-process mode=full` shows it on the button).
     A Freedom UI button does not. Add a throw signal to each branch that needs it
     (`process-intermediate-events`; it owes a confirmation).
   * A Classic UI page opens the record of its connected object. A Freedom UI page does not: map the record id into
     the data source's `parameter`: `{"op":"addMapping","mapping":{"elementName":"CheckRequest",
     "elementParameter":"DataSource_PDS_Id","processParameter":"RequestParameter"}}`.
-  * A PAGE YOU BUILD FOR THE STEP must look like a page. `BlankPageTemplate` has no heading and no margins: put everything into one
-    `crt.FlexContainer` with `"padding":{"top":"large","right":"large","bottom":"large","left":"large"}` and begin it with a
-    heading. In a template with a content area, put the fields INTO that container (`TopAreaProfileContainer` of
-    `PageWithAreaFreedomTemplate`): left empty, it stays on the page as a large white block. Take the captions of buttons and
-    fields from the old page as the user sees them; if you cannot read them, say which ones you worded yourself.
+  * A PAGE YOU BUILD FOR THE STEP: `process-preconfigured-page` says how it must look. Take the captions of buttons and fields
+    from the old page as the user sees them; if you cannot read them, say which ones you worded yourself.
   * CHECK THE TEXTS THE USER READS: `recommendation`, and `hint` of an Open edit page step. They can name a tab, a field or a
     button of the old page ("Go to the History tab"). Look for each on the new page (`get-page`). Correct a text that names what is not
     there, or tell the user which text is wrong; never leave it without a word.
@@ -72,14 +73,17 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     only as the title of the browser tab; a Classic UI page shows both. Both texts stay in the process. If a step has a `hint`,
     quote it and ask whether the user still needs it.
   * NAME THE STEPS WITHOUT A `page`, never "every step was moved". The described process shows no page for them, so look for
-    them by their type, and tell the user what each opens today:
-      - Perform task and the retired Call customer open the page of the object `Activity` for the type of the activity, chosen as
-        for an Open edit page step: read the lookup for `Activity` too. As shipped, a task and an email have a Freedom UI page and a
-        call has none. So the unchanged process can already open the new page of a task, while a call stays on the old page;
-      - User question and Auto-generated page always open a Classic UI page, and that cannot be switched in the step. Such a step
-        can be REPLACED by a Pre-configured page step with a Freedom UI page that has the same fields and buttons
-        (`process-preconfigured-page`): move the branches and every parameter that reads the old step. Do it when the user asks for a
-        new page in that step; otherwise offer it.
+    them by `userTaskName`, and tell the user what each opens today:
+      - `ActivityUserTask` (Perform task) and the retired `CallUserTask` (Call customer) open the page of the object `Activity`
+        for the type of the activity, chosen as for an Open edit page step: read the lookup for `Activity` too. As shipped,
+        a task and an email have a Freedom UI page and a call has none. So the unchanged process can already open the new page
+        of a task, while a call stays on the old page;
+      - `UserQuestionUserTask` (User dialog, a question to the user) and `AutoGeneratedPageUserTask` (Auto-generated page) always
+        open a Classic UI page, and that cannot be switched in the step. Such a step can be REPLACED by a Pre-configured page step
+        with a Freedom UI page that has the same fields and buttons (`process-preconfigured-page`): move the branches and every
+        parameter that reads the old step. Do it when the user asks for a new page in that step; otherwise offer it.
+      - NOT a User dialog whose `DecisionMode` is `1`: there the user can choose SEVERAL answers and several branches run, while a
+        page is completed by ONE button. Leave the step and say why. Replace it only when the user agrees to one answer.
     When no step has anything to change, say so and save no version: a copy cannot be deleted.
   * READ THE WARNINGS of the call and repair what they name before you say the step is done.
   * To make the new version of each process run: `process-version-writes`.

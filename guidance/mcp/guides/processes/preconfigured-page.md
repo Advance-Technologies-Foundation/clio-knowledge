@@ -41,6 +41,11 @@ section to scroll to.
       page unprompted: it is a lasting artifact in the user's app, it must be named to the no-code standards, and
       only the user knows which fields belong on it. When the only candidates are Classic UI pages, say so and
       recommend a new Freedom UI page — but leave the choice to the user.
+    * A PAGE BUILT FOR THE STEP must look like a page. `BlankPageTemplate` has no heading and no margins: put
+      everything into one `crt.FlexContainer` with
+      `"padding":{"top":"large","right":"large","bottom":"large","left":"large"}` and begin it with a heading. In a
+      template with a content area, put the fields INTO that container (`TopAreaProfileContainer` of
+      `PageWithAreaFreedomTemplate`): left empty, it stays on the page as a large white block.
     * AT LEAST ONE completing button is REQUIRED on a BUILD and is not defaulted for you — the server now
       REFUSES a new Freedom UI element whose `buttons` is missing or empty, naming the field. The visual
       designer leaves a newly discovered button unselected, so an element built without one would pass
