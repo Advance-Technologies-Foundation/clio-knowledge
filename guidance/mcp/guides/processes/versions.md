@@ -9,8 +9,9 @@ This article is the authoritative owner of the version MODEL and of the version 
 `process-version-writes`; this article is what that one assumes you have read. A rule that lives in
 another article is cited by its article NAME and never repeated here, so a name in backticks is a
 get-guidance topic to fetch, not a section to scroll to.
-Moved to `process-versions-details`: the evidence and reasoning behind V1-V7 and the field traps, and the
-quoted wrong advice. Read it to weigh a model fact, or when the library view and the runtime disagree.
+Moved to `process-versions-details`: the evidence and reasoning behind V1-V7 and the field traps, the quoted wrong
+advice, and enabling or disabling a process. Read it to weigh a model fact, when the library view and the runtime
+disagree, or before you switch a process on or off.
 
 == The model (V1-V7) ==
 V1-V4 were observed on a stand, V5 and V6 read from platform code, V7 derived. Treat V5 and V6

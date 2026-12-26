@@ -16,17 +16,28 @@ every version of its family; any member names the family. Use it only when `get-
 this clio does not carry it: tell the user that a clio update adds it, or that they can switch the process in the
 process library. A dynamic case is switched with `modify-dynamic-case` instead.
 - ASK FIRST, in both directions. Name the process and the environment, say what changes, and get an explicit yes.
-- `enabled: false`: no new instance starts, by hand, by a signal or by a timer, for any user, and the start timers
-  leave the schedule. Running instances are NOT cancelled: they continue. Say so before the yes.
+- `enabled: false`: nobody can start the process by hand, no signal or timer starts it, and the start timers leave
+  the schedule. It is not a full stop. Say these before the yes:
+  * A Sub-process element of a process that is still enabled KEEPS RUNNING it. Find the callers first (the caller
+    check in `process-timer-start`) and name them. To stop those runs too, the user decides about each caller.
+  * Running instances are NOT cancelled: they continue. When the user wants them stopped, clio has no tool for it:
+    `agent-limits`, "Stopping process runs".
+  * Signals skipped while it is disabled do not run after it is enabled again, so records changed meanwhile stay
+    unprocessed.
 - `enabled: true`: signals start the process again and the start timers of the active version are scheduled again, so
   it can run unattended at once. A process with a timer start also owes the confirmation of `process-timer-start`,
   and one that throws a signal that of `process-intermediate-events`.
 - It saves no schema, creates no version and needs no compile. It does not choose which version runs
   (`process-version-writes` owns that).
 - The state is read back after the write. On a failure read the message before you try again: the state may have
-  changed. `versions[].enabled` of `describe-business-process` shows it.
+  changed. `versions[].enabled` of `describe-business-process` shows it. The platform stores the state first and
+  updates the timers after it, so for a process with a timer start check the timer's `scheduled` block too: `enabled`
+  may already show the new value while the timers are not updated. The same call again does not repair that, because
+  clio sends nothing when the state matches: follow the message.
 Measured on 10.3.1447 (.NET), 2026-12-25: refused manual run, silent signal, timer state `processDisabled`, a parked
-instance that completed while its process was disabled, and all starts back after enabling.
+instance that completed while its process was disabled, skipped signals that did not run later, and all starts back
+after enabling. Measured on 10.3.1447 (.NET), 2026-12-26: a disabled process that an enabled process ran as a sub-process.
+The order of the state and the timers is read from the platform source.
 
 == The model (V1-V7) — evidence ==
 (These are PLATFORM facts, not authoring rules. Nothing you write changes them, and every one of them
