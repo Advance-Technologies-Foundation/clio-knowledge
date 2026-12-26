@@ -43,6 +43,8 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a process the search could not read may still open the page");
         article.Should().Contain("`<button name>_clicked`",
             because: "a condition that compares PressedButtonCode with the button name alone is never true");
+        article.Should().Contain("FIND EVERYTHING THAT READS THE OLD PAGE",
+            because: "a condition further on that reads a parameter only the old page filled goes wrong with no warning");
         article.Should().Contain("`step-totals`",
             because: "steps counted by hand over a reply of several pages came out wrong");
     }

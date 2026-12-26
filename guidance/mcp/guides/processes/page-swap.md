@@ -49,6 +49,11 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     `addFlow` with `"kind":"conditional","results":["Reject | RejectButton"]`. A `condition` there is refused.
   * A condition further on that compares `PressedButtonCode` needs the new code: `<button name>_clicked`, for
     example `RejectButton_clicked`. The button name alone is never equal, and the branch is then never taken.
+  * FIND EVERYTHING THAT READS THE OLD PAGE, not only the branches next to the step. A Classic UI page often returned its choice in
+    a parameter of its own (for example `Result`), which a Freedom UI page does not fill. Search the `mode=full` description for the
+    `uid` of each such parameter: conditions of flows further on, formulas and values of other steps. Nothing warns about
+    them: the parameter is now empty, so a `!=` is always true and a `==` never. Rewrite each one, for example
+    `[#ReviewRequest.Result#] != "Approve"` becomes `[#ReviewRequest.PressedButtonCode#] != "ApproveButton_clicked"`.
   * A Classic UI button can send a SIGNAL when it is pressed (`describe-business-process mode=full` shows it on the button).
     A Freedom UI button does not. Add a throw signal to each branch that needs it
     (`process-intermediate-events`; it owes a confirmation).
