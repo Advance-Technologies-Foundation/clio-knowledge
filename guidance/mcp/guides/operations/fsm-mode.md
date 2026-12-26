@@ -5,6 +5,8 @@ Scope
   `get-fsm-mode`/`set-fsm-mode`, and the ordering rules for combining that switch with
   `link-from-repository-*` package linking. `core-rules` cites this article for FSM's
   workspace-specific build/deploy rules; this article is their owner.
+- Owns the fast edit-and-look loop for client (JavaScript) schema bodies in both modes, file system
+  and database: see "Fast loop for client schema bodies".
 - For package compilation itself once FSM is on, follow the canonical DLL activation cycle owned
   by `core-rules`; this article does not restate it.
 
@@ -18,10 +20,25 @@ Complete local package flow
   Evidence: [`LoadPackagesToFileSystemCommand.cs`](https://github.com/Advance-Technologies-Foundation/clio/blob/38f48025490a34f1d9c58ce089d97150e64cfe93/clio/Command/LoadPackagesToFileSystemCommand.cs) (no package option; the platform's `LoadPackagesToFileSystem` call is environment-wide).
 - Enable FSM and verify its effective state. Unlock the intended editable package when required, complete `pkg-to-file-system`, and verify its `descriptor.json`, `Schemas/` and resources actually exist. A folder containing only generated source/binaries is not a complete editable package export.
 - Preserve the exported package in the intended repository before linking it. Check `repoPath`, package selection and resolved environment path with the link tool's dry run, then verify the resulting link target. Follow the unlink/export rules below whenever exporting again.
-- Edit the linked source and import package definitions with `clio pkg-to-db -e <ENV>`. Read the schema back to prove the expected edit reached the environment. This imports definitions, not package data rows; use the package installation/data-binding workflow for data (`data-bindings` owns why a DB-first binding write in FSM does not reach the package folder and how to bring it there).
-- Client-only edits require browser reload/readback, not a C# compile. For changed backend source use the workspace's supported build/deploy path and the activation cycle in `core-rules`; a successful metadata import does not build or activate a DLL. For disagreements read `backend-deployment-troubleshooting`.
+- Edit the linked source and import package definitions with `clio pkg-to-db -e <ENV>`. The one edit that is live before the import is the body (`.js`) of an existing client schema (see "Fast loop for client schema bodies"); resources, metadata, descriptors and new schemas are not. Import before you hand over, so the database matches the disk. `pkg-to-db` has no package filter: it imports every package over the database. First bring work that exists only in the database to disk (data bindings: `data-bindings`). Read the schema back to prove the expected edit reached the environment. This imports definitions, not package data rows; use the package installation/data-binding workflow for data (`data-bindings` owns why a DB-first binding write in FSM does not reach the package folder and how to bring it there).
+- Client-only edits require a browser reload and readback, not a C# compile and not a restart; which reload shows the edit depends on how it was saved (next section). For changed backend source use the workspace's supported build/deploy path and the activation cycle in `core-rules`; a successful metadata import does not build or activate a DLL. For disagreements read `backend-deployment-troubleshooting`.
 - Deleting a schema in FSM: the platform delete removes database rows only, and the item's folders (`Schemas/<name>/`, `Resources/<name>.*/`; `Data/<name>/` for a data binding) stay in the package folder. Leftovers break the next publish of ANOTHER schema (`Item with name "<deleted>" not found`), and the next `pkg-to-db` registers the deleted item again. A `Data/<name>/` that git leaves holding only ignored `Localization/` files has no `descriptor.json` and fails the next `push-workspace` install with `Invalid descriptor:`. clio 8.1.0.139 and earlier report the delete and say nothing about the folders. Later builds that clean up remove them when clio knows the site folder (the environment's `EnvironmentPath`, or `--ep`; with `--uri` only `--ep`), and otherwise list the folders left behind in the result. In both cases remove any such folder still on disk before the next schema publish, `pkg-to-db` or `push-workspace`. MUST: remove only the folders named for the deleted item, after confirming their exact paths with the user and checking (`git status`) that they hold no uncommitted work — the package folder is usually linked into the user's repository.
 - Before deleting a disposable environment, remove its repository link and restore the real package directory so cleanup cannot traverse into preserved repository content.
+
+Fast loop for client schema bodies
+- For the body of an EXISTING client schema (a Freedom UI page or a JavaScript module), do not run `push-workspace`, a compile or a restart just to look at the edit. Save it one of these ways, then reload the browser tab:
+
+  | Mode | Save the body with | Then |
+  |---|---|---|
+  | Database or FSM | `update-page` / `update-client-unit-schema` | normal reload |
+  | FSM | edit `Schemas/<name>/<name>.js` on disk | reload with the DevTools Network option "Disable cache" on |
+  | FSM | the same edit, then `pkg-to-db` | normal reload |
+
+- An edit on disk alone does not change the URL of the schema, and the browser may keep that URL for a year. A normal reload and a hard reload both keep showing the old body, because the page scripts load dynamically after the reload. An old body in the browser is therefore not proof that the edit failed: turn "Disable cache" on, or import. A save through clio and an import both change the URL.
+- MUST reload the tab. Leaving the page and opening it again inside the application keeps the old body in both modes, even though the server announces the change.
+- In FSM a save through `update-page` / `update-client-unit-schema` also writes the schema on disk (its `Schemas/<name>/` folder, and `Resources/<name>.ClientUnit/` for captions passed in `resources`), so no `pkg-to-file-system` is needed after it. In database mode the save reaches the database only: before the next `push-workspace` of that package, capture it with `restore-workspace`, or the push restores the old body. `restore-workspace` overwrites the local files of EVERY package listed in the workspace, so commit local edits first, then review `git diff` and re-apply the edits that were not on the environment yet before you push (`app-modeling`).
+- Resources (captions), metadata, descriptors and new schemas edited on disk need `pkg-to-db`; a caption changed in `resource.<culture>.xml` stays old until then.
+- Evidence: Creatio 10.3.1447, .NET, PostgreSQL, clio 8.1.0.180, Chrome, December 2026: one page and one module it requires, a new version marker for each step. Each row of the table, the failed normal, hard and in-application reopen cases, and the caption case were observed; no restart took place between a save and its reload. Not measured: .NET Framework, and metadata or new schemas edited on disk (the import rule for them is the general one above).
 
 Turning FSM on/off (`set-fsm-mode`)
 - The two directions fail differently because the configuration write and the package
