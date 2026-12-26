@@ -8,8 +8,8 @@ mapping resolving to nothing, or for evidence.
 A build starts at `process-digest`. This article owns the build lifecycle (tools, descriptor, recipe,
 modify safety); every other topic has its own owner -- read the one your task needs:
   * `process-digest` - the BUILD CARD: recipe, names, buildable types, the ONE article per element.
-  * `process-custom-elements` - custom user-task elements: Classic panels and registration.
-  * `process-custom-element-families` - one toolbox entry selecting separate tasks and pages.
+  * `process-custom-user-task` - a reusable step with your own C#.
+  * `process-custom-elements` - its toolbox entry and Classic panel.
   * `process-element-catalog` - what `create-business-process` can build TODAY; the element catalog is
     `process-element-catalog-details`.
   * `process-diagram-layout` - how the diagram is drawn, and the re-draw refusal.

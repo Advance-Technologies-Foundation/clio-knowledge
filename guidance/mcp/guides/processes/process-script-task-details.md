@@ -17,9 +17,9 @@ relaxes a rule stated there.
 
 == Decide first — evidence ==
 Only a ScriptTask makes a clio-built process owe a compile; every other element runs without one.
-A custom user task is not free of C# either: clio creates the user task's schema and parameters but not its C# body, which is written by hand.
+A custom user task carries C# too and is compiled once, by package; `process-custom-user-task` owns it.
 Shipped processes use a ScriptTask mostly as option 4 describes - a few lines of glue: most bodies are under ten lines and call one configuration class.
-The process methods hold helpers for the ScriptTasks of ONE process; logic that more than one PROCESS needs belongs in a source-code schema instead.
+The process methods hold helpers for the ScriptTasks of ONE process; logic that more than one PROCESS needs belongs in a custom user task instead (`process-custom-user-task`).
 
 == Build one through clio — evidence and rare cases ==
 clio builds a ScriptTask as the designer's "For interpreted process" variant, which is what makes `Get` / `Set` available in the body.

@@ -41,6 +41,7 @@ public sealed class GuidanceMigrationTests
         "routing-processes",
         "process-modeling-details",
         "process-script-task-details",
+        "process-custom-user-task",
         "process-multi-start",
         "process-versions-details",
         "process-files",

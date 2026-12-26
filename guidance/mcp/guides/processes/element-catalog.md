@@ -177,7 +177,7 @@ generic route either: it cannot carry the template or the chat column values: bu
 `ExecuteIntentUserTask`: from CrtProcessBuilder **1.6.6.268** REFUSED on create: build `callCreatioAi`. Older package:
 not at all, it cannot select a Sub-agent.)
 - Custom user-task compile rule: a CUSTOM user task is a `ProcessUserTask` SCHEMA, not a process element —
-  its own C# methods are generated into the package assembly (it has no `IsInterpretable`; that property
-  exists only on `ProcessSchema`), so CREATING or CHANGING one needs a compile before any process can use
-  it. Merely REFERENCING an already-compiled user task by `userTaskName` needs nothing. (This is a
+  its own C# methods are generated into the package assembly (no `IsInterpretable`: only
+  `ProcessSchema` has it), so CREATING or CHANGING one needs a compile before a process can RUN
+  it (`process-custom-user-task`). Merely REFERENCING an already-compiled user task by `userTaskName` needs nothing. (This is a
   user-task-schema obligation, separate from the in-process compile note under `scriptTask` above.)

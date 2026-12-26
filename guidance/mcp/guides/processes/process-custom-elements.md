@@ -1,6 +1,6 @@
 # Custom business process elements
 
-Create a package-owned BPMN user task, a Classic parameter page, icons, and installation-time toolbox registration. This guide owns the custom-element artifact contract and acceptance checks. Read `process-modeling` for process construction, `process-parameters` for process mappings, `integration-testing` for test scaffolding, and `deploy-lifecycle` for deployment. For one element selecting between separate tasks and pages, read `process-custom-element-families`.
+OPTIONAL packaging of a user task for the process designer: a Classic parameter page, icons, and installation-time toolbox registration. A task with C# code that processes only need to USE is `process-custom-user-task`: it needs none of this and no workspace. Read on when the user wants the task in the designer's toolbox or a parameter page of its own. This guide owns the custom-element artifact contract and acceptance checks. Read `process-modeling` for process construction, `process-parameters` for process mappings, `integration-testing` for test scaffolding, and `deploy-lifecycle` for deployment. For one element selecting between separate tasks and pages, read `process-custom-element-families`.
 Writing or reviewing C# here: first read `csharp-platform-checks` (Creatio-specific pitfalls).
 
 ## Applicability and reference

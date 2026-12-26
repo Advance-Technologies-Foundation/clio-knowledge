@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.391",
+  "libraryVersion": "1.15.395",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -281,6 +281,7 @@
       "record-permission-extensions",
       "atf.creatio.record-permissions-reference",
       "process-custom-elements",
+      "process-custom-user-task",
       "process-diagram-layout",
       "process-custom-element-families",
       "atf.creatio.custom-process-element-reference",
@@ -546,6 +547,7 @@
       "docs://knowledge/com.creatio.clio/record-permission-extensions",
       "docs://knowledge/com.creatio.clio/atf.creatio.record-permissions-reference",
       "docs://knowledge/com.creatio.clio/process-custom-elements",
+      "docs://knowledge/com.creatio.clio/process-custom-user-task",
       "docs://knowledge/com.creatio.clio/process-diagram-layout",
       "docs://knowledge/com.creatio.clio/process-custom-element-families",
       "docs://knowledge/com.creatio.clio/atf.creatio.custom-process-element-reference",
@@ -1924,7 +1926,7 @@
     {
       "itemId": "process-modeling",
       "title": "Process modeling",
-      "description": "Recipe; first process-digest. Index: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-intermediate-events, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-elements, process-custom-element-families, process-modeling-details, process-versions and process-version-writes. Each article in the set is sized for one read.",
+      "description": "Recipe; first process-digest. Index: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-intermediate-events, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-user-task, process-custom-elements, process-modeling-details, process-versions and process-version-writes. Each article in the set is sized for one read.",
       "topicId": "creatio.process-modeling",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-modeling",
@@ -3781,9 +3783,20 @@
       "mediaType": "text/yaml"
     },
     {
+      "itemId": "process-custom-user-task",
+      "title": "Custom user task with C# code",
+      "description": "Needs a clio whose create-user-task contract has the argument body. A reusable process step with your own C#: when to choose it, the class, parameters, compile, use in a process, and how to change a task in use.",
+      "topicId": "creatio.process-custom-user-task",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-custom-user-task",
+      "sourcePath": "guidance/mcp/guides/processes/process-custom-user-task.md",
+      "bundlePath": "resources/process-custom-user-task.md",
+      "mediaType": "text/plain"
+    },
+    {
       "itemId": "process-custom-elements",
       "title": "Custom business process elements",
-      "description": "Create native user tasks with Classic parameter pages, explicit directions, DI and ErrorOr, packaged registration, and runtime validation.",
+      "description": "Optional: put a user task into the designer's toolbox, with a Classic parameter page, icons and packaged registration. The task and its C# code: process-custom-user-task.",
       "topicId": "creatio.process-custom-elements",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-custom-elements",
