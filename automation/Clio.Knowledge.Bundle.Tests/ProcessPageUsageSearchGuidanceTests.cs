@@ -45,6 +45,8 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a condition that compares PressedButtonCode with the button name alone is never true");
         article.Should().Contain("FIND EVERYTHING THAT READS THE OLD PAGE",
             because: "a condition further on that reads a parameter only the old page filled goes wrong with no warning");
+        article.Should().Contain("A PAGE YOU BUILD FOR THE STEP",
+            because: "agents built pages with no heading and no margins, or with an empty white block above the fields");
         article.Should().Contain("`step-totals`",
             because: "steps counted by hand over a reply of several pages came out wrong");
     }

@@ -60,6 +60,11 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
   * A Classic UI page opens the record of its connected object. A Freedom UI page does not: map the record id into
     the data source's `parameter`: `{"op":"addMapping","mapping":{"elementName":"CheckRequest",
     "elementParameter":"DataSource_PDS_Id","processParameter":"RequestParameter"}}`.
+  * A PAGE YOU BUILD FOR THE STEP must look like a page. `BlankPageTemplate` has no heading and no margins: put everything into one
+    `crt.FlexContainer` with `"padding":{"top":"large","right":"large","bottom":"large","left":"large"}` and begin it with a
+    heading. In a template with a content area, put the fields INTO that container (`TopAreaProfileContainer` of
+    `PageWithAreaFreedomTemplate`): left empty, it stays on the page as a large white block. Take the captions of buttons and
+    fields from the old page as the user sees them; if you cannot read them, say which ones you worded yourself.
   * CHECK THE TEXTS THE USER READS: `recommendation`, and `hint` of an Open edit page step. They can name a tab, a field or a
     button of the old page ("Go to the History tab"). Look for each on the new page (`get-page`). Correct a text that names what is not
     there, or tell the user which text is wrong; never leave it without a word.
