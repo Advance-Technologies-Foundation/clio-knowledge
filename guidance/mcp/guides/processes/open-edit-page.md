@@ -139,7 +139,8 @@ enumerating the column's REFERENCED object, so any other kind yields an empty li
 required unless you pass `enabled: false`.
 On a `setElement` update, a `page` change that also changes the OBJECT is REFUSED while object-bound
 configuration is stored. Swapping in another page of the
-SAME object (the Classic-to-Freedom move) is fine: every reference stays valid. The refusal names the way out —
+SAME object (the Classic-to-Freedom move) is fine: every reference stays valid. Then check that `recommendation` and `hint` do not
+name a tab or a field the new page does not have. The refusal names the way out —
 supply a column of the new object, or `enabled: false`; for the conditions, `clearFilter` before the retarget.
 **The `openEditPage` block builds the result list and the column, not the routing** — the branches are
 flows. With `resultsByColumn` enabled AND its column set, its connectors take the designer's

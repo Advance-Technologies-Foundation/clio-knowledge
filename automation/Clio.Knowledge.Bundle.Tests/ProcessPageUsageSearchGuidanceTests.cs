@@ -11,6 +11,7 @@ public sealed class ProcessPageUsageSearchGuidanceTests
     [TestCase("guidance/mcp/guides/routing.md")]
     [TestCase("guidance/mcp/guides/routing-processes.md")]
     [TestCase("guidance/mcp/guides/processes/preconfigured-page.md")]
+    [TestCase("guidance/mcp/guides/processes/page-swap.md")]
     [Description("Every article on the way to a page replacement names the search. Without it an agent read only the processes whose names looked related and presented that as the full answer.")]
     public void Article_ShouldNameThePageSearch(string path)
     {
@@ -27,13 +28,13 @@ public sealed class ProcessPageUsageSearchGuidanceTests
 
     [Test]
     [Description("The owning article states when the search is finished, what to say when it is not complete, and the run-time form of a button code.")]
-    public void PreconfiguredPageArticle_ShouldStateWhenTheSearchIsCompleteAndTheButtonCodeForm()
+    public void PageReplacementArticle_ShouldStateWhenTheSearchIsCompleteAndTheButtonCodeForm()
     {
         // Arrange
         string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
 
         // Act
-        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
 
         // Assert
         article.Should().Contain("until `complete: true`",
@@ -48,13 +49,13 @@ public sealed class ProcessPageUsageSearchGuidanceTests
 
     [Test]
     [Description("The article gives the operations that move a step and its branches. Without them agents sent `name` instead of `elementName`, the button caption without its code, and a condition instead of results, and each was refused in turn.")]
-    public void PreconfiguredPageArticle_ShouldShowTheOperationsThatMoveAStep()
+    public void PageReplacementArticle_ShouldShowTheOperationsThatMoveAStep()
     {
         // Arrange
         string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
 
         // Act
-        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
 
         // Assert
         article.Should().Contain("{\"op\":\"setElement\",\"elementName\":\"ReviewRequest\"",
@@ -67,5 +68,38 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a new flow out of the step is chosen by results too");
         article.Should().Contain("{\"op\":\"addMapping\",\"mapping\":{\"elementName\"",
             because: "the fields of a mapping go inside 'mapping', and a flat operation is refused");
+    }
+
+    [Test]
+    [Description("A page swap keeps the type of the step. Without this an agent rebuilt an Open edit page step as a Pre-configured page, and the step lost its activity settings and the way it completes.")]
+    public void PageReplacementArticle_ShouldKeepTheTypeOfAnOpenEditPageStep()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("KEEP THE TYPE OF THE STEP",
+            because: "this section is where a page replacement starts, whatever the type of the step");
+        article.Should().Contain("`\"openEditPage\":{\"page\":\"<new page>\"}`",
+            because: "the agent needs the operation that keeps the step");
+    }
+
+    [TestCase("guidance/mcp/guides/processes/page-swap.md")]
+    [TestCase("guidance/mcp/guides/processes/open-edit-page.md")]
+    [Description("Both articles that swap a page send the agent to the texts shown to the user. A swapped step kept telling the user to open a tab that the new page does not have.")]
+    public void Article_ShouldSendTheAgentToTheTextsOfTheStep(string path)
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, path);
+
+        // Assert
+        article.Should().MatchRegex("(?is)check[^.]{0,60}`recommendation`[^.]{0,40}`hint`",
+            because: "nothing refuses or warns about a text that names a missing tab, so only the agent can notice it");
     }
 }

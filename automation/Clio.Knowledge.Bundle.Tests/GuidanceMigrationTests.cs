@@ -57,6 +57,7 @@ public sealed class GuidanceMigrationTests
         "process-intermediate-events-details",
         "process-data-elements-details",
         "process-perform-task-details",
+        "process-page-swap",
         "app-modeling-details",
         "workplaces-details",
         "existing-app-maintenance-details",
