@@ -121,8 +121,12 @@ public sealed class ProcessPageUsageSearchGuidanceTests
         // Assert
         article.Should().Contain("does not show the `hint` of the step",
             because: "the hint stays in the process, so nothing else tells the agent that the user no longer sees it");
-        article.Should().Contain("NAME THE STEPS THAT STAY ON OLD PAGES",
+        article.Should().Contain("NAME THE STEPS WITHOUT A `page`",
             because: "a step without a page of its own is not found by a search for the page");
+        article.Should().Contain("a task and an email have a Freedom UI page and a",
+            because: "agents reported that a task stays on the old page, while the unchanged process opened the new one");
+        article.Should().Contain("can be REPLACED by a Pre-configured page step",
+            because: "a question or an auto-generated page has no page to switch, so the way to a new page is another step");
     }
 
     [TestCase("guidance/mcp/guides/processes/page-swap.md")]

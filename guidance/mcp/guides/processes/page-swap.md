@@ -27,7 +27,9 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
         `d823260d-75be-44ee-8e3a-669bb83a5ce4` Classic UI pages;
       - no row: the system settings `EditPagesUITypeForFreedomHost` and `EditPagesUITypeForEXTHost` decide, one for each shell
         (`get-sys-setting`, the same two ids);
-      - Freedom UI pages are chosen but the object has none (`list-entity-client-schemas`): the Classic UI page opens.
+      - Freedom UI pages are chosen but the object, or this record type of the object, has none: the Classic UI page opens.
+        `list-entity-client-schemas` with `"entity-name":"<object>"` lists the pages; the Freedom UI page is the `cardSchema`
+        of a section of kind `freedom`.
     Change the `page` of the step as asked, and tell the user which page opens today and that this change does not alter it.
     To alter it, the row or the setting has to change. That moves EVERY place that opens the object, not only this
     process: never do it on your own, let the user decide.
@@ -59,9 +61,15 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
   * TELL THE USER THAT THE HINT DISAPPEARS. A Freedom UI page does not show the `hint` of the step, and shows `recommendation`
     only as the title of the browser tab; a Classic UI page shows both. Both texts stay in the process. If a step has a `hint`,
     quote it and ask whether the user still needs it.
-  * NAME THE STEPS THAT STAY ON OLD PAGES, never "every step was moved". A step that opens a task (Perform task, the
-    retired Call customer) has no page of its own to change: it opens the page of the task's type. A User question step
-    opens a Classic UI page, and it and an Auto-generated page step cannot be rebuilt here. They have no `page`
-    in the described process, so look for them by their type.
+  * NAME THE STEPS WITHOUT A `page`, never "every step was moved". The described process shows no page for them, so look for
+    them by their type, and tell the user what each opens today:
+      - Perform task and the retired Call customer open the page of the object `Activity` for the type of the activity, chosen as
+        for an Open edit page step: read the lookup for `Activity` too. As shipped, a task and an email have a Freedom UI page and a
+        call has none. So the unchanged process can already open the new page of a task, while a call stays on the old page;
+      - User question and Auto-generated page always open a Classic UI page, and that cannot be switched in the step. Such a step
+        can be REPLACED by a Pre-configured page step with a Freedom UI page that has the same fields and buttons
+        (`process-preconfigured-page`): move the branches and every parameter that reads the old step. Do it when the user asks for a
+        new page in that step; otherwise offer it.
+    When no step has anything to change, say so and save no version: a copy cannot be deleted.
   * READ THE WARNINGS of the call and repair what they name before you say the step is done.
   * To make the new version of each process run: `process-version-writes`.
