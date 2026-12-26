@@ -40,7 +40,7 @@ BUILD, with the throw on a path that always runs:
   Start -> Check (exclusiveGateway) -conditional-> Throw -> MainStep -> Join -> LastStep -> End
   Check -default-> LastStep
   OrderChangedStart -> BranchStep -> Join
-- NEVER put a parallel gateway, the join included, directly after the message start: it never fires and the run stays Running.
+- NEVER put a parallel gateway, the join included, directly after the message start: it never fires and nothing after it runs.
   Put a step between them. Exception: with `useBackgroundMode: true` on the start the gateway fires, and the elements
   after the start run in the background (`process-element-catalog`).
 - NEVER make it the only start: a run by hand or by API is refused or does nothing, and a process that calls this

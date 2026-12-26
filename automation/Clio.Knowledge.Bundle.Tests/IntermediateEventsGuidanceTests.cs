@@ -714,7 +714,7 @@ public sealed class IntermediateEventsGuidanceTests
             "stops the WHOLE run: the other path's steps can be lost, and the run still shows Completed.",
             "put the join on the THROW'S OWN path, before that path merges with the one that skips it.",
             "Start -> Check (exclusiveGateway) -conditional-> Throw -> MainStep -> Join -> LastStep -> End Check -default-> LastStep OrderChangedStart -> BranchStep -> Join",
-            "NEVER put a parallel gateway, the join included, directly after the message start: it never fires and the run stays Running.",
+            "NEVER put a parallel gateway, the join included, directly after the message start: it never fires and nothing after it runs.",
             "Exception: with `useBackgroundMode: true` on the start the gateway fires",
             "NEVER make it the only start: a run by hand or by API is refused or does nothing, and a process that calls this one hangs, both runs Running.",
             "NEVER throw the start's own name on the start's branch",
