@@ -40,7 +40,8 @@ V5  A running INSTANCE stays on the version it started on. Changing which versio
     affects only runs that start afterwards: nothing in flight moves, nothing in flight is rewritten,
     and a rollback is not a repair of anything already running. Instances are never migrated between
     versions -- there is no operation that does it, and for a dynamic case the same gesture cancels the
-    instance instead.
+    instance instead. IN-PLACE edits make no version: a parked run resumes on the new graph; a removed
+    wait hangs it.
 V6  DELETING a version does not exist. Treat a superseded version as permanent and inert: make
     another version active instead of trying to remove the one you regret.
 

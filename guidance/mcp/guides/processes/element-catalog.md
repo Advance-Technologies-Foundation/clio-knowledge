@@ -2,12 +2,11 @@ clio MCP process-element-catalog guide — which process elements exist, and whi
 
 Part of the process guide set. A build starts at `process-digest`; open `process-modeling` only when
 the card or this article sends you there.
-This article is the authoritative owner of what `create-business-process` can build TODAY, of how a
+This article is the owner of what `create-business-process` can build TODAY, of how a
 `data-id` maps to a build `type`, and of the custom user-task compile rule. The element catalog itself --
 the `data-id` vocabulary `validate-process-graph` speaks and `describe-business-process` reports back --
 is `process-element-catalog-details`; open it to read a process or reason about an element not listed
-here. Split out of `process-modeling`, which keeps the lifecycle: tools, descriptor, build recipe and
-edit safety.
+here. `process-modeling` keeps the lifecycle: tools, descriptor, build recipe and edit safety.
 Naming anything here? N1-N10 (owner `process-naming`) govern every element, parameter and process
 code and caption; for a build, name from the Names block of `process-digest`, its summary. Open
 `process-naming` only to relabel something that already exists or to settle a name collision.
@@ -31,8 +30,8 @@ code and caption; for a build, name from the Names block of `process-digest`, it
 - Events: `startEvent` (Simple start), `signalStart` (record signal: add/modify/delete), `timerStart` (schedule,
   only when the create contract names it; `process-timer-start` owns its `timer` block and the confirmation it needs),
   `endEvent`.
-- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`, only when the create
-  contract names them: `process-intermediate-events`.
+- Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`: `process-intermediate-events`; start
+  `messageStart`: `process-intermediate-events-details`; only when the create contract names them.
 - Activities: `userTask` referencing any task from list-user-tasks via `userTaskName`
   (aliases `readData`->ReadDataUserTask, `changeData`->ChangeDataUserTask,
   `addData`->AddDataUserTask, `deleteData`->DeleteDataUserTask, `performTask`->ActivityUserTask,
@@ -149,7 +148,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   `creatioAi` block.
 - NOT yet buildable: each is UNSUPPORTED through `create-business-process` and MUST NOT be put
   in a build descriptor: the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated
-  page (REFUSED), message start, custom-signal start, event sub-processes, boundary and non-interrupting events,
+  page (REFUSED), custom-signal start, event sub-processes, boundary and non-interrupting events,
   and reading one COLUMN out of a read COLLECTION's items (a first-record read's column IS a source,
   `sourceColumn`: `process-data-elements`); all
   four Read data modes DO build: the catalog entry in `process-element-catalog-details`. A collection IS consumed now: a multi-instance

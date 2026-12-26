@@ -59,8 +59,8 @@ the three-step recipe for a custom entity; read that first.
    R17–R20; R4–R6 are semantic, verify yourself; R16 fires at build time, see its line below.
    Validation pass ≠ buildable: only the "What you can build today" slice in `process-element-catalog`
    can be built — conditional flows, DEFAULT flows, the exclusive/parallel gateway ELEMENTS, Sub-process,
-   the timer start and the intermediate events (gated on the create contract) are all in that slice now;
-   inclusive/event-based gateways, message starts and event sub-processes are not. The exclusive gateway the platform
+   the timer and message starts and the intermediate events (gated on the create contract) are all in that slice now;
+   inclusive/event-based gateways, custom-signal starts and event sub-processes are not. The exclusive gateway the platform
    synthesizes for a conditional branch is still a GENERATION-TIME construct and never appears as a
    graph node, so R7 and R14 do not apply to it: do not model one when you validate a planned branch,
    and do not report a process as violating them because it has one) ==
@@ -74,8 +74,8 @@ R3  At least one start event, at most ONE SIMPLE start; every path reaches an en
     one start event" and refused a shape the platform ships (PublishDraftToArticle has two start
     signals). Two independent floors: CrtProcessBuilder 1.6.2.24 on the environment (older refuses the
     build) and clio 8.1.0.131 or later (older reports an R3 error first).
-R4  Terminate end kills the whole instance; Simple end ends only its path.
-R5  Start triggers: Simple=user/run; Signal(object)=record add/modify/delete; custom signal=broadcast; message=directed; timer=schedule/CRON.
+R4  Every end event, the legacy Simple end included, ends the whole instance.
+R5  Start triggers: Simple=user/run; Signal(object)=record add/modify/delete; custom signal=broadcast; message=a throw in the SAME run, never a launch; timer=schedule/CRON.
 R6  Diverging gateway: 1 in, >=2 out. Converging gateway: >=2 in, 1 out.
 R7  Exclusive(OR) diverge: conditional flows + exactly one default; one path taken. Converge: first arrival, no sync.
     Two WARNINGS, not errors, because the shipped product contains both shapes: a diverging one with no
