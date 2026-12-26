@@ -92,7 +92,7 @@ The answer of `create-user-task` names the `compile-creatio` call with `package-
 
 A build error: correct the code with `update-schema` (`schema-name` = the task, the WHOLE file in `body`), then ask and compile again.
 
-Save the process before you start the compile or after `compile-status` reports its end, not in between. A run before the reload fails with `TypeLoadException` or `ArgumentException` ("Could not load type"): wait a few minutes and run again; tell the user that the site is still loading the new code. A restart affects every user, so it needs its own yes, and only when the error is still there 30 minutes after the build.
+Save the process before you start the compile or after `compile-status` reports its end, not in between. Before the reload a NEW task fails with `TypeLoadException` or `ArgumentException` ("Could not load type"), and a CHANGED task completes but still runs its previous code. In both cases wait a few minutes and run again, do not repair the code; tell the user that the site is still loading it. A restart affects every user, so it needs its own yes, and only when the error is still there 30 minutes after the build.
 
 ## Use it in a process
 Read `process-digest` for the process itself. The task is a `userTask` element; a process that only uses it needs no compile of its own:
