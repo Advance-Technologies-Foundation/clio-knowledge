@@ -93,8 +93,9 @@ this is how a LOOKUP value is set: `[#Lookup.{objectSchemaUId}.{recordId}#]`).
 against the page's own object, so you never need that object's UId), `processParameter`,
 `sourceElement` + `sourceElementParameter` (e.g. a `signalStart` element's `RecordId`; + `sourceColumn` for a
 lookup column of a read record, which must point at the page's object), or `expression`.
-`recommendation` is the text shown on the opened page. The designer REQUIRES it, so it defaults to the
-element caption; the platform stores a SINGLE line and a line break is REFUSED rather than silently
+`recommendation` is the text shown on the opened page (a Freedom UI page shows it only as the browser tab title, and does
+not show `hint`). WHICH page opens is decided by the application, not by `page`: `process-page-swap`.
+The designer REQUIRES `recommendation`, so it defaults to the element caption; the platform stores a SINGLE line and a line break is REFUSED rather than silently
 re-encoded. For a value taken from the process, map the element's `Recommendation` parameter with
 `addMapping` instead — the same policy the email subject follows.
 `completion.mode` — `onSave` (the default) completes the step as soon as the user saves the record;

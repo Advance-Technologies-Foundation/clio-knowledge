@@ -87,6 +87,44 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "the agent needs the operation that keeps the step");
     }
 
+    [Test]
+    [Description("The page of an Open edit page step is not sent to the browser. Agents promised a new page, while the unchanged process already opened it, so the article says where the page is chosen.")]
+    public void PageReplacementArticle_ShouldSayWhereThePageOfAnOpenEditPageStepIsChosen()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("OPEN EDIT PAGE: THE STEP DOES NOT CHOOSE THE PAGE",
+            because: "a swapped step changes what the designer shows, not what the user gets");
+        article.Should().Contain("`EntityEditPagesUITypes`",
+            because: "this is where the page of one object is chosen for each shell");
+        article.Should().Contain("`EditPagesUITypeForFreedomHost`",
+            because: "an object without its own row takes the setting of the shell");
+        article.Should().Contain("never do it on your own, let the user decide",
+            because: "the row and the setting change every place that opens the object, not one process");
+    }
+
+    [Test]
+    [Description("After a page swap the agent reports what the user loses and which steps stay on old pages. Agents reported that every step was moved while a question and a call still opened Classic UI pages.")]
+    public void PageReplacementArticle_ShouldAskForAnHonestReport()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("does not show the `hint` of the step",
+            because: "the hint stays in the process, so nothing else tells the agent that the user no longer sees it");
+        article.Should().Contain("NAME THE STEPS THAT STAY ON OLD PAGES",
+            because: "a step without a page of its own is not found by a search for the page");
+    }
+
     [TestCase("guidance/mcp/guides/processes/page-swap.md")]
     [TestCase("guidance/mcp/guides/processes/open-edit-page.md")]
     [Description("Both articles that swap a page send the agent to the texts shown to the user. A swapped step kept telling the user to open a tab that the new page does not have.")]

@@ -17,6 +17,19 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     `"openEditPage":{"page":"<new page>"}` (`process-open-edit-page`), and keeps the rest. Made into a Pre-configured page, it
     loses the settings of its activity and completes on a button, not on the saved record. If the new page is refused because no
     section registers it, let the user choose: register the page, or change the type of the step and lose those settings.
+  * OPEN EDIT PAGE: THE STEP DOES NOT CHOOSE THE PAGE. At run time it passes the object, the record and the record type; its
+    `page` is what the process designer shows. The application opens the page it uses for that object everywhere, so
+    the unchanged process can already open the Freedom UI page. (A Pre-configured page step does open its own page.) So
+    before you promise a new page, find out what the user gets now:
+      - `odata-read` the entity `EntityEditPagesUITypes` for the row whose `EntitySchemaName` is the object: `FreedomId` applies in
+        the Freedom UI shell, `EXTId` in the Classic UI shell. `f4d757e1-2aeb-496f-b751-3d5b39708ea3` means Freedom UI pages,
+        `d823260d-75be-44ee-8e3a-669bb83a5ce4` Classic UI pages;
+      - no row: the system settings `EditPagesUITypeForFreedomHost` and `EditPagesUITypeForEXTHost` decide, one for each shell
+        (`get-sys-setting`, the same two ids);
+      - Freedom UI pages are chosen but the object has none (`list-entity-client-schemas`): the Classic UI page opens.
+    Change the `page` of the step as asked, and tell the user which page opens today and that this change does not alter it.
+    To alter it, the row or the setting has to change. That moves EVERY place that opens the object, not only this
+    process: never do it on your own, let the user decide.
   * For a Pre-configured page step, CHANGE THE PAGE AND ITS BRANCHES IN ONE REQUEST: `setElement` with `page`,
     `buttons` and `dataSources`, then `setFlowResults` for each branch an old button chose
     (`process-activity-result-branches`). The new page's buttons are new results, so a request that leaves such a
@@ -42,5 +55,12 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
   * CHECK THE TEXTS THE USER READS: `recommendation`, and `hint` of an Open edit page step. They can name a tab, a field or a
     button of the old page ("Go to the History tab"). Look for each on the new page (`get-page`). Correct a text that names what is not
     there, or tell the user which text is wrong; never leave it without a word.
+  * TELL THE USER THAT THE HINT DISAPPEARS. A Freedom UI page does not show the `hint` of the step, and shows `recommendation`
+    only as the title of the browser tab; a Classic UI page shows both. Both texts stay in the process. If a step has a `hint`,
+    quote it and ask whether the user still needs it.
+  * NAME THE STEPS THAT STAY ON OLD PAGES, never "every step was moved". A step that opens a task (Perform task, the
+    retired Call customer) has no page of its own to change: it opens the page of the task's type. A User question step
+    opens a Classic UI page, and it and an Auto-generated page step cannot be rebuilt here. They have no `page`
+    in the described process, so look for them by their type.
   * READ THE WARNINGS of the call and repair what they name before you say the step is done.
   * To make the new version of each process run: `process-version-writes`.
