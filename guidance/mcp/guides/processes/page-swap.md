@@ -21,8 +21,9 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     `page` is what the process designer shows. The application opens the page it uses for that object everywhere, so
     the unchanged process can already open the Freedom UI page. (A Pre-configured page step does open its own page.) So
     before you promise a new page, find out what the user gets now:
-      - `odata-read` the entity `EntityEditPagesUITypes` for the row whose `EntitySchemaName` is the object: `FreedomId` applies in
-        the Freedom UI shell, `EXTId` in the Classic UI shell. `f4d757e1-2aeb-496f-b751-3d5b39708ea3` means Freedom UI pages,
+      - `odata-read` the entity `EntityEditPagesUITypes` for the row of the object, one read per object, with
+        `"filters":{"all":[{"field":"EntitySchemaName","op":"eq","value":"<object>"}]}`: `FreedomId` applies in the
+        Freedom UI shell, `EXTId` in the Classic UI shell. `f4d757e1-2aeb-496f-b751-3d5b39708ea3` means Freedom UI pages,
         `d823260d-75be-44ee-8e3a-669bb83a5ce4` Classic UI pages;
       - no row: the system settings `EditPagesUITypeForFreedomHost` and `EditPagesUITypeForEXTHost` decide, one for each shell
         (`get-sys-setting`, the same two ids);
