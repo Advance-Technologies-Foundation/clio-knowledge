@@ -86,15 +86,19 @@ section to scroll to.
     * The page's PARAMETERS are deliberately absent from the descriptor: the server reads them from the page
       itself and copies them onto the element, where they can then be set or mapped like any element
       parameter. They are bidirectional — a value you set pre-fills the page, and what the user entered is
-      readable downstream.
+      readable downstream. A page that lacks one gets it from `update-page` `page-parameters`; its fields bind
+      it as `PageParameters.<name>`. A `crt.ComboBox` on a Lookup parameter gets no `items`: the platform builds
+      the list itself, and a page with its own list attribute there does not open. When the `update-page` contract
+      has no such argument, the user adds the parameter in the page designer. Do it BEFORE the element is built or
+      its `page` is set.
     * WHICH RECORD did the user save? Each data source gets its OWN element parameter carrying that record's
       id, and `describe-business-process` reports it inside `preconfiguredPage.dataSources` as
       `{name, entitySchemaName, parameter}` — take the name from `parameter` (it looks like
       `DataSource_PDS_Id`) and NEVER compose it yourself. It is bidirectional like the page parameters: map
       something INTO it and the page opens on that record for editing; read it AFTER the step and you have the
-      record the user saved. It does NOT appear in the element's own `parameters` list — that list carries
-      only results, outputs and values already set, and this one is filled at run time — so `dataSources` is
-      the only place it surfaces. An element built without `dataSources` has no such parameter at all.
+      record the user saved. An element built without `dataSources` has no such parameter at all.
+    * A page or data-source parameter MISSING from the element's own `parameters` in a describe is not proof
+      that the element lacks it: an older server lists only the parameters that carry a value. Read `inSync`.
     * Change it later with `setElement` → `elementUpdate.preconfiguredPage`; every field is optional there.
       OMITTING `buttons` or `dataSources` means "leave them alone", NOT "the page has none" — with TWO
       exceptions, both when `page` changes TO a Freedom UI page: `buttons` is REQUIRED in the same call (the
