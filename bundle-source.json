@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.391",
+  "libraryVersion": "1.15.392",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -1352,7 +1352,7 @@
     {
       "itemId": "fsm-mode",
       "title": "File system mode (FSM)",
-      "description": "Canonical MCP guidance for switching a registered Creatio environment into and out of file system mode (get-fsm-mode/set-fsm-mode) and for combining that switch safely with link-from-repository-* package linking: the asymmetric on/off failure contract, automatic .NET Core/.NET8 restart handling, the unlink-before-export ordering rule, linked-package compile churn, and post-switch startup latency.",
+      "description": "Canonical MCP guidance for switching a registered Creatio environment into and out of file system mode (get-fsm-mode/set-fsm-mode) and for combining that switch safely with link-from-repository-* package linking: the asymmetric on/off failure contract, automatic .NET Core/.NET8 restart handling, the unlink-before-export ordering rule, linked-package compile churn, and post-switch startup latency. Also owns the fast edit-and-reload loop for client schema bodies in file system and database mode.",
       "topicId": "creatio.fsm-mode",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/fsm-mode",
