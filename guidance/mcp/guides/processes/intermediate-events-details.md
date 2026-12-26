@@ -120,7 +120,7 @@ and non-ASCII letters are allowed.
   on such a timer and is REFUSED on a timer that has a wait. `{ "value": 0 }`, or only a blank member or `unit`, stays
   refused.
 - A message start reads `buildType` `messagestart` with `"messageStart": { "name": ... }`, which replays. A start the designer
-  saved without a message reads a null name, refused when sent back: give it a name. One
+  saved without a message reads `{}`, refused when sent back: give it a name. One
   INSIDE an event sub-process has no `buildType`, only `message`: never rebuild it as a `messageStart`, which is another construct.
 - An event the builder does not make (a boundary event) reads back generically, `buildType` null.
 - `useBackgroundMode` reads `true` on a timer and `false` on a throw; both replay without a refusal.
@@ -128,7 +128,7 @@ and non-ASCII letters are allowed.
   element's parameters. A custom-mode wait clears `RecordId`, and describe leaves it out.
 
 == Evidence ==
-A conditional or default flow out of an event is refused because the designer draws only sequence flows from one.
+A conditional or default flow out of a wait or throw is refused: the designer draws only sequence flows there.
 Designer saves of every kind and runs, December 2026, on Creatio 10.3.1422.0 (.NET Framework 4.8, MSSQL, interpreted
 processes, CrtProcessBuilder 1.6.6.268) and 10.3.1455.0 (.NET Framework, MSSQL); the designer's "Save current version" saved a code rename unwarned. Builds and edits through these tools: 10.3.1455.0,
 CrtProcessBuilder 1.6.6.274 and .275. The builder's own refusals and notices (refused units and

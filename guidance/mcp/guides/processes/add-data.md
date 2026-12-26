@@ -46,9 +46,9 @@ lifecycle and descriptor shape live in `process-modeling`; what is buildable tod
       "filter": { "object": "Contact",                         // the filter is over the SELECTION object
         "conditions": [ { "column": "Type", "comparison": "equal", "value": "Employee" } ] } }
 - `values` entries take the SAME shape and the same rules as `changeData` (`process-data-elements`, Modify data):
-  `column` plus exactly ONE source (`value` | `processParameter` | `sourceElement` + `sourceElementParameter` |
-  `expression`, or `selectionColumn`, below), `value` for TEXT columns only and non-empty, unknown columns rejected at
-  build. It is the same code path, so the two elements cannot diverge on any of it.
+  `column` plus exactly ONE source (`value` | `processParameter` | `sourceElement` + `sourceElementParameter`
+  (+ `sourceColumn`) | `expression`, or `selectionColumn`, below), `value` for TEXT columns only and non-empty, unknown
+  columns rejected at build. Same code path: the two cannot diverge.
 - Text plus a parameter in a NEW process ("Confirm order " + the number): an `expression` here refuses `[#Name#]`
   ("Expression expected") and takes the parameter only by its UId, which does not exist before the create. Put a
   `formulaTask` before this element that writes the text into an Internal Text parameter (its body does take

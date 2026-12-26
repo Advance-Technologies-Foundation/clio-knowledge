@@ -62,9 +62,11 @@ public sealed class MultiStartGuidanceTests
         string guide = File.ReadAllText(Path.Combine(repositoryRoot, ArticlePath)).ReplaceLineEndings("\n");
 
         // Assert
-        guide.Should().Contain("use `mergeFrom` only when the `create-business-process` contract",
+        guide.Should().Contain("use `mergeFrom` only when the `create-business-process` contract (`get-tool-contract`) names `mergeFrom`",
             because: "an older clio has no mergeFrom and its typed descriptor drops the member before the server "
                 + "sees it; a server since CrtProcessBuilder 1.6.6.136 refuses an undeclared key instead");
+        guide.Should().Contain("the default short form counts, so read `detail=full` only when it does not name it",
+            because: "the short form already lists mergeFrom, so a full read is wasted when it names it");
         guide.Should().Contain("`mergeFrom` needs CrtProcessBuilder 1.6.6.153 or later on the environment",
             because: "a current clio refuses an older package up front, and the article must say why, as the "
                 + "sibling articles state their package floors");

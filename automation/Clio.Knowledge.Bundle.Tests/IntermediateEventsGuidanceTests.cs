@@ -789,7 +789,7 @@ public sealed class IntermediateEventsGuidanceTests
         // Assert
         using (new AssertionScope())
         {
-            details.Should().Contain("A message start reads `buildType` `messagestart` with `\"messageStart\": { \"name\": ... }`, which replays. A start the designer saved without a message reads a null name, refused when sent back: give it a name.",
+            details.Should().Contain("A message start reads `buildType` `messagestart` with `\"messageStart\": { \"name\": ... }`, which replays. A start the designer saved without a message reads `{}`, refused when sent back: give it a name.",
                 because: "an agent must recognize the start it built and may send the block back");
             details.Should().Contain("One INSIDE an event sub-process has no `buildType`, only `message`: never rebuild it as a `messageStart`, which is another construct.",
                 because: "a nested start rebuilt at the top level would mean something else");
