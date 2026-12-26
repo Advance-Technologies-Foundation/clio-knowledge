@@ -53,7 +53,8 @@ Each is read WHOLE through `get-guidance`; never infer another article's rule fr
 - The build is DECLARATIVE: describe elements + flows + parameters + mappings and clio builds + saves it in
   one call. The diagram is drawn for you; set no positions.
 - Tools:
-  * list-user-tasks - the user-task palette (name + uid); pass a name as `userTaskName`. It lists
+  * list-user-tasks - the user-task palette (name + uid); pass a name as `userTaskName` (a custom task
+    may be absent here; its schema name works). It lists
     RETIRED schemas (`CallUserTask`, `EmailUserTask`, `SendEmailUserTask`) as equal peers with no
     marker, and TWO share the caption "Send email" (`EmailTemplateUserTask` is the live one,
     `SendEmailUserTask` creates nothing): always key on the schema NAME, never on a caption.
@@ -154,7 +155,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   things pull a compile in, both C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
   `userTask` with an after-activity-save script; all else, USING a compiled user task included, runs
   without one. Other schemas (source code, business objects, value lists, a CUSTOM user-task
-  schema - `process-element-catalog`) carry their own compile obligations.
+  schema - `process-custom-user-task`) carry their own compile obligations.
 
 == Set what was asked for, and nothing else ==
 - An OPTIONAL field the request did not mention stays OUT of the descriptor: it changes behaviour nobody

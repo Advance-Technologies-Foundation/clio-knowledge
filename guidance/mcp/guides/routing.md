@@ -48,7 +48,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - write or review page handler code that does more than route (reads or writes data, totals, operation rights, lock or permission flags, error handling), or decide what goes into a client module -> name=page-schema-code-architecture + name=page-schema-handlers
   - add JavaScript to a web page outside a handler/converter/validator function (helper functions, constants, caches, string tables - for one page or several), or a page broke after an Interface Designer save (e.g. after adding a business rule) because a helper disappeared -> name=shared-client-logic (why: name=page-modification-overview, "What survives an Interface Designer save")
   - translate a page or an app / add a language to it (page captions, page title) -> name=page-schema-translation + name=localizable-values; object or column titles and the section title -> name=page-schema-translation (the `update-app-section` contract check: name=existing-app-maintenance); lookup values -> name=data-bindings (lookup value translations)
-- a reusable process step with your own C# (a check several processes need) -> name=process-custom-user-task; its toolbox entry or panel -> name=process-custom-elements
+- a check, calculation or conversion several processes will use (a C# step) -> name=process-custom-user-task; its toolbox entry or panel -> name=process-custom-elements
   - one toolbox element selecting separate tasks and pages -> name=process-custom-element-families
 - Creatio work ON A SCHEDULE or at a set time -> a timer-start process: name=process-digest, then
   name=process-timer-start. NEVER your client's own cron or scheduler tool
