@@ -41,6 +41,11 @@ section to scroll to.
       page unprompted: it is a lasting artifact in the user's app, it must be named to the no-code standards, and
       only the user knows which fields belong on it. When the only candidates are Classic UI pages, say so and
       recommend a new Freedom UI page — but leave the choice to the user.
+    * A PAGE BUILT FOR THE STEP must look like a page. `BlankPageTemplate` has no heading and no margins: put
+      everything into one `crt.FlexContainer` with
+      `"padding":{"top":"large","right":"large","bottom":"large","left":"large"}` and begin it with a heading. In a
+      template with a content area, put the fields INTO that container (`TopAreaProfileContainer` of
+      `PageWithAreaFreedomTemplate`): left empty, it stays on the page as a large white block.
     * AT LEAST ONE completing button is REQUIRED on a BUILD and is not defaulted for you — the server now
       REFUSES a new Freedom UI element whose `buttons` is missing or empty, naming the field. The visual
       designer leaves a newly discovered button unselected, so an element built without one would pass
@@ -86,15 +91,19 @@ section to scroll to.
     * The page's PARAMETERS are deliberately absent from the descriptor: the server reads them from the page
       itself and copies them onto the element, where they can then be set or mapped like any element
       parameter. They are bidirectional — a value you set pre-fills the page, and what the user entered is
-      readable downstream.
+      readable downstream. A page that lacks one gets it from `update-page` `page-parameters`; its fields bind
+      it as `PageParameters.<name>`. A `crt.ComboBox` on a Lookup parameter gets no `items`: the platform builds
+      the list itself, and a page with its own list attribute there does not open. When the `update-page` contract
+      has no such argument, the user adds the parameter in the page designer. Do it BEFORE the element is built or
+      its `page` is set.
     * WHICH RECORD did the user save? Each data source gets its OWN element parameter carrying that record's
       id, and `describe-business-process` reports it inside `preconfiguredPage.dataSources` as
       `{name, entitySchemaName, parameter}` — take the name from `parameter` (it looks like
       `DataSource_PDS_Id`) and NEVER compose it yourself. It is bidirectional like the page parameters: map
       something INTO it and the page opens on that record for editing; read it AFTER the step and you have the
-      record the user saved. It does NOT appear in the element's own `parameters` list — that list carries
-      only results, outputs and values already set, and this one is filled at run time — so `dataSources` is
-      the only place it surfaces. An element built without `dataSources` has no such parameter at all.
+      record the user saved. An element built without `dataSources` has no such parameter at all.
+    * A page or data-source parameter MISSING from the element's own `parameters` in a describe is not proof
+      that the element lacks it: an older server lists only the parameters that carry a value. Read `inSync`.
     * Change it later with `setElement` → `elementUpdate.preconfiguredPage`; every field is optional there.
       OMITTING `buttons` or `dataSources` means "leave them alone", NOT "the page has none" — with TWO
       exceptions, both when `page` changes TO a Freedom UI page: `buttons` is REQUIRED in the same call (the
@@ -148,21 +157,5 @@ section to scroll to.
       types share. Say so rather than silently switching page type.
 
 == Show another page in steps that exist ==
-The usual case is a Classic UI page replaced by a Freedom UI page.
-  * FIND EVERY STEP: `clio-run` with the command `find-process-page-usages` (`get-tool-contract` gives its
-    arguments). Give the page, and for a record page its object too. Call it again with `continue-from` until `complete: true`, and
-    tell the user when `unreadable-count` is above 0. Never answer "which processes open this page" from
-    process names or from the few processes you read. If clio does not have the command, say which processes you
-    read and that the others were NOT checked.
-  * CHANGE THE PAGE AND ITS BRANCHES IN ONE REQUEST: `setElement` with `page`, `buttons` and `dataSources`, then
-    `setFlowResults` for each branch an old button chose (`process-activity-result-branches`). The new page's buttons are new results, so a request that
-    leaves such a branch as it was is refused.
-  * A condition further on that compares `PressedButtonCode` needs the new code: `<button name>_clicked`, for
-    example `RejectButton_clicked`. The button name alone is never equal, and the branch is then never taken.
-  * A Classic UI button can send a SIGNAL when it is pressed (`describe-business-process mode=full` shows it on the button).
-    A Freedom UI button does not. Add a throw signal to each branch that needs it
-    (`process-intermediate-events`; it owes a confirmation).
-  * A Classic UI page opens the record of its connected object. A Freedom UI page does not: map the record id into
-    the data source's `parameter`.
-  * READ THE WARNINGS of the call and repair what they name before you say the step is done.
-  * To make the new version of each process run: `process-version-writes`.
+`process-page-swap` owns it: finding every step that opens the page (`find-process-page-usages`, never a search by
+process names), the operations, and what to check afterwards.

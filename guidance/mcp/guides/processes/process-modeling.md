@@ -39,6 +39,7 @@ modify safety); every other topic has its own owner -- read the one your task ne
   * `process-send-email-template` - the Send email element's TEMPLATE message.
   * `process-approval` - the Approval element and its two notifications.
   * `process-preconfigured-page` - the Pre-configured page element and the page facts to read first.
+  * `process-page-swap` - another page in steps that exist, Classic UI to Freedom UI included.
   * `process-sub-process` - the Sub-process element: callee, mirrored parameters, resync.
   * `process-sub-process-when` - WHEN a request needs more than one process: D1, D2, D4.
   * `process-activity-connections` - the "Connected to" links of the Activity a task creates.

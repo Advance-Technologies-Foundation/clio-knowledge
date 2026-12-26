@@ -69,7 +69,8 @@ internal static class ProcessGuideSet
         "process-send-email",
         "process-approval",
         "process-activity-connections",
-        "process-preconfigured-page"
+        "process-preconfigured-page",
+        "process-page-swap"
     ];
 
     /// <summary>

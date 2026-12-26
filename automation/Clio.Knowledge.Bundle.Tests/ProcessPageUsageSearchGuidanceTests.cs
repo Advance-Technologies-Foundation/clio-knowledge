@@ -11,6 +11,7 @@ public sealed class ProcessPageUsageSearchGuidanceTests
     [TestCase("guidance/mcp/guides/routing.md")]
     [TestCase("guidance/mcp/guides/routing-processes.md")]
     [TestCase("guidance/mcp/guides/processes/preconfigured-page.md")]
+    [TestCase("guidance/mcp/guides/processes/page-swap.md")]
     [Description("Every article on the way to a page replacement names the search. Without it an agent read only the processes whose names looked related and presented that as the full answer.")]
     public void Article_ShouldNameThePageSearch(string path)
     {
@@ -27,13 +28,13 @@ public sealed class ProcessPageUsageSearchGuidanceTests
 
     [Test]
     [Description("The owning article states when the search is finished, what to say when it is not complete, and the run-time form of a button code.")]
-    public void PreconfiguredPageArticle_ShouldStateWhenTheSearchIsCompleteAndTheButtonCodeForm()
+    public void PageReplacementArticle_ShouldStateWhenTheSearchIsCompleteAndTheButtonCodeForm()
     {
         // Arrange
         string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
 
         // Act
-        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
 
         // Assert
         article.Should().Contain("until `complete: true`",
@@ -42,5 +43,132 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a process the search could not read may still open the page");
         article.Should().Contain("`<button name>_clicked`",
             because: "a condition that compares PressedButtonCode with the button name alone is never true");
+        article.Should().Contain("FIND EVERYTHING THAT READS THE OLD PAGE",
+            because: "a condition further on that reads a parameter only the old page filled goes wrong with no warning");
+        article.Should().Contain("a parameter with the SAME name and type",
+            because: "a value the user enters has no button to be read from, so only a parameter of the new page keeps its readers valid");
+        article.Should().Contain("STAYS, empty and with NO warning",
+            because: "a reader of a parameter added to the step itself lost the owner's reminder, and nothing reported it");
+        article.Should().Contain("`step-totals`",
+            because: "steps counted by hand over a reply of several pages came out wrong");
+    }
+
+    [Test]
+    [Description("The article gives the operations that move a step and its branches. Without them agents sent `name` instead of `elementName`, the button caption without its code, and a condition instead of results, and each was refused in turn.")]
+    public void PageReplacementArticle_ShouldShowTheOperationsThatMoveAStep()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("{\"op\":\"setElement\",\"elementName\":\"ReviewRequest\"",
+            because: "the element is named by elementName, not by name");
+        article.Should().Contain("\"target\":\"EndRejected\",\"results\":[\"Reject | RejectButton\"]",
+            because: "the result of a button is its whole caption");
+        article.Should().Contain("`\"dataSources\":[]` is only for a page that declares none",
+            because: "the empty list of the example, copied for a page with data sources, leaves the step without a record");
+        article.Should().Contain("`addFlow` with `\"kind\":\"conditional\",\"results\":[\"Reject | RejectButton\"]`",
+            because: "a new flow out of the step is chosen by results too");
+        article.Should().Contain("{\"op\":\"addMapping\",\"mapping\":{\"elementName\"",
+            because: "the fields of a mapping go inside 'mapping', and a flat operation is refused");
+    }
+
+    [Test]
+    [Description("A page swap keeps the type of the step. Without this an agent rebuilt an Open edit page step as a Pre-configured page, and the step lost its activity settings and the way it completes.")]
+    public void PageReplacementArticle_ShouldKeepTheTypeOfAnOpenEditPageStep()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("KEEP THE TYPE OF THE STEP",
+            because: "this section is where a page replacement starts, whatever the type of the step");
+        article.Should().Contain("`\"openEditPage\":{\"page\":\"<new page>\"}`",
+            because: "the agent needs the operation that keeps the step");
+    }
+
+    [Test]
+    [Description("The page of an Open edit page step is not sent to the browser. Agents promised a new page, while the unchanged process already opened it, so the article says where the page is chosen.")]
+    public void PageReplacementArticle_ShouldSayWhereThePageOfAnOpenEditPageStepIsChosen()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("OPEN EDIT PAGE: THE STEP DOES NOT CHOOSE THE PAGE",
+            because: "a swapped step changes what the designer shows, not what the user gets");
+        article.Should().Contain("`EntityEditPagesUITypes`",
+            because: "this is where the page of one object is chosen for each shell");
+        article.Should().Contain("`EditPagesUITypeForFreedomHost`",
+            because: "an object without its own row takes the setting of the shell");
+        article.Should().Contain("never do it on your own, let the user decide",
+            because: "the row and the setting change every place that opens the object, not one process");
+    }
+
+    [Test]
+    [Description("After a page swap the agent reports what the user loses and which steps stay on old pages. Agents reported that every step was moved while a question and a call still opened Classic UI pages.")]
+    public void PageReplacementArticle_ShouldAskForAnHonestReport()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("does not show the `hint` of the step",
+            because: "the hint stays in the process, so nothing else tells the agent that the user no longer sees it");
+        article.Should().Contain("NAME THE STEPS WITHOUT A `page`",
+            because: "a step without a page of its own is not found by a search for the page");
+        article.Should().Contain("a task and an email have a Freedom UI page and a",
+            because: "agents reported that a task stays on the old page, while the unchanged process opened the new one");
+        article.Should().Contain("can be REPLACED by a Pre-configured page step",
+            because: "a question or an auto-generated page has no page to switch, so the way to a new page is another step");
+        article.Should().Contain("NOT a User dialog whose `DecisionMode` is `1`",
+            because: "one button cannot carry several answers, so the other branches would silently stop running");
+        article.Should().ContainAll(["`ActivityUserTask`", "`CallUserTask`", "`UserQuestionUserTask`", "`AutoGeneratedPageUserTask`"],
+            because: "these steps are found by the type that describe reports");
+    }
+
+    [Test]
+    [Description("The article that sends the agent to build a page for the step says how the page must look, for a new step and for a swap. Agents built pages with no heading and no margins, or with an empty white block above the fields.")]
+    public void PreconfiguredPageArticle_ShouldSayHowAPageBuiltForTheStepMustLook()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+
+        // Assert
+        article.Should().Contain("A PAGE BUILT FOR THE STEP must look like a page",
+            because: "the rule holds for every page built for the step, not only for a swapped one");
+        article.Should().Contain("`TopAreaProfileContainer`",
+            because: "a content area left empty shows as a large white block");
+    }
+
+    [TestCase("guidance/mcp/guides/processes/page-swap.md")]
+    [TestCase("guidance/mcp/guides/processes/open-edit-page.md")]
+    [Description("Both articles that swap a page send the agent to the texts shown to the user. A swapped step kept telling the user to open a tab that the new page does not have.")]
+    public void Article_ShouldSendTheAgentToTheTextsOfTheStep(string path)
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, path);
+
+        // Assert
+        article.Should().MatchRegex("(?is)check[^.]{0,60}`recommendation`[^.]{0,40}`hint`",
+            because: "nothing refuses or warns about a text that names a missing tab, so only the agent can notice it");
     }
 }

@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.391",
+  "libraryVersion": "1.15.392",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -184,6 +184,7 @@
       "process-dynamic-case-versions",
       "process-approval",
       "process-preconfigured-page",
+      "process-page-swap",
       "process-sub-process",
       "process-sub-process-when",
       "process-activity-connections",
@@ -449,6 +450,7 @@
       "docs://knowledge/com.creatio.clio/process-dynamic-case-versions",
       "docs://knowledge/com.creatio.clio/process-approval",
       "docs://knowledge/com.creatio.clio/process-preconfigured-page",
+      "docs://knowledge/com.creatio.clio/process-page-swap",
       "docs://knowledge/com.creatio.clio/process-sub-process",
       "docs://knowledge/com.creatio.clio/process-sub-process-when",
       "docs://knowledge/com.creatio.clio/process-activity-connections",
@@ -1924,7 +1926,7 @@
     {
       "itemId": "process-modeling",
       "title": "Process modeling",
-      "description": "Recipe; first process-digest. Index: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-intermediate-events, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-elements, process-custom-element-families, process-modeling-details, process-versions and process-version-writes. Each article in the set is sized for one read.",
+      "description": "After process-digest: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-intermediate-events, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-page-swap, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-elements, process-custom-element-families, process-modeling-details, process-versions and process-version-writes. Each article in the set is sized to fit.",
       "topicId": "creatio.process-modeling",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-modeling",
@@ -2504,6 +2506,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/processes/preconfigured-page.md",
       "bundlePath": "resources/process-preconfigured-page.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "process-page-swap",
+      "title": "Page replacement in process steps",
+      "description": "Owns showing another page in process steps that exist, a Classic UI page replaced by a Freedom UI page included: finding every step that opens the page with find-process-page-usages, keeping the type of the step, the setElement and setFlowResults operations that move a Pre-configured page step with its branches, what a Freedom UI page does not do that a Classic UI page did (the button signal, the record of the connected object, the parameters that carried its values), which page an Open edit page, task, call, question or auto-generated page step opens today, and the texts shown to the user that can still name a tab or a button of the old page.",
+      "topicId": "creatio.process-page-swap",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-page-swap",
+      "sourcePath": "guidance/mcp/guides/processes/page-swap.md",
+      "bundlePath": "resources/process-page-swap.md",
       "mediaType": "text/plain"
     },
     {
