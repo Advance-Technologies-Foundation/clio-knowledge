@@ -161,6 +161,25 @@ public sealed class ProcessPageUsageSearchGuidanceTests
     }
 
     [Test]
+    [Description("The modeling article names an existing compiled process as a reason to compile. It said that only C# the agent wrote needs a compile, which contradicts the warning such a process gets on every edit.")]
+    public void ProcessModeling_ShouldNameACompiledProcessAsAReasonToCompile()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/process-modeling.md");
+
+        // Assert
+        article.Should().Contain("an existing process the runtime does not interpret",
+            because: "a page swap edits processes the agent did not build, and some of them are compiled");
+        article.Should().Contain("until then it runs as BEFORE the edit, with no error",
+            because: "nothing else tells the agent that the saved edit has no effect yet");
+        article.Should().NotContain("exactly two",
+            because: "an agent that counts two reasons takes the warning of the save for a mistake");
+    }
+
+    [Test]
     [Description("The article that sends the agent to build a page for the step says how the page must look, for a new step and for a swap. Agents built pages with no heading and no margins, or with an empty white block above the fields.")]
     public void PreconfiguredPageArticle_ShouldSayHowAPageBuiltForTheStepMustLook()
     {

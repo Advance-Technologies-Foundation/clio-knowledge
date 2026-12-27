@@ -151,11 +151,12 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 - Do NOT run `compile-creatio` to "make a process runnable" unless its save WARNED it cannot run until
   compiled (a `scriptTask`; then pass `process-name`), and do NOT read a raw system record
   (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`.
-  No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS exactly two
-  things pull a compile in, both C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
-  `userTask` with an after-activity-save script; all else, USING a compiled user task included, runs
-  without one. Other schemas (source code, business objects, value lists, a CUSTOM user-task
-  schema - `process-element-catalog`) carry their own compile obligations.
+  No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS three
+  things pull a compile in. Two are C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
+  `userTask` with an after-activity-save script. The third is an existing process the runtime does not interpret:
+  ANY edit of it owes a compile, and until then it runs as BEFORE the edit, with no error. All else, USING a
+  compiled user task included, runs without one. Other schemas (source code, business objects, value lists,
+  a CUSTOM user-task schema - `process-element-catalog`) carry their own compile obligations.
 
 == Set what was asked for, and nothing else ==
 - An OPTIONAL field the request did not mention stays OUT of the descriptor: it changes behaviour nobody
