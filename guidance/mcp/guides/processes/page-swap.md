@@ -17,6 +17,13 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     `"openEditPage":{"page":"<new page>"}` (`process-open-edit-page`), and keeps the rest. Made into a Pre-configured page, it
     loses the settings of its activity and completes on a button, not on the saved record. If the new page is refused because no
     section registers it, let the user choose: register the page, or change the type of the step and lose those settings.
+  * A STEP THAT IS REPLACED TAKES ITS VALUES FROM THE SAME SOURCES. Read the old step in the `mode=full` description before
+    you remove it, and give the new one the source it had for the record id and for the performer. Never a process parameter
+    that seems to hold the same id: it can be filled on one branch only, and on the other the page opens EMPTY, with no error.
+    A record id from an Add data step is `{"op":"addMapping","mapping":{"elementName":"ShowOrder","elementParameter":
+    "DataSource_PDS_Id","sourceElement":"AddOrder","sourceElementParameter":"RecordId"}}`. The performer is
+    the `performer` block (`process-task-performer`): left out, it is the current user. Then follow EVERY flow into the new
+    step and check that each value is filled on it.
   * OPEN EDIT PAGE: THE STEP DOES NOT CHOOSE THE PAGE. At run time it passes the object, the record and the record type; its
     `page` is what the process designer shows. The application opens the page it uses for that object everywhere, so
     the unchanged process can already open the Freedom UI page. (A Pre-configured page step does open its own page.) So

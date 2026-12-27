@@ -140,6 +140,27 @@ public sealed class ProcessPageUsageSearchGuidanceTests
     }
 
     [Test]
+    [Description("A step replaced by another type keeps the sources of the old step's values. An agent mapped the record id from a process parameter that only one branch fills, and on the other branch the page opened empty.")]
+    public void PageReplacementArticle_ShouldKeepTheSourcesOfAReplacedStep()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().Contain("A STEP THAT IS REPLACED TAKES ITS VALUES FROM THE SAME SOURCES",
+            because: "nothing refuses or warns about a value taken from another source");
+        article.Should().Contain("it can be filled on one branch only",
+            because: "the agent has to know why a parameter with the same id is not the same value");
+        article.Should().Contain("\"sourceElement\":\"AddOrder\",\"sourceElementParameter\":\"RecordId\"",
+            because: "the other record id example maps a process parameter, so the agent needs the form for a step");
+        article.Should().Contain("the `performer` block (`process-task-performer`): left out, it is the current user",
+            because: "the performer of the old step is lost without a word when the new step does not name one");
+    }
+
+    [Test]
     [Description("The article that sends the agent to build a page for the step says how the page must look, for a new step and for a swap. Agents built pages with no heading and no margins, or with an empty white block above the fields.")]
     public void PreconfiguredPageArticle_ShouldSayHowAPageBuiltForTheStepMustLook()
     {
