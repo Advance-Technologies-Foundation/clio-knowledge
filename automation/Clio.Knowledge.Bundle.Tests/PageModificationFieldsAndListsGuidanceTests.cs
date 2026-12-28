@@ -229,6 +229,8 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         guide.Should().Contain("**A field that is not self-explanatory gets guidance (default).**")
             .And.Contain("**A placeholder is a format or a sample value, never a sentence (pass/fail)**")
             .And.Contain("Two channels only when format and meaning both need it, never three.")
+            .And.Contain("**An explanation never takes the neighbouring form column (default):**")
+            .And.Contain("it is a tooltip, or one line under the field.")
             .And.Contain("**The text is specific and localizable (pass/fail).**")
             .And.Contain("**A read-only or calculated field gets a tooltip (default)**")
             .And.Contain("**An ordered process state is the stage progress bar (default)** (`crt.EntityStageProgressBar`)")

@@ -96,4 +96,5 @@ Evidence
   more than ten fields and three columns), 2026-12-11 (no exception for a profile island; no call-to-action
   placeholder; the composed display name is not a page rule; with inline editing off, the page adds and edits; a
   read-only detail changes no record from any control) and 2026-12-22 (every related list keeps the `+` in its panel
-  header, inline adding on or off; the inline row alone only on a small list).
+  header, inline adding on or off; the inline row alone only on a small list) and 2026-12-28 (an explanation never
+  takes the neighbouring form column).

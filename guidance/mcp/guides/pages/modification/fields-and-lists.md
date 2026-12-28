@@ -81,6 +81,8 @@ Field guidance
   icon) for meaning a sample cannot carry (units, source, the rule behind a calculated value); a muted one-line
   description under the field only for guidance needed on every visit. Two channels only when format and meaning
   both need it, never three.
+- **An explanation never takes the neighbouring form column (default):** no label, text block or note beside the
+  field it explains; it is a tooltip, or one line under the field.
 - **The text is specific and localizable (pass/fail).** "Enter value" or a repeat of the label helps nobody. Every
   placeholder, tooltip and description is a resource string (`page-schema-resources`).
 - **A read-only or calculated field gets a tooltip (default)** saying why it is read-only and how and when it is
