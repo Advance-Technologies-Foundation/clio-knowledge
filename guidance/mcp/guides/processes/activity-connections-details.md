@@ -67,14 +67,16 @@ the three-step recipe for a custom entity; read that first.
 
 R1  Start event: no incoming flow; exactly one outgoing.
 R2  End event: no outgoing flow; one or more incoming.
-R3  At least one start event, at most ONE SIMPLE start; every path reaches an end event. Signal, timer
-    and message starts may be SEVERAL - one per trigger - which is how one process runs both when a
-    record is added and when it is changed; only the manual launch is capped, a second one being a
+R3  At least one start event, at most ONE SIMPLE start; every path reaches an end event. Signal and
+    timer starts may be SEVERAL - one per trigger - which is how one process runs both when a
+    record is added and when it is changed. Message starts may be several too, but none is a trigger: each is a
+    second entry into a run that is already going (R5). Only the manual launch is capped, a second one being a
     second way to start by hand with nothing to tell them apart. The rule used to read "exactly
     one start event" and refused a shape the platform ships (PublishDraftToArticle has two start
     signals). Two independent floors: CrtProcessBuilder 1.6.2.24 on the environment (older refuses the
     build) and clio 8.1.0.131 or later (older reports an R3 error first).
-R4  Every end event, the legacy Simple end included, ends the whole instance.
+R4  Every end event ends the whole instance. The legacy Simple end (`ProcessSchemaEndEvent`) too: read from the 10.3
+    platform source, where the run time creates the same terminate element for both; only Terminate ends were run.
 R5  Start triggers: Simple=user/run; Signal(object)=record add/modify/delete; custom signal=broadcast; message=a throw in the SAME run, never a launch; timer=schedule/CRON.
 R6  Diverging gateway: 1 in, >=2 out. Converging gateway: >=2 in, 1 out.
 R7  Exclusive(OR) diverge: conditional flows + exactly one default; one path taken. Converge: first arrival, no sync.

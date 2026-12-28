@@ -105,7 +105,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 1. Translate the request into a graph (starts, activities, flows, ends, parameters, mappings) and
    name them per N1-N10 in `process-naming` (a build: the card's Names block).
    ONE START PER TRIGGER the process must react to: a process run both when a record is ADDED and
-   when it is CHANGED carries TWO signal starts, not two processes and not one trigger. Signal, timer and message starts may be several; the SIMPLE (manual) start only
+   when it is CHANGED carries TWO signal starts, not two processes and not one trigger. Signal and timer starts may be several (a message start is no trigger); the SIMPLE (manual) start only
    once (`validate-process-graph` R3 and the build enforce it). Two starts need
    CrtProcessBuilder 1.6.2.24 or later on the environment AND clio 8.1.0.131 or later; older ones refuse
    the second start (`process-modeling-details`). Starts sharing a chain: `process-multi-start`.

@@ -568,8 +568,12 @@ public sealed class IntermediateEventsGuidanceTests
             notInSlice.Should().NotBeEmpty(because: "anti-vacuity: the R1-R20 heading lists what is outside the buildable slice");
             notInSlice.Should().NotContainEquivalentOf("intermediate", because: "a validated intermediate event is buildable now");
             notInSlice.Should().NotContainEquivalentOf("message", because: "a validated message start is buildable now");
-            connections.Should().Contain("R4 Every end event, the legacy Simple end included, ends the whole instance.",
-                because: "both end kinds run as a terminate; a rule that one ends only its path contradicts the join rule");
+            connections.Should().Contain("R4 Every end event ends the whole instance. The legacy Simple end (`ProcessSchemaEndEvent`) too: read from the 10.3 platform source",
+                because: "a Simple end does not end its own path only, and the rule names what that rests on");
+            connections.Should().Contain("Message starts may be several too, but none is a trigger",
+                because: "one start per trigger must not lead to a message start for a request to start on a message");
+            modeling.Should().Contain("Signal and timer starts may be several (a message start is no trigger)",
+                because: "the build recipe states the same rule as R3");
             connections.Should().Contain("message=a throw in the SAME run, never a launch;",
                 because: "the start-trigger rule must not present a message as something that launches a process");
             staleMessageStart.Should().BeEmpty(because: "no process article or description may still call the message start unbuildable");
