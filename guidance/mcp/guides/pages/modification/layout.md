@@ -25,6 +25,10 @@ What the page must do
 - **The header carries the decision (default).** If the page exists to make a decision (Approve, Escalate), that
   decision is in its header buttons for the record's current state, both outcomes of a two-outcome decision
   included. An action on the record may instead sit in the profile island that shows it.
+- **A record approved through a process shows the platform's approval components (default)**, not a hand-built group
+  of *Decided by* / *Decided on* fields: the *Approvals* widget (`crt.Approval`) for the current approval and the
+  *Approval list* preset for the list of approvals, each added on its own. The recipe:
+  `get-component-info composite='Approval list'`.
 - **State is in the first screenful (default)**: stage, overdue, at risk, approved, via the stage progress bar or a
   status in the profile island, never in a later tab.
 - **Each tab answers its own question (heuristic)**, so two tabs never show the same fields; a tab strip
