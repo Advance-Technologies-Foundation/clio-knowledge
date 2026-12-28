@@ -16,7 +16,11 @@ product decisions and the evidence for measured values: *Evidence*, in `page-mod
 
 Where an action goes
 **Every action has its place, chosen by what it belongs to (default).** Tell the user the place and the reason for
-each action before the write. The three places:
+each action before the write.
+
+**In an existing app, the app's own place comes first (default; product decision of 2026-12-28):** an action of a
+kind the app already places (an *Actions* menu item, a header button, a list's `+`; read them with `get-page`) goes
+where the app puts it. The three places decide the rest:
 
 1. **A header button.** **Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)** (save,
    refresh, run a process; a process button: `run-process-button`), as buttons or in the *Actions* menu. A header
