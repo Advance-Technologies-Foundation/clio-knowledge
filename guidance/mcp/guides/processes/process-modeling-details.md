@@ -60,7 +60,8 @@ modify safety rule; read that first. Nothing here relaxes a rule stated there.
   of them is a `compile-creatio` instruction (`NeedInstall` in particular is a DB-install marker, never a
   "compile"), and the same caution applies to any `NeedXxx` / `IsXxx` column reached through a raw read.
 - What runs without a compile, spelled out: add/read/modify data, formulas, connections, signals, and
-  USING an already-compiled user task are applied and run with no compile. The compile rule scopes
+  USING an already-compiled user task are applied and run with no compile, unless the runtime does not
+  interpret the edited process (the save warns). The compile rule scopes
   compilation to the PROCESS only; the other configuration schemas it names carry their own obligations.
 
 == Set what was asked for, and nothing else — why ==

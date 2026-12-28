@@ -42,6 +42,17 @@ first — every rule it states applies here too.
   binding to "clean" the column set — `remove-data-binding-row-db` would take the live placement row
   with it.
 - Each binding appears as a `Data/<Schema>_<Suffix>/data.json` folder in the package.
+- Evidence for the role-binding rule of `workplaces`: on Creatio 10.3 (a user report, December
+  2026) binding `SysAdminUnitInWorkplace` rows failed with `Data is not bound for connected object
+  "SysAdminUnit" by column "SysAdminUnit"` for a live-only functional role and for an organizational
+  role that `SalesEnterprise` ships while the target package did not depend on it; after
+  `add-package-dependency` added `SalesEnterprise`, that grant bound. `System administrators`
+  (`CrtBase`) bound throughout. That a transitive dependency is enough is expected from the package
+  hierarchy, not measured. A clio older than the one whose `place-section-in-workplace` refuses such a
+  role before writing fails after its first writes (`writes-started=true`), leaving the workplace, an
+  empty `SysAdminUnitInWorkplace_<Workplace>` binding and an unbound live grant: list each role that
+  still does not bind and ask the user which fix (`workplaces`), or to grant it live-only by hand,
+  before re-running; never drop a role silently.
 
 ## Manual placement — only when `place-section-in-workplace` is unavailable or fails
 Use this on a clio older than the tool, or when the tool fails for a reason its arguments cannot fix;
@@ -70,7 +81,8 @@ plus binding of `workplaces` → Ship every change as a data binding, and every 
   a blanket role such as `All employees`. Before you BIND it, check whether another package binds the
   workplace (`SysPackageSchemaData` filtered by `SysSchema.Name = 'SysWorkplace'`): on a workplace you
   do not own, keep the grant live-only (unbound) unless the user explicitly agrees to ship it
-  everywhere.
+  everywhere. The binding also needs the role's own `SysAdminUnit` row bound in your package or a
+  package it depends on (`workplaces`, the tool section; evidence below).
 - Add a section: resolve its `Id` from `SysModule` by code first — codes are NOT unique
   (`Code = 'Contact'` returns two rows on a stock environment); disambiguate by the `SysModuleId` the
   existing `SysModuleInWorkplace` rows use (the zero-GUID check does not catch a wrong-but-real

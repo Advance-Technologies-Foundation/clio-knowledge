@@ -19,25 +19,24 @@ public sealed class LookupColorsGuidanceTests
             Read("guidance", "mcp", "guides", "applications", "lookup-colors.md"), @"\s+", " ");
 
     [Test]
-    [Description("The guide keeps both Academy palette sequences in their published order.")]
+    [Description("The guide keeps one palette, the saturated Academy colors in their published order, and names no other color.")]
     public void LookupColorsGuide_ShouldKeepThePaletteInOrder()
     {
         // Arrange
-        const string recommended = "Recommended, in order: `#EDF9CC`, `#CCF4DC`, `#D2EED0`, `#FFEECD`, `#FFE7CC`, "
-            + "`#FED6E5`, `#FFE0D6`, `#FFD9D0`, `#F1E5F5`, `#E4DAFC`, `#CCE9FB`, `#CCDEFC`, `#CDEEFD`, `#DCD9F3`, "
-            + "`#CCEAE7`, `#CCF2ED`.";
-        const string auxiliary = "Auxiliary, in order: `#A6DE00`, `#00C853`, `#22AC14`, `#FFAC07`, `#FF8800`, "
-            + "`#F9307F`, `#FF6534`, `#FF4013`, `#B87CCF`, `#7848EE`, `#0091EA`, `#0058EF`, `#03A9F4`, `#4F43C2`, "
-            + "`#009688`, `#00BFA5`.";
+        string[] palette =
+        [
+            "#A6DE00", "#00C853", "#22AC14", "#FFAC07", "#FF8800", "#F9307F", "#FF6534", "#FF4013",
+            "#B87CCF", "#7848EE", "#0091EA", "#0058EF", "#03A9F4", "#4F43C2", "#009688", "#00BFA5"
+        ];
 
         // Act
         string guide = Guide();
 
         // Assert
-        guide.Should().Contain(recommended,
-            because: "the recommended colors are picked in this order, copied verbatim from Creatio Academy");
-        guide.Should().Contain(auxiliary,
-            because: "the auxiliary colors continue the pick order after the recommended ones");
+        guide.Should().Contain($"in their order. This is not the section icon palette; do not mix the two. `{string.Join("`, `", palette)}`.",
+            because: "the colors are copied verbatim from Creatio Academy and picked in this order");
+        NamedColors(guide).Should().BeSubsetOf(palette,
+            because: "an agent stores the colors it reads here, and a light one would show almost white");
     }
 
     [Test]
@@ -49,8 +48,8 @@ public sealed class LookupColorsGuidanceTests
         [
             "Read EVERY record of the lookup with `execute-esq`",
             "otherwise by `Name` ascending",
-            "the first palette color, recommended in their order and then auxiliary in their order, that no record of the lookup uses yet",
-            "All 32 palette colors are in use: stop and ask the user",
+            "the first palette color, in order, that no record of the lookup uses yet",
+            "All 16 palette colors are in use: stop and ask the user",
             "Keep a value's existing color unless the user asks to recolor it",
             "Each MUST match `#RRGGBB`"
         ];
@@ -62,14 +61,14 @@ public sealed class LookupColorsGuidanceTests
         guide.Should().ContainAll(requiredFacts,
             because: "without the full value set and the first-unused rule two values get the same color");
         Read("guidance", "mcp", "guides", "applications", "lookup-colors.md").ReplaceLineEndings("\n")
-            .Should().Contain("rerun keeps the colors already written.\n       - All 32 palette colors are in use",
+            .Should().Contain("rerun keeps the colors already written.\n       - All 16 palette colors are in use",
                 because: "the stop rule is nested under the palette-order branch; status-like values share meaning colors");
         guide.Should().NotContain("Find the record `Id`s with `dataforge-find-lookups`",
             because: "dataforge-find-lookups is a scored search and cannot list every value of a lookup");
     }
 
     [Test]
-    [Description("Status-like lookups take a recommended color by the value's meaning, on every value.")]
+    [Description("Status-like lookups take a color by the value's meaning or level, on every value.")]
     public void LookupColorsGuide_ShouldColorStatusValuesByMeaning()
     {
         // Arrange
@@ -81,14 +80,15 @@ public sealed class LookupColorsGuidanceTests
             "the color follows the value's meaning, never the palette order",
             "During a build, or when the user asks to color the lookup, color EVERY value of the lookup, the neutral ones included",
             "When the user named only some values, color only those and offer to color the rest",
-            "when they already color by meaning, reuse their color for the same meaning instead of the table's when it is a recommended color",
+            "when they already color by meaning, reuse their color for the same meaning instead of the table's, unless it is a light one (Palette)",
             "An existing color that contradicts its value's meaning (green on a problem value) stays: tell the user and offer to recolor it",
-            "| positive, done, resolved, on track | `#CCF4DC` | `#D2EED0` |",
-            "| needs attention, waiting, paused | `#FFEECD` | `#FFE7CC` |",
-            "| a problem that needs action: stopped, overdue, failed, at risk | `#FFD9D0` | `#FFE0D6` |",
-            "| in progress, active, not yet judged | `#CCDEFC` | `#CCE9FB` |",
-            "| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#F1E5F5` | `#DCD9F3` |",
-            "Status-like lookups do not take auxiliary colors",
+            "the second shade is only for two values of one lookup that share a meaning and that the user wants told apart, and for cold and low (Palette)",
+            "| positive, done, resolved, on track | `#00C853` | `#22AC14` |",
+            "| needs attention, waiting, paused; warm, medium | `#FFAC07` | `#FF8800` |",
+            "| a problem that needs action: stopped, overdue, failed, at risk; hot, high | `#FF4013` | `#FF6534` |",
+            "| in progress, active, not yet judged; cold, low (takes the second shade) | `#0058EF` | `#0091EA` |",
+            "| neutral: draft, inactive, not started, closed without a judged outcome, a routine outcome such as Lost or Rejected, which must not look like a failure | `#B87CCF` | `#4F43C2` |",
+            "With more levels, ask which hues",
             "Any other lookup (category, type, tag: values with no state)",
             "The form field, its dropdown and list columns then show them as colored chips with no page change (Evidence)",
             "A list column, a form `crt.ComboBox` field and its dropdown showed colored chips"
@@ -103,20 +103,19 @@ public sealed class LookupColorsGuidanceTests
     }
 
     [Test]
-    [Description("A meaning color whose chip text is under 4.5:1 stays prescribed; the user hears the ratio and the more contrasting option.")]
-    public void LookupColorsGuide_ShouldLeaveLowContrastMeaningColorsToTheUser()
+    [Description("The guide stores saturated colors, because the chip shows the stored color at 20% opacity, and handles a light one.")]
+    public void LookupColorsGuide_ShouldStoreSaturatedColors()
     {
         // Arrange
         string[] requiredFacts =
         [
-            "Chip contrast, a product decision of 2026-12-10: chip text is under 4.5:1 for `#CCF4DC`, `#FFEECD`, `#FFE7CC`, `#F1E5F5` (Evidence)",
-            "Before writing one of them, picked or reused, tell the user the ratio",
-            "and the more contrasting option, then write their choice, or the picked color if they choose none; keep it across the app",
+            "The chip shows the stored color at 20% opacity, so never store a light color (every channel `CC` or above): it shows almost white",
+            "When one is already stored or named by the user, say so and offer a palette color, by meaning for a status-like lookup; the user decides",
+            "Then apply the light color and contrast rules (Palette)",
             "Then apply Chip contrast (Palette) before step 4",
-            "Positive: the second shade `#D2EED0`",
-            "Neutral: the second shade `#DCD9F3`",
-            "Needs attention: none, both its shades are under 4.5:1",
-            "under 4.5:1 for `#FFEECD`, `#CCF4DC`, `#FFE7CC`, `#F1E5F5`"
+            "chip text is 5.2:1 or more on white for every palette color",
+            "background = 204 plus 0.2 x channel, text = channel / 2",
+            "Under 4.5:1 tell the user the ratio and a more contrasting option, then write their choice, or the picked color if they choose none; keep it across the app"
         ];
 
         // Act
@@ -124,9 +123,42 @@ public sealed class LookupColorsGuidanceTests
 
         // Assert
         guide.Should().ContainAll(requiredFacts,
-            because: "page-modification-design leaves a prescribed color under 4.5:1 to the user, and lookup-colors must agree");
-        guide.Should().NotContain("need replacing; the platform draws the chip",
-            because: "the 2026-12-10 decision answers the open check");
+            because: "a light color stored as is loses its hue on the page, and page-modification-design leaves a color under 4.5:1 to the user");
+        guide.Should().NotContain("Status-like lookups do not take auxiliary colors",
+            because: "the auxiliary colors are the only ones the guide stores");
+    }
+
+    [Test]
+    [Description("The chip text of every color the guide stores has the contrast the guide states.")]
+    public void LookupColorsGuide_ShouldStoreReadableColors()
+    {
+        // Arrange
+        string[] colors = NamedColors(Guide());
+
+        // Act
+        string[] lowContrast = [.. colors.Where(color => ChipContrast(color) < 5.2)];
+
+        // Assert
+        colors.Should().HaveCount(16, because: "the palette holds every color the guide stores");
+        lowContrast.Should().BeEmpty(because: "a color the guide prescribes needs no question to the user about contrast");
+    }
+
+    private static string[] NamedColors(string guide) =>
+        [.. System.Text.RegularExpressions.Regex.Matches(guide, "#[0-9A-Fa-f]{6}\\b").Select(match => match.Value).Distinct()];
+
+    private static double ChipContrast(string color)
+    {
+        int[] channels = [.. Enumerable.Range(0, 3).Select(index => Convert.ToInt32(color.Substring(1 + index * 2, 2), 16))];
+        double background = Luminance(channels.Select(channel => 204 + 0.2 * channel));
+        double text = Luminance(channels.Select(channel => channel / 2.0));
+        return (background + 0.05) / (text + 0.05);
+    }
+
+    private static double Luminance(IEnumerable<double> channels)
+    {
+        double[] linear = [.. channels.Select(channel => channel / 255)
+            .Select(value => value <= 0.03928 ? value / 12.92 : Math.Pow((value + 0.055) / 1.055, 2.4))];
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
     }
 
     [Test]
