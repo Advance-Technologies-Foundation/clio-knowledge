@@ -96,7 +96,7 @@ public sealed class PageModificationActionsGuidanceTests
         string guide = Guide();
 
         // Assert
-        guide.Should().Contain("The three places:")
+        guide.Should().Contain("The three places decide the rest:")
             .And.Contain("**Page-level actions go in the header's `ActionButtonsContainer` (pass/fail)**")
             .And.Contain("**A context-specific action goes next to the component that shows its result (default)**")
             .And.Contain("**An action on the record a profile island shows may sit in that island instead of the header (heuristic)**")
@@ -112,6 +112,8 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("Removing an action is a separate decision for the user to make")
             .And.Contain("tell the user where each moved action went")
             .And.Contain("**A yes/no fact about the record that runs no process is a checkbox field, not an action (default):**");
+        guide.Should().Contain("**In an existing app, the app's own place comes first (default; product decision of 2026-12-28):**")
+            .And.Contain("goes where the app puts it. The three places decide the rest:");
     }
 
     [Test]
