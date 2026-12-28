@@ -121,7 +121,7 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - show a user a Freedom UI page mid-process and wait for a completing button ->
     name=process-preconfigured-page
   - WHICH processes open a page (retire, replace or delete it), or move steps from a Classic UI page to a
-    Freedom UI page -> name=process-preconfigured-page, its section on steps that exist: `clio-run` with
+    Freedom UI page -> name=process-page-swap: `clio-run` with
     `find-process-page-usages` finds the steps, never a search by process names
   - the "Connected to" links of the activity a task creates -> name=process-activity-connections
   - plan or validate a graph against the R1-R20 connection rules, a validate-process-graph finding names an
