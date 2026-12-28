@@ -33,6 +33,22 @@ public sealed class PageModificationMetricTilesGuidanceTests
     private static string Flat(string path) => Regex.Replace(ReadRaw(path), @"\s+", " ");
 
     [Test]
+    [Description("The queue island is a three-column grid whose phrase wraps to a second line instead of being cut.")]
+    public void QueueIsland_ShouldWrapThePhrase_NotCutIt()
+    {
+        // Arrange
+        string guide = System.Text.RegularExpressions.Regex.Replace(
+            File.ReadAllText(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "guidance", "mcp", "guides", "pages", "modification", "metric-tiles.md")), @"\s+", " ");
+
+        // Assert
+        guide.Should().Contain("QueueN crt.GridContainer columns [\"max-content\", \"minmax(0, 1fr)\", \"max-content\"]")
+            .And.Contain("**The phrase wraps, it is never cut (pass/fail, on the rendered page):**")
+            .And.Contain("Two lines fit a 64 px island")
+            .And.NotContain("QueueN crt.FlexContainer")
+            .And.NotContain("Spacer crt.FlexContainer");
+    }
+
+    [Test]
     [Description("The guide is declared as guidance at its canonical uri and required by the manifest, so get-guidance resolves it by name.")]
     public void Guide_ShouldBeDeclaredInTheManifest()
     {

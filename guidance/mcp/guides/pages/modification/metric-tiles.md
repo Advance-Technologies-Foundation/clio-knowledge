@@ -93,17 +93,23 @@ and to `config.data` a second, complete providing named `comparisonProviding`, w
 Queue island
 One island per queue on a home page, one line high, in the home page's `Main` grid:
 ```
-QueueN        crt.FlexContainer direction "row", wrap "nowrap", alignItems "center", gap "medium",
-                                color "primary", borderRadius "medium",
+QueueN        crt.GridContainer columns ["max-content", "minmax(0, 1fr)", "max-content"],
+                                rows "minmax(max-content, 32px)", alignItems "center",
+                                gap {columnGap "medium", rowGap 0}, color "primary", borderRadius "medium",
                                 padding {top "small", right "medium", bottom "small", left "medium"},
                                 layoutConfig colSpan 4 of 12 for three queues,
                                 rowSpan: the fewest rows of the grid that show it whole
-  Count       crt.IndicatorWidget theme "transparent", config.hideTitle true, text.template "{0}",
+  Count       crt.IndicatorWidget column 1; theme "transparent", config.hideTitle true, text.template "{0}",
                                 text.fontSizeMode "small", no icon; the queue's filter in providing
-  Phrase      crt.Label         labelType "body-large", labelThickness "semibold" (*registrations to decide*)
-  Spacer      crt.FlexContainer stretch true, no items
-  Open        crt.Button        color "outline", iconPosition "left-icon", an icon and a verb caption (*Review*)
+  Phrase      crt.Label         column 2; labelType "body-large", labelThickness "semibold", labelEllipsis
+                                false (*registrations to decide*)
+  Open        crt.Button        column 3; color "outline", iconPosition "left-icon", an icon and a verb caption
+                                (*Review*)
 ```
+- **The phrase wraps, it is never cut (pass/fail, on the rendered page):** the middle column takes the width left
+  between the count and the button, and a phrase too long for one line goes to a second one. A row of `wrap
+  "nowrap"` cut a long phrase at the island's edge and pushed the button out of sight. Two lines fit a 64 px
+  island; a phrase that needs a third is too long: shorten it (*Evidence*).
 - **The filtered list opens from the count (platform fact):** clicking the indicator widget opens the records behind
   its number, filtered (its drill-down; `indicator-widget`).
 - **No request opens a section list with a filter (platform fact, UNSUPPORTED):** `crt.OpenPageRequest` takes
@@ -132,7 +138,10 @@ Evidence
   px high with the value at 16 px, weight 500; `headline-2` renders 18 px (81 px tile); padding `medium` on top and
   bottom gives 93 px; the indicator widget with a comparison is 90 px. Theme files of the platform UI source, read on
   2026-12-28: `headline-3` 16 px (default) or 18 px (bright, dark), `headline-2` 22 px (default) or 20 px. A queue
-  island is 64 px, one row of a stock home page `Main`.
+  island is 64 px, one row of a stock home page `Main`. Queue island, same environment and date, navigation panel
+  expanded, island 445 px wide (4 of 12 columns): a 55-character phrase in a `crt.FlexContainer` row with `wrap
+  "nowrap"` overflowed it (585 px of content in 436 px) and hid the button; in the grid above it wrapped to two
+  lines (label 40 px high) and the island stayed 64 px with no overflow.
 - Platform facts from the Freedom UI source (2026-12-21): the comparison's config and difference converter, the
   chip's look and texts, the indicator Designer's comparison defaults; `crt.Icon` and `crt.Label` inputs;
   `crt.OpenPageRequest` and `crt.UpdateRecordRequest` parameters; no request that opens a filtered section list.
