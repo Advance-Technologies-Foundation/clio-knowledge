@@ -91,3 +91,4 @@ create/sleep/read/delete loop (clio 8.1.0.141 and later; `get-tool-contract` fir
 - When clio cannot attach the file, tell the user why and stop. This includes a clio version without
   `upload-file` (ask the user to update clio), a file over the 10 MB limit, and an environment registered
   without login/password credentials. Do not call the platform file API directly with a browser session.
+- An older clio (before 8.1.0.141) answers any unknown `get-guidance` name, `list` included, with the bare `availableGuides` list instead of the closest names.

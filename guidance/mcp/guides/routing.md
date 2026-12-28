@@ -4,8 +4,7 @@ Map the task to the guide(s) you MUST read with get-guidance before planning or 
 A yes covers only the plan shown: before writing anything it did not show (a new process, column, step or stage),
 show the grown plan and ask again.
 Pick the domain, then the row (get-guidance name=...). From clio 8.1.0.141, `get-guidance name=list` returns the
-catalog, one `name: purpose` line per guide, and an unknown name fails with the closest names (an older
-clio answers any unknown name, `list` included, with the bare `availableGuides` list).
+catalog, one `name: purpose` line per guide, and an unknown name fails with the closest names.
 READING CONVENTION: a guide names a SIBLING GUIDE in backticks (`process-naming`,
 `esq-filters-backend`) - that is a get-guidance topic to fetch, not a heading to scroll to, and it is
 how a guide points at a rule it does not own. Other backticks are ordinary code (columns, ops,
@@ -21,7 +20,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 - Planning: before a plan promises a feature, check what the agent cannot do through clio -> name=agent-limits
 
 - Classic UI (read only): what a Classic section, record page, mini page or detail is made of, or which customizations it has -> name=classic-ui
-- Pages (Freedom UI): review, audit or judge the design of a page, or decide how it should look -> name=page-modification-design
+- Pages (Freedom UI): in a new or existing app, the `creatio-ui-guidelines` skill first if installed, these rows are its fallback; review, audit or judge the design of a page, or decide how it should look -> name=page-modification-design
 - Pages (Freedom UI): create/edit -> get-component-info (read resolvedFrom) + name=page-modification + name=page-modification-design
   - page-modification is the entry; after its GATE read the ONE matching sub-guide: name=page-modification-overview (save lifecycle), name=page-modification-field-contract (insert a data-bound field), name=page-modification-containers (parentName / bundle.json), name=page-modification-components (button/handler/viewConfigDiff rules)
   - a business order of a lookup's dropdown values (ranges, stages) -> name=page-modification-lookup-order
