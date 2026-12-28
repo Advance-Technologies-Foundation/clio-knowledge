@@ -27,6 +27,20 @@ public sealed class PageModificationLayoutGuidanceTests
     private static string Details() => Regex.Replace(ReadRaw(DetailsPath), @"\s+", " ");
 
     [Test]
+    [Description("A process approval on a record page uses the platform approval widget and list preset, with the composite recipe as the pointer.")]
+    public void Approval_ShouldUseThePlatformComponents()
+    {
+        // Arrange
+        string guide = System.Text.RegularExpressions.Regex.Replace(
+            File.ReadAllText(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "guidance", "mcp", "guides", "pages", "modification", "layout.md")), @"\s+", " ");
+
+        // Assert
+        guide.Should().Contain("**A record approved through a process shows the platform's approval components (default)**")
+            .And.Contain("the *Approvals* widget (`crt.Approval`) for the current approval and the *Approval list* preset")
+            .And.Contain("`get-component-info composite='Approval list'`");
+    }
+
+    [Test]
     [Description("The guide is declared as guidance at its canonical uri and required by the manifest, so get-guidance name=page-modification-layout resolves on every consumer.")]
     public void Guide_ShouldBeDeclaredInTheManifest()
     {
