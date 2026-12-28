@@ -18,9 +18,15 @@ Evidence: the sizes below were read with `get-page` from the 9 stock analytics d
 home pages of a Sales/Service Enterprise environment on 2026-10-15 and their 76 metric tiles' text
 settings on 2026-10-22, and re-read unchanged on Creatio 10.3.1163.0 on 2026-11-18. The home-page
 widths were chosen from runtime screenshots on 2026-10-22. The reference is the Accounts analytics
-dashboard (`AccountsAnalyticsDashboard`). The stock home pages' metric tiles are `rowSpan` 2 with size L. A
-home page tile of `rowSpan` 1 was measured on the rendered page on Creatio 10.3.1313 on 2026-12-28: the title (14px)
-and a size S value (20px) fit 64px with 7px below the value; size M (28px) leaves 2px.
+dashboard (`AccountsAnalyticsDashboard`). The stock home pages' metric tiles are `rowSpan` 2 with size L.
+Home page tiles measured on the rendered page, Creatio 10.3.1313, 2026-12-28, width 4 of 12 columns:
+- In one 64px row: the title (14px) and a size S value (20px) fit with 7px to spare, the icon too; size M (28px)
+  leaves 2px. An indicator with a comparison (`bottom` or `right`) shows its title and the comparison but hides its
+  value and icon. In two rows (136px) everything shows, with about 50px empty.
+- With `Main` `rows` merged to `minmax(64px, max-content)`, a row holding indicators with a comparison grows to
+  80px and shows everything; a row of queue islands stays 64px. A `crt.GridContainer` with `rows`
+  `minmax(max-content, 32px)` sizes its tiles to 80px too, but inside a fixed 64px `Main` row it is cut. In a row
+  `crt.FlexContainer` the indicators shrink to their content's width (197px).
 
 ## Core rules (in priority order)
 
@@ -41,26 +47,31 @@ Hard rules unless the user explicitly overrides one.
 
 ## Metric tile size
 
-Before sizing anything, read the `rows` of the page's `Main` `crt.GridContainer` with `get-page` (the
-merged `bundle.json`). Both surfaces have a 12-column grid and an 8px gap, but different row heights:
+Sizes come from the grid the tile goes into, never from a fixed height or a span copied from another grid (product
+decision of 2026-12-28).
 
-| Surface | `Main` rows | Metric `colSpan` | Metric `rowSpan` |
+1. READ THE GRID: before placing a block, read with `get-page` (the merged `bundle.json`) the `columns`, `rows` and
+   `gap` of the container it goes into. `Main`, a tab and an island each have their own grid.
+2. SPAN BY CONTENT: a tile takes the fewest rows in which it shows whole: its title, value and icon, and its
+   comparison or context line when it has one. Height in px = `rowSpan` x row height + (`rowSpan` - 1) x gap, so
+   the same `rowSpan` renders a different height on another grid.
+3. CHANGE THE CONTAINER, NOT THE CONTENT: when the grid's row does not suit the tile (one row hides part of it, two
+   leave it mostly empty), let the rows grow with the content: merge the grid's `rows` to
+   `minmax(<its row height>, max-content)`. A widget that has too little height hides parts by itself (*Evidence*),
+   so never drop the comparison, the icon or the text size to fit a row.
+4. Blocks beside each other end together (BOTTOM ALIGNMENT in "Row widths").
+
+What the stock grids give (facts, *Evidence*):
+
+| Surface | `Main` rows | Metric `colSpan` | A metric tile shows whole in |
 |---|---|---|---|
-| Dashboard (`BaseDashboardTemplate`) | `28px` | 3, or 2 in a dense metric row | 3 |
-| Home page (`BaseHomePage`) | `64px` | per "Row widths" | 1 |
+| Dashboard (`BaseDashboardTemplate`) | `28px` | 3, or 2 in a dense metric row | 3 rows (stock) |
+| Home page (`BaseHomePage`) | `64px` | per "Row widths" | 1 row without a comparison; with one, rows that grow |
 
-Height in px = `rowSpan` x row height + (`rowSpan` - 1) x gap. The same `rowSpan` 3 is 100px on a
-dashboard and 208px on a home page, so a `rowSpan` copied from one surface to the other renders a
-bloated or squashed tile. For any other `rows` value copy the sibling tiles' size; with none, pick the
-`rowSpan` whose height is closest to 100px on a dashboard, and at most 90px on a home page.
-
-HOME PAGE TILE (product decision of 2026-12-28): one row, 64px, with the title and the value; a queue island is the
-same one row (`page-modification-metric-tiles`). The stock home pages use `rowSpan` 2 (136px) and size L; new tiles
-do not copy them (*Evidence*).
-
-TEXT SIZE: `text.fontSizeMode` "medium" (the designer's size M) on a dashboard, "small" (size S, a 20px
-value) on a home page. On an existing page copy the sibling tiles' text settings instead ("Adding to an existing
-page"). The title and `text.template` follow "Metric title and text" of `indicator-widget`.
+TEXT SIZE by role, as a token: the value stands out from its title and stays quieter than the page title; the
+stock tiles use `text.fontSizeMode` "medium" (size M) on a dashboard. On an existing page copy the sibling tiles'
+text settings instead ("Adding to an existing page"). The title and `text.template` follow "Metric title and text"
+of `indicator-widget`.
 
 ## Row widths
 
@@ -83,7 +94,7 @@ A home page fills its width. These widths lay out new rows only ("Adding to an e
 - METRIC ROW: with nothing beside it, a metric row fills all 12 columns with equal tiles: 2 -> 6 + 6,
   3 -> 4 + 4 + 4, 4 -> 3 + 3 + 3 + 3, 5 -> 4 + 4 + 4 then 6 + 6, 6 -> 2 each. 7 or more: metric rows of
   at most 6 tiles, as even as possible, each with 2, 3, 4 or 6 tiles so it fills 12: 7 -> a row of 4
-  tiles (3 columns each) then a row of 3 (4 each); 8 -> two rows of 4. The metric `rowSpan` stays 1.
+  tiles (3 columns each) then a row of 3 (4 each); 8 -> two rows of 4. The tiles of a row share one `rowSpan`.
 - EXCEPTIONS: a single metric stays `colSpan` 3-4, never stretched to 12, or sits beside a chart. A
   metric block with a chart beside it uses `colSpan` 3, or 2 as a stack two tiles wide in 4 columns.
 - CHARTS: one chart takes 12 columns. Ordinary charts (bar, line/spline, area) go at most 2 per row
@@ -212,7 +223,7 @@ small to read. Give a gauge `rowSpan` 6, floor 5.
 - A widget beside a stack ends on the same row as the stack; every chart row sums to 12 columns.
 - Every widget is "without-fill" (home pages too); its color and every metric icon pass the checklist
   of `widget-color-and-icon`.
-- Every metric tile has its surface's `text.fontSizeMode` (on an existing page its siblings'); its
+- Every metric tile shows whole in its grid and has a text size by role (on an existing page its siblings'); its
   title and `text.template` pass "Metric title and text" of `indicator-widget`.
 - Each chart/list/pivot meets the `rowSpan` floor (>= 6; default 9, funnel 15); each gauge is 6
   (floor 5).

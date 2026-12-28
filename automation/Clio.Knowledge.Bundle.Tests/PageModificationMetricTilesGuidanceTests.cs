@@ -25,7 +25,7 @@ public sealed class PageModificationMetricTilesGuidanceTests
         "large", "none", "extra-small", "percent", "absolute", "bottom", "right", "green", "red", "forest-green",
         "burnt-coral", "coins-icon", "calendar-icon", "work-icon", "goal-icon", "flag-icon", "open-button-icon",
         "check-list-icon", "clicked", "config", "attribute", "aggregation", "color", "down", "filters", "parameters",
-        "position", "text", "type", "up", "get-component-info", "get-page", "update-page",
+        "position", "rows", "text", "type", "up", "get-component-info", "get-page", "update-page",
     ];
 
     private static string ReadRaw(string path) => ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), path);
@@ -140,7 +140,7 @@ public sealed class PageModificationMetricTilesGuidanceTests
     }
 
     [Test]
-    [Description("A composed tile is compact: a 16-20 px value at headline-3, about 80 px and at most 90 px high, measured.")]
+    [Description("A composed tile is compact: headline-3 and small padding, its height from its content, the measured heights in Evidence.")]
     public void Guide_ShouldKeepTheCompactTile()
     {
         // Act
@@ -149,7 +149,8 @@ public sealed class PageModificationMetricTilesGuidanceTests
         // Assert
         guide.Should().Contain("Value crt.Label labelType \"headline-3\"")
             .And.Contain("padding {top \"small\", right \"medium\", bottom \"small\", left \"medium\"}")
-            .And.Contain("about 80 px high and never more than 90 px, the value 16-20 px")
+            .And.Contain("Its height comes from its content")
+            .And.NotContain("never more than 90 px")
             .And.Contain("**The label and the context line look the same on every tile (default):**")
             .And.Contain("the tree above is 77 px high")
             .And.NotContain("labelType \"headline-1\"");

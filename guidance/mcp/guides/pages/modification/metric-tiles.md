@@ -39,11 +39,10 @@ TilesRow    crt.GridContainer  columns ["minmax(32px, 1fr)" x N], rows "minmax(m
   preset name. The icon's `backgroundColor` is a light tint of the same hue (`#E7EFFE` behind `#0058EF`, `#F0EBFD`
   behind `#7848EE`). The value is normal-size text for the contrast check of `page-modification-design`
   principle 7.
-- **The tile is compact (default; product decision of 2026-12-28):** about 80 px high and never more than 90 px, the
-  value 16-20 px and no heavier than semibold, the context one line. The tree above renders at 77 px with the value
-  at 16 px. Keep the value at `headline-3`: `headline-3` is 16-18 px in every theme, `headline-2` reaches 22 px, and padding
-  `medium` on top and bottom makes the tile 93 px. A row is as tall as its tallest tile, so a native indicator widget
-  with a comparison (90 px) in the row sets its height.
+- **The tile is compact (default; product decision of 2026-12-28):** the value at `headline-3`, padding `small` on
+  top and bottom, the context one line. The value stands out from its label and stays quieter than the page title;
+  `headline-2` and `headline-1` are larger in some themes. Its height comes from its content: the row's `rows`
+  `minmax(max-content, 32px)` grows with it, and a row is as tall as its tallest tile (*Evidence*).
 - **The label and the context line look the same on every tile (default):** the same muted colour, the same size
   (`body` and `caption`) and the same place (the label at the top left, the context line under the value).
 - **`crt.Icon` is a mark, not a button:** it has no `clicked` output.
@@ -97,7 +96,8 @@ One island per queue on a home page, one line high, in the home page's `Main` gr
 QueueN        crt.FlexContainer direction "row", wrap "nowrap", alignItems "center", gap "medium",
                                 color "primary", borderRadius "medium",
                                 padding {top "small", right "medium", bottom "small", left "medium"},
-                                layoutConfig rowSpan 1 (64 px), colSpan 4 of 12 for three queues
+                                layoutConfig colSpan 4 of 12 for three queues,
+                                rowSpan: the fewest rows of the grid that show it whole
   Count       crt.IndicatorWidget theme "transparent", config.hideTitle true, text.template "{0}",
                                 text.fontSizeMode "small", no icon; the queue's filter in providing
   Phrase      crt.Label         labelType "body-large", labelThickness "semibold" (*registrations to decide*)
@@ -131,7 +131,8 @@ Evidence
 - Tile size, measured on the rendered page on the same environment, 2026-12-28 (Freedom theme): the tree above is 77
   px high with the value at 16 px, weight 500; `headline-2` renders 18 px (81 px tile); padding `medium` on top and
   bottom gives 93 px; the indicator widget with a comparison is 90 px. Theme files of the platform UI source, read on
-  2026-12-28: `headline-3` 16 px (default) or 18 px (bright, dark), `headline-2` 22 px (default) or 20 px.
+  2026-12-28: `headline-3` 16 px (default) or 18 px (bright, dark), `headline-2` 22 px (default) or 20 px. A queue
+  island is 64 px, one row of a stock home page `Main`.
 - Platform facts from the Freedom UI source (2026-12-21): the comparison's config and difference converter, the
   chip's look and texts, the indicator Designer's comparison defaults; `crt.Icon` and `crt.Label` inputs;
   `crt.OpenPageRequest` and `crt.UpdateRecordRequest` parameters; no request that opens a filtered section list.

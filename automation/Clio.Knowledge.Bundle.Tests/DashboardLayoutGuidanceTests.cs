@@ -87,14 +87,16 @@ public sealed class DashboardLayoutGuidanceTests
         // Assert
         section.Should().ContainAll(["`rows`", "`Main`", "`get-page`"],
             because: "the row height decides how tall a rowSpan renders, and it differs per surface");
-        dashboardRow.Should().ContainAll(["`BaseDashboardTemplate`", "`28px`"]).And.EndWith("| 3 |",
+        dashboardRow.Should().ContainAll(["`BaseDashboardTemplate`", "`28px`"]).And.EndWith("| 3 rows (stock) |",
             because: "a dashboard metric is 3 rows of 28px, about 100px tall");
-        homePageRow.Should().ContainAll(["`BaseHomePage`", "`64px`", "\"Row widths\""]).And.EndWith("| 1 |",
-            because: "a home-page metric is one 64px row, and its widths are owned by the row widths section");
-        Flatten(section).Should().ContainAll(["`text.fontSizeMode` \"medium\"", "\"small\" (size S, a 20px value) on a home page",
-            "sibling tiles' text settings", "HOME PAGE TILE", "do not copy them"],
-            because: "dashboard metrics are medium, a home-page metric is one row with a small value like a queue " +
-                "island, and an existing page keeps its siblings' text");
+        homePageRow.Should().ContainAll(["`BaseHomePage`", "`64px`", "\"Row widths\""]).And.EndWith("| 1 row without a comparison; with one, rows that grow |",
+            because: "what fits a home-page row is a measured fact, and its widths are owned by the row widths section");
+        Flatten(section).Should().ContainAll(["READ THE GRID", "`columns`, `rows` and `gap`", "SPAN BY CONTENT", "the fewest rows in which it shows whole",
+            "CHANGE THE CONTAINER, NOT THE CONTENT", "`minmax(<its row height>, max-content)`",
+            "never from a fixed height or a span copied from another grid", "TEXT SIZE by role, as a token",
+            "`text.fontSizeMode` \"medium\"", "sibling tiles' text settings"],
+            because: "a tile's size comes from reading its grid and its content, never from fixed pixels, and an " +
+                "existing page keeps its siblings' text");
     }
 
     [Test]
@@ -173,7 +175,7 @@ public sealed class DashboardLayoutGuidanceTests
         [
             "METRIC ROW", "2 -> 6 + 6", "3 -> 4 + 4 + 4", "4 -> 3 + 3 + 3 + 3", "6 -> 2 each",
             "7 -> a row of 4 tiles (3 columns each) then a row of 3 (4 each)", "8 -> two rows of 4",
-            "`rowSpan` stays 1", "EXCEPTIONS", "`colSpan` 3-4", "never stretched to 12", "CHARTS",
+            "The tiles of a row share one `rowSpan`", "EXCEPTIONS", "`colSpan` 3-4", "never stretched to 12", "CHARTS",
             "one chart takes 12 columns", "Never 4 or more charts in a row", "same `rowSpan`",
             "Chart heights and floors do not change"
         ];
