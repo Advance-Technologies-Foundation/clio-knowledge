@@ -70,6 +70,10 @@ Lots of copy gets typography, spacing and hierarchy, not a wall of text.
   buries the conclusion or strings figures into a sentence fails. How a message dialog takes its texts:
   `page-schema-handlers-dispatch`. When a message dialog shows the text as one paragraph whatever you pass it, show
   the result in a modal page with labelled fields instead.
+- **A list of points puts the bullet in a column of its own (default)**: a `crt.GridContainer` with `columns:
+  ["max-content", "minmax(0, 1fr)"]`, one row per point, a `crt.Label` with `•` in column 1 and the point's text in
+  column 2. A wrapped line then starts under the text. Never type `•` at the start of a label that can wrap: its
+  second line runs back under the bullet (*Evidence*).
 - **The shell comes from the template (pass/fail)**: the title, close icon, actions row and outer padding are not
   restyled (`page-modification-design` principles 2 and 3). Configure only the content area.
 - **Typography through the `labelType` preset (pass/fail)**, never `labelFontSize`, `labelLineHeight` or
@@ -105,3 +109,7 @@ Evidence
   condition; the two-line threshold of a text-heavy dialog; a scrolling dialog as the sign for a full page; a handler
   message never repeats a platform notification; the strength (default) named on the rules that had none: dialog
   styling, explanatory text first, dialog errors.
+- Points with the bullet in its own column, measured on the rendered page on Creatio 10.3.1313, 2026-12-28 (Freedom
+  theme): in a 445 px container three points, two of them two lines long, each started the second line under
+  the text, not under the bullet. Measured in a page container, not in a modal; the grid lays out the same in both.
+  The typed-bullet defect it replaces was seen in a modal on 2026-12-24.
