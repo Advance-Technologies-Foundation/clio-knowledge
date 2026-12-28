@@ -126,8 +126,7 @@ after 2099 (an `end` may). The kinds:
   and nothing in the save says so.
 - Caller check, read-only:
   * Process callers: one `execute-esq` on `SysSubProcessInProcess` by the family root (`versionRootSchemaUId` from
-    describe); any row is a caller (`ProcessUId` is the calling version, `ParentProcessUId` its family, one set of rows
-    per caller version). A refused or failed read is reported to the user, never taken as "no callers". The table holds process callers only:
+    describe); any row is a caller (`ProcessUId` is the calling version, `ParentProcessUId` its family). A refused or failed read is reported to the user, never taken as "no callers". The table holds process callers only:
     a case (DCM) step that runs the process, or code that starts it, is not in it - ask about those too:
 clio-run { command: "execute-esq", args: { environment-name: "<env>", query: { rootSchemaName: "SysSubProcessInProcess", columns: { items: { ProcessUId: { expression: { expressionType: 0, columnPath: "ProcessUId" } }, ParentProcessUId: { expression: { expressionType: 0, columnPath: "ParentProcessUId" } } } }, filters: { filterType: 6, items: { r: { filterType: 1, comparisonType: 3, leftExpression: { expressionType: 0, columnPath: "ParentSubProcessUId" }, rightExpression: { expressionType: 2, parameter: { dataValueType: 0, value: "<versionRootSchemaUId>" } } } } } } } }
   * Manual starts - a page button, a classic page, a dashboard, an integration, a `run-process` call: no tool proves
@@ -159,7 +158,8 @@ an existing top-level timer start in place (UId, name and flows kept, so its sch
   except: a past recurring `start` is dropped, milliseconds and a `Z` are trimmed, an expired `end` or a past `once`
   is refused, a missing zone becomes `UTC`, a kind named in `designerKind` comes back as Other frequency, and a
   never-configured timer is refused until a schedule is sent.
-- `scheduled` gives the next and previous fire time in UTC, or why there is none: `processDisabled`;
+- `scheduled` gives the next and previous fire time in UTC, or why none: `processDisabled`
+  (enable it: `process-versions-details`);
   `notActiveVersion` (with the active version's next run); `staleTrigger` - the stored trigger differs from the
   timer, belongs to another version, or is paused or errored: re-save the active version; `noJob` - normal for a
   `once` whose time has passed or a recurring timer past its `end` (it has finished), otherwise re-save;

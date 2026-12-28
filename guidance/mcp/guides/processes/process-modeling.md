@@ -39,6 +39,7 @@ modify safety); every other topic has its own owner -- read the one your task ne
   * `process-send-email-template` - the Send email element's TEMPLATE message.
   * `process-approval` - the Approval element and its two notifications.
   * `process-preconfigured-page` - the Pre-configured page element and the page facts to read first.
+  * `process-page-swap` - another page in steps that exist, Classic UI to Freedom UI included.
   * `process-sub-process` - the Sub-process element: callee, mirrored parameters, resync.
   * `process-sub-process-when` - WHEN a request needs more than one process: D1, D2, D4.
   * `process-activity-connections` - the "Connected to" links of the Activity a task creates.
@@ -150,11 +151,12 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 - Do NOT run `compile-creatio` to "make a process runnable" unless its save WARNED it cannot run until
   compiled (a `scriptTask`; then pass `process-name`), and do NOT read a raw system record
   (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`.
-  No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS exactly two
-  things pull a compile in, both C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
-  `userTask` with an after-activity-save script; all else, USING a compiled user task included, runs
-  without one. Other schemas (source code, business objects, value lists, a CUSTOM user-task
-  schema - `process-element-catalog`) carry their own compile obligations.
+  No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS three
+  things pull a compile in. Two are C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
+  `userTask` with an after-activity-save script. The third is an existing process the runtime does not interpret:
+  ANY edit of it owes a compile, and until then it runs as BEFORE the edit, with no error. All else, USING a
+  compiled user task included, runs without one. Other schemas (source code, business objects, value lists,
+  a CUSTOM user-task schema - `process-element-catalog`) carry their own compile obligations.
 
 == Set what was asked for, and nothing else ==
 - An OPTIONAL field the request did not mention stays OUT of the descriptor: it changes behaviour nobody
