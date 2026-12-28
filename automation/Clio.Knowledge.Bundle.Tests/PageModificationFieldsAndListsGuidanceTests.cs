@@ -313,6 +313,25 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("one to three words");
     }
 
+    [Test]
+    [Description("The details guide owns the row height of a list: the no-code menu comes before the page-code setting, and the design card points to it.")]
+    public void Details_ShouldOfferTheNoCodeRowHeightFirst()
+    {
+        // Act
+        string details = Flat(DetailsPath);
+        int menu = details.IndexOf("**Without code, by the user on the running page:**", StringComparison.Ordinal);
+        int code = details.IndexOf("**In the page's code:**", StringComparison.Ordinal);
+
+        // Assert
+        menu.Should().BeGreaterThan(-1, because: "a user who asked for no code needs the way that needs none");
+        code.Should().BeGreaterThan(menu, because: "the page-code setting is offered only after the menu");
+        details.Should().Contain("*Change row height*", because: "the user looks for the menu item by its caption")
+            .And.Contain("`features.rows.multiline: { \"enable\": true, \"height\": \"medium\" }`", because: "the setting is native, so nobody writes CSS for it")
+            .And.Contain("either one needs a yes first, unless the user named it (`page-modification-design`, principle 2)", because: "both ways to show the text change a component already on the page")
+            .And.Contain("Saved list settings win over it", because: "without this an agent reports a page setting that the user never sees");
+        Flat(CardPath).Should().Contain($"`{DetailsId}`, *Row height*", because: "an agent on a no-code task reads the card, not this guide");
+    }
+
     [TestCase(GuidePath)]
     [TestCase(DetailsPath)]
     [Description("Checks on the rendered page point to the card's *How a check runs*, and the card's rules are pointed to, not restated.")]

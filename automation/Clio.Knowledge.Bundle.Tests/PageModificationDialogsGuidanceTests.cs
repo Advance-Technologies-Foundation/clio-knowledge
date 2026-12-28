@@ -197,7 +197,7 @@ public sealed class PageModificationDialogsGuidanceTests
         Flat(CardPath).Should().Contain("9. A page that adds or edits a record fits the task: a mini page when the task fills the fields of one step")
             .And.Contain("or is role-specific")
             .And.Contain("A field the user fills only after the record exists (a resolution, a close reason) is not on the page that adds it (default).")
-            .And.Contain("configure the fields copied with a record. Product decisions of 2026-12-07; the strength of the second sentence named on 2026-12-10.");
+            .And.Contain("configure the fields copied with a record. Product decisions of 2026-12-07 and 2026-12-10.");
     }
 
     [Test]

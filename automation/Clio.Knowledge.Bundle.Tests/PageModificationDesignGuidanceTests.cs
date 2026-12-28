@@ -173,6 +173,20 @@ public sealed class PageModificationDesignGuidanceTests
     }
 
     [Test]
+    [Description("The entry guide stops an agent before an unrequested change to an existing component, because an agent can write the page without opening the card.")]
+    public void PageModificationEntry_ShouldStopBeforeAnUnrequestedChange()
+    {
+        // Act
+        string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
+
+        // Assert
+        entry.Should().Contain("STOP. Changing a component that is already on the page, when the user named the result",
+                because: "the rule must be met before the write, whichever sub-guide the agent opens")
+            .And.Contain("or when the user asked for no code or standard components only?", because: "the limit holds for the whole task")
+            .And.Contain($"Read `{GuideId}` first (principles 2 and 3): ask, and write only after a yes.", because: "the card owns the rule");
+    }
+
+    [Test]
     [Description("The card defines the first screen, owns the custom CSS rule, dates its principles, and defers the browser check to core-rules.")]
     public void Card_ShouldOwnFamilyWideRules()
     {
@@ -185,8 +199,8 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("Text contrast is at least 4.5:1, large text at least 3:1 (pass/fail, WCAG 2.2 SC 1.4.3)")
             .And.Contain("The user may override a product decision")
             .And.Contain("The user cannot override a platform fact")
-            .And.Contain("clio policy, clio 8.1.0.101 or later; the `update-page` / `sync-pages` descriptions carry its summary")
-            .And.Contain("\"Just apply\" from the user waives the question, never the one-line upgrade-risk warning (product decision of 2026-12-09).")
+            .And.Contain("clio policy, clio 8.1.0.101 or later")
+            .And.Contain("\"Just apply\" from the user waives the question, never the one-line upgrade-risk warning.")
             .And.Contain("A field is required only when the record cannot be saved or processed without it")
             .And.Contain("otherwise from the rendered colours (`getComputedStyle`) as *How a check runs* allows")
             .And.Contain("A check that needs the rendered page (balance, the first screen, alignment, a colour the platform computes) follows the `core-rules` \"Verification in browser preference\"")
@@ -195,8 +209,11 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("on manual, tell the user what to compare")
             .And.Contain("tell the user the ratio and a more contrasting option, and let them decide")
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
-            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation")
-            .And.Contain("Only custom CSS asks the user first (principle 3).")
+            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation on what you add, on a page you create or for a change the user named, row shifts included.")
+            .And.Contain("Any other change to a component already on the page needs a yes first (pass/fail): one question with component, setting and result (2026-12-28).")
+            .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" does not): no custom CSS, JavaScript, C# or custom components.")
+            .And.Contain("Then a setting in neither the Designer nor the running page is code too: offer the no-code way")
+            .And.Contain("write it only after a yes (2026-12-28).")
             .And.Contain("A change reads every row that matches it, and where two of them differ, the guide for the surface (a dashboard, a lookup, a widget) wins")
             .And.Contain("no custom CSS (`styles` / `classes` / `extraStyles`) the user did not confirm under principle 3, compared with the page before the edit")
             .And.Contain("Colour is never the only signal (pass/fail): a status, an error or a choice also carries text, an icon or a shape (WCAG 2.2 SC 1.4.1).")
