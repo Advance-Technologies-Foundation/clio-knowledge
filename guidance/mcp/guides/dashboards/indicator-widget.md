@@ -73,6 +73,17 @@ The text size (`text.fontSizeMode`) depends on the surface: on a dashboard or ho
 The trend chip (`config.comparison` and `config.data.comparisonProviding`), how the earlier period is filtered and
 how `trendColor` follows the measure: `page-modification-metric-tiles` (*Comparison chip*).
 
+## Drill-down
+Clicking a metric opens the records behind its value: its drill-down list.
+- DEFAULT COLUMNS: on a web page the list shows only the object's display column (`Name` for an opportunity) until
+  someone adds columns. Measured on Creatio 10.3.1313, 2026-12-28.
+- NOT SET IN THE PAGE: the web widget has no property for the drill-down columns. The list keeps them in the user's
+  profile: the `+` in its header adds columns, and its menu offers *Save as new default settings* and *Restore
+  default settings*. A mobile widget's `drilldownConfig` is the exception (`mobile-page-modification`).
+- So when the drill-down must show more than the name, tell the user how to add the columns there. Do not build a
+  page or a handler to replace the drill-down. Freedom UI source of 2026-12-28: the widget passes the profile's
+  columns to the drill-down, and no page input sets them.
+
 ## Card theme
 The card theme is set by the SURFACE's guide, not here: `dashboard-and-home-page-layout` for dashboards and home
 pages (plain-white / `theme` "without-fill"), `desktop-page` for desktops (glassmorphism). For the
