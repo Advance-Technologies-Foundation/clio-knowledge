@@ -33,6 +33,20 @@ public sealed class PageModificationDialogsGuidanceTests
     private static string Flat(string path) => Regex.Replace(ReadRaw(path), @"\s+", " ");
 
     [Test]
+    [Description("A list of points in a dialog puts the bullet in a column of its own, never a typed bullet in a label that wraps.")]
+    public void TextHeavyModal_ShouldPutTheBulletInItsOwnColumn()
+    {
+        // Arrange
+        string guide = System.Text.RegularExpressions.Regex.Replace(
+            File.ReadAllText(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "guidance", "mcp", "guides", "pages", "modification", "dialogs.md")), @"\s+", " ");
+
+        // Assert
+        guide.Should().Contain("**A list of points puts the bullet in a column of its own (default)**")
+            .And.Contain("columns: [\"max-content\", \"minmax(0, 1fr)\"]")
+            .And.Contain("Never type `•` at the start of a label that can wrap");
+    }
+
+    [Test]
     [Description("The guide is declared as guidance at its canonical uri and required by the manifest, so get-guidance resolves it by name; it has no details article.")]
     public void Guide_ShouldBeDeclaredInTheManifest()
     {
