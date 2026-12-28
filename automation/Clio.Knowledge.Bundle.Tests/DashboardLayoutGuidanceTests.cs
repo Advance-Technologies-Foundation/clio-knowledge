@@ -53,6 +53,20 @@ public sealed class DashboardLayoutGuidanceTests
     ];
 
     [Test]
+    [Description("A dashboard metric row short of 12 columns is completed by a neighbouring block, never by an empty end or wider tiles; home and record pages stretch theirs.")]
+    public void DashboardRow_ShouldBeCompletedByANeighbouringBlock()
+    {
+        // Arrange
+        string guide = System.Text.RegularExpressions.Regex.Replace(
+            File.ReadAllText(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "guidance", "mcp", "guides", "dashboards", "layout.md")), @"\s+", " ");
+
+        // Assert
+        guide.Should().Contain("is COMPLETED BY A NEIGHBOURING BLOCK, such as a chart or a tall widget beside it (BOTTOM ALIGNMENT), never by an empty end and never by wider tiles")
+            .And.Contain("a home page stretches its metric row to 12 columns")
+            .And.NotContain("or leave the rest of the row empty");
+    }
+
+    [Test]
     [Description("The layout guide runs from sizes to widths, new page, existing page and card theme.")]
     public void LayoutGuide_ShouldOrderItsSectionsFromSizesToCardTheme()
     {
