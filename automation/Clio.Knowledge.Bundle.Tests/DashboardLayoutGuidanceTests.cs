@@ -87,12 +87,16 @@ public sealed class DashboardLayoutGuidanceTests
         // Assert
         section.Should().ContainAll(["`rows`", "`Main`", "`get-page`"],
             because: "the row height decides how tall a rowSpan renders, and it differs per surface");
-        dashboardRow.Should().ContainAll(["`BaseDashboardTemplate`", "`28px`"]).And.EndWith("| 3 |",
+        dashboardRow.Should().ContainAll(["`BaseDashboardTemplate`", "`28px`"]).And.EndWith("| 3 rows (stock) |",
             because: "a dashboard metric is 3 rows of 28px, about 100px tall");
-        homePageRow.Should().ContainAll(["`BaseHomePage`", "`64px`", "\"Row widths\""]).And.EndWith("| 2 |",
-            because: "a home-page metric is 2 rows of 64px, and its widths are owned by the row widths section");
-        Flatten(section).Should().ContainAll(["`text.fontSizeMode` \"medium\"", "\"large\"", "sibling tiles' text settings"],
-            because: "dashboard metrics are medium, home-page metrics large, and an existing page keeps its siblings' text");
+        homePageRow.Should().ContainAll(["`BaseHomePage`", "`64px`", "\"Row widths\""]).And.EndWith("| 1 row without a comparison; with one, rows that grow |",
+            because: "what fits a home-page row is a measured fact, and its widths are owned by the row widths section");
+        Flatten(section).Should().ContainAll(["READ THE GRID", "`columns`, `rows` and `gap`", "SPAN BY CONTENT", "the fewest rows in which it shows whole",
+            "CHANGE THE CONTAINER, NOT THE CONTENT", "`minmax(<its row height>, max-content)`",
+            "never from a fixed height or a span copied from another grid", "TEXT SIZE by role, as a token",
+            "`text.fontSizeMode` \"medium\"", "sibling tiles' text settings"],
+            because: "a tile's size comes from reading its grid and its content, never from fixed pixels, and an " +
+                "existing page keeps its siblings' text");
     }
 
     [Test]
@@ -171,7 +175,7 @@ public sealed class DashboardLayoutGuidanceTests
         [
             "METRIC ROW", "2 -> 6 + 6", "3 -> 4 + 4 + 4", "4 -> 3 + 3 + 3 + 3", "6 -> 2 each",
             "7 -> a row of 4 tiles (3 columns each) then a row of 3 (4 each)", "8 -> two rows of 4",
-            "`rowSpan` stays 2", "EXCEPTIONS", "`colSpan` 3-4", "never stretched to 12", "CHARTS",
+            "The tiles of a row share one `rowSpan`", "EXCEPTIONS", "`colSpan` 3-4", "never stretched to 12", "CHARTS",
             "one chart takes 12 columns", "Never 4 or more charts in a row", "same `rowSpan`",
             "Chart heights and floors do not change"
         ];
@@ -323,7 +327,8 @@ public sealed class DashboardLayoutGuidanceTests
             "keeps that color at zero", "get-guidance name=lookup-colors", "no lookup colors are set",
             "default widget palette", "status on its axis", "don't recolor its bars per value",
             "named series colors", "Creatio 10.3.1446", "fails the widget contrast rules", "same meaning",
-            "ignore `series[*].color`"
+            "ignore `series[*].color`", "Strong colour on small marks, medium tones on areas",
+            "never for bars or areas", "one hue and an accent, 2026-12-22", "`page-modification-metric-tiles`"
         ]);
     }
 

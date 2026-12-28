@@ -69,6 +69,10 @@ These hold for a metric on any page, also on an existing page whose sibling metr
 The text size (`text.fontSizeMode`) depends on the surface: on a dashboard or home page it is owned by
 `dashboard-and-home-page-layout`.
 
+## Comparison with an earlier period
+The trend chip (`config.comparison` and `config.data.comparisonProviding`), how the earlier period is filtered and
+how `trendColor` follows the measure: `page-modification-metric-tiles` (*Comparison chip*).
+
 ## Card theme
 The card theme is set by the SURFACE's guide, not here: `dashboard-and-home-page-layout` for dashboards and home
 pages (plain-white / `theme` "without-fill"), `desktop-page` for desktops (glassmorphism). For the

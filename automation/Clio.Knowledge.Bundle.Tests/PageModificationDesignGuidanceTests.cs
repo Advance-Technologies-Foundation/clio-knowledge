@@ -27,6 +27,7 @@ public sealed class PageModificationDesignGuidanceTests
         "page-modal-size", "lookup-colors", "dashboard-and-home-page-layout", "dashboards", "widget-color-and-icon",
         "page-modification-dialogs",
         "page-modification-widgets",
+        "page-modification-metric-tiles",
     ];
 
     // Guides page-modification names that govern how a write is made, not how the page looks: reached through its GATE only.
