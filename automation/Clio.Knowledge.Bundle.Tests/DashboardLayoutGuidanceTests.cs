@@ -53,6 +53,22 @@ public sealed class DashboardLayoutGuidanceTests
     ];
 
     [Test]
+    [Description("The indicator widget guide says what the drill-down shows by default and that its columns are a profile setting, not a page property.")]
+    public void IndicatorWidget_ShouldExplainTheDrillDownColumns()
+    {
+        // Arrange
+        string guide = System.Text.RegularExpressions.Regex.Replace(
+            File.ReadAllText(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), "guidance", "mcp", "guides", "dashboards", "indicator-widget.md")), @"\s+", " ");
+
+        // Assert
+        guide.Should().Contain("## Drill-down")
+            .And.Contain("the list shows only the object's display column")
+            .And.Contain("the web widget has no property for the drill-down columns")
+            .And.Contain("*Save as new default settings*")
+            .And.Contain("Do not build a page or a handler to replace the drill-down.");
+    }
+
+    [Test]
     [Description("The layout guide runs from sizes to widths, new page, existing page and card theme.")]
     public void LayoutGuide_ShouldOrderItsSectionsFromSizesToCardTheme()
     {
