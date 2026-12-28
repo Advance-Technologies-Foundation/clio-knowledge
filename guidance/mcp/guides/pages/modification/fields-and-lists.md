@@ -81,6 +81,8 @@ Field guidance
   icon) for meaning a sample cannot carry (units, source, the rule behind a calculated value); a muted one-line
   description under the field only for guidance needed on every visit. Two channels only when format and meaning
   both need it, never three.
+- **An explanation never takes the neighbouring form column (default):** no label, text block or note beside the
+  field it explains; it is a tooltip, or one line under the field.
 - **The text is specific and localizable (pass/fail).** "Enter value" or a repeat of the label helps nobody. Every
   placeholder, tooltip and description is a resource string (`page-schema-resources`).
 - **A read-only or calculated field gets a tooltip (default)** saying why it is read-only and how and when it is
@@ -191,15 +193,12 @@ Typical mistakes
 - A panel header unlike the Designer's: a stretched title, a bare chevron, glued toolbar icons -> *Related lists*.
 
 Evidence
-- Column default widths: the data table's width constants in the platform UI source, read on 2026-12-10; not measured
-  on a stand.
-- `fitContent` and the default bulk actions on `crt.DataGrid`, the `crt.Summaries` binding, `crt.Switch`,
-  `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the component registry, read on 2026-12-10 from the catalog not tied
-  to a version.
+- Platform sources (column widths, `crt.DataGrid` inputs, choice controls):
+  `page-modification-fields-and-lists-details` (*Evidence*).
 - Product decisions of 2026-11-28, except those of 2026-12-01 (a related list per 1:M child), 2026-12-02 (field
   width, group size and caption, the placeholder sample), 2026-12-03 (metrics instead of fields), 2026-12-04 (a page
   per related list, the small-list exception, the summary), 2026-12-06 (list columns, inline editing always on, the
   Designer panel, the `+`), 2026-12-07 (lookups), 2026-12-10 (the thresholds of more than ten fields and three
-  columns) and 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display
+  columns), 2026-12-11 (no exception for a profile island; no call-to-action placeholder; the composed display
   name is not a page rule; with inline editing off, the page adds and edits; a read-only detail changes no record
-  from any control).
+  from any control) and 2026-12-28 (an explanation never takes the neighbouring form column).

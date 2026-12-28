@@ -34,3 +34,7 @@ Evidence
   caption, state colours, `negativeTextValue`, the `Cases_FormPage` example) from the component registry, read on
   2026-12-10 from the catalog not tied to a version; confirm it on the target environment. Product decisions of
   2026-12-07 (the timer rule) and 2026-12-10 (the working horizon).
+- Sources of `page-modification-fields-and-lists`. Column default widths: the data table's width constants in the
+  platform UI source, read on 2026-12-10; not measured on a stand. `fitContent` and the default bulk actions on
+  `crt.DataGrid`, the `crt.Summaries` binding, `crt.Switch`, `crt.RadioGroup` and `crt.AdvancedRadioGroup`: the
+  component registry, read on 2026-12-10 from the catalog not tied to a version.
