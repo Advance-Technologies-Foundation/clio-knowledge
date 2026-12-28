@@ -120,6 +120,9 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
     (after name=process-parameters)
   - show a user a Freedom UI page mid-process and wait for a completing button ->
     name=process-preconfigured-page
+  - WHICH processes open a page (retire, replace or delete it), or move steps from a Classic UI page to a
+    Freedom UI page -> name=process-page-swap: `clio-run` with
+    `find-process-page-usages` finds the steps, never a search by process names
   - the "Connected to" links of the activity a task creates -> name=process-activity-connections
   - plan or validate a graph against the R1-R20 connection rules, a validate-process-graph finding names an
     R rule, a described connection is refused on re-apply, or the designer does not show a connection you
@@ -142,3 +145,5 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - add a process ScriptTask, or write or repair its C# -> name=process-script-task; add name=esq-filters-backend when the code builds an EntitySchemaQuery
   - a process run failed or returned a wrong value and you need the VALUES its elements saw, or switch process
     tracing on or off -> name=process-tracing
+  - enable or disable (turn on, turn off, activate, deactivate) a whole business process, not one version of it
+    and not a dynamic case -> name=process-versions-details

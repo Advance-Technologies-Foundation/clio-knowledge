@@ -56,6 +56,8 @@ precondition kept next to the instruction it guards - names that guide as the ow
   filters, record signals, waits and throws inside a run (a delay, a record change, a signal, a message), and the "Connected to" links of the activity a task creates -> name=process-digest
   ALONE and FIRST: request it in a call of its own and read it before you request any other process
   article, then the article of each element you use (process-digest's Articles list)
+  - which processes open a page, or replace a page in them: `clio-run` `find-process-page-usages`, never process
+    names -> name=process-page-swap
   - EVERY other process row - which article per element or need (parameters, files, formulas, branches,
     emails, sub-processes, versions, connections, tracing) and the evidence behind a rule -> name=routing-processes,
     after process-digest; read it before editing or running an EXISTING process (which version runs comes first)
@@ -78,11 +80,12 @@ precondition kept next to the instruction it guards - names that guide as the ow
     with that package as a binding pair, which sys-settings-shipping owns (read name=sys-settings first);
     add name=data-bindings for the binding mechanics
 - Sales engagement: sequence definitions, steps, enrollment, lifecycle, scheduling or sequence packaging -> name=sequences
+- Sales forecast setup (Forecast Management app) -> name=sales-forecast-setup
 - Creatio.ai add-in for Microsoft 365 (Outlook/Teams CRM panel): add or remove an object in the panel, choose or order the fields on its record page, list item or Create popup, order its tabs, search tabs or Create menu, or ship that configuration in a package -> name=m365-addin-customization
 - Printables (SysModuleReport: MS Word; FastReport, DevExpress) -> name=word-printable
 - Email content: read, edit, or copy a marketing email (`BulkEmail`) or message template (`EmailTemplate`), including Beefree `BfEmailTemplate` and legacy `TemplateConfig` variants -> name=email-templates
 - Applications, deploy & ops: deploy & provisioning -> name=deploy-lifecycle
-  - switch a registered environment's file system mode (FSM) on/off (get-fsm-mode / set-fsm-mode), or link/unlink packages from a local repository (link-from-repository-*) -> name=fsm-mode
+  - switch a registered environment's file system mode (FSM) on/off (get-fsm-mode / set-fsm-mode), or link/unlink packages from a local repository (link-from-repository-*), or see a client JS edit without a push -> name=fsm-mode
   - implement application or session lifecycle hooks with IAppEventListener / AppEventListenerBase -> name=application-listener
   - assembly package (own csproj/DLL), C# background job (IJobExecutor) -> name=assembly-package
   - backend localizable values, schema ownership, culture fallback, or localization tests -> name=localizable-values; for Freedom UI page resources also read name=page-schema-resources

@@ -17,9 +17,17 @@ Evidence
   `BasePageFreedomTemplate`, `PageWithTabsFreedomTemplate`, `PageWithAreaFreedomTemplate`,
   `PageWithTopAreaAndTabsFreedomTemplate` and `PageWithRightAreaAndTabsFreedomTemplate` (Creatio 10.3.1281,
   2026-12-04).
+- The standard list icons: the *Expanded list* recipe (`get-component-info composite='Expanded list'`, the catalog
+  not tied to a Creatio version, read on 2026-12-21) writes add, refresh and settings as `crt.Button` with `icon`,
+  `iconPosition: "only-icon"`, `color: "default"` and no `displayType`. The same buttons written with
+  `displayType: "text"` rendered glued together, and an *Actions* menu button with the unregistered icon
+  `chevron-down-button-icon` rendered an empty square, on a blind app build of 2026-12-21 (Creatio version not
+  recorded).
 - Product decisions (sections of `page-modification-actions`) of 2026-11-28: the button rules of *Where an action goes* not listed below (flex containers since
   2026-06-25), the split button, Print, *Icons*. Of 2026-11-29: a place per action. Of 2026-12-02: trimming moves
   actions, *Lists*. Of 2026-12-03: *The record page header*, the action in a profile island, one Focus button per
   context and dialog colours. Of 2026-12-04: an action that changes one field is that field, *Actions in a panel
   header*. Of 2026-12-06: a yes/no fact is a checkbox. Of 2026-12-11: the one-click shortcut, a panel-header button's
-  look. Of 2026-12-17: a button beside an existing one takes its `size`.
+  look. Of 2026-12-17: a button beside an existing one takes its `size`. Of
+  2026-12-21: the *Actions* button without an icon, an icon name taken never invented, the standard list icons as the
+  *Expanded list* recipe writes them.
