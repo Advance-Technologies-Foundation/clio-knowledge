@@ -26,7 +26,7 @@ Row height
 For a `crt.DataGrid` or a `crt.ListWidget` whose values end in an ellipsis. Wider columns come first
 (`page-modification-fields-and-lists`, *List columns*); when the text still does not fit, higher rows, never CSS. `small`
 keeps a value on one line; `medium`, `large` and `extraLarge` wrap it onto up to 3, 7 and 11 lines and cut the rest. On
-10.0-10.2 only text and rich text columns wrap: for a lookup or a date, widen the column. On a list already on the page
+10.0-10.2 only text and rich text columns wrap (other versions: unknown): for a lookup or a date, widen the column. On a list already on the page
 either one needs a yes first, unless the user named it (`page-modification-design`, principle 2).
 - **Without code, by the user on the running page:** the list's own menu (the three dots at the right end of the column
   headers) -> *Change row height* -> *Small*, *Medium*, *Large* or *Extra large*. It changes the list for that user only,

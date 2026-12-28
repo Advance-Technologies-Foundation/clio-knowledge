@@ -328,8 +328,14 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
         details.Should().Contain("*Change row height*", because: "the user looks for the menu item by its caption")
             .And.Contain("`features.rows.multiline: { \"enable\": true, \"height\": \"medium\" }`", because: "the setting is native, so nobody writes CSS for it")
             .And.Contain("either one needs a yes first, unless the user named it (`page-modification-design`, principle 2)", because: "both ways to show the text change a component already on the page")
+            .And.Contain("offer the menu first and write this only after their yes (`page-modification-design`, principle 3)", because: "the page setting is code for a user who asked for none")
+            .And.Contain("It changes the list for that user only", because: "a user must not expect the menu to change the list for everyone")
+            .And.Contain("up to 3, 7 and 11 lines and cut the rest", because: "a longer value stays cut, and the agent must not promise the full text")
+            .And.Contain("only text and rich text columns wrap (other versions: unknown)", because: "a higher row does not help a lookup or a date there")
             .And.Contain("Saved list settings win over it", because: "without this an agent reports a page setting that the user never sees");
         Flat(CardPath).Should().Contain($"`{DetailsId}`, *Row height*", because: "an agent on a no-code task reads the card, not this guide");
+        Flat(GuidePath).Should().Contain($"`{DetailsId}`, *Row height*", because: "a request without a no-code limit reaches the list columns rule first");
+        Flat("guidance/mcp/guides/dashboards/list-widget.md").Should().Contain($"`{DetailsId}` (*Row height*)", because: "a dashboard list is the surface where the text is cut");
     }
 
     [TestCase(GuidePath)]

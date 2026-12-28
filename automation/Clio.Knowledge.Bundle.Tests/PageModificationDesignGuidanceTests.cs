@@ -180,10 +180,11 @@ public sealed class PageModificationDesignGuidanceTests
         string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
 
         // Assert
-        entry.Should().Contain("STOP. Changing a component that is already on the page, when the user named the result",
+        entry.Should().Contain("STOP. Read `page-modification-design` first in two cases. (1) You change a component that was on the page before this task",
                 because: "the rule must be met before the write, whichever sub-guide the agent opens")
-            .And.Contain("or when the user asked for no code or standard components only?", because: "the limit holds for the whole task")
-            .And.Contain($"Read `{GuideId}` first (principles 2 and 3): ask, and write only after a yes.", because: "the card owns the rule");
+            .And.Contain("(2) The user asked for no code or standard components only: principle 3 limits every write, handlers, validators and converters included.", because: "the limit holds for the whole task")
+            .And.Contain("not the change: ask, and write only after a yes (principle 2).", because: "the card owns the rule")
+            .And.Contain("A standard setting written into the page body is still a change.", because: "an agent took a native setting for no change at all");
     }
 
     [Test]
@@ -207,12 +208,12 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("on manual, give the user the list of what to check and report each as not checked, never as passed.")
             .And.Contain("When the saved verification preference (`core-rules`, \"Verification in browser preference\") is automatic")
             .And.Contain("on manual, tell the user what to compare")
-            .And.Contain("tell the user the ratio and a more contrasting option, and let them decide")
+            .And.Contain("tell the user the ratio and a more contrasting option; they decide")
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
-            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation on what you add, on a page you create or for a change the user named, row shifts included.")
-            .And.Contain("Any other change to a component already on the page needs a yes first (pass/fail): one question with component, setting and result (2026-12-28).")
+            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation on what you add, on a page this task creates or for a change the user named, shifts and resizes included.")
+            .And.Contain("Any other change to a component already on the page needs a yes or \"just apply\" first (pass/fail): one question with component, setting and result (2026-12-28).")
             .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" does not): no custom CSS, JavaScript, C# or custom components.")
-            .And.Contain("Then a setting in neither the Designer nor the running page is code too: offer the no-code way")
+            .And.Contain("A page-body setting not known to be in the Designer is code too: offer the no-code way")
             .And.Contain("write it only after a yes (2026-12-28).")
             .And.Contain("A change reads every row that matches it, and where two of them differ, the guide for the surface (a dashboard, a lookup, a widget) wins")
             .And.Contain("no custom CSS (`styles` / `classes` / `extraStyles`) the user did not confirm under principle 3, compared with the page before the edit")
@@ -223,7 +224,7 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("for every guide that points here for them")
             .And.Contain("A mixed review and change (\"check and fix this page\") is a change:");
         guide.Should().NotContain("which own it",
-            because: "the tool summary points to an article without the CSS rule, so the card is the owner, not the tool descriptions");
+            because: "the card is the owner of the CSS rule and sends nobody back to the tool descriptions");
         foreach (string forbidden in new[] { "toolkit", "skill", "SKILL.md" })
         {
             guide.Should().NotContainEquivalentOf(forbidden, because: "the card names no toolkit or skill, in any letter case");

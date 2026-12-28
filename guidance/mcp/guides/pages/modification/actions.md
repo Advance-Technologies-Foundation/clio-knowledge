@@ -85,7 +85,8 @@ Buttons that look alike stand together, and within a group buttons go by priorit
 - **Trimming the header moves actions, it never removes them (pass/fail).** When the header holds more than these
   limits allow, every other working action goes to *Actions*, next to what it acts on or onto its list (*Where an
   action goes*). Removing an action is a separate decision for the user to make, not a side effect of the layout; tell
-  the user where each moved action went, in the plan before the write and in the report after it.
+  the user where each action would go, move it only after a yes (`page-modification-design`, principle 2), and repeat it
+  in the report.
 - **The page group: Close (or Save · Cancel in edit mode), then its icon buttons (default)**, the platform's Print
   button left of the lock or another system icon button. When the first row cannot hold both groups on one line in the
   first-screen window, the page group's icon buttons may fold into one icon button `⋯` right of Close, Print excepted

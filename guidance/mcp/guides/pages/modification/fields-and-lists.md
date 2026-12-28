@@ -115,10 +115,11 @@ List columns
 For the section list and every related list. Widths and cut values exist only on the rendered page, so these rules
 are checked there only, with data, in the first-screen window (`page-modification-design`).
 - **Nothing is cut (pass/fail).** No value or header ends in an ellipsis; money shows the whole amount with its
-  currency. The list's title and its panel's title are not cut either.
+  currency. Nor are the list's and its panel's titles. When width
+  does not help: `page-modification-fields-and-lists-details`, *Row height*.
 - **Every column has a width (default):** `width` on each column definition. Without it a column takes its type's
   default (unverified: platform UI source, not measured; *Evidence*): text 250 px, lookup and date-time 200, number
-  and time 120, date 100, boolean 76, so six text or lookup columns need 1,200 px or more. A date, a code, a count or
+  and time 120, date 100, boolean 76. A date, a code, a count or
   a checkbox is narrow; a name or a description is wide. Shorten a caption rather than cut it (*Overdue*, not *Is
   overdue*).
 - **The columns fill the list's width (pass/fail):** measured, not judged by eye, the columns end at the list's right
