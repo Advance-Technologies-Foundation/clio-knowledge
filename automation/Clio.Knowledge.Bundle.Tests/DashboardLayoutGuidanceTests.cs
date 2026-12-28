@@ -64,6 +64,9 @@ public sealed class DashboardLayoutGuidanceTests
         guide.Should().Contain("is COMPLETED BY A NEIGHBOURING BLOCK, such as a chart or a tall widget beside it (BOTTOM ALIGNMENT), never by an empty end and never by wider tiles")
             .And.Contain("a home page stretches its metric row to 12 columns")
             .And.NotContain("or leave the rest of the row empty");
+    }
+
+    [Test]
     [Description("The indicator widget guide says what the drill-down shows by default and that its columns are a profile setting, not a page property.")]
     public void IndicatorWidget_ShouldExplainTheDrillDownColumns()
     {

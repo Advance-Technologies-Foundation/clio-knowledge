@@ -200,4 +200,4 @@ Typical mistakes
 
 Evidence
 - Product decisions of 2026-11-28, except those dated in `page-modification-fields-and-lists-details` (*Evidence*).
-  That guide also holds the column default widths and the component registry reads.
+  It also holds the column widths and registry reads.
