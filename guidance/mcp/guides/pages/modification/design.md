@@ -39,7 +39,7 @@ Every design guide has one row. A change reads every row that matches it, and wh
 | a metric, gauge, chart or list widget on a record page: whether an amount field gets one, where it goes, the side column, charts on a data tab, metric rows | `page-modification-widgets` |
 | composed tiles, queue islands | `page-modification-metric-tiles` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
-| creating a dashboard page, or any other dashboard change | `dashboards` |
+| creating or changing a dashboard | `dashboards` |
 | a widget's colour, a metric's icon | `widget-color-and-icon` |
 | a component's colour, font, size or border | its native inputs from `get-component-info` (principle 2); custom CSS only as principle 3 says |
 | review, audit or design judgement of a page | for each element on the page, its row in this table, plus the principles; cite the guide in each finding; change nothing unless asked |

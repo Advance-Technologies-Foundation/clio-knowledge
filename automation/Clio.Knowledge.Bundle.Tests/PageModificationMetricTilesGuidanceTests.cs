@@ -21,7 +21,7 @@ public sealed class PageModificationMetricTilesGuidanceTests
     // Backticked kebab tokens in the guide that are values, keywords, icons or tools, not guide names.
     private static readonly string[] NonGuideTokens =
     [
-        "body", "body-large", "caption", "headline-1", "default", "only-icon", "left-icon", "outline", "small", "medium",
+        "body", "body-large", "caption", "headline-1", "headline-2", "headline-3", "default", "only-icon", "left-icon", "outline", "small", "medium",
         "large", "none", "extra-small", "percent", "absolute", "bottom", "right", "green", "red", "forest-green",
         "burnt-coral", "coins-icon", "calendar-icon", "work-icon", "goal-icon", "flag-icon", "open-button-icon",
         "check-list-icon", "clicked", "config", "attribute", "aggregation", "color", "down", "filters", "parameters",
@@ -137,6 +137,22 @@ public sealed class PageModificationMetricTilesGuidanceTests
             .And.Contain("**`trendColor` follows what is good for this measure (default):**")
             .And.Contain("**The filtered list opens from the count (platform fact):**")
             .And.Contain("**No request opens a section list with a filter (platform fact, UNSUPPORTED):**");
+    }
+
+    [Test]
+    [Description("A composed tile is compact: a 16-20 px value at headline-3, about 80 px and at most 90 px high, measured.")]
+    public void Guide_ShouldKeepTheCompactTile()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+
+        // Assert
+        guide.Should().Contain("Value crt.Label labelType \"headline-3\"")
+            .And.Contain("padding {top \"small\", right \"medium\", bottom \"small\", left \"medium\"}")
+            .And.Contain("about 80 px high and never more than 90 px, the value 16-20 px")
+            .And.Contain("**The label and the context line look the same on every tile (default):**")
+            .And.Contain("the tree above is 77 px high")
+            .And.NotContain("labelType \"headline-1\"");
     }
 
     [Test]

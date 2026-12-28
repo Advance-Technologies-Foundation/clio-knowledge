@@ -18,7 +18,9 @@ Evidence: the sizes below were read with `get-page` from the 9 stock analytics d
 home pages of a Sales/Service Enterprise environment on 2026-10-15 and their 76 metric tiles' text
 settings on 2026-10-22, and re-read unchanged on Creatio 10.3.1163.0 on 2026-11-18. The home-page
 widths were chosen from runtime screenshots on 2026-10-22. The reference is the Accounts analytics
-dashboard (`AccountsAnalyticsDashboard`).
+dashboard (`AccountsAnalyticsDashboard`). The stock home pages' metric tiles are `rowSpan` 2 with size L. A
+home page tile of `rowSpan` 1 was measured on the rendered page on Creatio 10.3.1313 on 2026-12-28: the title (14px)
+and a size S value (20px) fit 64px with 7px below the value; size M (28px) leaves 2px.
 
 ## Core rules (in priority order)
 
@@ -45,15 +47,19 @@ merged `bundle.json`). Both surfaces have a 12-column grid and an 8px gap, but d
 | Surface | `Main` rows | Metric `colSpan` | Metric `rowSpan` |
 |---|---|---|---|
 | Dashboard (`BaseDashboardTemplate`) | `28px` | 3, or 2 in a dense metric row | 3 |
-| Home page (`BaseHomePage`) | `64px` | per "Row widths" | 2 |
+| Home page (`BaseHomePage`) | `64px` | per "Row widths" | 1 |
 
 Height in px = `rowSpan` x row height + (`rowSpan` - 1) x gap. The same `rowSpan` 3 is 100px on a
 dashboard and 208px on a home page, so a `rowSpan` copied from one surface to the other renders a
 bloated or squashed tile. For any other `rows` value copy the sibling tiles' size; with none, pick the
-`rowSpan` whose height is closest to the stock 100-136px.
+`rowSpan` whose height is closest to 100px on a dashboard, and at most 90px on a home page.
 
-TEXT SIZE: `text.fontSizeMode` "medium" (the designer's size M) on a dashboard, "large" (size L) on a
-home page. On an existing page copy the sibling tiles' text settings instead ("Adding to an existing
+HOME PAGE TILE (product decision of 2026-12-28): one row, 64px, with the title and the value; a queue island is the
+same one row (`page-modification-metric-tiles`). The stock home pages use `rowSpan` 2 (136px) and size L; new tiles
+do not copy them (*Evidence*).
+
+TEXT SIZE: `text.fontSizeMode` "medium" (the designer's size M) on a dashboard, "small" (size S, a 20px
+value) on a home page. On an existing page copy the sibling tiles' text settings instead ("Adding to an existing
 page"). The title and `text.template` follow "Metric title and text" of `indicator-widget`.
 
 ## Row widths
@@ -77,7 +83,7 @@ A home page fills its width. These widths lay out new rows only ("Adding to an e
 - METRIC ROW: with nothing beside it, a metric row fills all 12 columns with equal tiles: 2 -> 6 + 6,
   3 -> 4 + 4 + 4, 4 -> 3 + 3 + 3 + 3, 5 -> 4 + 4 + 4 then 6 + 6, 6 -> 2 each. 7 or more: metric rows of
   at most 6 tiles, as even as possible, each with 2, 3, 4 or 6 tiles so it fills 12: 7 -> a row of 4
-  tiles (3 columns each) then a row of 3 (4 each); 8 -> two rows of 4. The metric `rowSpan` stays 2.
+  tiles (3 columns each) then a row of 3 (4 each); 8 -> two rows of 4. The metric `rowSpan` stays 1.
 - EXCEPTIONS: a single metric stays `colSpan` 3-4, never stretched to 12, or sits beside a chart. A
   metric block with a chart beside it uses `colSpan` 3, or 2 as a stack two tiles wide in 4 columns.
 - CHARTS: one chart takes 12 columns. Ordinary charts (bar, line/spline, area) go at most 2 per row

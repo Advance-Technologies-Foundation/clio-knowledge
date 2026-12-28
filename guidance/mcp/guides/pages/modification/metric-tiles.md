@@ -24,20 +24,28 @@ One island built from native components, spaced like the native metric tile so i
 TilesRow    crt.GridContainer  columns ["minmax(32px, 1fr)" x N], rows "minmax(max-content, 32px)",
                                gap {columnGap: "large", rowGap: "none"}
   Tile      crt.FlexContainer  direction "column", color "primary", borderRadius "medium", gap "none",
-                               padding "medium" on all four sides, wrap "nowrap", alignItems "stretch"
+                               padding {top "small", right "medium", bottom "small", left "medium"},
+                               wrap "nowrap", alignItems "stretch"
     Head    crt.FlexContainer  direction "row", justifyContent "space-between", alignItems "center", wrap "nowrap"
       Label   crt.Label        labelType "body", labelColor "var(--crt-color-text-muted)", labelEllipsis true
       Marks   crt.FlexContainer direction "row", justifyContent "end", alignItems "center", gap "extra-small"
         Icon  crt.Icon         size "16", backgroundType "circle", padding "s", color and backgroundColor below
         Open  crt.Button       only on a tile whose value comes from a related record (*Open button*)
-    Value   crt.Label          labelType "headline-1", labelColor = the icon's colour
+    Value   crt.Label          labelType "headline-3", labelColor = the icon's colour
     Context crt.Label          labelType "caption", labelColor "var(--crt-color-text-muted)"
 ```
 - **The value and the icon take one colour, by meaning (default).** Take the meaning and its preset from
   `widget-color-and-icon` and write the preset's hex value: `crt.Label` and `crt.Icon` take a colour, not a widget
   preset name. The icon's `backgroundColor` is a light tint of the same hue (`#E7EFFE` behind `#0058EF`, `#F0EBFD`
-  behind `#7848EE`). The value at `headline-1` (24 px) is large text for the contrast check of
-  `page-modification-design` principle 7.
+  behind `#7848EE`). The value is normal-size text for the contrast check of `page-modification-design`
+  principle 7.
+- **The tile is compact (default; product decision of 2026-12-28):** about 80 px high and never more than 90 px, the
+  value 16-20 px and no heavier than semibold, the context one line. The tree above renders at 77 px with the value
+  at 16 px. Keep the value at `headline-3`: `headline-3` is 16-18 px in every theme, `headline-2` reaches 22 px, and padding
+  `medium` on top and bottom makes the tile 93 px. A row is as tall as its tallest tile, so a native indicator widget
+  with a comparison (90 px) in the row sets its height.
+- **The label and the context line look the same on every tile (default):** the same muted colour, the same size
+  (`body` and `caption`) and the same place (the label at the top left, the context line under the value).
 - **`crt.Icon` is a mark, not a button:** it has no `clicked` output.
 - **Bind the value through a converter (pass/fail).** A `crt.Label` bound straight to an attribute shows the raw
   value: `3600` for a money field, a JavaScript date string for a date, `[object Object]` for a lookup.
@@ -89,7 +97,7 @@ One island per queue on a home page, one line high, in the home page's `Main` gr
 QueueN        crt.FlexContainer direction "row", wrap "nowrap", alignItems "center", gap "medium",
                                 color "primary", borderRadius "medium",
                                 padding {top "small", right "medium", bottom "small", left "medium"},
-                                layoutConfig colSpan 4 of the 12 columns for three queues
+                                layoutConfig rowSpan 1 (64 px), colSpan 4 of 12 for three queues
   Count       crt.IndicatorWidget theme "transparent", config.hideTitle true, text.template "{0}",
                                 text.fontSizeMode "small", no icon; the queue's filter in providing
   Phrase      crt.Label         labelType "body-large", labelThickness "semibold" (*registrations to decide*)
@@ -120,6 +128,10 @@ Evidence
   the count opened its filtered records; the queue button opened the list page unfiltered.
 - Icons that rendered: `coins-icon`, `calendar-icon`, `work-icon`, `goal-icon`, `flag-icon`, `open-button-icon`;
   `check-list-icon` rendered nothing on that version.
+- Tile size, measured on the rendered page on the same environment, 2026-12-28 (Freedom theme): the tree above is 77
+  px high with the value at 16 px, weight 500; `headline-2` renders 18 px (81 px tile); padding `medium` on top and
+  bottom gives 93 px; the indicator widget with a comparison is 90 px. Theme files of the platform UI source, read on
+  2026-12-28: `headline-3` 16 px (default) or 18 px (bright, dark), `headline-2` 22 px (default) or 20 px.
 - Platform facts from the Freedom UI source (2026-12-21): the comparison's config and difference converter, the
   chip's look and texts, the indicator Designer's comparison defaults; `crt.Icon` and `crt.Label` inputs;
   `crt.OpenPageRequest` and `crt.UpdateRecordRequest` parameters; no request that opens a filtered section list.
