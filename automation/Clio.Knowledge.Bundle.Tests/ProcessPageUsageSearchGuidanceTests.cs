@@ -161,6 +161,23 @@ public sealed class ProcessPageUsageSearchGuidanceTests
     }
 
     [Test]
+    [Description("The parameters of the new page exist before the step gets the page. The change of the page removes a parameter the new page does not have, so an agent that follows the list from the top would lose what other steps read.")]
+    public void PageReplacementArticle_ShouldCreateThePageParametersBeforeTheSwap()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/page-swap.md");
+
+        // Assert
+        article.Should().MatchRegex(@"(?s)FIRST find what reads the old page.{0,120}create the page parameters.{0,60}Then CHANGE THE PAGE",
+            because: "the operations come before the rule about the readers, so the order has to be said where the swap is");
+        article.Should().Contain("BEFORE the `setElement` that changes the page",
+            because: "a parameter created after the change does not bring the removed one back");
+    }
+
+    [Test]
     [Description("The modeling article names an existing compiled process as a reason to compile. It said that only C# the agent wrote needs a compile, which contradicts the warning such a process gets on every edit.")]
     public void ProcessModeling_ShouldNameACompiledProcessAsAReasonToCompile()
     {

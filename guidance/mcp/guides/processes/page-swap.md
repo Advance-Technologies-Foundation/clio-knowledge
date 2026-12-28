@@ -40,10 +40,11 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     Change the `page` of the step as asked, and tell the user which page opens today and that this change does not alter it.
     To alter it, the row or the setting has to change. That moves EVERY place that opens the object, not only this
     process: never do it on your own, let the user decide.
-  * For a Pre-configured page step, CHANGE THE PAGE AND ITS BRANCHES IN ONE REQUEST: `setElement` with `page`,
-    `buttons` and `dataSources`, then `setFlowResults` for each branch an old button chose
-    (`process-activity-result-branches`). The new page's buttons are new results, so a request that leaves such a
-    branch as it was is refused. The operations of a step with an Approve and a Reject button:
+  * For a Pre-configured page step, FIRST find what reads the old page (FIND EVERYTHING below) and create the page parameters
+    it needs. Then CHANGE THE PAGE AND ITS BRANCHES IN ONE REQUEST: `setElement` with `page`, `buttons` and `dataSources`,
+    then `setFlowResults` for each branch an old button chose (`process-activity-result-branches`). The new page's
+    buttons are new results, so a request that leaves such a branch as it was is refused.
+    The operations of a step with an Approve and a Reject button:
     `[{"op":"setElement","elementName":"ReviewRequest","elementUpdate":{"preconfiguredPage":{"page":"UsrReview_FormPage",
       "buttons":[{"name":"ApproveButton","caption":"Approve | ApproveButton","event":"clicked"},
                  {"name":"RejectButton","caption":"Reject | RejectButton","event":"clicked"}],"dataSources":[]}}},
@@ -59,8 +60,10 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
   * FIND EVERYTHING THAT READS THE OLD PAGE, not only the branches next to the step: conditions of flows further on, formulas and
     values of other steps. A Classic UI page returns its choice (for example `Result`) and the values the user entered in
     parameters of the step. Search the `mode=full` description for the `uid` of each of them.
-      - A value the user enters: give the new page a parameter with the SAME name and type (`process-preconfigured-page`) and
-        bind the field to it. The step then keeps its parameter, and everything that reads it stays valid.
+      - A value the user enters: BEFORE the `setElement` that changes the page, give the new page
+        a parameter with the SAME name and type (`process-preconfigured-page`) and bind the field to it. The step then keeps
+        its parameter, and everything that reads it stays valid. Created after the change, it
+        comes too late: the change has already removed the old one, and what read it has lost the value.
       - The choice: rewrite each reader to the pressed button, for example `[#ReviewRequest.Result#] != "Approve"` becomes
         `[#ReviewRequest.PressedButtonCode#] != "ApproveButton_clicked"`.
       - Otherwise a parameter linked to the old page is removed, and a Warning names what still read it. One that was added to
