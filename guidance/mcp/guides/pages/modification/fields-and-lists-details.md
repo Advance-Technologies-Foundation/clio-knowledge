@@ -25,7 +25,7 @@ List columns: `page-modification-fields-and-lists` (*List columns*).
 Row height
 For a `crt.DataGrid` or a `crt.ListWidget` whose values end in an ellipsis. Wider columns come first
 (`page-modification-fields-and-lists`, *List columns*); when the text still does not fit, higher rows, never CSS. `small`
-keeps a value on one line; `medium`, `large` and `extraLarge` wrap it onto up to 3, 7 and 11 lines and cut the rest. On
+keeps a value on one line; `medium` wraps it onto up to 3 lines, `large` 7, `extraLarge` 11, and the rest is cut. On
 10.0-10.2 only text and rich text columns wrap (other versions: unknown): for a lookup or a date, widen the column. On a list already on the page
 either one needs a yes first, unless the user named it (`page-modification-design`, principle 2).
 - **Without code, by the user on the running page:** the list's own menu (the three dots at the right end of the column
@@ -36,8 +36,9 @@ either one needs a yes first, unless the user named it (`page-modification-desig
   missing when the header is hidden or the page sets its own `headerToolbarItems`.
 - **In the page's code:** `features.rows.multiline: { "enable": true, "height": "medium" }`. The list's panel in the
   Interface Designer has no such setting, so when the user asked for no code, offer the menu first and write this only
-  after their yes (`page-modification-design`, principle 3). Saved list settings win over it: a user who has changed the
-  list, or everyone when defaults were saved, may keep the old height until *Restore default settings*.
+  after their yes (`page-modification-design`, principle 3). Saved list settings win over it, so the
+  old height may stay. *Restore default settings* clears only the user's own settings; defaults saved for everyone stay
+  until a user with that operation saves new ones.
 
 Typical mistakes
 - Styles or a custom component to show a list's cut text -> *Row height*.

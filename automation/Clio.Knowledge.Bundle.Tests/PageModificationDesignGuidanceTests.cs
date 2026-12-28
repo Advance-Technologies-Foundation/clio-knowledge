@@ -180,10 +180,13 @@ public sealed class PageModificationDesignGuidanceTests
         string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
 
         // Assert
-        entry.Should().Contain("STOP. Read `page-modification-design` first in two cases. (1) You change a component that was on the page before this task",
+        entry.Should().Contain("STOP. Read `page-modification-design` first in two cases. (1) You change a component that was on the page before this task, and the user did not name that change",
                 because: "the rule must be met before the write, whichever sub-guide the agent opens")
-            .And.Contain("(2) The user asked for no code or standard components only: principle 3 limits every write, handlers, validators and converters included.", because: "the limit holds for the whole task")
-            .And.Contain("not the change: ask, and write only after a yes (principle 2).", because: "the card owns the rule")
+            .And.Contain("(2) The user asked for no code or standard components only: principle 3 limits every write, handlers, validators and converters included; business rules are not code.", because: "the limit covers page logic too, and a business rule is the no-code way to it")
+            .And.Contain("\"Just apply\" and \"do not ask\" do not lift this limit.", because: "an agent told not to ask wrote a setting that the Designer does not have")
+            .And.Contain("When a request needs code, or a page-body setting that you do not know to be in the Designer, write nothing for it: say so, offer the nearest standard option and wait for the answer.", because: "the user decides before the page is written, not after")
+            .And.Contain("A component you add keeps such settings at their defaults, except those its recipe needs.", because: "the limit must not stop the agent from adding a standard component")
+            .And.Contain("or did not mention it): ask, and write only after a yes or \"just apply\" (principle 2).", because: "the card owns the rule")
             .And.Contain("A standard setting written into the page body is still a change.", because: "an agent took a native setting for no change at all");
     }
 
@@ -210,7 +213,7 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("on manual, tell the user what to compare")
             .And.Contain("tell the user the ratio and a more contrasting option; they decide")
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
-            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation on what you add, on a page this task creates or for a change the user named, shifts and resizes included.")
+            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, border: `get-component-info`) needs no confirmation on what you add, on a page this task creates or for a change the user named, with its shifts and resizes.")
             .And.Contain("Any other change to a component already on the page needs a yes or \"just apply\" first (pass/fail): one question with component, setting and result (2026-12-28).")
             .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" does not): no custom CSS, JavaScript, C# or custom components.")
             .And.Contain("A page-body setting not known to be in the Designer is code too: offer the no-code way")

@@ -70,7 +70,8 @@ Islands
 
 Balance the page
 This section applies to a template with a side column, on the left or on the right. A page whose area sits on top
-has no side column to balance and skips it.
+has no side column to balance and skips it. On a page that was there before this task, propose what to move, collapse
+or remove, and do it only after a yes (`page-modification-design`, principle 2).
 
 **The side column and the main area are proportional in length (default, checked on the rendered page).** Test with
 the first tab open: the side column ends roughly level with the bottom of the main area's content; it fails when it
