@@ -84,8 +84,11 @@ ALIGNMENT), so both end on the same row.
   tile is at most `colSpan` 4. Two tiles are 3 + 3, not 6 + 6.
 - A dense metric row has tiles of `colSpan` 2: 5 or 6 tiles across (more go on a second metric row), or
   a stack two tiles wide in 4 columns.
-- The 12-column rule applies to the FILLED AREA, not to each row. When a metric row does not reach 12
-  columns, put a tall widget beside the block, or leave the rest of the row empty.
+- The 12-column rule applies to the FILLED AREA, not to each row. A metric row that does not reach 12
+  columns is COMPLETED BY A NEIGHBOURING BLOCK, such as a chart or a tall widget beside it (BOTTOM ALIGNMENT),
+  never by an empty end and never by wider tiles (product decision of 2026-12-28). Only a dashboard keeps
+  tiles narrow: a home page stretches its metric row to 12 columns ("Home page" below), and a record page's tile
+  row shares its full width (`page-modification-metric-tiles`).
 
 ### Home page
 
