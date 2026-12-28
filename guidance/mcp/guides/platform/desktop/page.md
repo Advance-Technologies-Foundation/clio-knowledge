@@ -64,12 +64,12 @@ from `get-component-info` for `crt.Label` — do not author its shape from memor
   `[#Current user.Recipient Name#]` literal — it is the macro that expands to the current
   user's name; the caption wrapper above is what evaluates it.
 
-WIDGET SIZING ON A DESKTOP (this OVERRIDES the chart-widget size floor)
+WIDGET SIZING ON A DESKTOP (this OVERRIDES the chart-widget sizing)
 `FixedGridSlot_qwe4asds` is ~8 columns wide with 60px rows. Below, "rows" means grid rows
 (`layoutConfig.rowSpan`) and "desktop height" means the row extent of the lowest widget.
 - HEIGHT FLOOR (hard): every widget is >= 3 rows tall (`layoutConfig.rowSpan` >= 3),
-  CHARTS INCLUDED. On a desktop this REPLACES the `chart-widget` guide's `rowSpan` >= 6
-  floor — desktop widgets may be as short as 3 rows. Never go below 3.
+  CHARTS INCLUDED. On a desktop this REPLACES the `chart-widget` guide's size from
+  the grid — desktop widgets may be as short as 3 rows. Never go below 3.
 - HEIGHT TARGET (soft): keep the WHOLE desktop <= 10 rows tall when the widget count allows.
 - PACK ACROSS COLUMNS FIRST: use the 8-column width — place widgets SIDE BY SIDE (several
   per 3-row band via `colSpan`) to stay within 10 rows before growing the desktop taller.

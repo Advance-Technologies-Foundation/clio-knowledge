@@ -459,7 +459,7 @@ RE-ROW THE SIBLINGS — every child of a mobile grid carries an explicit `layout
   layout.
 
 NO SIZE FLOOR — the mobile runtime owns widget height: ship `rowSpan: 1` and ignore the web and
-  dashboard floors (`rowSpan >= 6`, flex `height >= 350`).
+  dashboard sizing (rows from the grid, a flex `height`).
 
 THEME — `theme: "without-fill"` plus a visible `config.color` (the Mobile Designer's "Plain white").
   Dashboard-only and desktop-only themes/slots do not apply.

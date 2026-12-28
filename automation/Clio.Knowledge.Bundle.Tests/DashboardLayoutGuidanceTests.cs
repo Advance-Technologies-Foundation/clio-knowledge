@@ -177,7 +177,7 @@ public sealed class DashboardLayoutGuidanceTests
             "7 -> a row of 4 tiles (3 columns each) then a row of 3 (4 each)", "8 -> two rows of 4",
             "The tiles of a row share one `rowSpan`", "EXCEPTIONS", "`colSpan` 3-4", "never stretched to 12", "CHARTS",
             "one chart takes 12 columns", "Never 4 or more charts in a row", "same `rowSpan`",
-            "Chart heights and floors do not change"
+            "Chart heights come from \"Widget catalog\""
         ];
 
         // Assert
@@ -257,7 +257,7 @@ public sealed class DashboardLayoutGuidanceTests
     }
 
     [Test]
-    [Description("The finish checklist refers to the owner sections and keeps the gauge floor.")]
+    [Description("The finish checklist refers to the owner sections, sizes charts from their grid and keeps the gauge floor.")]
     public void LayoutGuide_ShouldReferToTheOwnersInTheFinishChecklist()
     {
         // Arrange
@@ -267,11 +267,12 @@ public sealed class DashboardLayoutGuidanceTests
         string[] tokens =
         [
             "\"Row widths\"", "\"Adding to an existing page\"", "\"Metric title and text\"", ColorAndIconOwner,
-            "each gauge is 6 (floor 5)", ">= 6"
+            "each gauge is 6 (floor 5)", "the fewest rows of its grid in which it shows whole", "\"Tabbed list\""
         ];
 
         // Assert
-        section.Should().ContainAll(tokens, because: "the checklist checks every rule by its owner and keeps the size floors");
+        section.Should().ContainAll(tokens, because: "the checklist checks every rule by its owner and keeps the gauge floor");
+        section.Should().NotContain(">= 6", because: "a chart, list or pivot takes its height from its own grid, not a fixed span");
     }
 
     [Test]
@@ -436,23 +437,69 @@ public sealed class DashboardLayoutGuidanceTests
     }
 
     [Test]
-    [Description("The chart guide bans the four low-contrast presets for its colors, cites the color guide, and keeps its size floor.")]
-    public void ChartWidgetGuide_ShouldBanTheLowContrastColorsAndKeepItsSizeFloor()
+    [Description("The widget catalog sizes a chart, list or pivot from its own grid, says what whole means, and keeps the measured heights in Evidence.")]
+    public void LayoutGuide_ShouldSizeChartsListsAndPivotsFromTheirGrid()
+    {
+        // Arrange
+        string guide = Read(LayoutPath);
+        string catalog = Flatten(Section(guide, "## Widget catalog: type, when to use, default size"));
+        string evidence = Flatten(guide);
+
+        // Act
+        string[] rule =
+        [
+            "SIZE FROM THE GRID", "the fewest rows of its own grid in which it shows whole",
+            "never a fixed `rowSpan` or pixel height", "every category label", "its totals row", "give it `rowSpan` 6, floor 5"
+        ];
+
+        // Assert
+        catalog.Should().ContainAll(rule, because: "the block's height comes from the grid it sits in, not from a span copied from another grid");
+        catalog.Should().NotContainAny(["HARD FLOOR", ">= 6"], because: "rowSpan 6 is 208 px on a dashboard but 424 px on a home page");
+        evidence.Should().ContainAll(["3 rows of the home grid", "6 of the dashboard grid", "width changed nothing"],
+            because: "the measurements back the rule and stay evidence, not a new floor");
+    }
+
+    [Test]
+    [Description("The tabbed list is one white island: bodyBackgroundColor unset, a DataGrid in each tab, and the cause of the transparent body in Evidence.")]
+    public void LayoutGuide_ShouldBuildATabbedListAsOneIsland()
+    {
+        // Arrange
+        string guide = Read(LayoutPath);
+        string section = Flatten(Section(guide, "## Tabbed list"));
+
+        // Act
+        string[] tokens =
+        [
+            "ONE island", "crt.TabPanel", "mode \"tab\"", "`colSpan` 12", "crt.DataGrid",
+            "**Leave `bodyBackgroundColor` unset (pass/fail).**", "`primary-contrast-500`", "(`\"primary\"`)",
+            "**A tab holds a `crt.DataGrid`, not a `crt.ListWidget`:**"
+        ];
+
+        // Assert
+        section.Should().ContainAll(tokens, because: "an invalid background value turns the tab body transparent and splits the island in two");
+        Flatten(guide).Should().Contain("left the tab body `rgba(0, 0, 0, 0)`", because: "the cause was read on the rendered page");
+    }
+
+    [Test]
+    [Description("The chart guide bans the four low-contrast presets for its colors, cites the color guide, and sizes a chart from its grid.")]
+    public void ChartWidgetGuide_ShouldBanTheLowContrastColorsAndSizeFromTheGrid()
     {
         // Arrange
         string guide = Read(ChartWidgetPath);
 
         // Act
         string[] colorLines = [.. Lines(guide).Where(line => line.Contains("`orange-red`", StringComparison.Ordinal))];
-        string sizeFloor = Blocks(guide).Single(block => block.Contains("SIZE FLOOR", StringComparison.Ordinal));
+        string sizeRule = Blocks(guide).Single(block => block.Contains("SIZE FROM THE GRID", StringComparison.Ordinal));
 
         // Assert
         colorLines.Should().ContainSingle(because: "the chart guide states the color ban in one line and cites its owner");
         colorLines[0].Should().ContainAll(
             [.. BannedColors.Select(color => $"`{color}`"), "`config.color`", "`series[*].color`", ColorAndIconOwner, ColorAndIconCitation],
             because: "the ban covers the title accent and every series color, and the color guide owns the palette");
-        sizeFloor.Should().ContainAll(["`layoutConfig.rowSpan` >= 6", "funnels 15", ">= 350", "Metric TILES are exempt", LayoutOwner],
-            because: "the chart size floor must not move, and the metric size it exempts is owned by the layout guide");
+        sizeRule.Should().ContainAll(["the fewest rows of its own grid in which it shows whole", "never a fixed `rowSpan` or pixel height", "funnels 15", "`layoutConfig.height`", LayoutOwner],
+            because: "a chart takes its height from its grid and the layout guide owns that rule and its measurements");
+        guide.Should().NotContainAny(["SIZE FLOOR", ">= 350", "`layoutConfig.rowSpan` >= 6"],
+            because: "a fixed floor oversizes a chart on a grid with taller rows");
     }
 
     [Test]
