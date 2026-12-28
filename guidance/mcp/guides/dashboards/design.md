@@ -26,10 +26,12 @@ declarative mechanism as record-page details (see `related-list`), with `Dashboa
 instead of `PDS`.
 
 MANDATORY: whenever the dashboard declares a `DashboardsEntitySchemaName` you MUST add this binding to
-EVERY data-bound widget — on LIST hosts exactly as on FORM hosts (a list host filters widgets by the
+EVERY data-bound widget you add — on LIST hosts exactly as on FORM hosts (a list host filters widgets by the
 list's active filter, a form host by the current record). It is the easiest step to forget: a widget
 left unbound silently ignores the host filter and always shows unfiltered data. Treat any unbound
-data-bound widget as a defect — the dashboard is NOT done until every one is bound.
+data-bound widget as a defect — the dashboard is NOT done until every one you added is bound. A widget
+that was unbound before this task: report it and bind it only after a yes, because its numbers change
+for everyone (`page-modification-design`, principle 2).
 
 The binding entry is `{ "attributePath": <col>, "relationPath": "DashboardDS.Id" }`:
 - `relationPath` is ALWAYS `"DashboardDS.Id"`.
@@ -54,6 +56,7 @@ sequence, where two widgets end up with the same id.
 
 ## Finish checklist (dashboard-specific)
 
-- If the dashboard has a `DashboardsEntitySchemaName`, every data-bound widget has a `dependencies`
-  entry to `DashboardDS.Id` (`attributePath` = `Id` when the widget entity matches it, else its FK column).
+- If the dashboard has a `DashboardsEntitySchemaName`, every data-bound widget you added has a
+  `dependencies` entry to `DashboardDS.Id` (`attributePath` = `Id` when the widget entity matches it, else
+  its FK column), and each older unbound one is reported to the user.
 - For the general layout/sizing/styling checklist, see `dashboard-and-home-page-layout`.

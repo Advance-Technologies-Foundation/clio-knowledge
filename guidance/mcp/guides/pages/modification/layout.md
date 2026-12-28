@@ -30,7 +30,7 @@ What the page must do
 - **Each tab answers its own question (heuristic)**, so two tabs never show the same fields; a tab strip
   needs two or more meaningful tabs.
 - **Avoid long, unstructured record pages (default).** When reaching an area takes more than about two screens of
-  scrolling, split the information into tabs and groups so the user reaches it in one click.
+  scrolling (*First screen* in `page-modification-design` gives the window), split the information into tabs and groups so the user reaches it in one click.
 
 Page composition
 - Use ready page templates; they carry standard spacing and alignment. Spacing: *Spacing grid*.
@@ -86,7 +86,8 @@ ends above the main area's middle. Judge the rendered height, not the schema.
   the user reaches (customer, contact, supplier). The island is captioned for the relationship (*Customer*,
   *Supplier*) and holds the profile component and the linked record's key fields; the component alone is never the
   island. The lookup stays in the form; the island shows only when it is filled (pass/fail): bind its `visible` to
-  the lookup (`page-schema-converters`).
+  the lookup (`page-schema-converters`), or, when the user asked for no code, hide it while the lookup is empty with
+  a page business rule (`business-rules`).
   - The profile component: `crt.ContactCompactProfile` or `crt.AccountCompactProfile` (contract:
     `get-component-info search='profile'`), which shows the photo, name, country, city and time zone, no phone, email
     or job title. The registry does not show what the stand has installed: before choosing, check `CrtCustomer360App`

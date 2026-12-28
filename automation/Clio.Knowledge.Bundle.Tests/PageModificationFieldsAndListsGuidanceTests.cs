@@ -319,19 +319,24 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
     {
         // Act
         string details = Flat(DetailsPath);
-        int menu = details.IndexOf("**Without code, by the user on the running page:**", StringComparison.Ordinal);
-        int code = details.IndexOf("**In the page's code:**", StringComparison.Ordinal);
+        int menu = details.IndexOf("**Row height without code, by the user on the running page:**", StringComparison.Ordinal);
+        int code = details.IndexOf("**Row height in the page's code:**", StringComparison.Ordinal);
 
         // Assert
         menu.Should().BeGreaterThan(-1, because: "a user who asked for no code needs the way that needs none");
         code.Should().BeGreaterThan(menu, because: "the page-code setting is offered only after the menu");
         details.Should().Contain("*Change row height*", because: "the user looks for the menu item by its caption")
             .And.Contain("`features.rows.multiline: { \"enable\": true, \"height\": \"medium\" }`", because: "the setting is native, so nobody writes CSS for it")
+            .And.Contain("take the whole object from the page's merged bundle and change only this key", because: "a partial `features` drops the row checkboxes and the inline edit without a warning")
+            .And.Contain("has no such setting: say so whenever you offer or write it.", because: "a user who named the row height must still learn that the page now holds a setting the Designer does not show")
             .And.Contain("either one needs a yes first, unless the user named it (`page-modification-design`, principle 2)", because: "both ways to show the text change a component already on the page")
             .And.Contain("offer the menu first and write this only after their yes (`page-modification-design`, principle 3)", because: "the page setting is code for a user who asked for none")
             .And.Contain("It changes the list for that user only", because: "a user must not expect the menu to change the list for everyone")
             .And.Contain("up to 3 lines, `large` 7, `extraLarge` 11, and the rest is cut", because: "a longer value stays cut, and the agent must not promise the full text")
-            .And.Contain("only text and rich text columns wrap (other versions: unknown)", because: "a higher row does not help a lookup or a date there")
+            .And.Contain("Up to 10.2 only text and rich text columns wrap; from 10.3 lookup, date and time columns wrap too", because: "a higher row does not help a lookup or a date before 10.3")
+            .And.Contain("on 8.3.3 and earlier neither the menu item nor the page setting exists", because: "an older stand ignores the setting without a warning")
+            .And.Contain("**Column width is not code:** a user sets it for everyone by dragging the column's edge on the Interface Designer canvas", because: "a no-code task must not refuse the width it can set")
+            .And.Contain("act on that folder only", because: "a height saved in a folder does not change the list outside it")
             .And.Contain("Saved list settings win over it", because: "without this an agent reports a page setting that the user never sees")
             .And.Contain("*Restore default settings* clears only the user's own settings; defaults saved for everyone stay", because: "restoring does not help a user who sees a default saved for everyone");
         Flat(CardPath).Should().Contain($"`{DetailsId}`, *Row height*", because: "an agent on a no-code task reads the card, not this guide");
