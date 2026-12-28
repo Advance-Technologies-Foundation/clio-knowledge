@@ -118,6 +118,26 @@ public sealed class PageModificationDesignGuidanceTests
     }
 
     [Test]
+    [Description("routing sends any page design or change, in a new or an existing app, to the creatio-ui-guidelines skill first, with the guides as its fallback.")]
+    public void Routing_ShouldSendPageWork_ToTheUiSkillFirst()
+    {
+        // Arrange
+        string[] lines = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), ProcessGuideSet.RoutingPath).Split('\n');
+
+        // Act
+        int skillRow = Array.FindIndex(lines, line => line.Contains("`creatio-ui-guidelines` skill", StringComparison.Ordinal));
+        int reviewRow = Array.FindIndex(lines, line => line.Contains("review, audit or judge the design of a page", StringComparison.Ordinal));
+        int createEditRow = Array.FindIndex(lines, line => line.StartsWith("- Pages (Freedom UI): create/edit", StringComparison.Ordinal));
+
+        // Assert
+        skillRow.Should().BeGreaterThan(-1).And.BeLessThanOrEqualTo(reviewRow).And.BeLessThan(createEditRow,
+            because: "an agent that adds a part to an existing app reads routing top-down and must meet the skill before the guides");
+        lines[skillRow].Should().Contain("new or existing app")
+            .And.Contain("skill first if installed")
+            .And.Contain("these rows are its fallback");
+    }
+
+    [Test]
     [Description("The card's 'Change -> sub-guide' table is the one full map of design guides: one row per guide, exactly the DesignGuides list, every one declared.")]
     public void ChangeTable_ShouldListEveryDesignGuide_OneRowEach()
     {
