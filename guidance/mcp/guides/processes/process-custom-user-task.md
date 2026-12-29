@@ -122,7 +122,7 @@ Read `process-digest` for the process itself. The task is a `userTask` element; 
 
 ## Verify
 1. `describe-business-process` with `element` = the task element: its mapped inputs. CrtProcessBuilder 1.6.6.300 and later lists every parameter of such a task: one without `source` has no value in this process, the usual reason why a step "always answers the same". An older one does not show an unmapped input. An output saved as Variable (the default here) has no `isOutput`, even when it is mapped: look for it as the source of the parameter that reads it.
-2. `run-process` with `result-parameters`: one good value, one wrong value and one empty value. Compare the answers, not only `completed`.
+2. `run-process` with `parameters` (the inputs) and `result-parameters`: one good value, one wrong value and one empty value. Compare the answers, not only `completed`.
 
 ## Change a task that is in use
 - Find it first: `list-user-tasks` with `search`. On an older clio check a known name with `get-schema`, or read `SysSchema` (`Name`, `Caption`) with `ManagerName` = `ProcessUserTaskSchemaManager` through `execute-esq`; or call `describe-business-process` with `mode=full` on a process that uses it and take `userTaskName`. Read the code with `get-schema` right before EACH `update-schema`, also when you read it earlier in the conversation, and change what is there: the call replaces the whole file, so an old copy silently deletes what somebody else has added. Do not build a second task for a small change of the first. When the code has no `InternalExecute`, check with `get-schema` whether a C# source-code schema `<task name>Partial` exists: then the method is there, change it there and do not add it to the task.
