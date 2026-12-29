@@ -24,6 +24,7 @@ Read the web guide for the mechanics; this table tells you which sections to app
 | Replacing-schema concept, Design-package resolution, Pages customized in more than one package (the check before the FIRST write to a page), Virtual package materialization | Applies in full — same backend; `page.designPackageUId` / `page.willCreateReplacingInDesignPackage` are returned for mobile pages too |
 | Canonical page modification flow (list-pages → get-page → edit → update-page → verify) | Applies in full |
 | `update-page optional-properties`, `update-page verify` flag, `sync-pages optional-properties` | Applies in full — identical semantics |
+| STOP: an unrequested change to an existing component, and "no code" (`page-modification-design`, principles 2 and 3) | Applies: ask first; re-rowing the siblings of a widget you add is part of the addition; "no code" holds until the user lifts it and does not forbid business rules |
 | Body formatting (match existing indentation, do not reformat existing code) | Applies in full — mobile JSON bodies are also saved verbatim; match the indentation style already present in the page |
 | Known limitations (fail-closed design-package resolution on writes, best-effort fallback on reads) | Applies in full |
 | `bundle.json` shape and `jq` recipes | Applies, with one caveat: `handlers` / `converters` / `validators` source strings are always empty (`'[]'` / `'{}'`) because mobile bodies do not author these sections |
