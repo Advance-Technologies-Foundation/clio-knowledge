@@ -103,11 +103,10 @@ Charts on a data tab
 - **On a data tab a chart is supporting information, so it is low (pass/fail on the rendered page).** A chart that
   sits openly above the records it sums up is at most 6 grid rows: `rowSpan` 6 in a `crt.GridContainer` with the
   default rows (`minmax(max-content, 32px)`, `get-component-info crt.GridContainer`): 192 px plus the 5 row gaps of
-  that grid (232 px at `small`, 272 px at `medium`); in a grid with other rows, that rendered height. Six rows are the
-  minimum for a chart in `dashboard-and-home-page-layout` (*Widget catalog: type, when to use, default size*) and the
-  maximum for an open chart on a record-page data tab; never its default 9, and never taller to make room for a legend.
-  Such a chart sits in a `crt.GridContainer`: in a
-  `crt.FlexContainer`, `chart-widget` requires a `height` of at least 350 px, above this cap. A row of charts takes at
+  that grid (232 px at `small`, 272 px at `medium`); in a grid with other rows, that rendered height. Within this cap
+  the chart takes the fewest rows in which it shows whole (`dashboard-and-home-page-layout`, *Widget catalog: type,
+  when to use, default size*); never its default 9, and never taller to make room for a legend. Such a chart sits in
+  a `crt.GridContainer`, not a `crt.FlexContainer`, where `chart-widget` requires an explicit `height`. A row of charts takes at
   most a third of the first screen's height, and the list the charts sum up starts on the first screen of the tab.
 - **Each chart series represents one measure from an object (default).** To compare separate fields of one project,
   such as budget, actual cost, invoiced and paid, use a separate series for each field. Configure each series with the
@@ -155,7 +154,7 @@ Typical mistakes
 
 Evidence
 - The widget types, the `text.fontSizeMode` values, `wrapTitle`, `data.formatting`, `scales`, `legend.enabled`,
-  `expanded`, the default rows of `crt.GridContainer` and the 350 px flex height of a chart: the component registry,
+  `expanded` and the default rows of `crt.GridContainer`: the component registry,
   read on 2026-12-10 from the catalog not tied to a Creatio version (version: unknown); confirm on the target with
   `get-component-info` and its `environment-name`.
 - The gauge heights (100 px clipped, 172 px readable): measured on a dashboard grid of 28 px rows and 8 px gaps, as

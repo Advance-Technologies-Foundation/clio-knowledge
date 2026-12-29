@@ -3,7 +3,8 @@ clio MCP page modification metric tiles guide
 This is a design sub-guide of `page-modification`, reached from the table of `page-modification-design`. Read
 `page-modification` FIRST and follow its pre-edit GATE checklist. Read this guide before you build or review a metric
 tile that the indicator widget does not draw alone (a context line, a date or a lookup value, a value from a related
-record, a button that opens that record), a metric compared with an earlier period, or a home page queue island.
+record, a button that opens that record), a metric compared with an earlier period, or a home page queue or stage
+island.
 Which metrics a record page gets and where they go: `page-modification-widgets`. Tile sizes and rows on a dashboard
 or a home page: `dashboard-and-home-page-layout`. The colour and icon of a meaning: `widget-color-and-icon`. Rule
 strengths: `page-modification-design`. Payloads: `get-component-info` on the target environment. Where each recipe
@@ -17,12 +18,13 @@ Choose the build
   an open button): a composed tile (*Composed metric tile*).
 - **A count of things the user acts on, with the button that opens them**, on a home page: a queue island (*Queue
   island*).
+- **Records counted per stage of one process, in order,** on a home page: a stage island (*Stage island*).
 
 Composed metric tile
 One island built from native components, spaced like the native metric tile so it reads as one. No custom CSS.
 ```
 TilesRow    crt.GridContainer  columns ["minmax(32px, 1fr)" x N], rows "minmax(max-content, 32px)",
-                               gap {columnGap: "large", rowGap: "none"}
+                               gap {columnGap: the gap of the islands beside it, rowGap: "none"}
   Tile      crt.FlexContainer  direction "column", color "primary", borderRadius "medium", gap "none",
                                padding {top "small", right "medium", bottom "small", left "medium"},
                                wrap "nowrap", alignItems "stretch"
@@ -34,6 +36,12 @@ TilesRow    crt.GridContainer  columns ["minmax(32px, 1fr)" x N], rows "minmax(m
     Value   crt.Label          labelType "headline-3", labelColor = the icon's colour
     Context crt.Label          labelType "caption", labelColor "var(--crt-color-text-muted)"
 ```
+- **The row lines up with the islands above and below it (default; product decision of 2026-12-28):** its outer
+  edges are theirs and its `columnGap` is the gap between them. Read both with `get-page` (`bundle.json`). On a
+  record page the islands sit in `CardContentWrapper`, side padding `small`, `columnGap` `small` (8 px). A row in
+  `MainContainer`, above it, takes `padding {left "small", right "small", bottom "none"}` and `columnGap` `small`;
+  a row inside one column (`CardContentContainer`) takes no side padding. Never `large`: it moves the row 16 px inside
+  the islands on each side and spaces the tiles 24 px (*Evidence*).
 - **The value and the icon take one colour, by meaning (default).** Take the meaning and its preset from
   `widget-color-and-icon` and write the preset's hex value: `crt.Label` and `crt.Icon` take a colour, not a widget
   preset name. The icon's `backgroundColor` is a light tint of the same hue (`#E7EFFE` behind `#0058EF`, `#F0EBFD`
@@ -117,12 +125,31 @@ QueueN        crt.GridContainer columns ["max-content", "minmax(0, 1fr)", "max-c
   "params": { "schemaName": "<List page>" } }` opens the whole list. Tell the user that the button opens the whole
   list and the count the filtered records; do not build a handler or a custom component for it unless the user asks.
 
+Stage island
+Records counted per stage of one process, in order, on a home page: ONE island across its row, one count per stage, a
+line between stages. No arrows or chevrons: the order reads left to right.
+```
+StageIsland  crt.FlexContainer  direction "row", wrap "nowrap", alignItems "stretch", gap "none", color "primary",
+                                borderRadius "medium", padding {top "small", right "medium", bottom "small", left
+                                "medium"}, in `Main`: colSpan 12
+  StageN     crt.IndicatorWidget theme "transparent", layoutConfig {grow 1, shrink 1, basis "0px"}, title the stage's
+                                name, the stage's filter in providing
+  DivN       crt.Divider        between two stages: thickness 1, padding {left "medium", right "medium"}
+```
+- **The divider turns vertical by itself in a row container (platform fact):** it has no orientation input.
+- **Grow 1 with basis "0px" gives every stage the same width.**
+- **The island is taller than one 64 px `Main` row:** let the row grow with it, as `dashboard-and-home-page-layout`
+  says ("Metric tile size").
+
 Typical mistakes
 - An indicator widget asked to carry a date, a lookup or a context line -> *Choose the build*.
 - `3600`, a date string or `[object Object]` in a tile -> the converters in *Composed metric tile*.
 - A widget preset name in `labelColor` or in `crt.Icon` `color` -> the preset's hex value.
 - A comparison built from two tiles or a label -> *Comparison chip*.
 - A queue button expected to open the filtered list -> *Queue island*.
+- Stages as separate tiles, or joined by arrows -> *Stage island*.
+- A tile row narrower than the islands under it, or its tiles further apart than the islands -> *Composed metric
+  tile*.
 
 Evidence
 - All recipes built with `update-page` and checked on the rendered page, Creatio 10.3.1313 (Sales and Service
@@ -142,6 +169,13 @@ Evidence
   expanded, island 445 px wide (4 of 12 columns): a 55-character phrase in a `crt.FlexContainer` row with `wrap
   "nowrap"` overflowed it (585 px of content in 436 px) and hid the button; in the grid above it wrapped to two
   lines (label 40 px high) and the island stayed 64 px with no overflow.
+- Row edges, measured on the rendered record page, 2026-12-28: a tile row in `MainContainer` with side padding
+  `large` spanned 282-1601 px over islands at 266-1617 px, tiles 24 px apart against 8 px between the islands; with
+  `small` it spanned 266-1617 px, tiles 8 px apart, and 8 px from the islands under it with bottom padding `none`. No
+  value, label or context line was cut.
+- Stage island, home page, 2026-12-28: 4 stages 305 px wide each with the navigation panel open and 353 px with it
+  closed, 6 stages 192 px; the island 86 px high with `Main` rows `minmax(64px, max-content)`, the dividers the full
+  height of the counts, no text cut.
 - Platform facts from the Freedom UI source (2026-12-21): the comparison's config and difference converter, the
   chip's look and texts, the indicator Designer's comparison defaults; `crt.Icon` and `crt.Label` inputs;
   `crt.OpenPageRequest` and `crt.UpdateRecordRequest` parameters; no request that opens a filtered section list.

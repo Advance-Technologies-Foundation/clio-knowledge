@@ -16,17 +16,21 @@ dashboard's widgets by its page data (`DashboardDS`) is in `dashboard-design`.
 
 Evidence: the sizes below were read with `get-page` from the 9 stock analytics dashboards and 4 stock
 home pages of a Sales/Service Enterprise environment on 2026-10-15 and their 76 metric tiles' text
-settings on 2026-10-22, and re-read unchanged on Creatio 10.3.1163.0 on 2026-11-18. The home-page
-widths were chosen from runtime screenshots on 2026-10-22. The reference is the Accounts analytics
+settings on 2026-10-22, and re-read unchanged on Creatio 10.3.1163.0 on 2026-11-18. The reference is the Accounts analytics
 dashboard (`AccountsAnalyticsDashboard`). The stock home pages' metric tiles are `rowSpan` 2 with size L.
 Home page tiles measured on the rendered page, Creatio 10.3.1313, 2026-12-28, width 4 of 12 columns:
 - In one 64px row: the title (14px) and a size S value (20px) fit with 7px to spare, the icon too; size M (28px)
   leaves 2px. An indicator with a comparison (`bottom` or `right`) shows its title and the comparison but hides its
-  value and icon. In two rows (136px) everything shows, with about 50px empty.
+  value and icon. Two rows (136px) show it all.
 - With `Main` `rows` merged to `minmax(64px, max-content)`, a row holding indicators with a comparison grows to
   80px and shows everything; a row of queue islands stays 64px. A `crt.GridContainer` with `rows`
-  `minmax(max-content, 32px)` sizes its tiles to 80px too, but inside a fixed 64px `Main` row it is cut. In a row
-  `crt.FlexContainer` the indicators shrink to their content's width (197px).
+  `minmax(max-content, 32px)` sizes its tiles to 80px too, but inside a fixed 64px `Main` row it is cut.
+Charts, lists and pivots on the rendered page, Creatio 10.3.1313, 2026-12-28, 8 categories at 443 and 670 px wide
+(width changed nothing):
+- Bar or line: 136px drops every second label; 172px shows every label with 2 axis ticks; 208px 5 ticks. Doughnut:
+  no ring at 136px, a small ring at 172-208px. So 3 rows of the home grid (208px), 5-6 of the dashboard grid.
+- List: 1 record in 136px, 3 in 208px, 5 in 280px. Pivot: 37px a group plus about 140px; 424px showed 7 of 8 groups.
+- Tabbed list: `bodyBackgroundColor` `"primary"` left the tab body `rgba(0, 0, 0, 0)`; unset it was white.
 
 ## Core rules (in priority order)
 
@@ -105,7 +109,7 @@ A home page fills its width. These widths lay out new rows only ("Adding to an e
   timeline). Compact charts (doughnut/pie, a bar with few short bars) may go 3 per row (4 + 4 + 4), the
   remainder split evenly (6 + 6 or 12); 4 compact charts are 6 + 6, 6 + 6. Never 4 or more charts in a
   row. Charts in one row share the same `rowSpan`. A mixed row such as doughnut 4 + wide chart 8 is fine.
-  Chart heights and floors do not change ("Widget catalog").
+  Chart heights come from "Widget catalog".
 
 ## New page layout
 
@@ -196,11 +200,12 @@ for one, and never in a banned color.
 
 ## Widget catalog: type, when to use, default size
 
-Height is `layoutConfig.rowSpan`; the widths below are for dashboards. Platform defaults: gauge 3,
-chart 9, funnel 15, list/pivot 9. HARD FLOOR: a chart, list, or pivot must have `rowSpan` >= 6, below
-that it renders unreadably short. A METRIC TILE is exempt and takes its surface size ("Metric tile
-size"). A GAUGE is NOT: it ships the tile's default of 3, but at 3 rows its semicircular arc is too
-small to read. Give a gauge `rowSpan` 6, floor 5.
+Height is `layoutConfig.rowSpan`; the widths below are for dashboards. SIZE FROM THE GRID (product decision of
+2026-12-28): a chart, list or pivot takes the fewest rows of its own grid in which it shows whole (READ THE GRID in
+"Metric tile size"); never a fixed `rowSpan` or pixel height, nor the platform default (chart 9, funnel 15, list/pivot
+9). Whole: a bar or line shows every category label and its value axis, a doughnut its ring, a list the records it is
+for, a pivot every group and its totals row; heights under *Evidence*. A METRIC TILE takes its surface size. A GAUGE
+ships 3 rows, too small for its arc: give it `rowSpan` 6, floor 5.
 
 - Metric (indicator): a headline number (count, sum, average, min/max, a "without X" gap count). Size per
   this guide, color and icon per `widget-color-and-icon`, payload per `indicator-widget`.
@@ -217,6 +222,20 @@ small to read. Give a gauge `rowSpan` 6, floor 5.
 - Pivot table: a two-dimension aggregate a chart cannot convey. 6-12 columns, height by row count.
 - Web page widget: external content; avoid when a native widget shows the same data. 6-12 columns.
 
+## Tabbed list
+
+Lists the user switches between (queues of one object) on a home page or dashboard are ONE island: tabs over their
+list, across the full row.
+```
+ListTabs    crt.TabPanel      mode "tab", in `Main`: `colSpan` 12, `rowSpan` by content ("Widget catalog")
+  Tab<N>    crt.TabContainer  caption the queue's name
+    List<N> crt.DataGrid      the queue's records
+```
+- **Leave `bodyBackgroundColor` unset (pass/fail).** The default, `primary-contrast-500`, paints the body white. A
+  value the catalog does not list (`"primary"`) paints nothing: the list stands as a separate card on grey
+  (*Evidence*). `fullHeight` and `borderRadius` are not inputs.
+- **A tab holds a `crt.DataGrid`, not a `crt.ListWidget`:** the panel is already the card.
+
 ## Finish checklist
 
 - `Main` rows read; every metric tile has its surface size, and every new metric row and chart row
@@ -228,9 +247,10 @@ small to read. Give a gauge `rowSpan` 6, floor 5.
   of `widget-color-and-icon`.
 - Every metric tile shows whole in its grid and has a text size by role (on an existing page its siblings'); its
   title and `text.template` pass "Metric title and text" of `indicator-widget`.
-- Each chart/list/pivot meets the `rowSpan` floor (>= 6; default 9, funnel 15); each gauge is 6
-  (floor 5).
-- Multi-topic surfaces are split into labeled sections.
+- Each chart, list and pivot takes the fewest rows of its grid in which it shows whole ("Widget catalog"); each
+  gauge is 6 (floor 5).
+- Multi-topic surfaces are split into labeled sections; lists the user switches between are one tabbed island
+  ("Tabbed list").
 
 For a List widget's binding and clone/repair contract, MUST read `list-widget` and fetch
 `get-component-info` for its runtime assembly documentation.

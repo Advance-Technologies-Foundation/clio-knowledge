@@ -173,6 +173,38 @@ public sealed class PageModificationMetricTilesGuidanceTests
     }
 
     [Test]
+    [Description("A tile row lines up with the islands around it: their edges, their gap, the MainContainer padding, never large.")]
+    public void Guide_ShouldLineUpTheTileRowWithTheIslands()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+
+        // Assert
+        guide.Should().Contain("**The row lines up with the islands above and below it (default; product decision of 2026-12-28):**")
+            .And.Contain("columnGap: the gap of the islands beside it")
+            .And.Contain("takes `padding {left \"small\", right \"small\", bottom \"none\"}` and `columnGap` `small`")
+            .And.Contain("a row inside one column (`CardContentContainer`) takes no side padding")
+            .And.Contain("spanned 282-1601 px over islands at 266-1617 px")
+            .And.NotContain("columnGap: \"large\"");
+    }
+
+    [Test]
+    [Description("The stage island is one island with a borderless indicator per stage, dividers between them and no arrows, measured with the navigation panel open and closed.")]
+    public void Guide_ShouldKeepTheStageIsland()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+
+        // Assert
+        guide.Should().Contain("Records counted per stage of one process, in order, on a home page: ONE island across its row")
+            .And.Contain("No arrows or chevrons")
+            .And.Contain("crt.IndicatorWidget theme \"transparent\", layoutConfig {grow 1, shrink 1, basis \"0px\"}")
+            .And.Contain("crt.Divider between two stages")
+            .And.Contain("**The divider turns vertical by itself in a row container (platform fact):**")
+            .And.Contain("305 px wide each with the navigation panel open and 353 px with it closed");
+    }
+
+    [Test]
     [Description("The Evidence section names the version, the date and what was observed on the rendered page.")]
     public void Guide_ShouldKeepTheEvidence()
     {
