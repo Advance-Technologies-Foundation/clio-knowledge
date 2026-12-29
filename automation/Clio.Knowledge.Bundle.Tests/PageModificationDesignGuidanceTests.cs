@@ -187,8 +187,8 @@ public sealed class PageModificationDesignGuidanceTests
         string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
 
         // Assert
-        entry.Should().Contain("STOP. Read principles 2 and 3 of `page-modification-design` before the write, and write nothing they cover until you have, in two cases. (1) The change touches a component that was on the page before this task, also when you repair it, show its cut text, move it or only set a standard setting. (2) The user asked for no code or standard components only, also together with \"just apply\" or \"do not ask\". The principles say what needs the user's yes, what counts as code and what to do when nobody can answer.",
-                because: "the rule must be met before the write, whichever sub-guide the agent opens, and the card alone holds the definitions");
+        entry.Should().Contain("STOP in two cases. (1) You change a component that was on the page before this task, and the user did not say which component to change and what to change in it (\"the text is cut, fix it\" does not say it): ask, and write only after a yes, \"just apply\" or \"do not ask\". (2) The user asked for no code or standard components only: write no code and no page-body setting that you do not know to be in the Designer; \"just apply\" does not lift this. Read principles 2 and 3 of `page-modification-design` before the write: they alone hold the definitions, the exceptions (a requested repair) and what to do when nobody can answer.",
+                because: "the entry carries the rule itself, because an agent that met only a pointer here widened a cut list without a question; the card alone holds the definitions");
         entry.Should().NotContainAny(["The user named the change when", "When several places fit", "do the rest and report"],
             because: "a second copy of principles 2 and 3 in the entry drifts from the card");
     }
