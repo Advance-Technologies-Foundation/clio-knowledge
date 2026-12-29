@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.395",
+  "libraryVersion": "1.15.409",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -184,6 +184,7 @@
       "process-dynamic-case-versions",
       "process-approval",
       "process-preconfigured-page",
+      "process-page-swap",
       "process-sub-process",
       "process-sub-process-when",
       "process-activity-connections",
@@ -450,6 +451,7 @@
       "docs://knowledge/com.creatio.clio/process-dynamic-case-versions",
       "docs://knowledge/com.creatio.clio/process-approval",
       "docs://knowledge/com.creatio.clio/process-preconfigured-page",
+      "docs://knowledge/com.creatio.clio/process-page-swap",
       "docs://knowledge/com.creatio.clio/process-sub-process",
       "docs://knowledge/com.creatio.clio/process-sub-process-when",
       "docs://knowledge/com.creatio.clio/process-activity-connections",
@@ -1354,7 +1356,7 @@
     {
       "itemId": "fsm-mode",
       "title": "File system mode (FSM)",
-      "description": "Canonical MCP guidance for switching a registered Creatio environment into and out of file system mode (get-fsm-mode/set-fsm-mode) and for combining that switch safely with link-from-repository-* package linking: the asymmetric on/off failure contract, automatic .NET Core/.NET8 restart handling, the unlink-before-export ordering rule, linked-package compile churn, and post-switch startup latency.",
+      "description": "Canonical MCP guidance for switching a registered Creatio environment into and out of file system mode (get-fsm-mode/set-fsm-mode) and for combining that switch safely with link-from-repository-* package linking: the asymmetric on/off failure contract, automatic .NET Core/.NET8 restart handling, the unlink-before-export ordering rule, linked-package compile churn, and post-switch startup latency. Also owns the fast edit-and-reload loop for client schema bodies in file system and database mode.",
       "topicId": "creatio.fsm-mode",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/fsm-mode",
@@ -1635,7 +1637,7 @@
     {
       "itemId": "page-modification-fields-and-lists-details",
       "title": "Page modification fields and lists details",
-      "description": "Continuation of page-modification-fields-and-lists: the rules of a section list page (one list, starting view, sort, counters, quick-filter icons and filter order), and the evidence for the deadline timer.",
+      "description": "Continuation of page-modification-fields-and-lists: the rules of a section list page (one list, starting view, sort, counters, quick-filter icons and filter order), the row height that shows a list's cut text, and the evidence for the deadline timer.",
       "topicId": "creatio.page-modification-fields-and-lists-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-fields-and-lists-details",
@@ -1926,7 +1928,7 @@
     {
       "itemId": "process-modeling",
       "title": "Process modeling",
-      "description": "Recipe; first process-digest. Index: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-intermediate-events, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-user-task, process-custom-elements, process-modeling-details, process-versions and process-version-writes. Each article in the set is sized for one read.",
+      "description": "After process-digest: process-element-catalog, process-element-catalog-details, process-multi-start, process-timer-start, process-intermediate-events, process-naming, process-data-elements, process-read-data, process-add-data, process-delete-data, process-data-source-filters, process-parameters, process-formulas, process-branch-conditions, process-activity-result-branches, process-perform-task, process-access-rights, process-task-performer, process-task-category, process-open-edit-page, process-send-email, process-send-email-template, process-send-email-attachments, process-send-chat-message, process-call-creatio-ai, process-approval, process-preconfigured-page, process-page-swap, process-sub-process, process-sub-process-when, process-activity-connections, process-activity-connections-details, process-diagram-layout, process-custom-user-task, process-custom-elements, process-custom-element-families, process-modeling-details, process-versions and process-version-writes. Each article in the set is sized to fit.",
       "topicId": "creatio.process-modeling",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-modeling",
@@ -1962,7 +1964,7 @@
     {
       "itemId": "process-element-catalog",
       "title": "Process element catalog",
-      "description": "Owns what create-business-process builds TODAY and what it cannot: starts (Timer start: timerStart, contract-gated; owner process-timer-start), end, user tasks, Send email, flows (kind, condition, label), parameters, mappings, useBackgroundMode, readData/changeData/addData/deleteData blocks, all 4 Read data modes, exclusive/parallel gateways, Formula (formulaTask), Sub-process (subProcess), Script task (scriptTask), Open edit page, Approval, Pre-configured page, Process file (fileProcessing), Call web service (webService, only when the FULL contract names it; owner process-web-service), Send chat message (sendChatMessage; owner process-send-chat-message), Call Creatio.ai (callCreatioAi), intermediate events (gated; owner process-intermediate-events), while inclusive/event-based gateways, custom-signal/message starts and event sub-processes remain read-only. Also the data-id -> type map, custom user-task compile rule. Data-id catalog, READ-ONLY markers: process-element-catalog-details.",
+      "description": "Owns what create-business-process builds TODAY and what it cannot: starts (Timer start: timerStart, contract-gated; owner process-timer-start), end, user tasks, Send email, flows (kind, condition, label), parameters, mappings, useBackgroundMode, readData/changeData/addData/deleteData blocks, all 4 Read data modes, exclusive/parallel gateways, Formula (formulaTask), Sub-process (subProcess), Script task (scriptTask), Open edit page, Approval, Pre-configured page, Process file (fileProcessing), Call web service (webService, only when the FULL contract names it; owner process-web-service), Send chat message (sendChatMessage; owner process-send-chat-message), Call Creatio.ai (callCreatioAi), intermediate events (gated; owner process-intermediate-events), while inclusive/event-based gateways, custom-signal starts and event sub-processes remain read-only. Also the data-id -> type map, custom user-task compile rule. Data-id catalog, READ-ONLY markers: process-element-catalog-details.",
       "topicId": "creatio.process-element-catalog",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-element-catalog",
@@ -2406,7 +2408,7 @@
     {
       "itemId": "process-intermediate-events",
       "title": "Intermediate events",
-      "description": "Only when the create-business-process contract names timerWait (the short reply names it). Owns the five intermediate events the builder makes mid-flow: timerWait (a delay in seconds to weeks, a parameter or an Integer formula; the following elements run in the background), signalWait in record mode (one record by recordId, modified or deleted, tracked columns, filter; a missing record fails the run) or custom mode (a signal name), signalThrow (environment-wide: confirm the name with the user first), and messageWait / messageThrow (a jump inside one run: the parallel-branch pairing, the ordering rule, the shapes that never continue, with what to tell the user); the four-op insertion recipe, setElement in place, no conditional flow out of an event, parked runs across versions and renames. Read-back, the event sub-process pair and evidence: process-intermediate-events-details. Custom-signal and message starts and event sub-processes stay unbuildable.",
+      "description": "Only when the create-business-process contract names timerWait (the short reply names it). Owns the five intermediate events the builder makes mid-flow: timerWait (a delay in seconds to weeks, a parameter or an Integer formula; the following elements run in the background), signalWait in record mode (one record by recordId, modified or deleted, tracked columns, filter; a missing record fails the run) or custom mode (a signal name), signalThrow (environment-wide: confirm the name with the user first), and messageWait / messageThrow (a jump inside one run: the parallel-branch pairing, the ordering rule, the shapes that never continue, with what to tell the user); the four-op insertion recipe, setElement in place, no conditional flow out of an event, parked runs across versions and renames. Read-back, the message start, the event sub-process pair and evidence: process-intermediate-events-details. Custom-signal starts and event sub-processes stay unbuildable.",
       "topicId": "creatio.process-intermediate-events",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-intermediate-events",
@@ -2417,7 +2419,7 @@
     {
       "itemId": "process-intermediate-events-details",
       "title": "Intermediate events details",
-      "description": "Owns the name rules of a custom signal wait, a throw signal and both message kinds; reading an intermediate event back with describe-business-process (the lower-case buildType, each block's read-back shape, the read-back-only members to strip before a replay, useBackgroundMode and the parameters that stay listed), the message pair with a designer-built event sub-process (the main flow throws to its message start and waits for its reply) and the two rules it runs under, and the evidence behind process-intermediate-events: what was run, on which Creatio versions, runtimes (.NET Framework, .NET 8) and databases (MSSQL, PostgreSQL), and what was not run. Split out of process-intermediate-events, which keeps every other build rule and is read first.",
+      "description": "Owns the message start (messageStart, only when the create contract names it): a second branch of the same run, started by a throw, never by an e-mail, a chat or another process; the name rules of a custom signal wait, a throw signal and the message kinds; reading an intermediate event back with describe-business-process (the lower-case buildType, each block's read-back shape, the read-back-only members to strip before a replay, useBackgroundMode and the parameters that stay listed), the message pair with a designer-built event sub-process (the main flow throws to its message start and waits for its reply) and the two rules it runs under, and the evidence behind process-intermediate-events: what was run, on which Creatio versions, runtimes (.NET Framework, .NET 8) and databases (MSSQL, PostgreSQL), and what was not run. Split out of process-intermediate-events, which keeps every other build rule and is read first.",
       "topicId": "creatio.process-intermediate-events-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-intermediate-events-details",
@@ -2509,6 +2511,17 @@
       "mediaType": "text/plain"
     },
     {
+      "itemId": "process-page-swap",
+      "title": "Page replacement in process steps",
+      "description": "Owns showing another page in process steps that exist, a Classic UI page replaced by a Freedom UI page included: finding every step that opens the page with find-process-page-usages, keeping the type of the step, the setElement and setFlowResults operations that move a Pre-configured page step with its branches, what a Freedom UI page does not do that a Classic UI page did (the button signal, the record of the connected object, the parameters that carried its values), which page an Open edit page, task, call, question or auto-generated page step opens today, and the texts shown to the user that can still name a tab or a button of the old page.",
+      "topicId": "creatio.process-page-swap",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/process-page-swap",
+      "sourcePath": "guidance/mcp/guides/processes/page-swap.md",
+      "bundlePath": "resources/process-page-swap.md",
+      "mediaType": "text/plain"
+    },
+    {
       "itemId": "process-sub-process",
       "title": "Sub-process element",
       "description": "Owns the Creatio Sub-process element (callActivity, built via type:\"subProcess\", from CrtProcessBuilder 1.6.3.26): the subProcess block, naming the callee by processName or processUId, how the element's own mirrored parameters copy from the callee and are mapped in/out, the resync flag and when a re-synchronization is owed, the build-time and edit-time refusals, describe's read-back fields, MULTI-INSTANCE (running the callee once per item of a collection, from 1.6.6.14 -- the options block, the shape change, the dotted per-item path and the output-collection refusal), and what is NOT supported (the event and expanded sub-processes). Split out of process-element-catalog.",
@@ -2589,7 +2602,7 @@
     {
       "itemId": "process-versions-details",
       "title": "Process versions details",
-      "description": "The evidence and reasoning behind the process version model: which stand, build and date V1-V4 were read on, why V5-V6 are source-read and V7 derived, why a version cannot be deleted, why a numeric name tail proves nothing, why activeVersionSource names its authority and IsMaxVersion is not surfaced, and the quoted wrong advice the identity rule forbids. Split out of process-versions, which keeps every rule and is read first.",
+      "description": "The evidence and reasoning behind the process version model: which stand, build and date V1-V4 were read on, why V5-V6 are source-read and V7 derived, why a version cannot be deleted, why a numeric name tail proves nothing, why activeVersionSource names its authority and IsMaxVersion is not surfaced, and the quoted wrong advice the identity rule forbids. Also owns enabling and disabling a process with set-business-process-enabled: what each direction changes, what a disabled process still does, and the confirmation it owes. Split out of process-versions, which keeps every rule of the version model and is read first.",
       "topicId": "creatio.process-versions-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-versions-details",

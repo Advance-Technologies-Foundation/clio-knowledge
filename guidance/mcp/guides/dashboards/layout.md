@@ -138,6 +138,7 @@ widget beyond what step 4 requires, even on a home page whose metric row fills 1
    - extend by the same `rowSpan` a side widget whose rows exactly match the block, or the block and
      the widgets under it (it starts on the block's first row and ends on the same row as that stack),
      so the bottoms stay aligned. A side widget that does not match keeps its size.
+   Both are part of adding the tile: do them without a question and name them in the report.
 5. NEVER append the tile at the bottom of the page or among the charts.
 
 Worked example: "Add a metric with the number of closed cases to the Case Intelligence dashboard".

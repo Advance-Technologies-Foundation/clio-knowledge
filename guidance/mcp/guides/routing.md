@@ -48,8 +48,8 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - write or review page handler code that does more than route (reads or writes data, totals, operation rights, lock or permission flags, error handling), or decide what goes into a client module -> name=page-schema-code-architecture + name=page-schema-handlers
   - add JavaScript to a web page outside a handler/converter/validator function (helper functions, constants, caches, string tables - for one page or several), or a page broke after an Interface Designer save (e.g. after adding a business rule) because a helper disappeared -> name=shared-client-logic (why: name=page-modification-overview, "What survives an Interface Designer save")
   - translate a page or an app / add a language to it (page captions, page title) -> name=page-schema-translation + name=localizable-values; object or column titles and the section title -> name=page-schema-translation (the `update-app-section` contract check: name=existing-app-maintenance); lookup values -> name=data-bindings (lookup value translations)
-- a check, calculation or conversion several processes will use (a C# step) -> name=process-custom-user-task; its toolbox entry or panel -> name=process-custom-elements
-  - one toolbox element selecting separate tasks and pages -> name=process-custom-element-families
+- C# check or calculation several processes use -> name=process-custom-user-task; its toolbox entry -> name=process-custom-elements
+  - one toolbox element for several tasks and pages -> name=process-custom-element-families
 - Creatio work ON A SCHEDULE or at a set time -> a timer-start process: name=process-digest, then
   name=process-timer-start. NEVER your client's own cron or scheduler tool
 - Business processes (BPMN): build or change a process - elements, flows, parameters, mappings, formulas,
@@ -57,10 +57,10 @@ precondition kept next to the instruction it guards - names that guide as the ow
   ALONE and FIRST: request it in a call of its own and read it before you request any other process
   article, then the article of each element you use (process-digest's Articles list)
   - which processes open a page, or replace a page in them: `clio-run` `find-process-page-usages`, never process
-    names -> name=process-preconfigured-page
+    names -> name=process-page-swap
   - EVERY other process row - which article per element or need (parameters, files, formulas, branches,
     emails, sub-processes, versions, connections, tracing) and the evidence behind a rule -> name=routing-processes,
-    after process-digest; read it before editing or running an EXISTING process (which version runs comes first)
+    after process-digest; read it before editing, running or explaining an EXISTING process (which version runs comes first)
 - Entities & schemas: create/modify schema, app / schema modeling -> name=app-modeling
   - DB-first schema creation in a Git-first workspace, or preparing a workspace push after server-side changes -> name=app-modeling
   - resolve a Git conflict in a Creatio package artifact -> name=creatio-three-way-merge
@@ -85,7 +85,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 - Printables (SysModuleReport: MS Word; FastReport, DevExpress) -> name=word-printable
 - Email content: read, edit, or copy a marketing email (`BulkEmail`) or message template (`EmailTemplate`), including Beefree `BfEmailTemplate` and legacy `TemplateConfig` variants -> name=email-templates
 - Applications, deploy & ops: deploy & provisioning -> name=deploy-lifecycle
-  - switch a registered environment's file system mode (FSM) on/off (get-fsm-mode / set-fsm-mode), or link/unlink packages from a local repository (link-from-repository-*) -> name=fsm-mode
+  - switch a registered environment's file system mode (FSM) on/off (get-fsm-mode / set-fsm-mode), or link/unlink packages from a local repository (link-from-repository-*), or see a client JS edit without a push -> name=fsm-mode
   - implement application or session lifecycle hooks with IAppEventListener / AppEventListenerBase -> name=application-listener
   - assembly package (own csproj/DLL), C# background job (IJobExecutor) -> name=assembly-package
   - backend localizable values, schema ownership, culture fallback, or localization tests -> name=localizable-values; for Freedom UI page resources also read name=page-schema-resources

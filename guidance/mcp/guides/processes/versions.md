@@ -9,8 +9,9 @@ This article is the authoritative owner of the version MODEL and of the version 
 `process-version-writes`; this article is what that one assumes you have read. A rule that lives in
 another article is cited by its article NAME and never repeated here, so a name in backticks is a
 get-guidance topic to fetch, not a section to scroll to.
-Moved to `process-versions-details`: the evidence and reasoning behind V1-V7 and the field traps, and the
-quoted wrong advice. Read it to weigh a model fact, or when the library view and the runtime disagree.
+Moved to `process-versions-details`: the evidence and reasoning behind V1-V7 and the field traps, the quoted wrong
+advice, and enabling or disabling a process. Read it to weigh a model fact, when the library view and the runtime
+disagree, or before you switch a process on or off.
 
 == The model (V1-V7) ==
 V1-V4 were observed on a stand, V5 and V6 read from platform code, V7 derived. Treat V5 and V6
@@ -40,7 +41,8 @@ V5  A running INSTANCE stays on the version it started on. Changing which versio
     affects only runs that start afterwards: nothing in flight moves, nothing in flight is rewritten,
     and a rollback is not a repair of anything already running. Instances are never migrated between
     versions -- there is no operation that does it, and for a dynamic case the same gesture cancels the
-    instance instead.
+    instance instead. IN-PLACE edits make no version: a parked run resumes on the new graph; a removed
+    wait hangs it.
 V6  DELETING a version does not exist. Treat a superseded version as permanent and inert: make
     another version active instead of trying to remove the one you regret.
 
@@ -128,6 +130,7 @@ Traps in those fields, each of which reads as good news if you skip it:
   * `enabled` on a family entry is FAMILY state, not per-version state. The platform keys
     enable/disable on the root schema, so every member reports the same value; a disabled family is
     disabled whichever member you read.
+    To switch it: `process-versions-details`, "Enabling or disabling a process".
   * `IsMaxVersion` is deliberately not surfaced, so do not go looking for a "latest" flag.
 
 == Choosing an identity ==

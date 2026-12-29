@@ -84,7 +84,7 @@ Moved to `process-parameters-reference`: a COLLECTION parameter's shape (mirror,
   run whose start never reaches it, gets the default. Build and modify WARN on both cases.
   Signal starts on ONE object that share a chain merge their record Ids into one parameter with `mergeFrom`
   (`process-multi-start`). To SET a parameter in the flow anywhere else - signal starts on different objects,
-  a timer or message start, gateway branches after one start - give each branch a `formulaTask` whose
+  a timer start, gateway branches after one start - give each branch a `formulaTask` whose
   `formula.resultProcessParameter` names it (it wins over a stored binding).
   SOURCE — exactly ONE of: `sourceElement` + `sourceElementParameter` (another element's OUTPUT parameter;
   add `sourceColumn` for ONE column of the record it carries - `process-data-elements`) |
