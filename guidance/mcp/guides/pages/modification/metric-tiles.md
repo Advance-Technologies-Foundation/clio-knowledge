@@ -80,9 +80,11 @@ TilesRow    crt.GridContainer  columns ["minmax(32px, 1fr)" x N], rows "minmax(m
 - **A value from a related record** is an attribute with a path through the lookup
   (`"PDS_AccountCity": { "modelConfig": { "path": "PDS.Account.City.Name" } }`), declared in the data source's
   `config.attributes` as well (`"AccountCity": { "path": "Account.City.Name" }`).
-- **Numbers in a row stay indicator widgets (pass/fail):** a row of metrics is indicator widgets; a number is never
-  composed to match a date or lookup tile beside it. Composed tiles of one row have the same parts (default): a
-  context line on every tile or on none, an icon on every tile.
+- **One build per row (pass/fail):** a row is all indicator widgets, or all composed tiles when every tile shows a
+  date, a timer, a status or a related record to open. The two builds differ in label colour, size and value
+  position. Beside numbers, a date or a status goes to the profile island or the stage bar, a related record to its
+  related profile; a number is never composed to match them. Composed tiles of one row have the same parts (default):
+  a context line on every tile or on none, an icon on every tile.
 
 Open button
 - **Shape:** `crt.Button` with `icon: "open-button-icon"`, `iconPosition: "only-icon"`, `displayType: "text"`,
@@ -155,6 +157,7 @@ StageIsland  crt.FlexContainer  direction "row", wrap "nowrap", alignItems "stre
 Typical mistakes
 - A number, the record's own field included, in a `crt.Label` -> *Choose the build*, *Own-record number*.
 - An indicator widget asked to carry a date or a lookup -> *Choose the build*.
+- A composed tile in a row of indicator widgets -> *Composed metric tile* (one build per row).
 - A date string or `[object Object]` in a tile, or a currency sign or format written on the page -> *Composed metric
   tile*.
 - A widget preset name in `labelColor` or in `crt.Icon` `color` -> the preset's hex value.

@@ -170,7 +170,8 @@ public sealed class PageModificationMetricTilesGuidanceTests
             .And.Contain("\"dependencies\": [{ \"attributePath\": \"Id\", \"relationPath\": \"PDS.Id\" }]")
             .And.Contain("Sum (aggregationType 2) of the column")
             .And.Contain("**Only platform converters (pass/fail):** `crt.FormatValue` and `crt.ToDisplayValue`.")
-            .And.Contain("**Numbers in a row stay indicator widgets (pass/fail):**")
+            .And.Contain("**One build per row (pass/fail):** a row is all indicator widgets, or all composed tiles")
+            .And.Contain("goes to the profile island or the stage bar")
             .And.Contain("NOT VERIFIED")
             .And.NotContain("a value of the record or of a related record");
         Flat("guidance/mcp/guides/pages/modification/widgets.md").Should()
