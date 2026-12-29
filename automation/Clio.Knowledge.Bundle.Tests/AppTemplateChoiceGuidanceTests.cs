@@ -24,7 +24,7 @@ public sealed class AppTemplateChoiceGuidanceTests
         // Assert
         guide.Should().Contain("Users manage records in the app: `AppFreedomUI`.",
             because: "an ordinary app must keep its starter section");
-        guide.Should().Contain("The app needs neither a section nor a home page (shared schemas, a library, an integration package): `EmptyApp`",
+        guide.Should().Contain("Only a home page: `AppWithHomePage`. Neither (shared schemas, a library, an integration package): `EmptyApp`",
             because: "an agent that does not know the empty template creates a section and then deletes it");
         guide.Should().Contain("Unclear: ask the user. Cannot ask: `EmptyApp`, and say so in the final summary",
             because: "a section can be added later, but removing an unwanted one leaves a table behind");
