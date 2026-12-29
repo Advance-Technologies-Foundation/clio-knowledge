@@ -65,6 +65,13 @@ public sealed class PageModificationDesignGuidanceTests
         resourceUris.Should().Contain($"docs://knowledge/com.creatio.clio/{GuideId}");
     }
 
+    /// <summary>
+    /// The size the card is designed for, about half of the inline reply budget. It was exactly half until the entry
+    /// guide's copy of principles 2 and 3 moved here; the entry shrank by more than the card grew. Pay for a new
+    /// clause with a cut, or move it to a sub-guide.
+    /// </summary>
+    private const int CardDesignTargetBytes = 10_300;
+
     [Test]
     [Description("The card answers get-guidance inline: well inside the reply budget, as a routing card should be.")]
     public void Card_ShouldFitTheInlineReplyBudget()
@@ -76,7 +83,7 @@ public sealed class PageModificationDesignGuidanceTests
         int replyBytes = GuidanceInlineReplyBudgetTests.ReplyBytes(guide);
 
         // Assert
-        replyBytes.Should().BeLessThan(GuidanceInlineReplyBudgetTests.InlineReplyBudgetBytes / 2,
+        replyBytes.Should().BeLessThan(CardDesignTargetBytes,
             because: "the card holds principles, rule strength and a routing table only; detailed rules belong to its sub-guides");
     }
 
@@ -180,17 +187,10 @@ public sealed class PageModificationDesignGuidanceTests
         string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
 
         // Assert
-        entry.Should().Contain("STOP. Read `page-modification-design` first in two cases. (1) You change a component that was on the page before this task, and the user did not name that change",
-                because: "the rule must be met before the write, whichever sub-guide the agent opens")
-            .And.Contain("(2) The user asked for no code or standard components only: principle 3 limits every write, handlers, validators and converters included; business rules are not code.", because: "the limit covers page logic too, and a business rule is the no-code way to it")
-            .And.Contain("\"Just apply\" and \"do not ask\" do not lift this limit.", because: "an agent told not to ask wrote a setting that the Designer does not have")
-            .And.Contain("When a request needs code, or a page-body setting that you do not know to be in the Designer, write nothing for it: say so, offer the nearest standard option and wait for the answer.", because: "the user decides before the page is written, not after")
-            .And.Contain("A component you add keeps such settings at their defaults, except those it does not work without.", because: "the limit must not stop the agent from adding a standard component")
-            .And.Contain("When nobody can answer (a headless or scheduled run), do the rest and report what you left out.", because: "a run with nobody to ask must neither write the change nor stop")
-            .And.Contain("The shifts and resizes that an addition or a named change cannot avoid are not such a change. Put an addition where the user or its guide says. When several places fit, take a free one, and only offer a better place that would move other components.", because: "a place that the user or a guide prescribes wins, its shifts need no question, and a nicer place is no reason to move other fields silently")
-            .And.Contain("and the user did not name that change: ask, and write only after a yes, \"just apply\" or \"do not ask\" (principle 2).", because: "the card owns the rule")
-            .And.Contain("The user named the change when the request says which component to change and what to change in it (\"make the title red\"). A problem or a result alone (\"show the full text\", \"the text is cut, fix it\", \"fix this page\") does not name it. One exception: the user asked for a repair, of a component or of the page, and only one native change makes the broken component work, with the same look: make it and report it.", because: "a complaint about a component must not count as a named change, and a requested repair with one native way must not wait for a second yes")
-            .And.Contain("A standard setting written into the page body is still a change.", because: "an agent took a native setting for no change at all");
+        entry.Should().Contain("STOP. Read principles 2 and 3 of `page-modification-design` before the write, and write nothing they cover until you have, in two cases. (1) The change touches a component that was on the page before this task, also when you repair it, show its cut text, move it or only set a standard setting. (2) The user asked for no code or standard components only, also together with \"just apply\" or \"do not ask\". The principles say what needs the user's yes, what counts as code and what to do when nobody can answer.",
+                because: "the rule must be met before the write, whichever sub-guide the agent opens, and the card alone holds the definitions");
+        entry.Should().NotContainAny(["The user named the change when", "When several places fit", "do the rest and report"],
+            because: "a second copy of principles 2 and 3 in the entry drifts from the card");
     }
 
     [Test]
@@ -217,10 +217,13 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("on manual, tell the user what to compare")
             .And.Contain("tell the user the ratio and a more contrasting option; they decide")
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
-            .And.Contain("With the look that native inputs give (`appearance`, colour, font, size, border: `get-component-info`), no confirmation is needed for what you add, a page this task creates, a change the user named (a problem or result alone is not, a requested repair with one native way and same look is) and the shifts and resizes these cannot avoid.", because: "a repair nobody asked for, such as binding an older widget, still needs a yes")
-            .And.Contain("Any other change to a component already on the page needs a yes, \"just apply\" or \"do not ask\" first (pass/fail): one question with component, setting and result (2026-12-28). Change only what the task needs.")
+            .And.Contain("With the look that native inputs give (`appearance`, colour, font, size, border: `get-component-info`), no confirmation is needed for what you add, a page this task creates, a change the user named and the shifts and resizes these cannot avoid.")
+            .And.Contain("- Named: the request says which component to change and what to change in it. A problem or a result alone (\"show the full text\", \"the text is cut, fix it\") does not name a change. A repair the user asked for, of a component or of the page, counts as named when only one native change makes the broken component work, with the same look: make it and report it.", because: "a complaint is not a named change, a requested repair is, and a repair nobody asked for, such as binding an older widget, still needs a yes")
+            .And.Contain("- Place: put an addition where the user or its guide says. When several places fit, take a free one, and only offer a better place that would move other components.", because: "a prescribed place wins, and a nicer place is no reason to move other fields silently")
+            .And.Contain("When nobody can answer a question of principle 2 or 3 (a headless or scheduled run), do the rest and report what you left out.", because: "a run with nobody to ask must neither write the change nor stop, in both cases")
+            .And.Contain("Any other change to a component already on the page, a standard setting too, needs a yes, \"just apply\" or \"do not ask\" first (pass/fail): one question with component, setting and result; after a no, leave it as it is (2026-12-28). Change only what the task needs.")
             .And.Contain("fix a miss before the page is done (one already there: report it)")
-            .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" does not): no custom CSS, JavaScript, C# or custom components; business rules are fine.")
+            .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" does not): no custom CSS, JavaScript (handlers, validators and converters included), C# or custom components; business rules are fine. When the request needs code, write nothing for it, offer the nearest standard option and wait.")
             .And.Contain("A page-body setting not known to be in the Designer is code too, unless an added component does not work without it: offer the no-code way")
             .And.Contain("write it only after a yes (2026-12-28).")
             .And.Contain("A change reads every row that matches it, and where two differ, the surface's guide (a dashboard, a lookup, a widget) wins, but principles 2 and 3 decide what needs a yes or is code;")
@@ -241,7 +244,9 @@ public sealed class PageModificationDesignGuidanceTests
 
     [TestCase("guidance/mcp/guides/dashboards/design.md", "A widget that was unbound before this task: report it and bind it only as `page-modification-design` principle 2 allows, because its numbers change for everyone.")]
     [TestCase("guidance/mcp/guides/dashboards/layout.md", "Both are part of adding the tile: do them without a question and name them in the report.")]
-    [TestCase("guidance/mcp/guides/dashboards/design.md", "the dashboard is NOT done until every one you added is bound")]
+    [TestCase("guidance/mcp/guides/dashboards/design.md", "Treat any unbound data-bound widget you added as a defect — the dashboard is NOT done until every one is bound.")]
+    [TestCase("guidance/mcp/guides/dashboards/design.md", "every data-bound widget you added has a")]
+    [TestCase("guidance/mcp/guides/dashboards/design.md", "and each older unbound one is reported to the user.")]
     [TestCase("guidance/mcp/guides/platform/mobile/page-modification.md", "| Applies: ask first; re-rowing the siblings of a widget you add is part of the addition; \"no code\" holds until the user lifts it and does not forbid business rules |")]
     [Description("A surface guide points to the card's approval rule or repeats it, so it never orders a silent change to a component that was on the page before the task.")]
     public void SurfaceGuides_ShouldKeepTheApprovalRule(string path, string expected)

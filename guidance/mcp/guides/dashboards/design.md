@@ -29,7 +29,7 @@ MANDATORY: whenever the dashboard declares a `DashboardsEntitySchemaName` you MU
 EVERY data-bound widget you add — on LIST hosts exactly as on FORM hosts (a list host filters widgets by the
 list's active filter, a form host by the current record). It is the easiest step to forget: a widget
 left unbound silently ignores the host filter and always shows unfiltered data. Treat any unbound
-data-bound widget as a defect — the dashboard is NOT done until every one you added is bound. A widget
+data-bound widget you added as a defect — the dashboard is NOT done until every one is bound. A widget
 that was unbound before this task: report it and bind it only as `page-modification-design` principle 2
 allows, because its numbers change for everyone.
 
