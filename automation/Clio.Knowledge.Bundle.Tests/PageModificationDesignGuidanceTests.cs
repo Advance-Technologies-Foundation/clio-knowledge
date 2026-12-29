@@ -66,9 +66,8 @@ public sealed class PageModificationDesignGuidanceTests
     }
 
     /// <summary>
-    /// The size the card is designed for, about half of the inline reply budget. It was exactly half until the entry
-    /// guide's copy of principles 2 and 3 moved here; the entry shrank by more than the card grew. Pay for a new
-    /// clause with a cut, or move it to a sub-guide.
+    /// The size the card is designed for, a little over half of the inline reply budget: principles 2 and 3 carry the
+    /// approval and no-code definitions for every page guide. Pay for a new clause with a cut, or move it to a sub-guide.
     /// </summary>
     private const int CardDesignTargetBytes = 10_300;
 
@@ -187,9 +186,9 @@ public sealed class PageModificationDesignGuidanceTests
         string entry = ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), EntryPath);
 
         // Assert
-        entry.Should().Contain("STOP in two cases. (1) You change a component that was on the page before this task, and the user did not say which component to change and what to change in it (\"the text is cut, fix it\" does not say it): ask, and write only after a yes, \"just apply\" or \"do not ask\". (2) The user asked for no code or standard components only: write no code and no page-body setting that you do not know to be in the Designer; \"just apply\" does not lift this. Read principles 2 and 3 of `page-modification-design` before the write: they alone hold the definitions, the exceptions (a requested repair) and what to do when nobody can answer.",
-                because: "the entry carries the rule itself, because an agent that met only a pointer here widened a cut list without a question; the card alone holds the definitions");
-        entry.Should().NotContainAny(["The user named the change when", "When several places fit", "do the rest and report"],
+        entry.Should().Contain("STOP in two cases. (1) You change a component that was on the page before this task, and the user did not say which component to change and what to change in it (\"the text is cut, fix it\" does not say it): ask, and write only after a yes, \"just apply\" or \"do not ask\". (2) The user asked for no code or standard components only: write no code and no page-body setting that you do not know to be in the Designer; when the request needs one, say so, offer the nearest standard option and wait. \"Just apply\" and \"do not ask\" do not lift this. Read principles 2 and 3 of `page-modification-design` before the write: they alone hold the definitions, the exceptions (a requested repair, the shifts an addition cannot avoid, a setting an added component does not work without) and what to do when nobody can answer.",
+                because: "the entry carries the rule itself, because an agent that met only a pointer here widened a cut list without a question, and an agent told not to ask wrote a setting that the Designer does not have; the exact definitions stay in the card");
+        entry.Should().NotContainAny(["counts as named when", "When several places fit", "do the rest and report"],
             because: "a second copy of principles 2 and 3 in the entry drifts from the card");
     }
 
@@ -217,13 +216,13 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("on manual, tell the user what to compare")
             .And.Contain("tell the user the ratio and a more contrasting option; they decide")
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
-            .And.Contain("With the look that native inputs give (`appearance`, colour, font, size, border: `get-component-info`), no confirmation is needed for what you add, a page this task creates, a change the user named and the shifts and resizes these cannot avoid.")
+            .And.Contain("Native inputs (`appearance`, colour, font, size, border: `get-component-info`) need no confirmation on what you add or a page this task creates, for a change the user named, or for the shifts and resizes these cannot avoid.")
             .And.Contain("- Named: the request says which component to change and what to change in it. A problem or a result alone (\"show the full text\", \"the text is cut, fix it\") does not name a change. A repair the user asked for, of a component or of the page, counts as named when only one native change makes the broken component work, with the same look: make it and report it.", because: "a complaint is not a named change, a requested repair is, and a repair nobody asked for, such as binding an older widget, still needs a yes")
             .And.Contain("- Place: put an addition where the user or its guide says. When several places fit, take a free one, and only offer a better place that would move other components.", because: "a prescribed place wins, and a nicer place is no reason to move other fields silently")
             .And.Contain("When nobody can answer a question of principle 2 or 3 (a headless or scheduled run), do the rest and report what you left out.", because: "a run with nobody to ask must neither write the change nor stop, in both cases")
             .And.Contain("Any other change to a component already on the page, a standard setting too, needs a yes, \"just apply\" or \"do not ask\" first (pass/fail): one question with component, setting and result; after a no, leave it as it is (2026-12-28). Change only what the task needs.")
             .And.Contain("fix a miss before the page is done (one already there: report it)")
-            .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" does not): no custom CSS, JavaScript (handlers, validators and converters included), C# or custom components; business rules are fine. When the request needs code, write nothing for it, offer the nearest standard option and wait.")
+            .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" and \"do not ask\" do not): no custom CSS, JavaScript (handlers, validators and converters included), C# or custom components; business rules are fine. When the request needs code, say so, write nothing for it, offer the nearest standard option and wait.")
             .And.Contain("A page-body setting not known to be in the Designer is code too, unless an added component does not work without it: offer the no-code way")
             .And.Contain("write it only after a yes (2026-12-28).")
             .And.Contain("A change reads every row that matches it, and where two differ, the surface's guide (a dashboard, a lookup, a widget) wins, but principles 2 and 3 decide what needs a yes or is code;")
