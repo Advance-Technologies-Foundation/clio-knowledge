@@ -54,8 +54,8 @@ Each is read WHOLE through `get-guidance`; never infer another article's rule fr
 - The build is DECLARATIVE: describe elements + flows + parameters + mappings and clio builds + saves it in
   one call. The diagram is drawn for you; set no positions.
 - Tools:
-  * list-user-tasks - the user-task palette (name + uid); pass a name as `userTaskName`. Not here: `search`,
-    then `get-user-task-signature` (`process-custom-user-task`; an older clio has neither). It lists
+  * list-user-tasks - the user-task palette (name + uid); pass a name as `userTaskName`. Not here: search for it
+    and read its signature (`process-custom-user-task`). It lists
     RETIRED schemas (`CallUserTask`, `EmailUserTask`, `SendEmailUserTask`) as equal peers with no
     marker, and TWO share the caption "Send email" (`EmailTemplateUserTask` is the live one,
     `SendEmailUserTask` creates nothing): always key on the schema NAME, never on a caption.
