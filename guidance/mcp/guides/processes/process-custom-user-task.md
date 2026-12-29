@@ -30,7 +30,7 @@ The user names "our step" or "a colleague's step", or the step may exist already
    - `isRequired` is not checked at run time: an input without a value starts empty and nothing reports it. Fill every input or tell the user which one stays empty.
    - A lookup input takes a record of its `referenceSchema`. With another object at hand, read the column that leads to it first (a contact's account for an `Account` input).
    - A list: map it AND each of its `itemProperties`.
-3. `compiled: false`, or a save warning that names the task: the process is saved but fails at that step. Ask, then `compile-creatio` with `package-name` = the package the answer names and `changed-only` = true ("Compile" below). Absent: it cannot be told, go on.
+3. `compiled: false`, or a save warning that names the task: the process is saved but fails at that step. Was the package compiled after the task last changed (ask when you do not know)? Then do not compile again: .NET Framework, wait a few minutes; a .NET host, only its restart helps. Otherwise ask, then `compile-creatio` with `package-name` = the package the answer names and `changed-only` = true ("Compile" below). Absent: it cannot be told, go on.
 
 "What does this step do, what does it need?" is a question: answer from the signature and the code, change nothing.
 
