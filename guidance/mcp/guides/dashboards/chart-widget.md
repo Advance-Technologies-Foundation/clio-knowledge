@@ -21,7 +21,7 @@ On a mobile page (`schemaType = 10`) this is the same `crt.ChartWidget` with the
 contract, but the type must be resolved from the MOBILE registry
 (`get-component-info schema-type: "mobile"`), and placement, sizing, theming and record scoping all
 differ. Read `mobile-page-modification` → ANALYTICS WIDGETS ON MOBILE first; the Placement,
-Style, Display-settings size floors and "Filter by page data" sections below are web/desktop only.
+Style, Display-settings sizing and "Filter by page data" sections below are web/desktop only.
 Mobile has no dashboard or home-page template — a chart goes onto an existing mobile record or
 section page.
 
@@ -139,14 +139,15 @@ MUST NOT use `orange-red`, `orange`, `light-green` or `turquoise` for `config.co
 - Insert the chart with a UNIQUE view-element `name` via `update-page` in APPEND mode; this
   preserves the widgets already on the page. The chart self-fetches its data, so the
   `modelConfigDiff` stays empty.
-- SIZE FLOOR — never ship a tiny chart. In a `crt.GridContainer` set `layoutConfig.rowSpan` >= 6
-  (platform default 9; funnels 15). In a `crt.FlexContainer` the parent uses `FlexLayoutConfig` —
-  set `layoutConfig.height` >= 350 (px) so the flex child doesn't collapse. The same floor applies
-  to list/pivot widgets. Metric TILES are exempt (their size is owned by
-  `dashboard-and-home-page-layout`). A GAUGE is NOT exempt: it draws an arc, not a number, and needs its
+- SIZE FROM THE GRID — a chart takes the fewest rows of its own grid in which it shows whole (title, every
+  category label, axis, legend), never a fixed `rowSpan` or pixel height and never the platform default (9;
+  funnels 15). The rule and the heights measured are owned by `dashboard-and-home-page-layout` ("Widget catalog").
+  In a `crt.FlexContainer` the parent uses `FlexLayoutConfig`: set `layoutConfig.height` (px) to that height, or
+  the flex child collapses. List/pivot widgets are sized the same way. Metric TILES take their size from
+  `dashboard-and-home-page-layout`. A GAUGE is NOT exempt: it draws an arc, not a number, and needs its
   own height — see `dashboard-and-home-page-layout`.
   EXCEPTION — on a DESKTOP page (`CentralAreaDesktopTemplate`) the desktop sizing rule replaces
-  this floor: every widget (charts included) may be as short as 3 rows, targeting <= 10 rows total.
+  this rule: every widget (charts included) may be as short as 3 rows, targeting <= 10 rows total.
   See `desktop-page`.
 - For WHERE a chart goes on a dashboard, HOW BIG it is, and HOW it is styled, see the
   `dashboards` guidance.

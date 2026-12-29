@@ -127,7 +127,7 @@ public sealed class PageModificationMetricTilesGuidanceTests
             .And.Contain("backgroundType \"circle\"")
             .And.Contain("**`crt.Icon` is a mark, not a button:** it has no `clicked` output.")
             .And.Contain("**Bind the value through a converter (pass/fail).**")
-            .And.Contain("`\"caption\": \"$PDS_Amount | crt.FormatValue : $Tile1_Format\"`")
+            .And.Contain("`\"caption\": \"$PDS_DueDate | crt.FormatValue : $Tile2_Format\"`")
             .And.Contain("`\"caption\": \"$PDS_Account | crt.ToDisplayValue\"`")
             .And.Contain("\"request\": \"crt.UpdateRecordRequest\"")
             .And.Contain("`icon: \"open-button-icon\"`, `iconPosition: \"only-icon\"`")
@@ -154,6 +154,60 @@ public sealed class PageModificationMetricTilesGuidanceTests
             .And.Contain("**The label and the context line look the same on every tile (default):**")
             .And.Contain("the tree above is 77 px high")
             .And.NotContain("labelType \"headline-1\"");
+    }
+
+    [Test]
+    [Description("A number is always the indicator widget, the record's own field included; a composed tile is for a date, a timer, a lookup or a related record, with platform converters only.")]
+    public void Guide_ShouldMakeTheIndicatorWidgetTheBuildForEveryNumber()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+
+        // Assert
+        guide.Should().Contain("**A number is always `crt.IndicatorWidget` (pass/fail; product decision of 2026-12-29)**")
+            .And.Contain("the record's own field too")
+            .And.Contain("**A date, a timer, a lookup value or a related record to open:** a composed tile")
+            .And.Contain("\"dependencies\": [{ \"attributePath\": \"Id\", \"relationPath\": \"PDS.Id\" }]")
+            .And.Contain("Sum (aggregationType 2) of the column")
+            .And.Contain("**Only platform converters (pass/fail):** `crt.FormatValue` and `crt.ToDisplayValue`.")
+            .And.Contain("**One build per row (pass/fail):** a row is all indicator widgets, or all composed tiles")
+            .And.Contain("goes to the profile island or the stage bar")
+            .And.Contain("NOT VERIFIED")
+            .And.NotContain("a value of the record or of a related record");
+        Flat("guidance/mcp/guides/pages/modification/widgets.md").Should()
+            .Contain("Every number, the record's own field included, is a `crt.IndicatorWidget`");
+    }
+
+    [Test]
+    [Description("A tile row lines up with the islands around it: their edges, their gap, the MainContainer padding, never large.")]
+    public void Guide_ShouldLineUpTheTileRowWithTheIslands()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+
+        // Assert
+        guide.Should().Contain("**The row lines up with the islands above and below it (default; product decision of 2026-12-28):**")
+            .And.Contain("columnGap: the gap of the islands beside it")
+            .And.Contain("takes `padding {left \"small\", right \"small\", bottom \"none\"}` and `columnGap` `small`")
+            .And.Contain("a row inside one column (`CardContentContainer`) takes no side padding")
+            .And.Contain("spanned 282-1601 px over islands at 266-1617 px")
+            .And.NotContain("columnGap: \"large\"");
+    }
+
+    [Test]
+    [Description("The stage island is one island with a borderless indicator per stage, dividers between them and no arrows, measured with the navigation panel open and closed.")]
+    public void Guide_ShouldKeepTheStageIsland()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+
+        // Assert
+        guide.Should().Contain("Records counted per stage of one process, in order, on a home page: ONE island across its row")
+            .And.Contain("No arrows or chevrons")
+            .And.Contain("crt.IndicatorWidget theme \"transparent\", layoutConfig {grow 1, shrink 1, basis \"0px\"}")
+            .And.Contain("crt.Divider between two stages")
+            .And.Contain("**The divider turns vertical by itself in a row container (platform fact):**")
+            .And.Contain("305 px wide each with the navigation panel open and 353 px with it closed");
     }
 
     [Test]

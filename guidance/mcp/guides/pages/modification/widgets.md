@@ -15,8 +15,9 @@ time. Dates of the product decisions and the evidence for platform facts: *Evide
 Widgets
 The widgets a record page takes: a single metric or count (`crt.IndicatorWidget`), a value on a scale
 (`crt.GaugeWidget`), a chart (`crt.ChartWidget`), an embedded list (`crt.ListWidget`). Confirm each with
-`get-component-info` on the target environment: the catalog read without one is a superset of every version. A tile
-that needs a context line, a date, a lookup value, an open button or a comparison: `page-modification-metric-tiles`.
+`get-component-info` on the target environment: the catalog read without one is a superset of every version. Every number,
+the record's own field included, is a `crt.IndicatorWidget`; the record's own number, a tile with a date, a timer, a
+lookup value or an open button, and a comparison: `page-modification-metric-tiles`.
 
 Amount fields
 **An amount field gets analytics only when the page asks a question about it (heuristic).**
@@ -103,11 +104,10 @@ Charts on a data tab
 - **On a data tab a chart is supporting information, so it is low (pass/fail on the rendered page).** A chart that
   sits openly above the records it sums up is at most 6 grid rows: `rowSpan` 6 in a `crt.GridContainer` with the
   default rows (`minmax(max-content, 32px)`, `get-component-info crt.GridContainer`): 192 px plus the 5 row gaps of
-  that grid (232 px at `small`, 272 px at `medium`); in a grid with other rows, that rendered height. Six rows are the
-  minimum for a chart in `dashboard-and-home-page-layout` (*Widget catalog: type, when to use, default size*) and the
-  maximum for an open chart on a record-page data tab; never its default 9, and never taller to make room for a legend.
-  Such a chart sits in a `crt.GridContainer`: in a
-  `crt.FlexContainer`, `chart-widget` requires a `height` of at least 350 px, above this cap. A row of charts takes at
+  that grid (232 px at `small`, 272 px at `medium`); in a grid with other rows, that rendered height. Within this cap
+  the chart takes the fewest rows in which it shows whole (`dashboard-and-home-page-layout`, *Widget catalog: type,
+  when to use, default size*); never its default 9, and never taller to make room for a legend. Such a chart sits in
+  a `crt.GridContainer`, not a `crt.FlexContainer`, where `chart-widget` requires an explicit `height`. A row of charts takes at
   most a third of the first screen's height, and the list the charts sum up starts on the first screen of the tab.
 - **Each chart series represents one measure from an object (default).** To compare separate fields of one project,
   such as budget, actual cost, invoiced and paid, use a separate series for each field. Configure each series with the
@@ -155,7 +155,7 @@ Typical mistakes
 
 Evidence
 - The widget types, the `text.fontSizeMode` values, `wrapTitle`, `data.formatting`, `scales`, `legend.enabled`,
-  `expanded`, the default rows of `crt.GridContainer` and the 350 px flex height of a chart: the component registry,
+  `expanded` and the default rows of `crt.GridContainer`: the component registry,
   read on 2026-12-10 from the catalog not tied to a Creatio version (version: unknown); confirm on the target with
   `get-component-info` and its `environment-name`.
 - The gauge heights (100 px clipped, 172 px readable): measured on a dashboard grid of 28 px rows and 8 px gaps, as

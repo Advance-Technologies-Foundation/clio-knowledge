@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.398",
+  "libraryVersion": "1.15.410",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -1026,7 +1026,7 @@
     {
       "itemId": "dashboard-and-home-page-layout",
       "title": "Dashboard and home page layout",
-      "description": "Layout, sizing and card theme of analytical widgets on dashboards and home pages: metric tile size per surface, row widths, a new page layout, adding a widget to an existing page, and the card theme. Widget colors and metric icons are in widget-color-and-icon.",
+      "description": "Layout, sizing and card theme of analytical widgets on dashboards and home pages: metric tile and chart size from the grid, row widths, a new page layout, adding a widget to an existing page, a tabbed list, and the card theme. Widget colors and metric icons are in widget-color-and-icon.",
       "topicId": "creatio.dashboard-and-home-page-layout",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/dashboard-and-home-page-layout",
@@ -1692,7 +1692,7 @@
     {
       "itemId": "page-modification-metric-tiles",
       "title": "Page modification metric tiles",
-      "description": "Design sub-guide of the page-modification family for Freedom UI pages: which build a metric takes (indicator widget, its comparison, a composed tile, a home page queue island); the composed tile recipe (native containers, labels and an icon in a tinted circle, value converters, related-record values); the icon-only button that opens the related record; the indicator widget's comparison chip (comparisonProviding, the earlier period as a filter, trendColor by what is good); and the queue island with what opens its filtered list. Its Evidence section gives the stand checks and sources.",
+      "description": "Design sub-guide of the page-modification family for Freedom UI pages: which build a metric takes (indicator widget, its comparison, the indicator widget for every number, the record's own number, a composed tile for a date, a timer or a lookup, a home page queue or stage island); the composed tile recipe (native containers, labels and an icon in a tinted circle, value converters, related-record values); the icon-only button that opens the related record; the indicator widget's comparison chip (comparisonProviding, the earlier period as a filter, trendColor by what is good); and the queue island with what opens its filtered list. Its Evidence section gives the stand checks and sources.",
       "topicId": "creatio.page-modification-metric-tiles",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-modification-metric-tiles",
