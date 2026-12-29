@@ -2,23 +2,37 @@ clio MCP page modification metric tiles guide
 
 This is a design sub-guide of `page-modification`, reached from the table of `page-modification-design`. Read
 `page-modification` FIRST and follow its pre-edit GATE checklist. Read this guide before you build or review a metric
-tile that the indicator widget does not draw alone (a context line, a date or a lookup value, a value from a related
-record, a button that opens that record), a metric compared with an earlier period, or a home page queue or stage
-island.
+tile: which build a number, a date or a lookup value takes, the record's own number in an indicator widget, a tile
+with a date, a timer, a lookup value or a related record to open, a metric compared with an earlier period, or a home
+page queue or stage island.
 Which metrics a record page gets and where they go: `page-modification-widgets`. Tile sizes and rows on a dashboard
 or a home page: `dashboard-and-home-page-layout`. The colour and icon of a meaning: `widget-color-and-icon`. Rule
 strengths: `page-modification-design`. Payloads: `get-component-info` on the target environment. Where each recipe
 was verified: *Evidence*.
 
 Choose the build
-- **A number computed from data and nothing else** (a count, a sum, an average): `crt.IndicatorWidget`
-  (`indicator-widget`).
+- **A number is always `crt.IndicatorWidget` (pass/fail; product decision of 2026-12-29)** (`indicator-widget`): a
+  count, a sum or an average, and the record's own field too (an amount, a number of days; *Own-record number*). The
+  user tunes it in the Interface Designer as a metric; a composed tile shows there only as its parts (*Evidence*).
 - **A number judged against an earlier period:** the indicator widget with its comparison (*Comparison chip*).
-- **Anything else in a tile** (a context line, a date, a lookup value, a value of the record or of a related record,
-  an open button): a composed tile (*Composed metric tile*).
+- **A date, a timer, a lookup value or a related record to open:** a composed tile (*Composed metric tile*).
 - **A count of things the user acts on, with the button that opens them**, on a home page: a queue island (*Queue
   island*).
 - **Records counted per stage of one process, in order,** on a home page: a stage island (*Stage island*).
+
+Own-record number
+The indicator widget shows a field of the open record as an aggregate over that one record. In its `config.data`:
+```json
+"providing": { "attribute": "<Widget>_Data", "schemaName": "<the page's object>",
+  "filters": <an empty filter group with rootSchemaName the page's object>,
+  "aggregation": <Sum (aggregationType 2) of the column>,
+  "dependencies": [{ "attributePath": "Id", "relationPath": "PDS.Id" }] }
+```
+- **The dependency ties the aggregate to the open record:** the object's `Id` equals the page data source's `Id`, so
+  the sum covers one record and equals its field. The full aggregation shape: `get-component-info
+  crt.IndicatorWidget`.
+- **The widget formats the number:** `config.data.formatting` (`decimalPrecision`, `thousandSeparator`) and the user's
+  culture; no converter.
 
 Composed metric tile
 One island built from native components, spaced like the native metric tile so it reads as one. No custom CSS.
@@ -55,17 +69,20 @@ TilesRow    crt.GridContainer  columns ["minmax(32px, 1fr)" x N], rows "minmax(m
   (`body` and `caption`) and the same place (the label at the top left, the context line under the value).
 - **`crt.Icon` is a mark, not a button:** it has no `clicked` output.
 - **Bind the value through a converter (pass/fail).** A `crt.Label` bound straight to an attribute shows the raw
-  value: `3600` for a money field, a JavaScript date string for a date, `[object Object]` for a lookup.
-  - A number or a date: `"caption": "$PDS_Amount | crt.FormatValue : $Tile1_Format"`, with the format in its own
-    attribute in `viewModelConfigDiff`: `"Tile1_Format": { "value": { "dataType": 6, "decimalPrecision": 0 } }`. The
-    `dataType` is the column's data value type (6 money, 8 date); the user's culture formats the rest (`3,600`,
-    `1/5/2026`).
+  value: a JavaScript date string for a date, `[object Object]` for a lookup.
+  - A date: `"caption": "$PDS_DueDate | crt.FormatValue : $Tile2_Format"`, with the format in its own attribute in
+    `viewModelConfigDiff`: `"Tile2_Format": { "value": { "dataType": 8 } }`. The `dataType` is the column's data
+    value type; the user's culture formats the rest (`1/5/2026`).
   - A lookup: `"caption": "$PDS_Account | crt.ToDisplayValue"`.
+- **Only platform converters (pass/fail):** `crt.FormatValue` and `crt.ToDisplayValue`. No converter, handler or text
+  written on the page shapes the value: a currency sign, a culture format or words such as *of ... invoiced* written
+  there ignore the user's culture and the data.
 - **A value from a related record** is an attribute with a path through the lookup
   (`"PDS_AccountCity": { "modelConfig": { "path": "PDS.Account.City.Name" } }`), declared in the data source's
   `config.attributes` as well (`"AccountCity": { "path": "Account.City.Name" }`).
-- **Every tile of one row has the same parts (default):** a context line on every tile or on none, an icon on every
-  tile. A native indicator widget in the same row keeps its own anatomy, so prefer one build per row.
+- **Numbers in a row stay indicator widgets (pass/fail):** a row of metrics is indicator widgets; a number is never
+  composed to match a date or lookup tile beside it. Composed tiles of one row have the same parts (default): a
+  context line on every tile or on none, an icon on every tile.
 
 Open button
 - **Shape:** `crt.Button` with `icon: "open-button-icon"`, `iconPosition: "only-icon"`, `displayType: "text"`,
@@ -136,8 +153,10 @@ StageIsland  crt.FlexContainer  direction "row", wrap "nowrap", alignItems "stre
   says ("Metric tile size").
 
 Typical mistakes
-- An indicator widget asked to carry a date, a lookup or a context line -> *Choose the build*.
-- `3600`, a date string or `[object Object]` in a tile -> the converters in *Composed metric tile*.
+- A number, the record's own field included, in a `crt.Label` -> *Choose the build*, *Own-record number*.
+- An indicator widget asked to carry a date or a lookup -> *Choose the build*.
+- A date string or `[object Object]` in a tile, or a currency sign or format written on the page -> *Composed metric
+  tile*.
 - A widget preset name in `labelColor` or in `crt.Icon` `color` -> the preset's hex value.
 - A comparison built from two tiles or a label -> *Comparison chip*.
 - A queue button expected to open the filtered list -> *Queue island*.
@@ -167,6 +186,10 @@ Evidence
 - Stage island, home page, 2026-12-28: 4 stages 305 px wide each with the navigation panel open and 353 px with it
   closed, 6 stages 192 px; the island 86 px high with `Main` rows `minmax(64px, max-content)`, the dividers the full
   height of the counts, no text cut.
+- Builds a number takes, 2026-12-29: in the Interface Designer a composed tile showed only its label and its icon, not
+  a metric to tune (seen by the product owner). The own-record widget above is read from a page built with it; its
+  look in the Designer and whether it changes right after Save or only after the page is reopened: NOT VERIFIED (the
+  test environment was down). Until checked, assume it reads saved data.
 - Platform facts from the Freedom UI source (2026-12-21): the comparison's config and difference converter, the
   chip's look and texts, the indicator Designer's comparison defaults; `crt.Icon` and `crt.Label` inputs;
   `crt.OpenPageRequest` and `crt.UpdateRecordRequest` parameters; no request that opens a filtered section list.

@@ -127,7 +127,7 @@ public sealed class PageModificationMetricTilesGuidanceTests
             .And.Contain("backgroundType \"circle\"")
             .And.Contain("**`crt.Icon` is a mark, not a button:** it has no `clicked` output.")
             .And.Contain("**Bind the value through a converter (pass/fail).**")
-            .And.Contain("`\"caption\": \"$PDS_Amount | crt.FormatValue : $Tile1_Format\"`")
+            .And.Contain("`\"caption\": \"$PDS_DueDate | crt.FormatValue : $Tile2_Format\"`")
             .And.Contain("`\"caption\": \"$PDS_Account | crt.ToDisplayValue\"`")
             .And.Contain("\"request\": \"crt.UpdateRecordRequest\"")
             .And.Contain("`icon: \"open-button-icon\"`, `iconPosition: \"only-icon\"`")
@@ -154,6 +154,27 @@ public sealed class PageModificationMetricTilesGuidanceTests
             .And.Contain("**The label and the context line look the same on every tile (default):**")
             .And.Contain("the tree above is 77 px high")
             .And.NotContain("labelType \"headline-1\"");
+    }
+
+    [Test]
+    [Description("A number is always the indicator widget, the record's own field included; a composed tile is for a date, a timer, a lookup or a related record, with platform converters only.")]
+    public void Guide_ShouldMakeTheIndicatorWidgetTheBuildForEveryNumber()
+    {
+        // Act
+        string guide = Flat(GuidePath);
+
+        // Assert
+        guide.Should().Contain("**A number is always `crt.IndicatorWidget` (pass/fail; product decision of 2026-12-29)**")
+            .And.Contain("the record's own field too")
+            .And.Contain("**A date, a timer, a lookup value or a related record to open:** a composed tile")
+            .And.Contain("\"dependencies\": [{ \"attributePath\": \"Id\", \"relationPath\": \"PDS.Id\" }]")
+            .And.Contain("Sum (aggregationType 2) of the column")
+            .And.Contain("**Only platform converters (pass/fail):** `crt.FormatValue` and `crt.ToDisplayValue`.")
+            .And.Contain("**Numbers in a row stay indicator widgets (pass/fail):**")
+            .And.Contain("NOT VERIFIED")
+            .And.NotContain("a value of the record or of a related record");
+        Flat("guidance/mcp/guides/pages/modification/widgets.md").Should()
+            .Contain("Every number, the record's own field included, is a `crt.IndicatorWidget`");
     }
 
     [Test]

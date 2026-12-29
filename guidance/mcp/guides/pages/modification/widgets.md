@@ -15,8 +15,9 @@ time. Dates of the product decisions and the evidence for platform facts: *Evide
 Widgets
 The widgets a record page takes: a single metric or count (`crt.IndicatorWidget`), a value on a scale
 (`crt.GaugeWidget`), a chart (`crt.ChartWidget`), an embedded list (`crt.ListWidget`). Confirm each with
-`get-component-info` on the target environment: the catalog read without one is a superset of every version. A tile
-that needs a context line, a date, a lookup value, an open button or a comparison: `page-modification-metric-tiles`.
+`get-component-info` on the target environment: the catalog read without one is a superset of every version. Every number,
+the record's own field included, is a `crt.IndicatorWidget`; the record's own number, a tile with a date, a timer, a
+lookup value or an open button, and a comparison: `page-modification-metric-tiles`.
 
 Amount fields
 **An amount field gets analytics only when the page asks a question about it (heuristic).**
