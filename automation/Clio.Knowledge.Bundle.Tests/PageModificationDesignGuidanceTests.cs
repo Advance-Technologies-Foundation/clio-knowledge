@@ -207,7 +207,7 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("The user cannot override a platform fact")
             .And.Contain("clio policy, clio 8.1.0.101 or later")
             .And.Contain("Custom CSS includes `styles`, `classes` and `extraStyles`: apply only after explaining that no native option exists, warning of no upgrade compatibility, naming any JavaScript it needs (a page handler), and getting an explicit yes; on decline offer the nearest native one.", because: "an approval of styling is given without knowing about page code unless the question names it")
-            .And.Contain("\"Just apply\" from the user waives the question, never the one-line warning (upgrade risk, JavaScript). A yes to \"custom styling\" does not cover JavaScript: ask again (2026-12-29).", because: "an agent told to use custom styling saved a page handler and named it only after the save")
+            .And.Contain("\"Just apply\" waives the question, never the one-line warning (upgrade risk, JavaScript). Otherwise a yes before you named the JavaScript does not cover it: ask again (2026-12-29).", because: "an agent told to use custom styling saved a page handler and named it only after the save")
             .And.Contain("A field is required only when the record cannot be saved or processed without it")
             .And.Contain("otherwise from the rendered colours (`getComputedStyle`) as *How a check runs* allows")
             .And.Contain("A check that needs the rendered page (balance, the first screen, alignment, a colour the platform computes) follows the `core-rules` \"Verification in browser preference\"")
