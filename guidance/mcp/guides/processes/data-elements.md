@@ -44,6 +44,9 @@ described value reads back raw.
       "filter": { "object": "UsrTestRunButton",
         "conditions": [ { "column": "UsrName", "comparison": "equal", "value": "Start" } ] } }
   Use the entity COLUMN name (here `UsrName`), not the field caption ("Name").
+- An incoming E-MAIL is an added `Activity` with `Type` = Email and an EMPTY `MessageType` (mail sync leaves it unset;
+  mail written in Creatio has Outgoing): filter on both (`isNull`). TELL THE USER that it starts on EVERY
+  such e-mail, synchronized SENT mail too, unless the filter says whose, and needs a connected mailbox.
 - To convert an EXISTING process to start on a record event, use `modify-business-process`:
   removeElement the current start, addElement a `signalStart`, addFlow signalStart -> (first activity).
   `removeElement` is DESTRUCTIVE and no pre-save validation restores what it breaks: it cascades to every flow

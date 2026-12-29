@@ -106,7 +106,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 1. Translate the request into a graph (starts, activities, flows, ends, parameters, mappings) and
    name them per N1-N10 in `process-naming` (a build: the card's Names block).
    ONE START PER TRIGGER the process must react to: a process run both when a record is ADDED and
-   when it is CHANGED carries TWO signal starts, not two processes and not one trigger. Signal, timer and message starts may be several; the SIMPLE (manual) start only
+   when it is CHANGED carries TWO signal starts, not two processes and not one trigger. Signal and timer starts may be several (a message start is no trigger); the SIMPLE (manual) start only
    once (`validate-process-graph` R3 and the build enforce it). Two starts need
    CrtProcessBuilder 1.6.2.24 or later on the environment AND clio 8.1.0.131 or later; older ones refuse
    the second start (`process-modeling-details`). Starts sharing a chain: `process-multi-start`.
@@ -166,7 +166,8 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   process built earlier in the session.
 
 == Modifying an existing process — safety rules (modify-business-process) ==
-- ALWAYS `describe-business-process mode=full` first, and re-describe after the edit.
+- ALWAYS `describe-business-process mode=full` first. Confirm the edit from the write's own digest (`changes`).
+  It only NAMES a changed element: read its new values with `element=<name>`. No digest, no reason: re-describe.
 - The modify path runs NO structural validation (only create validates the graph):
   `removeElement` / `removeFlow` can leave the process unreachable or with dangling paths, yet the save
   succeeds. `removeElement` also CASCADES - it deletes every flow touching the element and the
@@ -180,7 +181,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   `process-branch-conditions` owns the same rule for `setFlow` and `setFlowCondition`.
 - Before removals, run `validate-process-graph` on the graph AS IT WILL BE after your operations, and confirm
   destructive removals with the user.
-- Constructs the builder cannot create (inclusive/event-based gateways, message starts, event sub-processes;
+- Constructs the builder cannot create (inclusive/event-based gateways, custom-signal starts, event sub-processes;
   full list in `process-element-catalog`) survive a save untouched as data - but you CAN still remove or
   rewire them by name, unwarned.
 - The SUB-PROCESS element is NOT on that list - it is buildable (`type:"subProcess"`, from CrtProcessBuilder
