@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.409",
+  "libraryVersion": "1.15.410",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -3798,7 +3798,7 @@
     {
       "itemId": "process-custom-user-task",
       "title": "Custom user task with C# code",
-      "description": "Needs a clio whose create-user-task contract has the argument body. A reusable process step with your own C#: when to choose it, the class, parameters, compile, use in a process, and how to change a task in use.",
+      "description": "Needs a clio whose create-user-task contract has the argument body. A reusable process step with your own C#: when to choose it, find and read an existing one, the class, parameters, compile, use in a process, and how to change a task in use.",
       "topicId": "creatio.process-custom-user-task",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-custom-user-task",

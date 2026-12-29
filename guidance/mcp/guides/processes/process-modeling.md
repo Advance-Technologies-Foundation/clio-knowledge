@@ -54,8 +54,8 @@ Each is read WHOLE through `get-guidance`; never infer another article's rule fr
 - The build is DECLARATIVE: describe elements + flows + parameters + mappings and clio builds + saves it in
   one call. The diagram is drawn for you; set no positions.
 - Tools:
-  * list-user-tasks - the user-task palette (name + uid); pass a name as `userTaskName` (a custom task
-    may be absent here; its schema name works). It lists
+  * list-user-tasks - the user-task palette (name + uid); pass a name as `userTaskName`. Not here: `search`,
+    then `get-user-task-signature` (`process-custom-user-task`). It lists
     RETIRED schemas (`CallUserTask`, `EmailUserTask`, `SendEmailUserTask`) as equal peers with no
     marker, and TWO share the caption "Send email" (`EmailTemplateUserTask` is the live one,
     `SendEmailUserTask` creates nothing): always key on the schema NAME, never on a caption.
@@ -150,8 +150,8 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 - On a file-design-mode (FSD) stand a built process is NOT runtime-active until it is loaded FS->DB
   and published.
 - Do NOT run `compile-creatio` to "make a process runnable" unless its save WARNED it cannot run until
-  compiled (a `scriptTask`; then pass `process-name`), and do NOT read a raw system record
-  (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`.
+  compiled (a `scriptTask`; then pass `process-name`), for a warning about a user task `package-name`,
+  and do NOT read a raw system record (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`.
   No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS three
   things pull a compile in. Two are C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
   `userTask` with an after-activity-save script. The third is an existing process the runtime does not interpret:
