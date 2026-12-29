@@ -150,7 +150,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 - On a file-design-mode (FSD) stand a built process is NOT runtime-active until it is loaded FS->DB
   and published.
 - Do NOT run `compile-creatio` to "make a process runnable" unless its save WARNED it cannot run until
-  compiled (a `scriptTask`; then pass `process-name`), for a warning about a user task `package-name`,
+  compiled (a `scriptTask`; then pass `process-name`), `package-name` when the CLASS of a user task is not loaded,
   and do NOT read a raw system record (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`.
   No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS three
   things pull a compile in. Two are C# YOU authored: a `scriptTask` (with the `methods` it calls) and a

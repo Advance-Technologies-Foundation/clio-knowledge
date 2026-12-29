@@ -27,10 +27,11 @@ The user names "our step" or "a colleague's step", or the step may exist already
 2. `get-user-task-signature` with `user-task-name` = the code of the task: map by the `name` of each parameter, never by a guess.
    - `useInstead`: build that element type, not a `userTask`. `note`: the task cannot be built here; it says what to use.
    - Direction `Variable` = not declared. Take it from the captions and descriptions; still unclear: read the code with `get-schema`.
-   - `isRequired` is not checked at run time: an input without a value starts empty and nothing reports it. Fill every input or tell the user which one stays empty.
+   - `isRequired` is not checked at run time: an input that the process does not set takes the task's own default, or is empty when there is none; the run does not stop, and only the save warns, about a required one. Neither this answer nor describe shows a default. Fill every input that the request gives or implies; name the others to the user instead of inventing a value.
    - A lookup input takes a record of its `referenceSchema`. With another object at hand, read the column that leads to it first (a contact's account for an `Account` input).
    - A list: map it AND each of its `itemProperties`.
-3. `compiled: false`, or a save warning that names the task: the process is saved but fails at that step. Was the package compiled after the task last changed (ask when you do not know)? Then do not compile again: .NET Framework, wait a few minutes; a .NET host, only its restart helps. Otherwise ask, then `compile-creatio` with `package-name` = the package the answer names and `changed-only` = true ("Compile" below). Absent: it cannot be told, go on.
+3. `compiled: false`, or a save warning that the CLASS of the task is not loaded: the process is saved but fails at that step. Was the package compiled after the task last changed (ask when you do not know)? Then do not compile again: .NET Framework, wait a few minutes; a .NET host, only its restart helps. Otherwise ask, then `compile-creatio` with `package-name` = the package the answer names and `changed-only` = true ("Compile" below). `compiled` absent: it cannot be told, go on.
+4. A save warning that the package of the process does not depend on the package of the task owes NO compile: the process runs here, but not where only its package is installed. Offer `add-package-dependency` and run it after a yes.
 
 "What does this step do, what does it need?" is a question: answer from the signature and the code, change nothing.
 
@@ -121,7 +122,7 @@ Read `process-digest` for the process itself. The task is a `userTask` element; 
 - The start is not special: a record signal (`process-data-elements`), a page button (`run-process-button`), a timer.
 
 ## Verify
-1. `describe-business-process` with `element` = the task element: its mapped inputs. CrtProcessBuilder 1.6.6.300 and later lists every parameter of such a task: one without `source` has no value in this process, the usual reason why a step "always answers the same". An older one does not show an unmapped input. An output saved as Variable (the default here) has no `isOutput`, even when it is mapped: look for it as the source of the parameter that reads it.
+1. `describe-business-process` with `element` = the task element: its mapped inputs. CrtProcessBuilder 1.6.6.300 and later lists every parameter of such a task: one without `source` is not set in this process, the usual reason why a step "always answers the same". An older one does not show an unmapped input. An output saved as Variable (the default here) has no `isOutput`, even when it is mapped: look for it as the source of the parameter that reads it.
 2. `run-process` with `parameters` (the inputs) and `result-parameters`: one good value, one wrong value and one empty value. Compare the answers, not only `completed`.
 
 ## Change a task that is in use
