@@ -122,7 +122,8 @@ Moved to `process-parameters-reference`: a COLLECTION parameter's shape (mirror,
   CrtProcessBuilder 1.6.6.300 a generic `userTask` element is the second one: every parameter is listed, and one
   WITHOUT `source` is not set by a mapping here: the task's own default applies if it has one (not shown), else it
   is empty, unless a Formula element or a script writes it. Input parameter names come from the user
-  task's schema: `get-user-task-signature` (`process-custom-user-task` owns lists and the compile); a wrong `elementParameter` name fails the build with a clear error and nothing is
+  task's schema: `get-user-task-signature`, or without that tool the code of the task (`get-schema`)
+  (`process-custom-user-task` owns lists and the compile); a wrong `elementParameter` name fails the build with a clear error and nothing is
   saved — never invent names silently.
 - To CHANGE a bound value, send `addMapping` again for the same target — it overwrites the binding in
   place (like the designer). There is NO clear/unbind operation (no removeMapping): if asked to
