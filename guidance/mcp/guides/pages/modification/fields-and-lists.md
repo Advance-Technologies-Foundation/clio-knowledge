@@ -126,7 +126,7 @@ are checked there only, with data, in the first-screen window (`page-modificatio
   edge. Spare width goes to names, descriptions and accounts; a list missing a column its user
   needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true` hugs the content).
 - **A horizontal scroll is the last resort (default).** Before it, narrow the columns to their values and remove the
-  least needed ones (existing list: `page-modification-design` principle 2; they stay in the column
+  least needed ones (in an existing list ask first: principle 2; removed columns stay in the column
   settings); never cut a value to avoid it. If the needed columns still do not fit, the list scrolls: tell the user
   which columns are past its edge.
 - **The record's name and its status come first, visible without scrolling (pass/fail)**, as does the column the user

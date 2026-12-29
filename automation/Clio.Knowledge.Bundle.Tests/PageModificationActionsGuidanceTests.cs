@@ -110,7 +110,7 @@ public sealed class PageModificationActionsGuidanceTests
             .And.Contain("**Every action has its place, chosen by what it belongs to (default).**")
             .And.Contain("**Trimming the header moves actions, it never removes them (pass/fail).**")
             .And.Contain("Removing an action is a separate decision for the user to make")
-            .And.Contain("on a page that was there before this task, move it only as `page-modification-design` principle 2 allows")
+            .And.Contain("On a page that was there before this task, ask before you move one, even when the button you add makes the move necessary (`page-modification-design` principle 2).")
             .And.Contain("**A yes/no fact about the record that runs no process is a checkbox field, not an action (default):**");
     }
 

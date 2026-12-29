@@ -29,8 +29,8 @@ For a `crt.DataGrid` or a `crt.ListWidget` whose values end in an ellipsis. Wide
 cut. Up to 10.2 only text and rich text columns wrap; from 10.3 lookup, date and time columns wrap too, except a
 lookup shown as a coloured chip. For a column that does not wrap, widen it. Row height exists from 8.3.4 (there the
 menu item is *Row height*); on 8.3.3 and earlier neither the menu item nor the page setting exists, so widen the
-columns. On a list already on the page do either one only as `page-modification-design`
-principle 2 allows.
+columns. On a list already on the page, widen columns or raise rows only as
+`page-modification-design` principle 2 allows.
 - **Column width is not code:** a user sets it for everyone by dragging the column's edge on the Interface Designer
   canvas and saving the page, and `width` in the page's code is the same setting. Users with saved list settings keep
   their own widths.

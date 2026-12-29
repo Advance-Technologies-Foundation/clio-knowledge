@@ -11,9 +11,9 @@ First screen: what a browser window of about 1470 × 830 px (`window.innerWidth`
 Principles every page follows
 Product decisions of 2026-12-09 (1, 2 and 7: 2026-12-10), unless marked otherwise. A text-only change (a caption, placeholder or tooltip) skips principles 1, 4 and 8.
 1. Before you create a page, or add, move or regroup its fields, groups or islands, tell the user the page's one question and the order a user fills the page in, and fields and groups follow that order (default).
-2. Native components, the template's containers and spacing (default): an addition looks like the rest of base Creatio. A look that a component's native inputs give (`appearance`, colour, font, size, border: `get-component-info`) needs no confirmation on what you add, on a page this task creates or for a change the user named, nor do shifts and resizes these cannot avoid. Any other change to a component already on the page needs a yes, "just apply" or "do not ask" first (pass/fail): one question with component, setting and result (2026-12-28). Change only what the task needs. A change for every page is the theme (`theming`).
+2. Native components, the template's containers and spacing (default): an addition looks like the rest of base Creatio. A look that a component's native inputs give (`appearance`, colour, font, size, border: `get-component-info`) needs no confirmation on what you add, on a page this task creates or for a change the user named (a problem or result alone is not one, a repair with one native way and same look is), nor do shifts and resizes these cannot avoid. Any other change to a component already on the page needs a yes, "just apply" or "do not ask" first (pass/fail): one question with component, setting and result (2026-12-28). Change only what the task needs. A change for every page is the theme (`theming`).
 3. No-code first, custom CSS last (clio policy, clio 8.1.0.101 or later). Custom CSS includes `styles`, `classes` and `extraStyles`: apply only after explaining that no native option exists, warning of no upgrade compatibility, and getting an explicit yes; on decline offer the nearest native one. "Just apply" from the user waives the question, never the one-line upgrade-risk warning.
-   "No code" or "standard components only" holds until the user lifts it ("just apply" does not): no custom CSS, JavaScript, C# or custom components; business rules are fine. A page-body setting not known to be in the Designer is code too, unless an added component's recipe or guide needs it: offer the no-code way (a list's cut text: `page-modification-fields-and-lists-details`, *Row height*), write it only after a yes (2026-12-28).
+   "No code" or "standard components only" holds until the user lifts it ("just apply" does not): no custom CSS, JavaScript, C# or custom components; business rules are fine. A page-body setting not known to be in the Designer is code too, unless an added component does not work without it: offer the no-code way (a list's cut text: `page-modification-fields-and-lists-details`, *Row height*), write it only after a yes (2026-12-28).
 4. Before calling a page done, check the rendered page against *Balance the page*, *Islands* and *Spacing grid* in `page-modification-layout`; fix a failure or put it to the user, never defer it (default).
 5. A field is required only when the record cannot be saved or processed without it; every required field is on the first screen of the page opened for a new record (default).
 6. Colour is never the only signal (pass/fail): a status, an error or a choice also carries text, an icon or a shape (WCAG 2.2 SC 1.4.1).
@@ -22,7 +22,7 @@ Product decisions of 2026-12-09 (1, 2 and 7: 2026-12-10), unless marked otherwis
 9. A page that adds or edits a record fits the task: a mini page when the task fills the fields of one step or is role-specific (a quick add from a list, one change with its reason), the full page when it needs the record's tabs or related lists (default). A field the user fills only after the record exists (a resolution, a close reason) is not on the page that adds it (default). Guide the input with validation, input and lookup filtering, defaults and auto-substitution (`business-rules`, `page-schema-validators`), and configure the fields copied with a record. Product decisions of 2026-12-07 and 2026-12-10.
 
 Change -> sub-guide
-A change reads every row that matches it, and where two differ, the surface's guide (a dashboard, a lookup, a widget) wins, never over principles 2 and 3; a review reads every row whose element is on the page. Writes (binding, inserts, save) follow the `page-modification` GATE.
+A change reads every row that matches it, and where two differ, the surface's guide (a dashboard, a lookup, a widget) wins, but not over an approval or limit in principles 2 and 3; a review reads every row whose element is on the page. Writes follow the `page-modification` GATE.
 | Your change, or what a review looks at | get-guidance name |
 | --- | --- |
 | record page layout: islands, metrics and charts, balance, spacing, expansion panels, area colours | `page-modification-layout` |
@@ -33,9 +33,9 @@ A change reads every row that matches it, and where two differ, the surface's gu
 | the record Feed or the Attachments list | `page-modification-standard-components` |
 | template-supplied tab containers, attachments toolbar and tag chips | `page-modification-template-supplied-parts` |
 | what any caption, title, label, placeholder, tooltip or step name says: wording, terms, case, translation | `page-modification-labels-and-text` |
-| how any caption, title, label, placeholder, tooltip or step name text is bound and registered as a resource | `page-schema-resources` |
+| how any such text is bound and registered as a resource | `page-schema-resources` |
 | the size of a modal window, popup or mini page | `page-modal-size` |
-| a mini page, modal or message dialog, its fields' label position and its text | `page-modification-dialogs` |
+| a mini page, modal or message dialog, its label position and text | `page-modification-dialogs` |
 | colours of lookup values, status chips | `lookup-colors` |
 | a metric, gauge, chart or list widget on a record page: whether an amount field gets one, where it goes, the side column, charts on a data tab, metric rows | `page-modification-widgets` |
 | a dashboard or home page: widget sizes, rows, card theme | `dashboard-and-home-page-layout` |
@@ -43,4 +43,4 @@ A change reads every row that matches it, and where two differ, the surface's gu
 | a widget's colour, a metric's icon | `widget-color-and-icon` |
 | review, audit or design judgement of a page | for each element on the page, its row in this table, plus the principles; cite the guide in each finding; change nothing unless asked |
 
-A mixed review and change ("check and fix this page") is a change: follow the `page-modification` GATE and the review row.
+A mixed review and change ("check and fix this page") is a change: follow the GATE and the review row.

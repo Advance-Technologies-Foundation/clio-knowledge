@@ -88,7 +88,7 @@ public sealed class PageModificationDialogsGuidanceTests
 
         // Assert
         cardRows.Should().ContainSingle(because: "the card is the one map of design guides, one row per guide");
-        cardRows[0].Should().Contain("a mini page, modal or message dialog, its fields' label position and its text")
+        cardRows[0].Should().Contain("a mini page, modal or message dialog, its label position and text")
             .And.NotContain("deadline", because: "a deadline's timer belongs to the fields guide")
             .And.NotContain("amount", because: "an amount's metric belongs to the widgets guide")
             .And.NotContain("step-by-step", because: "step-by-step pages have their own guide");
