@@ -23,8 +23,8 @@ A script task in a sub-process also shares code, but every caller starts one mor
 
 ## Use a task that somebody else wrote
 The user names "our step" or "a colleague's step", or the step may exist already: look before you build one. Gate: the contract of `list-user-tasks` has `search`; without it use `execute-esq` as in "Change a task that is in use".
-1. `list-user-tasks` with `search`: every word must occur in the code or the caption, so send ONE word, then a synonym. It covers all tasks, on the palette or not. Several fit: compare their signatures and name them to the user when the request does not decide. None fits: say so and offer to write it; do not take a near one or build a copy silently.
-2. `get-user-task-signature` with the code of the task: map by the `name` of each parameter, never by a guess.
+1. `list-user-tasks` with `search`: every word must occur in the code or the caption, so send ONE word, then a synonym. It covers all tasks, on the palette or not. Several fit: compare their signatures and name them to the user when the request does not decide. None fits: say so and offer to write it; do not take a near one or build a copy silently. An empty answer is about these words only: for the tasks of one package search its name prefix (`Usr`) and read `package`.
+2. `get-user-task-signature` with `user-task-name` = the code of the task: map by the `name` of each parameter, never by a guess.
    - `useInstead`: build that element type, not a `userTask`. `note`: the task cannot be built here; it says what to use.
    - Direction `Variable` = not declared. Take it from the captions and descriptions; still unclear: read the code with `get-schema`.
    - `isRequired` is not checked at run time: an input without a value starts empty and nothing reports it. Fill every input or tell the user which one stays empty.
