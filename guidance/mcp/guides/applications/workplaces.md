@@ -168,8 +168,8 @@ children in the database but NOT in the package, and their `Id` values are then 
 carry aborts the cascade half-done.
 
 ## New apps start in a default workplace
-`create-app` registers its section in `My applications` and ships that placement as a
-`SysModuleInWorkplace` binding — the app does NOT appear in a business workplace on its own.
+When its template creates a section, `create-app` registers it in `My applications` with
+a shipped `SysModuleInWorkplace` binding — the app does NOT appear in a business workplace on its own.
 `My applications` may not pre-exist (`create-app` CREATES it, so it can be missing from the `Name`
 list you show), and it is NOT neutral: the one `SysAdminUnitInWorkplace` row `create-app` ships grants
 `System administrators` only. Once the target and audience are agreed, MOVE the app out — call the

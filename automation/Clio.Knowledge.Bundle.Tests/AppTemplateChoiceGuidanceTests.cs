@@ -10,33 +10,32 @@ namespace Clio.Knowledge.Bundle.Tests;
 [TestFixture]
 public sealed class AppTemplateChoiceGuidanceTests
 {
-    private static string Read(params string[] path) =>
-        System.Text.RegularExpressions.Regex.Replace(
-            File.ReadAllText(Path.Combine([ProcessGuideSet.FindRepositoryRoot(), "guidance", "mcp", "guides", .. path])),
-            @"\s+", " ");
+    private static string Read(string guide) =>
+        NonResidentToolCallGuidanceTests.Collapse(
+            ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), $"guidance/mcp/guides/{guide}"));
 
     [Test]
     [Description("app-modeling owns the template choice, including what to do when the request is unclear or nobody can answer.")]
     public void AppModeling_ShouldOwnTheTemplateChoice()
     {
         // Act
-        string guide = Read("applications", "app-modeling.md");
+        string guide = Read("applications/app-modeling.md");
 
         // Assert
         guide.Should().Contain("Users manage records in the app: `AppFreedomUI`.",
             because: "an ordinary app must keep its starter section");
-        guide.Should().Contain("The app has no section of its own (shared schemas, a library, an integration package): `EmptyApp`",
+        guide.Should().Contain("The app needs neither a section nor a home page (shared schemas, a library, an integration package): `EmptyApp`",
             because: "an agent that does not know the empty template creates a section and then deletes it");
         guide.Should().Contain("Unclear: ask the user. Cannot ask: `EmptyApp`, and say so in the final summary",
             because: "a section can be added later, but removing an unwanted one leaves a table behind");
     }
 
     [Test]
-    [Description("app-modeling says what EmptyApp leaves out, and does not claim that every create-app call creates a section.")]
+    [Description("app-modeling says what EmptyApp leaves out, and allows adding the first section later.")]
     public void AppModeling_ShouldSayWhatEmptyAppLeavesOut()
     {
         // Act
-        string guide = Read("applications", "app-modeling.md");
+        string guide = Read("applications/app-modeling.md");
 
         // Assert
         guide.Should().Contain("no section, schemas or package dependencies, and no `canonical-main-entity-name`.",
@@ -45,8 +44,34 @@ public sealed class AppTemplateChoiceGuidanceTests
             because: "a package that depends on nothing refuses BaseEntity as a parent");
         guide.Should().Contain("`AppFreedomUI` creates: a package named after `code`",
             because: "the list of generated artifacts holds for the section template only");
-        guide.Should().NotContain("`create-app` creates: a package",
-            because: "EmptyApp creates none of the listed section, entity and pages");
+        guide.Should().Contain("`create-app-section` is only for a section the app lacks: its first",
+            because: "an app created with EmptyApp may get its first section later");
+    }
+
+    [Test]
+    [Description("The dependency guide recognizes the error an empty dependency list causes.")]
+    public void PackageDependencies_ShouldRecognizeAnUnavailableParent()
+    {
+        // Act
+        string guide = Read("backend/package-dependencies.md");
+
+        // Assert
+        guide.Should().Contain("`Parent schema '<X>' is not available for package '<P>'`",
+            because: "an agent looks the error up in the guide that owns dependencies");
+        guide.Should().Contain("add one only for the missing-dependency symptoms above",
+            because: "the guide must not forbid the dependency this error asks for");
+    }
+
+    [Test]
+    [Description("The placement guide does not promise a section for a template that creates none.")]
+    public void Workplaces_ShouldLimitTheDefaultPlacementToTemplatesWithASection()
+    {
+        // Act
+        string guide = Read("applications/workplaces.md");
+
+        // Assert
+        guide.Should().Contain("When its template creates a section, `create-app` registers it in `My applications`",
+            because: "an agent must not search for the section and bindings of an EmptyApp app");
     }
 
     [Test]
@@ -66,7 +91,7 @@ public sealed class AppTemplateChoiceGuidanceTests
     public void ExistingAppMaintenance_ShouldCoverTheFirstSection()
     {
         // Act
-        string guide = Read("applications", "existing-app-maintenance.md");
+        string guide = Read("applications/existing-app-maintenance.md");
 
         // Assert
         guide.Should().Contain("\"add a new section to this existing app\" (the first one too)",
