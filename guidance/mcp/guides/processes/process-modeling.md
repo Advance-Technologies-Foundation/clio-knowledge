@@ -39,6 +39,7 @@ modify safety); every other topic has its own owner -- read the one your task ne
   * `process-send-email-template` - the Send email element's TEMPLATE message.
   * `process-approval` - the Approval element and its two notifications.
   * `process-preconfigured-page` - the Pre-configured page element and the page facts to read first.
+  * `process-page-swap` - another page in steps that exist, Classic UI to Freedom UI included.
   * `process-sub-process` - the Sub-process element: callee, mirrored parameters, resync.
   * `process-sub-process-when` - WHEN a request needs more than one process: D1, D2, D4.
   * `process-activity-connections` - the "Connected to" links of the Activity a task creates.
@@ -105,7 +106,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 1. Translate the request into a graph (starts, activities, flows, ends, parameters, mappings) and
    name them per N1-N10 in `process-naming` (a build: the card's Names block).
    ONE START PER TRIGGER the process must react to: a process run both when a record is ADDED and
-   when it is CHANGED carries TWO signal starts, not two processes and not one trigger. Signal, timer and message starts may be several; the SIMPLE (manual) start only
+   when it is CHANGED carries TWO signal starts, not two processes and not one trigger. Signal and timer starts may be several (a message start is no trigger); the SIMPLE (manual) start only
    once (`validate-process-graph` R3 and the build enforce it). Two starts need
    CrtProcessBuilder 1.6.2.24 or later on the environment AND clio 8.1.0.131 or later; older ones refuse
    the second start (`process-modeling-details`). Starts sharing a chain: `process-multi-start`.
@@ -150,11 +151,12 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 - Do NOT run `compile-creatio` to "make a process runnable" unless its save WARNED it cannot run until
   compiled (a `scriptTask`; then pass `process-name`), and do NOT read a raw system record
   (`odata-read`/`execute-esq`) to decide readiness - read status back with `describe-business-process mode=full`.
-  No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS exactly two
-  things pull a compile in, both C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
-  `userTask` with an after-activity-save script; all else, USING a compiled user task included, runs
-  without one. Other schemas (source code, business objects, value lists, a CUSTOM user-task
-  schema - `process-element-catalog`) carry their own compile obligations.
+  No `NeedXxx` / `IsXxx` column of a raw read is a compile instruction. WITHIN A PROCESS three
+  things pull a compile in. Two are C# YOU authored: a `scriptTask` (with the `methods` it calls) and a
+  `userTask` with an after-activity-save script. The third is an existing process the runtime does not interpret:
+  ANY edit of it owes a compile, and until then it runs as BEFORE the edit, with no error. All else, USING a
+  compiled user task included, runs without one. Other schemas (source code, business objects, value lists,
+  a CUSTOM user-task schema - `process-element-catalog`) carry their own compile obligations.
 
 == Set what was asked for, and nothing else ==
 - An OPTIONAL field the request did not mention stays OUT of the descriptor: it changes behaviour nobody
@@ -164,7 +166,8 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   process built earlier in the session.
 
 == Modifying an existing process — safety rules (modify-business-process) ==
-- ALWAYS `describe-business-process mode=full` first, and re-describe after the edit.
+- ALWAYS `describe-business-process mode=full` first. Confirm the edit from the write's own digest (`changes`).
+  It only NAMES a changed element: read its new values with `element=<name>`. No digest, no reason: re-describe.
 - The modify path runs NO structural validation (only create validates the graph):
   `removeElement` / `removeFlow` can leave the process unreachable or with dangling paths, yet the save
   succeeds. `removeElement` also CASCADES - it deletes every flow touching the element and the
@@ -178,7 +181,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
   `process-branch-conditions` owns the same rule for `setFlow` and `setFlowCondition`.
 - Before removals, run `validate-process-graph` on the graph AS IT WILL BE after your operations, and confirm
   destructive removals with the user.
-- Constructs the builder cannot create (inclusive/event-based gateways, message starts, event sub-processes;
+- Constructs the builder cannot create (inclusive/event-based gateways, custom-signal starts, event sub-processes;
   full list in `process-element-catalog`) survive a save untouched as data - but you CAN still remove or
   rewire them by name, unwarned.
 - The SUB-PROCESS element is NOT on that list - it is buildable (`type:"subProcess"`, from CrtProcessBuilder

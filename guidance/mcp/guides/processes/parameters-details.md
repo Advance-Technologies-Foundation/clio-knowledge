@@ -108,7 +108,7 @@ rule; read that first.
   * a Formula writing a parameter that still carries a binding wins over it.
 - Signal starts on ONE object that share a chain merge their record Ids with `mergeFrom` instead
   (`process-multi-start`). A Formula per branch - the shape below - SETS a shared parameter everywhere else
-  (starts on different objects, a timer or message start, gateway branches), and also for these two starts on
+  (starts on different objects, a timer start, gateway branches), and also for these two starts on
   a clio whose `create-business-process` contract does not name `mergeFrom`:
 ```
 "elements": [

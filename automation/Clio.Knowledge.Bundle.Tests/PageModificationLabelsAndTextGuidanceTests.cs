@@ -97,7 +97,7 @@ public sealed class PageModificationLabelsAndTextGuidanceTests
 
         // Assert
         wording.Should().StartWith("| what any caption, title, label, placeholder, tooltip or step name says");
-        resources.Should().StartWith("| how any caption, title, label, placeholder, tooltip or step name text is bound and registered",
+        resources.Should().StartWith("| how any such text is bound and registered",
             because: "a caption change reads both rows: the words here, the binding and registration there");
     }
 

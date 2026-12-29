@@ -6,6 +6,7 @@ It does not own component payloads: call `get-component-info` for the exact type
 for ListWidget also fetch `crt.DataGrid` and follow its embedded assembly documentation.
 Read `dashboard-and-home-page-layout` for placement and styling, `related-list` for master-detail
 dependencies, `esq-filters-frontend` for filter syntax, and `page-schema-resources` for localization.
+For values cut with an ellipsis read `page-modification-fields-and-lists-details` (*Row height*).
 Mobile and custom/programmatically populated collections are outside this recipe.
 
 ## Distinguish the two meanings of items

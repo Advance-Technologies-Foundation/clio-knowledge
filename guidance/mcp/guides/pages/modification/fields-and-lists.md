@@ -113,21 +113,21 @@ Special and choice controls
 
 List columns
 For the section list and every related list. Widths and cut values exist only on the rendered page, so these rules
-are checked there only, with data, in the first-screen window (`page-modification-design`).
+are checked there only, with data, in the first-screen window (`page-modification-design`). An existing list changes
+only as principle 2 allows.
 - **Nothing is cut (pass/fail).** No value or header ends in an ellipsis; money shows the whole amount with its
-  currency. The list's title and its panel's title are not cut either.
+  currency. The list's and its panel's titles are not cut either. When width
+  does not help: `page-modification-fields-and-lists-details`, *Row height*.
 - **Every column has a width (default):** `width` on each column definition. Without it a column takes its type's
   default (unverified: platform UI source, not measured; *Evidence*): text 250 px, lookup and date-time 200, number
-  and time 120, date 100, boolean 76, so six text or lookup columns need 1,200 px or more. A date, a code, a count or
+  and time 120, date 100, boolean 76. A date, a code, a count or
   a checkbox is narrow; a name or a description is wide. Shorten a caption rather than cut it (*Overdue*, not *Is
   overdue*).
 - **The columns fill the list's width (pass/fail):** measured, not judged by eye, the columns end at the list's right
-  edge with no empty band. Spare width goes to names, descriptions and accounts; a list missing a column its user
-  needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true` hugs the content).
+  edge. Spare width goes to names, descriptions and accounts; a list missing a column its user needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true` hugs the content).
 - **A horizontal scroll is the last resort (default).** Before it, narrow the columns to their values and remove the
-  least needed ones (they stay in the column settings); never cut a value to avoid it. When the columns the user
-  needs still do not fit, the list scrolls, and you tell the user which list scrolls and which columns are past its
-  edge.
+  least needed ones (they stay in the column settings); never cut a value to avoid it. If the needed columns still
+  do not fit, the list scrolls: tell the user which columns are past its edge.
 - **The record's name and its status come first, visible without scrolling (pass/fail)**, as does the column the user
   decides by.
 - **Height follows the rows (pass/fail):** no inner scroll, and no fixed height leaving a blank band below a short

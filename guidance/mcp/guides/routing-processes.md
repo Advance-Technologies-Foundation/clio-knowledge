@@ -32,7 +32,8 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - WAIT inside a run (a delay, one record's change, another process's signal), THROW a signal to other processes (confirm first),
     or hand over between parallel branches with a message: the intermediate events (`timerWait`, `signalWait`,
     `signalThrow`, `messageWait`, `messageThrow`) -> name=process-intermediate-events
-    then, for the name rules, reading one back, a message pair with an event sub-process or the evidence ->
+    then, for a message start (`messageStart`: a second branch of the SAME run, started by a throw; an e-mail, a chat or
+    another process never starts it), the name rules, reading one back, a message pair with an event sub-process or the evidence ->
     name=process-intermediate-events-details
   - READ records from inside a process (one record, a collection, a count or an aggregate) ->
     name=process-read-data
@@ -121,7 +122,7 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - show a user a Freedom UI page mid-process and wait for a completing button ->
     name=process-preconfigured-page
   - WHICH processes open a page (retire, replace or delete it), or move steps from a Classic UI page to a
-    Freedom UI page -> name=process-preconfigured-page, its section on steps that exist: `clio-run` with
+    Freedom UI page -> name=process-page-swap: `clio-run` with
     `find-process-page-usages` finds the steps, never a search by process names
   - the "Connected to" links of the activity a task creates -> name=process-activity-connections
   - plan or validate a graph against the R1-R20 connection rules, a validate-process-graph finding names an

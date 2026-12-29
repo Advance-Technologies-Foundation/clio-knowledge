@@ -57,10 +57,10 @@ precondition kept next to the instruction it guards - names that guide as the ow
   ALONE and FIRST: request it in a call of its own and read it before you request any other process
   article, then the article of each element you use (process-digest's Articles list)
   - which processes open a page, or replace a page in them: `clio-run` `find-process-page-usages`, never process
-    names -> name=process-preconfigured-page
+    names -> name=process-page-swap
   - EVERY other process row - which article per element or need (parameters, files, formulas, branches,
     emails, sub-processes, versions, connections, tracing) and the evidence behind a rule -> name=routing-processes,
-    after process-digest; read it before editing or running an EXISTING process (which version runs comes first)
+    after process-digest; read it before editing, running or explaining an EXISTING process (which version runs comes first)
 - Entities & schemas: create/modify schema, app / schema modeling -> name=app-modeling
   - DB-first schema creation in a Git-first workspace, or preparing a workspace push after server-side changes -> name=app-modeling
   - resolve a Git conflict in a Creatio package artifact -> name=creatio-three-way-merge
@@ -85,7 +85,7 @@ precondition kept next to the instruction it guards - names that guide as the ow
 - Printables (SysModuleReport: MS Word; FastReport, DevExpress) -> name=word-printable
 - Email content: read, edit, or copy a marketing email (`BulkEmail`) or message template (`EmailTemplate`), including Beefree `BfEmailTemplate` and legacy `TemplateConfig` variants -> name=email-templates
 - Applications, deploy & ops: deploy & provisioning -> name=deploy-lifecycle
-  - switch a registered environment's file system mode (FSM) on/off (get-fsm-mode / set-fsm-mode), or link/unlink packages from a local repository (link-from-repository-*) -> name=fsm-mode
+  - switch a registered environment's file system mode (FSM) on/off (get-fsm-mode / set-fsm-mode), or link/unlink packages from a local repository (link-from-repository-*), or see a client JS edit without a push -> name=fsm-mode
   - implement application or session lifecycle hooks with IAppEventListener / AppEventListenerBase -> name=application-listener
   - assembly package (own csproj/DLL), C# background job (IJobExecutor) -> name=assembly-package
   - backend localizable values, schema ownership, culture fallback, or localization tests -> name=localizable-values; for Freedom UI page resources also read name=page-schema-resources
