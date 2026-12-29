@@ -217,13 +217,13 @@ public sealed class PageModificationDesignGuidanceTests
             .And.Contain("on manual, tell the user what to compare")
             .And.Contain("tell the user the ratio and a more contrasting option; they decide")
             .And.Contain("default: do it unless you tell the user the reason not to. heuristic: tell the user the reasoning.")
-            .And.Contain("A look that a component's native inputs give (`appearance`, colour, font, size, border: `get-component-info`) needs no confirmation on what you add, on a page this task creates or for a change the user named (a problem or result alone is not one, a repair with one native way and same look is), nor do shifts and resizes these cannot avoid.")
+            .And.Contain("With the look that native inputs give (`appearance`, colour, font, size, border: `get-component-info`), no confirmation is needed for what you add, a page this task creates, a change the user named (a problem or result alone is not, a requested repair with one native way and same look is) and the shifts and resizes these cannot avoid.", because: "a repair nobody asked for, such as binding an older widget, still needs a yes")
             .And.Contain("Any other change to a component already on the page needs a yes, \"just apply\" or \"do not ask\" first (pass/fail): one question with component, setting and result (2026-12-28). Change only what the task needs.")
             .And.Contain("fix a miss before the page is done (one already there: report it)")
             .And.Contain("\"No code\" or \"standard components only\" holds until the user lifts it (\"just apply\" does not): no custom CSS, JavaScript, C# or custom components; business rules are fine.")
             .And.Contain("A page-body setting not known to be in the Designer is code too, unless an added component does not work without it: offer the no-code way")
             .And.Contain("write it only after a yes (2026-12-28).")
-            .And.Contain("A change reads every row that matches it, and where two differ, the surface's guide (a dashboard, a lookup, a widget) wins, but not over an approval or limit in principles 2 and 3;")
+            .And.Contain("A change reads every row that matches it, and where two differ, the surface's guide (a dashboard, a lookup, a widget) wins, but principles 2 and 3 decide what needs a yes or is code;")
             .And.Contain("no custom CSS (`styles` / `classes` / `extraStyles`) the user did not confirm under principle 3, compared with the page before the edit")
             .And.Contain("Colour is never the only signal (pass/fail): a status, an error or a choice also carries text, an icon or a shape (WCAG 2.2 SC 1.4.1).")
             .And.Contain("A text-only change (a caption, placeholder or tooltip) skips principles 1, 4 and 8.")
@@ -240,6 +240,7 @@ public sealed class PageModificationDesignGuidanceTests
     }
 
     [TestCase("guidance/mcp/guides/dashboards/design.md", "A widget that was unbound before this task: report it and bind it only as `page-modification-design` principle 2 allows, because its numbers change for everyone.")]
+    [TestCase("guidance/mcp/guides/dashboards/layout.md", "Both are part of adding the tile: do them without a question and name them in the report.")]
     [TestCase("guidance/mcp/guides/dashboards/design.md", "the dashboard is NOT done until every one you added is bound")]
     [TestCase("guidance/mcp/guides/platform/mobile/page-modification.md", "| Applies: ask first; re-rowing the siblings of a widget you add is part of the addition; \"no code\" holds until the user lifts it and does not forbid business rules |")]
     [Description("A surface guide points to the card's approval rule or repeats it, so it never orders a silent change to a component that was on the page before the task.")]

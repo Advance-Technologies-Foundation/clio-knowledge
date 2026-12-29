@@ -117,7 +117,7 @@ public sealed class PageModificationLayoutGuidanceTests
             .And.Contain("A Contact or Account field gets that record's profile island in the side column (default)")
             .And.Contain("Everything you add takes a product size, a step of the scale: the step nearest the stand's own value where the stand shows one")
             .And.Contain("bind its `visible` to the lookup (`page-schema-converters`), or, when the user asked for no code, hide it while the lookup is empty with a page business rule (`business-rules`).")
-            .And.Contain("On a page that was there before this task, propose what to move, collapse or remove, and ask before you do it (`page-modification-design` principle 2).")
+            .And.Contain("On a page that was there before this task, propose what to move, collapse or remove, and do it only as `page-modification-design` principle 2 allows.")
             .And.Contain("The registry does not show what the stand has installed: before choosing, check `CrtCustomer360App` on the target with `list-packages`.")
             .And.Contain("When the package is not installed, build the island by hand with the island recipe (*Islands*)")
             .And.Contain("This way is not yet checked on a stand: say so when you offer it.")

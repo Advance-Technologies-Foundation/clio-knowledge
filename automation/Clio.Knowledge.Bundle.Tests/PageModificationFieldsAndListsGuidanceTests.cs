@@ -272,7 +272,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**The columns fill the list's width (pass/fail):** measured, not judged by eye")
             .And.Contain("`fitContent: false` on `crt.DataGrid`")
             .And.Contain("**A horizontal scroll is the last resort (default).**")
-            .And.Contain("remove the least needed ones (in an existing list ask first: principle 2;")
+            .And.Contain("An existing list changes only as principle 2 allows.")
             .And.Contain("**The record's name and its status come first, visible without scrolling (pass/fail)**")
             .And.Contain("**Height follows the rows (pass/fail):**")
             .And.Contain("**Every 1:M child object of this record gets a related list on the record page, with a working add flow (default).**")
