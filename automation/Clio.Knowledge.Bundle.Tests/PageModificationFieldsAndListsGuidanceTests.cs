@@ -272,6 +272,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("**The columns fill the list's width (pass/fail):** measured, not judged by eye")
             .And.Contain("`fitContent: false` on `crt.DataGrid`")
             .And.Contain("**A horizontal scroll is the last resort (default).**")
+            .And.Contain("remove the least needed ones (existing list: `page-modification-design` principle 2;")
             .And.Contain("**The record's name and its status come first, visible without scrolling (pass/fail)**")
             .And.Contain("**Height follows the rows (pass/fail):**")
             .And.Contain("**Every 1:M child object of this record gets a related list on the record page, with a working add flow (default).**")
@@ -329,7 +330,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("`features.rows.multiline: { \"enable\": true, \"height\": \"medium\" }`", because: "the setting is native, so nobody writes CSS for it")
             .And.Contain("take the whole object from the page's merged bundle and change only this key", because: "a partial `features` drops the row checkboxes and the inline edit without a warning")
             .And.Contain("has no such setting: say so whenever you offer or write it.", because: "a user who named the row height must still learn that the page now holds a setting the Designer does not show")
-            .And.Contain("either one needs a yes first, unless the user named it (`page-modification-design`, principle 2)", because: "both ways to show the text change a component already on the page")
+            .And.Contain("On a list already on the page do either one only as `page-modification-design` principle 2 allows.", because: "both ways to show the text change a component already on the page")
             .And.Contain("offer the menu first and write this only after their yes (`page-modification-design`, principle 3)", because: "the page setting is code for a user who asked for none")
             .And.Contain("It changes the list for that user only", because: "a user must not expect the menu to change the list for everyone")
             .And.Contain("up to 3 lines, `large` 7, `extraLarge` 11, and the rest is cut", because: "a longer value stays cut, and the agent must not promise the full text")
@@ -339,6 +340,7 @@ public sealed class PageModificationFieldsAndListsGuidanceTests
             .And.Contain("act on that folder only", because: "a height saved in a folder does not change the list outside it")
             .And.Contain("Saved list settings win over it", because: "without this an agent reports a page setting that the user never sees")
             .And.Contain("*Restore default settings* clears only the user's own settings; defaults saved for everyone stay", because: "restoring does not help a user who sees a default saved for everyone");
+        ReadRaw(DetailsPath).Should().MatchRegex(@"(?m)^Row height\r?$", because: "three guides point to this heading");
         Flat(CardPath).Should().Contain($"`{DetailsId}`, *Row height*", because: "an agent on a no-code task reads the card, not this guide");
         Flat(GuidePath).Should().Contain($"`{DetailsId}`, *Row height*", because: "a request without a no-code limit reaches the list columns rule first");
         Flat("guidance/mcp/guides/dashboards/list-widget.md").Should().Contain($"`{DetailsId}` (*Row height*)", because: "a dashboard list is the surface where the text is cut");

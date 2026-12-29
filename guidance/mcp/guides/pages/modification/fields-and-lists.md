@@ -123,12 +123,12 @@ are checked there only, with data, in the first-screen window (`page-modificatio
   a checkbox is narrow; a name or a description is wide. Shorten a caption rather than cut it (*Overdue*, not *Is
   overdue*).
 - **The columns fill the list's width (pass/fail):** measured, not judged by eye, the columns end at the list's right
-  edge with no empty band. Spare width goes to names, descriptions and accounts; a list missing a column its user
+  edge. Spare width goes to names, descriptions and accounts; a list missing a column its user
   needs gets it. The list spans its panel: `fitContent: false` on `crt.DataGrid` (`true` hugs the content).
 - **A horizontal scroll is the last resort (default).** Before it, narrow the columns to their values and remove the
-  least needed ones (they stay in the column settings); never cut a value to avoid it. When the columns the user
-  needs still do not fit, the list scrolls, and you tell the user which list scrolls and which columns are past its
-  edge.
+  least needed ones (existing list: `page-modification-design` principle 2; they stay in the column
+  settings); never cut a value to avoid it. If the needed columns still do not fit, the list scrolls: tell the user
+  which columns are past its edge.
 - **The record's name and its status come first, visible without scrolling (pass/fail)**, as does the column the user
   decides by.
 - **Height follows the rows (pass/fail):** no inner scroll, and no fixed height leaving a blank band below a short
