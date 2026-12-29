@@ -19,21 +19,18 @@ home pages of a Sales/Service Enterprise environment on 2026-10-15 and their 76 
 settings on 2026-10-22, and re-read unchanged on Creatio 10.3.1163.0 on 2026-11-18. The home-page
 widths were chosen from runtime screenshots on 2026-10-22. The reference is the Accounts analytics
 dashboard (`AccountsAnalyticsDashboard`). The stock home pages' metric tiles are `rowSpan` 2 with size L.
-Home page tiles measured on the rendered page, Creatio 10.3.1313, 2026-12-28, width 4 of 12 columns:
-- In one 64px row: the title (14px) and a size S value (20px) fit with 7px to spare, the icon too; size M (28px)
-  leaves 2px. An indicator with a comparison (`bottom` or `right`) shows its title and the comparison but hides its
-  value and icon. In two rows (136px) everything shows, with about 50px empty.
-- With `Main` `rows` merged to `minmax(64px, max-content)`, a row holding indicators with a comparison grows to
-  80px and shows everything; a row of queue islands stays 64px. A `crt.GridContainer` with `rows`
-  `minmax(max-content, 32px)` sizes its tiles to 80px too, but inside a fixed 64px `Main` row it is cut. In a row
-  `crt.FlexContainer` the indicators shrink to their content's width (197px).
+Home page, Creatio 10.3.1313, 2026-12-28: one 64px row hides the value and icon of a tile with a comparison; two
+rows (136px) leave about 50px empty.
+Target height, rendered, Studio, 2026-12-29, 1470x748, `BaseHomePage` and `BaseDashboardTemplate`
+with `Main` `rows` `minmax(36px, max-content)`: an indicator with a comparison at `rowSpan` 2, size S, `bottom` is
+82px on both, its title, icon, value, chip and comparison text visible, the navigation panel open too. In those rows
+a chart of 6 rows and a list of 5 read well. Not measured: a comparison text that wraps, a tile 2 columns wide.
 Charts, lists and pivots on the rendered page, Creatio 10.3.1313, 2026-12-28, 8 categories at 443 and 670 px wide
 (width changed nothing):
 - Bar or line: 136px drops every second label; 172px shows every label with 2 axis ticks; 208px 5 ticks. Doughnut:
   no ring at 136px, a small ring at 172-208px. So 3 rows of the home grid (208px), 5-6 of the dashboard grid.
 - List: 1 record in 136px, 3 in 208px, 5 in 280px. Pivot: 37px a group plus about 140px; 424px showed 7 of 8 groups.
-- Tabbed list: `bodyBackgroundColor` `"primary"` left the tab body `rgba(0, 0, 0, 0)`; unset it was white,
-  `"primary-500"` blue; `fullHeight` and `borderRadius` changed nothing.
+- Tabbed list: `"primary"` left the tab body `rgba(0, 0, 0, 0)`; unset it was white, `"primary-500"` blue.
 
 ## Core rules (in priority order)
 
@@ -45,39 +42,39 @@ Hard rules unless the user explicitly overrides one.
    charts. On an existing page follow "Adding to an existing page". A surface that covers several
    subjects is split into LABELED sections (a header and spacing, never card color), each its own
    metric block and chart rows.
-2. SIZE: read the page grid first; a metric tile takes the size and text size of its SURFACE ("Metric
-   tile size"), and new rows take the widths of its surface ("Row widths"). Charts are sized by type
-   ("Widget catalog").
-3. STYLE: every widget is a plain-white card ("Card theme") and takes a color by MEANING; every metric
-   tile carries an icon chosen by meaning (both per `widget-color-and-icon`) and a title and text per
-   `indicator-widget`.
+2. SIZE: read the page grid first; a metric tile is about 80px ("Metric tile size"), new rows take the widths of
+   its surface ("Row widths"), charts are sized by type ("Widget catalog").
+3. STYLE: a plain-white card ("Card theme"), a color and a metric icon by MEANING (`widget-color-and-icon`), a
+   title and text per `indicator-widget`.
 
 ## Metric tile size
 
 Sizes come from the grid the tile goes into, never from a fixed height or a span copied from another grid (product
-decision of 2026-12-28).
+decisions of 2026-12-28 and 2026-12-29). TARGET: a tile with a title, a value and a comparison or context line is
+about 80px high on a record page, a home page and a dashboard; 100px or more means the rows do not suit it. The
+grid's `rows` and the span reach it, never a height on the tile.
 
 1. READ THE GRID: before placing a block, read with `get-page` (the merged `bundle.json`) the `columns`, `rows` and
    `gap` of the container it goes into. `Main`, a tab and an island each have their own grid.
 2. SPAN BY CONTENT: a tile takes the fewest rows in which it shows whole: its title, value and icon, and its
    comparison or context line when it has one. Height in px = `rowSpan` x row height + (`rowSpan` - 1) x gap, so
-   the same `rowSpan` renders a different height on another grid.
-3. CHANGE THE CONTAINER, NOT THE CONTENT: when the grid's row does not suit the tile (one row hides part of it, two
-   leave it mostly empty), let the rows grow with the content: merge the grid's `rows` to
-   `minmax(<its row height>, max-content)`. A widget that has too little height hides parts by itself (*Evidence*),
-   so never drop the comparison, the icon or the text size to fit a row.
-4. Blocks beside each other end together (BOTTOM ALIGNMENT in "Row widths").
+   the same `rowSpan` renders a different height on another grid; every span in this guide is for the grid it names.
+3. NEW PAGE: merge `Main` `rows` to `minmax(36px, max-content)`. An indicator with a comparison takes `rowSpan` 2, `text.fontSizeMode` "small", `comparison.position` "bottom";
+   charts and lists count their spans in the same rows ("Widget catalog"). A widget with too little height hides
+   parts by itself (*Evidence*), so never drop the comparison, the icon or the text size to fit a row.
+4. EXISTING PAGE: a change to `rows` changes every block's height, so recount every span in the same edit, or keep the grid
+   and take the span nearest to 80px.
 
-What the stock grids give (facts, *Evidence*):
+What the stock grids give (facts about the stock, not sizes to copy; *Evidence*):
 
-| Surface | `Main` rows | Metric `colSpan` | A metric tile shows whole in |
+| Surface | `Main` rows | Metric `colSpan` | Stock metric tile |
 |---|---|---|---|
-| Dashboard (`BaseDashboardTemplate`) | `28px` | 3, or 2 in a dense metric row | 3 rows (stock) |
-| Home page (`BaseHomePage`) | `64px` | per "Row widths" | 1 row without a comparison; with one, rows that grow |
+| Dashboard (`BaseDashboardTemplate`) | `28px` | 3, or 2 in a dense metric row | 3 rows = 100px |
+| Home page (`BaseHomePage`) | `64px` | per "Row widths" | 2 rows = 136px; 1 row hides a comparison |
 
-TEXT SIZE by role, as a token: the value stands out from its title and stays quieter than the page title; the
-stock tiles use `text.fontSizeMode` "medium" (size M) on a dashboard. On an existing page copy the sibling tiles'
-text settings instead ("Adding to an existing page"). The title and `text.template` follow "Metric title and text"
+TEXT SIZE by role, as a token: the value stands out from its title, quieter than the page title; stock tiles use
+`text.fontSizeMode` "medium" (size M) on a dashboard, a new page "small" (step 3). On an existing page copy the
+sibling tiles' text settings instead ("Adding to an existing page"). The title and `text.template` follow "Metric title and text"
 of `indicator-widget`.
 
 ## Row widths
@@ -125,12 +122,10 @@ WIDE TREND   [          line / timeline 12          ]
 - A chart row's widths sum to 12; mix widths only so they still do. Doughnuts come in threes at 4
   columns. Each surface's widths are in "Row widths".
 - Wide trends go last, full width when they have many time points.
-- Patterns from the product: a 6-tile metric row then [chart 4][chart 8] rows (a small breakdown
-  beside a wide trend); a metric block in columns 1-4 or 1-6 beside a focal doughnut (the reference
-  below); a 6-tile metric row then [bar 6][bar 6] then three doughnuts (by service, by category, by
-  channel).
+- Product patterns: 6 tiles then [chart 4][chart 8] (a breakdown beside a wide trend); a metric block in
+  columns 1-4 or 1-6 beside a focal doughnut (the reference below); 6 tiles, [bar 6][bar 6], three doughnuts.
 
-The reference, a metric block with a doughnut beside it (dashboard grid):
+The reference, a metric block with a doughnut beside it (stock dashboard grid, `28px` rows; recount in other rows):
 
 | Widget | Type, color, icon | `layoutConfig` |
 |---|---|---|
@@ -204,8 +199,8 @@ Height is `layoutConfig.rowSpan`; the widths below are for dashboards. SIZE FROM
 2026-12-28): a chart, list or pivot takes the fewest rows of its own grid in which it shows whole (READ THE GRID in
 "Metric tile size"); never a fixed `rowSpan` or pixel height, nor the platform default (chart 9, funnel 15, list/pivot
 9). Whole: a bar or line shows every category label and its value axis, a doughnut its ring, a list the records it is
-for, a pivot every group and its totals row; heights under *Evidence*. A METRIC TILE takes its surface size. A GAUGE
-ships 3 rows, too small for its arc: give it `rowSpan` 6, floor 5.
+for, a pivot every group and its totals row; heights under *Evidence*, in stock rows (36px rows: a chart about 6, a
+list of 5 records 5). A METRIC TILE: "Metric tile size". A GAUGE ships 3 rows, too small for its arc: on a stock dashboard give it `rowSpan` 6, floor 5.
 
 - Metric (indicator): a headline number (count, sum, average, min/max, a "without X" gap count). Size per
   this guide, color and icon per `widget-color-and-icon`, payload per `indicator-widget`.
@@ -238,17 +233,16 @@ ListTabs    crt.TabPanel      mode "tab", in `Main`: `colSpan` 12, `rowSpan` by 
 
 ## Finish checklist
 
-- `Main` rows read; every metric tile has its surface size, and every new metric row and chart row
-  follows its surface's "Row widths".
+- `Main` rows read; every metric tile is about 80px ("Metric tile size"); new rows follow "Row widths".
 - Metric tiles form one block at the top, never among the charts or appended at the bottom; on an
   existing page the tile was placed per "Adding to an existing page".
 - A widget beside a stack ends on the same row as the stack; every chart row sums to 12 columns.
 - Every widget is "without-fill" (home pages too); its color and every metric icon pass the checklist
   of `widget-color-and-icon`.
-- Every metric tile shows whole in its grid and has a text size by role (on an existing page its siblings'); its
-  title and `text.template` pass "Metric title and text" of `indicator-widget`.
+- Every metric tile shows whole and has a text size by role (on an existing page its siblings'); its title and
+  `text.template` pass "Metric title and text" of `indicator-widget`.
 - Each chart, list and pivot takes the fewest rows of its grid in which it shows whole ("Widget catalog"); each
-  gauge is 6 (floor 5).
+  gauge is 6 (floor 5) on a stock dashboard.
 - Multi-topic surfaces are split into labeled sections; lists the user switches between are one tabbed island
   ("Tabbed list").
 

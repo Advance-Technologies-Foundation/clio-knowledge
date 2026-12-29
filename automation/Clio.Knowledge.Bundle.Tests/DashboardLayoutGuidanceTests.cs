@@ -74,7 +74,7 @@ public sealed class DashboardLayoutGuidanceTests
     }
 
     [Test]
-    [Description("The layout guide sizes metric tiles and their text per surface from the Main grid rows read with get-page.")]
+    [Description("The layout guide aims metric tiles at about 80px through the Main grid rows and the span, keeps the stock heights as facts, and sizes their text per surface.")]
     public void LayoutGuide_ShouldSizeMetricTilesPerSurface()
     {
         // Arrange
@@ -87,12 +87,14 @@ public sealed class DashboardLayoutGuidanceTests
         // Assert
         section.Should().ContainAll(["`rows`", "`Main`", "`get-page`"],
             because: "the row height decides how tall a rowSpan renders, and it differs per surface");
-        dashboardRow.Should().ContainAll(["`BaseDashboardTemplate`", "`28px`"]).And.EndWith("| 3 rows (stock) |",
+        dashboardRow.Should().ContainAll(["`BaseDashboardTemplate`", "`28px`"]).And.EndWith("| 3 rows = 100px |",
             because: "a dashboard metric is 3 rows of 28px, about 100px tall");
-        homePageRow.Should().ContainAll(["`BaseHomePage`", "`64px`", "\"Row widths\""]).And.EndWith("| 1 row without a comparison; with one, rows that grow |",
+        homePageRow.Should().ContainAll(["`BaseHomePage`", "`64px`", "\"Row widths\""]).And.EndWith("| 2 rows = 136px; 1 row hides a comparison |",
             because: "what fits a home-page row is a measured fact, and its widths are owned by the row widths section");
         Flatten(section).Should().ContainAll(["READ THE GRID", "`columns`, `rows` and `gap`", "SPAN BY CONTENT", "the fewest rows in which it shows whole",
-            "CHANGE THE CONTAINER, NOT THE CONTENT", "`minmax(<its row height>, max-content)`",
+            "about 80px high", "never a height on the tile", "facts about the stock, not sizes to copy",
+            "NEW PAGE: merge `Main` `rows` to `minmax(36px, max-content)`", "takes `rowSpan` 2, `text.fontSizeMode` \"small\", `comparison.position` \"bottom\"",
+            "EXISTING PAGE", "recount every span in the same edit", "the span nearest to 80px",
             "never from a fixed height or a span copied from another grid", "TEXT SIZE by role, as a token",
             "`text.fontSizeMode` \"medium\"", "sibling tiles' text settings"],
             because: "a tile's size comes from reading its grid and its content, never from fixed pixels, and an " +
