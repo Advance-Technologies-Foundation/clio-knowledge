@@ -228,9 +228,13 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "closing the page asks about unsaved changes before the step can complete");
         article.Should().NotContain("`crt.SaveRecordRequest`, `crt.ClosePageRequest`",
             because: "a list of allowed requests that names it contradicts the rule");
-        article.Should().Contain("`crt.CancelRecordChangesRequest`\n      when it has to drop the user's changes",
+        article.Should().Contain("when it has to drop the user's changes to an EXISTING record on a full page",
             because: "the rule must allow every request the list above it allows");
-        article.Should().Contain("On a mini page that request becomes\n      `crt.ClosePageRequest`, and on a page that adds a record it closes the page",
+        article.Should().Contain("`crt.CancelRecordChangesRequest` (only on a full page of an existing record",
+            because: "a reader who stops at the list of allowed requests would send it from a mini page");
+        article.Should().Contain("On a mini page that request becomes",
+            because: "there the cancel request turns into the close request the rule forbids");
+        article.Should().Contain("on a page that adds a record it closes the page",
             because: "there the cancel request brings back the question the rule is about");
     }
 

@@ -70,7 +70,8 @@ section to scroll to.
       `crt.CompleteProcessElementRequest` to each button the element stores, after the button's own requests and
       with the element's `validate` flag (creatio-ui `execution-data-preprocessor.ts`). So the page's code cannot end
       the step by itself, never wire `crt.CompleteProcessElementRequest` by hand, and a completing button may send
-      `crt.SaveRecordRequest`, `crt.CancelRecordChangesRequest` or no request of its own.
+      `crt.SaveRecordRequest`, `crt.CancelRecordChangesRequest` (only on a full page of an existing record, see the
+      next rule) or no request of its own.
     * NO `crt.ClosePageRequest` ON A COMPLETING BUTTON of a page the user edits. The server accepts it, but closing
       asks about unsaved changes first: once the user has changed a field, the button shows that question instead of
       completing the step at once (seen on Creatio 10.2.437, on a page built only for the process). Give the button no
