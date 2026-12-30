@@ -213,6 +213,71 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a content area left empty shows as a large white block");
     }
 
+    [Test]
+    [Description("The article tells the agent to leave the close request off a completing button. On a page with a changed field such a button asked about unsaved changes instead of completing the step.")]
+    public void PreconfiguredPageArticle_ShouldKeepTheCloseRequestOffACompletingButton()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+
+        // Assert
+        article.Should().Contain("NO `crt.ClosePageRequest` ON A COMPLETING BUTTON",
+            because: "closing the page asks about unsaved changes before the step can complete");
+        article.Should().NotContain("`crt.SaveRecordRequest`, `crt.ClosePageRequest`",
+            because: "a list of allowed requests that names it contradicts the rule");
+        article.Should().Contain("when it has to drop the user's changes to an EXISTING record on a full page",
+            because: "the rule must allow every request the list above it allows");
+        article.Should().Contain("`crt.CancelRecordChangesRequest` (only on a full page of an existing record",
+            because: "a reader who stops at the list of allowed requests would send it from a mini page");
+        article.Should().Contain("On a mini page that request becomes",
+            because: "there the cancel request turns into the close request the rule forbids");
+        article.Should().Contain("on a page that adds a record it closes the page",
+            because: "there the cancel request brings back the question the rule is about");
+    }
+
+    [Test]
+    [Description("The article on the Pre-configured page step makes two buttons of one that completes one step and only closes the page in another, and says what to do with the completing one where no step stores it.")]
+    public void PreconfiguredPageArticle_ShouldSplitAButtonThatOnlyClosesThePageInAnotherStep()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+
+        // Assert
+        article.Should().Contain("ONE BUTTON THAT MUST COMPLETE ONE STEP AND ONLY CLOSE THE PAGE IN ANOTHER is two buttons",
+            because: "a button that closes the page in another step needs the close request there");
+        article.Should().Contain("hide the completing one there",
+            because: "a button the step does not store does nothing for it, and the user would press it in vain");
+        article.Should().Contain("Do not use the template's `SaveButton` as the completing one",
+            because: "the runtime shows that button in every step, so it cannot be hidden");
+    }
+
+    [Test]
+    [Description("The article that saves a version into another package says that this package must depend on the source's. A version saved without the dependency compiled and then failed in a data step.")]
+    public void VersionWritesArticle_ShouldRequireTheDependencyOnTheSourcePackage()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/version-writes.md");
+
+        // Assert
+        article.Should().Contain("THE VERSION'S PACKAGE MUST DEPEND ON THE PACKAGES OF THE SOURCE AND OF THE FAMILY ROOT",
+            because: "neither the save of an older package nor the compilation reports the missing dependency");
+        article.Should().Contain("`add-package-dependency`",
+            because: "the agent needs the tool that removes the cause");
+        article.Should().Contain("closes a loop and is refused",
+            because: "the platform refuses the dependency when the source's package depends on the named one");
+        article.Should().Contain("on the same source, not on the saved version",
+            because: "the saved version as the source would make its own package a required one");
+    }
+
     [TestCase("guidance/mcp/guides/processes/page-swap.md")]
     [TestCase("guidance/mcp/guides/processes/open-edit-page.md")]
     [Description("Both articles that swap a page send the agent to the texts shown to the user. A swapped step kept telling the user to open a tab that the new page does not have.")]
