@@ -68,15 +68,18 @@ of completed runs.
 == Saving a version — what the family run showed, and why its package needs the dependency ==
 In the end-to-end run that `process-version-writes` cites, the numbers came out consecutive, every version was created
 inactive, and activation warned about the re-save of the whole family before doing it.
-That article also says that the package of a version must depend on the source's package. The Process Designer adds the
-packages a process needs when it saves; `modify-business-process-as-new-version` does not. Measured on Creatio 10.2.437
+That article also says that the package of a version must depend on the packages of the source and of the family root.
+A source that is itself a version saved without the dependency is in the wrong package already, so its own package
+proves nothing: the root's does. The Process Designer adds the packages a process needs when it saves; `modify-business-process-as-new-version` does not. Measured on Creatio 10.2.437
 (.NET Framework), 2026-12-29: a version of `LeadManagementDistribution` (package `CoreLead`) saved into `Custom`, which
 does not depend on `CoreLead`, saved and compiled with no warning, and its Modify data step failed with
 `ItemNotFoundException` because a column of Lead was not found. After `add-package-dependency` the same version ran and
 wrote the data. A CrtProcessBuilder that checks this names the missing package in a warning of the save; an older one
 says nothing. A dependency on a package that already depends on the target is a loop, which the platform refuses when
-the package is saved (code-read). Only the packages of the source and of the family root are checked, not the package
-of an object your own operations bring in.
+the package is saved (code-read). What is left is another package: the missing one or one that depends on it, or, when
+several are missing, one that has them all. Repeat the call on the same source: with the saved version as the source, its
+package becomes a required one too. The saved version stays, inactive (V6). Only the packages of the source and of the
+family root are checked, not the package of an object your own operations bring in.
 
 == Never infer versionhood from a name (V7) — examples ==
 A process nobody ever versioned can be NAMED with a numeric tail. The designer's own

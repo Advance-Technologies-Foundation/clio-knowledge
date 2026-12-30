@@ -230,8 +230,8 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a list of allowed requests that names it contradicts the rule");
         article.Should().Contain("`crt.CancelRecordChangesRequest`\n      when it has to drop the user's changes",
             because: "the rule must allow every request the list above it allows");
-        article.Should().Contain("closes the\n      page (code-read), so do not use it there",
-            because: "on a page that adds a record the cancel request closes the page too");
+        article.Should().Contain("On a mini page that request becomes\n      `crt.ClosePageRequest`, and on a page that adds a record it closes the page",
+            because: "there the cancel request brings back the question the rule is about");
     }
 
     [Test]
@@ -264,12 +264,14 @@ public sealed class ProcessPageUsageSearchGuidanceTests
         string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/version-writes.md");
 
         // Assert
-        article.Should().Contain("THE PACKAGE YOU NAME MUST DEPEND ON THE SOURCE'S PACKAGE",
+        article.Should().Contain("THE VERSION'S PACKAGE MUST DEPEND ON THE PACKAGES OF THE SOURCE AND OF THE FAMILY ROOT",
             because: "neither the save of an older package nor the compilation reports the missing dependency");
         article.Should().Contain("`add-package-dependency`",
             because: "the agent needs the tool that removes the cause");
         article.Should().Contain("closes a loop and is refused",
             because: "the platform refuses the dependency when the source's package depends on the named one");
+        article.Should().Contain("on the same source, not on the saved version",
+            because: "the saved version as the source would make its own package a required one");
     }
 
     [TestCase("guidance/mcp/guides/processes/page-swap.md")]

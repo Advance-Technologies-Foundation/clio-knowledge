@@ -49,10 +49,12 @@ Omit `package-name` and the version goes to the SOURCE's package -- always, with
 fallback, so a package that refuses edits is refused rather than redirected. A family spread
 over packages is normal (V4).
 
-THE PACKAGE YOU NAME MUST DEPEND ON THE SOURCE'S PACKAGE, directly or through another one. Otherwise the
-version saves and compiles, and then a step can fail at run time (`process-versions-details`). If unsure,
-or the save warns, ask the user, and after the yes call `add-package-dependency`. When the source's package
-depends on the one you name, that closes a loop and is refused: ask for another package.
+THE VERSION'S PACKAGE MUST DEPEND ON THE PACKAGES OF THE SOURCE AND OF THE FAMILY ROOT, directly or
+through another one, also when you omit `package-name`. Otherwise the version saves and compiles, and then a
+step can fail at run time (`process-versions-details`). If unsure, or the save warns, ask the user: add the
+dependency (`add-package-dependency`), or save into a package that has them all. When one of them depends on
+the version's package, that closes a loop and is refused: only another package is left. For it, repeat the call
+on the same source, not on the saved version.
 
 The new version is created INACTIVE. Creating it changes NOTHING about what the environment executes.
 
@@ -97,8 +99,7 @@ Two questions, asked ONCE, BEFORE the first edit of a session:
   1. Do edits go to the CURRENT version, or to a NEW one?
   2. Once a new version exists, do you want it made the ACTUAL one?
 Then hold those answers for the rest of the session and say what you did in EVERY reply -- "edited the
-current version", "saved version 3, the running one is unchanged", "version 3 is now actual". A builder
-who has to re-derive which of those happened has lost the thing versioning was for.
+current version", "saved version 3, the running one is unchanged", "version 3 is now actual".
 
 The two answers do NOT carry the same authority, and this paragraph decides any sentence that seems
 to say otherwise. Q1 is a ROUTING answer: it picks which tool every later edit uses, and picking a
@@ -129,14 +130,12 @@ out afresh, so "look at it before making it actual" is the whole point of asking
 to keep the diagram - Q1 still decides where it goes. `process-diagram-layout` owns what counts as a
 re-draw and which operations are structural.
 
-That policy is YOUR behaviour, not a field on any request. Neither tool takes a "session mode", and no
-call inherits anything from a previous one: every call states its own destination, and nothing is
-carried over from the last one. So "the user said new versions from now on" changes which tool you
+That policy is YOUR behaviour, not a field on any request: every call states its own destination. So "the user said new versions from now on" changes which tool you
 reach for -- it never changes what a call means.
 
 Never activate on your own initiative. After creating a version the product ASKS, in its own prompt,
-whether to make it the actual one -- in the designer, with the person answering -- so chaining
-activation onto a create is not a convenience, it is taking a decision the product hands to the user.
+whether to make it the actual one, so chaining activation onto a create takes a decision the product
+hands to the user.
 Call `set-active-business-process-version` because the user asked for it.
 
 == What a rollback does, and what it does not ==
