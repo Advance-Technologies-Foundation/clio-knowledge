@@ -26,9 +26,9 @@ export function findMissingNames(article, { files, headings, names }) {
 		if (/^(catalog\/[\w-]+\.json|[A-Z_]+\.md|index\.d\.ts)$/.test(file) && !files.has(file)) {
 			missing.push(`file ${file}`);
 		}
-		if (/^@?(Crt|[A-Z][a-z]+[A-Z])\w*$|^bootstrapCrtModule$|^on[A-Z][a-z]+$/.test(text)
-			&& !NOT_SDK_NAMES.has(text) && !names.has(text.replace('@', ''))) {
-			missing.push(`name ${text}`);
+		const name = text.replace(/^@|: \S+$/g, '');
+		if (/^([A-Z]\w*[a-z]\w*|[a-z]+[A-Z]\w*)$/.test(name) && !NOT_SDK_NAMES.has(name) && !names.has(name)) {
+			missing.push(`name ${name}`);
 		}
 	}
 	for (const [, heading] of prose.matchAll(/`README\.md`[^.\n]*?\("([^"]+)"\)/g)) {
@@ -39,8 +39,8 @@ export function findMissingNames(article, { files, headings, names }) {
 	return missing;
 }
 
-// Names in the article that belong to Creatio, not to the SDK.
-const NOT_SDK_NAMES = new Set(['EnableMobileSDK']);
+// Names in the article that belong to Creatio, clio or the example, not to the SDK.
+const NOT_SDK_NAMES = new Set(['EnableMobileSDK', 'customComponents', 'valueChange', 'viewConfigDiff']);
 
 export function findPageMismatches(page, manifest) {
 	const { type, ...values } = page.values;
@@ -62,6 +62,7 @@ function describePackage(directory) {
 		names: new Set([
 			...read('index.d.ts').match(/\b\w+\b/g),
 			...catalogs.flatMap(({ primitives = {}, classes = {}, enums = {} }) => [primitives, classes, enums].flatMap(Object.keys)),
+			...catalogs.flatMap(({ primitives = {} }) => Object.values(primitives).flatMap(({ props = {} }) => Object.keys(props))),
 		]),
 	};
 }

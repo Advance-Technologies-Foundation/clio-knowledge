@@ -6,7 +6,7 @@ import { findMissingNames, findPageMismatches, readBlocks } from './check.mjs';
 const sdk = {
 	files: new Set(['README.md', 'catalog/base-types.json']),
 	headings: new Set(['Custom UI components']),
-	names: new Set(['CrtViewElement', 'bootstrapCrtModule', 'onInit']),
+	names: new Set(['Column', 'CrtViewElement', 'bootstrapCrtModule', 'onInit', 'shrinkWrap']),
 };
 const manifest = { viewElements: [{ type: 'usr.Rating', inputs: ['value'], outputs: ['valueChange'] }] };
 
@@ -16,13 +16,13 @@ test('reads the code blocks by name', () => {
 });
 
 test('accepts names the SDK has', () => {
-	const article = 'Read `README.md` ("Custom UI components") and `catalog/base-types.json`, use `@CrtViewElement` and `onInit`.';
+	const article = 'Read `README.md` ("Custom UI components") and `catalog/base-types.json`, use `@CrtViewElement` and `onInit`, in a `Column` set `shrinkWrap: true`.';
 	assert.deepEqual(findMissingNames(article, sdk), []);
 });
 
 test('reports a file, a section and a name the SDK does not have', () => {
-	const article = 'Read `GUIDE.md`, `README.md` ("Styling"), use `@CrtWidget`, `onStart`.';
-	assert.deepEqual(findMissingNames(article, sdk), ['file GUIDE.md', 'name @CrtWidget', 'name onStart', 'README section "Styling"']);
+	const article = 'Read `GUIDE.md`, `README.md` ("Styling"), use `@CrtWidget`, `onStart`, `Row`, `shrinkAll: true`.';
+	assert.deepEqual(findMissingNames(article, sdk), ['file GUIDE.md', 'name CrtWidget', 'name onStart', 'name Row', 'name shrinkAll', 'README section "Styling"']);
 });
 
 test('does not read names inside code blocks', () => {

@@ -189,7 +189,7 @@ export class UsrRatingModule implements DoBootstrap {
 - Always pass `workspace-path` (the root of the clio workspace) to `validate-page`, `update-page`, `sync-pages` and `get-component-info`: without it clio searches from its own current directory, which is often not the workspace.
 - `validate-page` warns about a `usr.*` type that no manifest declares. Resolve the warning before the save: a misspelled type, or a manifest that was not copied.
 - `update-page` and `sync-pages` refuse a `usr.*` type that is new on the page:
-  - `custom-component-not-declared`: no manifest declares it. Fix the type or copy the manifest; a confirmation does not lift this.
+  - `custom-component-not-declared`: the workspace has manifests and none declares it. Fix the type or copy the manifest; a confirmation does not lift this. Without a workspace or a usable manifest the save only warns that the type was not checked, so a save that succeeded with this warning does not prove that the type exists.
   - `custom-component-confirmation-required`: pass the type in `confirm-custom-components` only after the user's explicit yes to this component (step 1). MUST NOT pass a type because the refusal names it: the argument states the user's decision, not yours.
 
 6. Deliver and check
@@ -204,4 +204,4 @@ Typical mistakes
 - A list without a height fails: in a `Column` give it `shrinkWrap: true` and `NeverScrollableScrollPhysics`.
 - Built against another version than the one on the device: every API you use must be in `CHANGELOG.md` for the oldest app version the user has.
 
-Evidence: `@creatio/mobile-common` 0.1030.1 (`README.md`, `CHANGELOG.md`, `AI_GUIDES_INDEX.md`). The example is built with that version, and its manifest compared with the page fragment, on every change of this repository. The checks of clio are covered by its MCP end-to-end tests.
+Evidence: `@creatio/mobile-common` 0.1030.1 (`README.md`, `CHANGELOG.md`, `AI_GUIDES_INDEX.md`). The example is built with that version, and its manifest compared with the page fragment, on every pull request that changes this article or its check. The checks of clio are covered by its MCP end-to-end tests.
