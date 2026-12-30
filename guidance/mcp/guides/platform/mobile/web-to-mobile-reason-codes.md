@@ -83,9 +83,9 @@ GENUINE LOSS — tell the user what is gone
                                not know it — so if that custom request IS implemented on mobile, the
                                action can be re-added by hand. Offer that. params.scope as above.
   drop-type-not-in-mobile-registry
-                               this record's own webType has no mobile counterpart at all. No params:
-                               a param that echoes a field the record already carries is a second place
-                               for one fact to drift.
+                               this record's own webType has no mobile counterpart at all. No params.
+                               For a custom webType (usr.*) offer a mobile view element
+                               (`mobile-view-elements`).
 
 A CONVERSION-RULES DEFECT — report the name, do not work around it
   drop-target-missing          params.missingParent is absent from the mobile template, so the element

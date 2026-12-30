@@ -55,6 +55,18 @@ jobs:
       - name: Run the producer contract suite
         run: dotnet test automation/Clio.Knowledge.Bundle.Tests/Clio.Knowledge.Bundle.Tests.csproj -c Release --logger "console;verbosity=detailed"
 
+      # Not a test, because it needs Node.js and the npm registry: the example of the article has to build with the
+      # published @creatio/mobile-common version that the article names.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check the mobile view element article against its SDK
+        run: |
+          node --test automation/mobile-view-elements-check/check.test.mjs
+          node automation/mobile-view-elements-check/check.mjs
+
       # Also not a test, for a different reason: an article may legitimately carry an unresolved
       # version boundary while it is being written, and a suite that failed on one could not be run
       # locally during that work. What must never happen is PUBLISHING one, and merging publishes —

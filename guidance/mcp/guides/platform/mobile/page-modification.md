@@ -69,6 +69,8 @@ approximate, or fabricate to make the request "work on paper".
 Specifically, NEVER:
   - Invent a `crt.*` component, request, or converter name that is not listed
     in this guide or returned by `get-component-info schema-type: "mobile"`.
+  - Create or place a custom component (a view element, `usr.*`) before the user agreed to
+    it: `mobile-view-elements` owns that decision and the steps after it.
   - Use a `crt.*` value that exists on web "because it sounds reasonable" —
     if it is not in the mobile component/request/converter catalogue, treat
     it as not implemented.
@@ -85,7 +87,8 @@ Instead, report the limitation explicitly to the user. Use this shape:
     handlers").
   - The closest supported alternative, if any (e.g. entity-level business rule
     via `create-entity-business-rules`, an OOTB converter from the allowed list,
-    a remote handler the user must implement separately and reference by name).
+    a remote handler the user must implement separately and reference by name, a view
+    element when only a component is missing and no built-in one fits).
   - Stop and ask the user how to proceed before writing the body.
 
 ─────────────────────────────────
@@ -396,6 +399,11 @@ This is a hard platform boundary, not a styling difference:
 
 MANDATORY before inserting any component into a mobile page:
   get-component-info schema-type: "mobile"
+
+CUSTOM COMPONENTS (view elements, `usr.*`) are the one exception: a remote module of a package
+registers them, so the registry does not list them. A built-in component that fits always comes
+first. Read `mobile-view-elements` before you create, change or place one; it owns the user's
+decision, the page wiring (inputs, outputs, content slots) and the checks of `update-page`.
 
 Key mobile-specific types:
   crt.Toggle          — Use for Boolean fields (NOT crt.Checkbox — mobile designer maps Boolean → Toggle)
