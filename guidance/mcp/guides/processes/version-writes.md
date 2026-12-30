@@ -14,9 +14,8 @@ never repeated here.
 Evidence for this section and the three that follow, graded the way V1-V7 are: both operations were
 exercised END TO END on a stand (CrtProcessBuilder 1.6.1.9, 2026-09-11), and a three-member
 family was switched in every direction -- v2 -> v1 -> v0 -> v2 -- with exactly one member active at each
-hop and the process-library view agreeing independently. Numbering came out consecutive, every version
-was created inactive, and activation warned about the whole-family re-save before doing it. Those HAPPY
-paths, on that build, are the whole of what was measured.
+hop and the process-library view agreeing independently. Those HAPPY paths are the whole of what was
+measured.
 One failure path remains CODE-READ and can be nothing else: the swallowed sibling deactivation, which is
 a state the platform hides and no prompt can provoke. Report a divergence there rather than working
 around it. The FAILURE and REFUSAL claims in these sections were not provoked by that run and are
@@ -38,8 +37,7 @@ of the source before editing it in place. So "make a restore point" and "put thi
 version" are the same tool, differing only in whether you pass operations.
 
 The `operations` array is EXACTLY the one `modify-business-process` takes -- same vocabulary, same
-descriptors, same order-and-abort rule. Read `process-modeling` for the operation reference; nothing
-about it changes because the destination is a version.
+descriptors, same order-and-abort rule. Read `process-modeling` for the operation reference.
 
 What you get back is PROSE, not a keyed object -- unlike the read half, where a backticked name IS a
 response key. One sentence names the created version's schema UId, the name the PLATFORM composed (root +
@@ -48,11 +46,15 @@ allocated, that it is not active, the family root UId and the applied-operation 
 which are server-side and never reach you.
 
 Omit `package-name` and the version goes to the SOURCE's package -- always, with no design-package
-fallback, so a package that refuses edits is refused rather than redirected. A version need not land in
-the root's package (V4's cross-package families), so a family spread over packages is normal.
+fallback, so a package that refuses edits is refused rather than redirected. A family spread
+over packages is normal (V4).
+
+THE PACKAGE YOU NAME MUST DEPEND ON THE SOURCE'S PACKAGE, directly or through another one. Otherwise the
+version saves and compiles, and then a step can fail at run time (`process-versions-details`). When you do
+not know, or the save warns about it, ask the user, and after the yes call `add-package-dependency` (a repeat
+changes nothing).
 
 The new version is created INACTIVE. Creating it changes NOTHING about what the environment executes.
-That is not a limitation to work around -- it is the point, and it is why the two tools are separate.
 
 Both write tools require the `CrtProcessBuilder` package on the target environment from
 1.6.1.0 onward -- the version the two operations first exist in. An environment behind that is refused up

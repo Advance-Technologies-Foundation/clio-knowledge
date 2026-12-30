@@ -213,6 +213,40 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a content area left empty shows as a large white block");
     }
 
+    [Test]
+    [Description("The article tells the agent to leave the close request off a completing button. On a page with a changed field such a button asked about unsaved changes instead of completing the step.")]
+    public void PreconfiguredPageArticle_ShouldKeepTheCloseRequestOffACompletingButton()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+
+        // Assert
+        article.Should().Contain("NO `crt.ClosePageRequest` ON A COMPLETING BUTTON",
+            because: "closing the page asks about unsaved changes before the step can complete");
+        article.Should().NotContain("`crt.SaveRecordRequest`, `crt.ClosePageRequest`",
+            because: "a list of allowed requests that names it contradicts the rule");
+    }
+
+    [Test]
+    [Description("The article that saves a version into another package says that this package must depend on the source's. A version saved without the dependency compiled and then failed in a data step.")]
+    public void VersionWritesArticle_ShouldRequireTheDependencyOnTheSourcePackage()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/version-writes.md");
+
+        // Assert
+        article.Should().Contain("THE PACKAGE YOU NAME MUST DEPEND ON THE SOURCE'S PACKAGE",
+            because: "neither the save of an older package nor the compilation reports the missing dependency");
+        article.Should().Contain("`add-package-dependency`",
+            because: "the agent needs the tool that removes the cause");
+    }
+
     [TestCase("guidance/mcp/guides/processes/page-swap.md")]
     [TestCase("guidance/mcp/guides/processes/open-edit-page.md")]
     [Description("Both articles that swap a page send the agent to the texts shown to the user. A swapped step kept telling the user to open a tab that the new page does not have.")]

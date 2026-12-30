@@ -6,8 +6,8 @@ which build, what was read and what was not exercised), of the REASONING behind 
 cannot be deleted), behind V7's name examples, and behind two field traps (why `activeVersionSource`
 names its authority, why `IsMaxVersion` is not surfaced), and of the quoted wrong advice that the
 identity rule forbids. It also owns enabling and disabling a process ("Enabling or disabling a
-process"). Split out of `process-versions`, which keeps the model V1-V7, the version
-fields, the three outcomes of `isActiveVersion`, the identity and launch rules with their measurements,
+process") and the evidence for the package a version is saved into. Split out of `process-versions`,
+which keeps the model V1-V7, the version fields, the three outcomes of `isActiveVersion`, the identity and launch rules with their measurements,
 and every refusal and stop; read that first. Nothing here relaxes a rule stated there.
 
 == Enabling or disabling a process ==
@@ -64,6 +64,18 @@ V6 says DELETING a version does not exist. Not "not yet" -- the product exposes 
 card's versions detail disables Add, Edit, Copy and Delete alike), and the platform's own removal
 path sets EVERY process log row of that schema to Cancelled, so a delete would rewrite the history
 of completed runs.
+
+== Saving a version — what the family run showed, and why its package needs the dependency ==
+In the end-to-end run that `process-version-writes` cites, the numbers came out consecutive, every version was created
+inactive, and activation warned about the re-save of the whole family before doing it.
+That article also says that the package of a version must depend on the source's package. The Process Designer adds the
+packages a process needs when it saves; `modify-business-process-as-new-version` does not. Measured on Creatio 10.2.437
+(.NET Framework), 2026-12-29: a version of `LeadManagementDistribution` (package `CoreLead`) saved into `Custom`, which
+does not depend on `CoreLead`, saved and compiled with no warning, and its Modify data step failed with
+`ItemNotFoundException` because a column of Lead was not found. After `add-package-dependency` the same version ran and
+wrote the data. A CrtProcessBuilder that checks this names the missing package in a warning of the save; an older one
+says nothing. Only the packages of the source and of the family root are checked, not the package of an object your own
+operations bring in.
 
 == Never infer versionhood from a name (V7) — examples ==
 A process nobody ever versioned can be NAMED with a numeric tail. The designer's own
