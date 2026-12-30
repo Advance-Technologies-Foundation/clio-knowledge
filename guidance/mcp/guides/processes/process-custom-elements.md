@@ -1,6 +1,6 @@
 # Custom business process elements
 
-Create a package-owned BPMN user task, a Classic parameter page, icons, and installation-time toolbox registration. This guide owns the custom-element artifact contract and acceptance checks. Read `process-modeling` for process construction, `process-parameters` for process mappings, `integration-testing` for test scaffolding, and `deploy-lifecycle` for deployment. For one element selecting between separate tasks and pages, read `process-custom-element-families`.
+OPTIONAL packaging of a user task for the process designer: a Classic parameter page, icons, and installation-time toolbox registration. A task with C# code that processes only need to USE is `process-custom-user-task`: it needs none of this and no workspace. Read on when the user wants the task in the designer's toolbox or a parameter page of its own. This guide owns the custom-element artifact contract and acceptance checks. Read `process-modeling` for process construction, `process-parameters` for process mappings, `integration-testing` for test scaffolding, and `deploy-lifecycle` for deployment. For one element selecting between separate tasks and pages, read `process-custom-element-families`.
 Writing or reviewing C# here: first read `csharp-platform-checks` (Creatio-specific pitfalls).
 
 ## Applicability and reference
@@ -11,7 +11,7 @@ Use `list-knowledge-examples` or the catalog resource `atf.creatio.custom-proces
 
 ## Discover the available primitives
 
-Read `core-rules`, discover the live contracts with `get-tool-contract`, and use `clio-run` for non-resident tools. Reuse `create-user-task` and `modify-user-task-parameters`. Both take an environment and absolute workspace path; preserve native schema and parameter identities when updating.
+Read `core-rules`, discover the live contracts with `get-tool-contract`, and use `clio-run` for non-resident tools. Reuse `create-user-task` and `modify-user-task-parameters`. Both take an environment. When the `create-user-task` contract has the argument `body`, `workspace-path` is optional and only stores the directions In and Out; on an older clio both tools need an absolute workspace path. Preserve native schema and parameter identities when updating.
 
 The original Clio 8.1.0.130 reference predates dedicated registration/page tools. Discover `register-process-element` and `create-user-task-page` separately. Use the following workflow only when the running server exposes the matching contracts; otherwise author those package artifacts from the pinned reference or native designers. Never use Freedom UI `create-page` for this panel or replace independent user-task creation with a new orchestrator.
 
@@ -52,7 +52,7 @@ Registration generates separate package-owned PostgreSQL and SQL Server after-pa
 
 1. Create a custom package depending on `CrtProcessDesigner`; create the user task through the existing primitive or native designer.
 2. Define inputs and outputs with explicit directions and correct data types. Keep schema UIds and parameter UIds stable.
-3. Put business logic in a typed handler registered in the app DI container. The native task resolves that service from the app instance and maps the result into process outputs.
+3. A task made by `process-custom-user-task` keeps its code: skip this step. In the reference pattern, put business logic in a typed handler registered in the app DI container; the native task resolves that service from the app instance and maps the result into process outputs.
 4. Create a Classic client view-model schema inheriting `ProcessFlowElementPropertiesPage`; add MAPPING editors for inputs using its inherited persistence behavior.
 5. Associate the client schema with the task's **Parameters edit page** property; provide task icon resources.
 6. Package database-specific after-package registration SQL, then deploy using the target's detected FSM mode and the owning deployment guidance.
@@ -64,7 +64,7 @@ For these reference patterns, always expose `IsError` (Boolean, Out) and `ErrorM
 
 Use `modify-user-task-parameters` with `set-parameter-directions` entries containing `parameter-name` and `direction`, according to the current contract. Do not remove and recreate a parameter just to change its direction. Exported metadata uses L12 values 0 In, 1 Out, 2 Variable; prefer the supported operation over raw edits. Where the live parameter contract supports it, use `Unlimited text` (native MaxSizeText/type 29) for ErrorMessage; `Text`/`String` remain the short text type. The original reference used native MaxSizeText metadata because its tool version did not expose that type.
 
-The direction-preserving implementation snapshots existing explicit workspace directions before saving, restores retained parameters, then applies explicit requested changes. This requires a linked FSM workspace even for unrelated edits when existing parameters have explicit directions. A failed import is not success: other parameter changes may already be saved. Follow the command's recovery instructions, import the corrected workspace, compile the affected task and verify native readback.
+The direction-preserving implementation snapshots existing explicit workspace directions before saving, restores retained parameters, then applies explicit requested changes. When the `create-user-task` contract has the argument `body`, only storing a direction needs a linked FSM workspace: if a direction cannot be stored, the other changes are saved and a warning names it, and a call that only sets directions fails and changes nothing. On an older clio every parameter change of a task with explicit directions needs that workspace, and a failed import is not success: other parameter changes may already be saved. Follow the command's recovery instructions, import the corrected workspace, compile the affected task and verify native readback.
 
 The pinned reference v0.2.0 explicitly sets Text/Prefix to In and FormattedText/IsError/ErrorMessage to Out. Its portable `scripts/Test-PackageContract.ps1` guards all five exported task contracts, including Boolean IsError and unlimited ErrorMessage. The earlier v0.1.0 export omitted L12 for Text, Prefix and FormattedText; upgrade or correct those directions while preserving schema/parameter UIds, then verify the installed task and saved process.
 

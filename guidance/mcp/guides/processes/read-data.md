@@ -55,7 +55,8 @@ lifecycle, the descriptor shape and what is buildable today are summarised in `p
     `create-business-process` call find a shape rather than an empty list; re-selecting re-shapes in place,
     keeping surviving item ids. A multi-instance Sub-process element CONSUMES a collection - map
     `ResultCompositeObjectList` onto its `InputRecordCollection` and the called process runs once per item;
-    see `process-sub-process`. A column of one ITEM of the list is not a source; a first-record read's
+    see `process-sub-process`. A column of one ITEM of the list is a source only for an ITEM of another list (`<List>.<Item>`, for example
+    of a sub-process, a custom user task or a web service request), never for a single value; a first-record read's
     column is (see below).
   * `count` — how many records match → `ResultCount` (Integer). Takes NO column and NO `columns`/`sort`.
     MUST map `ResultCount`, NOT `ResultRowsCount`. Both are Integer outputs of the element, but `describe`

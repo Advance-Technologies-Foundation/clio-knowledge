@@ -94,6 +94,8 @@ Moved to `process-parameters-reference`: a COLLECTION parameter's shape (mirror,
   is usable as a mapping source when `isOutput: true` — key on that, NOT on `isResult` or `direction`. Those are
   the stored facts it derives from, and a Read data element's non-`first` outputs carry neither
   (`process-read-data`); the same names sit in its `readData.outputs`.
+  Exception: an output of a custom user task that is saved as Variable has no `isOutput` and is still a valid source
+  (`process-custom-user-task`).
   Parameter-to-parameter mappings require COMPATIBLE TYPES (target-driven, mirroring the visual designer);
   incompatible pairs are rejected:
   * text -> text: any text source into a base-text target; Phone/Email/Web/Rich targets accept only the
