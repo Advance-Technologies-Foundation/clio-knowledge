@@ -128,7 +128,7 @@ public sealed class FilterValuesGuidanceTests
         // Act
         string[] required = [
             "on a text column `isNull` matches an empty string, and `isNotNull` only a filled value",
-            "`{ \"column\": \"JobTitle\", \"comparison\": \"isNull\" }`",
+            "`{ \"column\": \"JobTitle\", \"comparison\": \"isNull\" }`: add no second one,\n  and do not ask what empty means",
             "Measured in a signal filter: `isNull` on PostgreSQL",
             "Measured in a data query only, not in a process:\n  `isNotNull` on PostgreSQL",
         ];
