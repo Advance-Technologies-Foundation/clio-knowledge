@@ -21,8 +21,8 @@ WHEN YOU NEED THIS (the symptoms)
   `Custom`) that depends only on `CrtCore` → the designer fails until the package also
   depends on `CrtLeadOppMgmtApp` (the app that owns the Opportunity layer).
 - `Parent schema '<X>' is not available for package '<P>'`: the package does not depend on the
-  owner of the parent schema. A package with an empty dependency list (`create-app` with
-  `EmptyApp`) needs at least `CrtCore` before its first schema.
+  owner of the parent schema. An app created with `EmptyApp` starts with an empty
+  dependency list: `app-modeling` owns what to add before its first schema.
 
 AUTOMATIC RESOLUTION
 clio automatically detects when GetSchemaDesignItem fails because of a missing

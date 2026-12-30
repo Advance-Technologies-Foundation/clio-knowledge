@@ -22,9 +22,9 @@ public sealed class AppTemplateChoiceGuidanceTests
         string guide = Read("applications/app-modeling.md");
 
         // Assert
-        guide.Should().Contain("Users manage records in the app: `AppFreedomUI`.",
+        guide.Should().Contain("`template-code` choice, BEFORE `create-app`. Users manage records in the app: `AppFreedomUI`.",
             because: "an ordinary app must keep its starter section");
-        guide.Should().Contain("Only a home page: `AppWithHomePage`. Neither (shared schemas, a library, an integration package): `EmptyApp`",
+        guide.Should().Contain("Only a home page: `AppWithHomePage`. Neither (shared schemas, a library, an integration package): `EmptyApp`; never create a starter section to delete it.",
             because: "an agent that does not know the empty template creates a section and then deletes it");
         guide.Should().Contain("Unclear: ask the user. Cannot ask: `EmptyApp`, and say so in the final summary",
             because: "a section can be added later, but removing an unwanted one leaves a table behind");
@@ -42,8 +42,10 @@ public sealed class AppTemplateChoiceGuidanceTests
             because: "an agent must not wait for a main entity that is never created");
         guide.Should().Contain("Before its first schema run `add-package-dependency` (at least `CrtCore`",
             because: "a package that depends on nothing refuses BaseEntity as a parent");
-        guide.Should().Contain("`AppFreedomUI` creates: a package named after `code`",
-            because: "the list of generated artifacts holds for the section template only");
+        guide.Should().Contain("`create-app` -> (`EmptyApp` only: `add-package-dependency`) -> `sync-schemas`",
+            because: "an agent that follows the canonical flow must not reach the first schema without a dependency");
+        guide.Should().Contain("`AppFreedomUI` and `AppFreedomUIv2` create: a package named after `code`",
+            because: "the list of generated artifacts holds for the section templates only");
         guide.Should().Contain("`create-app-section` is only for a section the app lacks: its first",
             because: "an app created with EmptyApp may get its first section later");
     }
@@ -58,6 +60,8 @@ public sealed class AppTemplateChoiceGuidanceTests
         // Assert
         guide.Should().Contain("`Parent schema '<X>' is not available for package '<P>'`",
             because: "an agent looks the error up in the guide that owns dependencies");
+        guide.Should().Contain("`app-modeling` owns what to add before its first schema",
+            because: "the EmptyApp rule has one owner, and this guide cites it");
         guide.Should().Contain("add one only for the missing-dependency symptoms above",
             because: "the guide must not forbid the dependency this error asks for");
     }
