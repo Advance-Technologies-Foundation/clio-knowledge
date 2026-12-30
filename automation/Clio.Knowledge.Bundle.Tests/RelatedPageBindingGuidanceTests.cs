@@ -68,4 +68,20 @@ public sealed class RelatedPageBindingGuidanceTests
         // Assert
         guide.Should().MatchRegex(expected, because: "an older clio refuses every role except the two standard ones");
     }
+
+    [Test]
+    [Description("The guide says from which clio version a get result is sent back as it is, and what an older clio does with it.")]
+    public void RelatedPageBinding_ShouldWarnThatOlderClioDropsCamelCaseKeys()
+    {
+        // Arrange
+        string expected = $"clio {ClioVersion} or later also takes the returned `pages` array as it is, with its camelCase keys "
+            + @"\(an older clio drops those keys silently: rename them to the kebab-case names below\)";
+
+        // Act
+        string guide = ReadGuide();
+
+        // Assert
+        guide.Should().MatchRegex(expected,
+            because: "an older clio writes the pages without the dropped values and reports no error");
+    }
 }
