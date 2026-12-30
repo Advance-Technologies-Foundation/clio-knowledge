@@ -13,6 +13,12 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     tell the user when `unreadable-count` is above 0. Never answer "which processes open this page" from
     process names or from the few processes you read. To say how many steps there are, add up the `step-totals` of the replies
     when they have it. If clio does not have the command, say which processes you read and that the others were NOT checked.
+    `active-version` does not say that a process runs: one that is switched off has an active version too. Name the processes with
+    `enabled: false` apart from the others (without that field, `versions[].enabled` of `describe-business-process` says it), and ask
+    whether to change them.
+  * LINKS TO THE OLD PAGE are not steps, and the search does not find them: an address with the page name in the text of an email,
+    in a formula or in a script. Search the `mode=full` description of each process you change for the name of the old page,
+    and tell the user about each link and that email templates and other processes were not searched.
   * KEEP THE TYPE OF THE STEP. An Open edit page step gets its new page with `setElement` and
     `"openEditPage":{"page":"<new page>"}` (`process-open-edit-page`), and keeps the rest. Made into a Pre-configured page, it
     loses the settings of its activity and completes on a button, not on the saved record. If the new page is refused because no
@@ -24,6 +30,15 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     "DataSource_PDS_Id","sourceElement":"AddOrder","sourceElementParameter":"RecordId"}}`. The performer is
     the `performer` block (`process-task-performer`): left out, it is the current user. Then follow EVERY flow into the new
     step and check that each value is filled on it.
+  * A NEW STEP DOES NOT TAKE THE SETTINGS OF THE OLD ONE. Compare these two in the old step, set what differs, and tell the user:
+      - the ACTIVITY. A new Pre-configured page step creates none, and nothing warns about it: the user then has no task to come back
+        to, and what looks for that activity finds nothing. When `CreateActivity` of the old step is `true`, add
+        `{"op":"addMapping","mapping":{"elementName":"ShowOrder","elementParameter":"CreateActivity","value":"true"}}`;
+      - WHETHER THE PAGE OPENS BY ITSELF. In a new step it does. When `ShowExecutionPage` of the old step is `false`, give the new one
+        `"showPage":false` in its `performer` block; for a manager or a role the page never opens by itself.
+  * WHAT READ THE REMOVED STEP must read the new one: search the `mode=full` description for the `uid` of the old step. The save refuses
+    a value that reads a step that is gone, but NOT a record filter, nested groups included: the process is saved, and
+    the run fails at that filter. Send the filter again with `setFilter` in the request that removes the step.
   * OPEN EDIT PAGE: THE STEP DOES NOT CHOOSE THE PAGE. At run time it passes the object, the record and the record type; its
     `page` is what the process designer shows. The application opens the page it uses for that object everywhere, so
     the unchanged process can already open the Freedom UI page. (A Pre-configured page step does open its own page.) So
@@ -96,4 +111,11 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
         page is completed by ONE button. Leave the step and say why. Replace it only when the user agrees to one answer.
     When no step has anything to change, say so and save no version: a copy cannot be deleted.
   * READ THE WARNINGS of the call and repair what they name before you say the step is done.
+  * TEST THE NEW VERSION by its own code, before it is made active (`process-versions`, "Launching a versioned process"). Two kinds
+    of process do not start that way:
+      - one that is switched off: `run-process` answers that the process is not active, for every version. Do not switch it on only for a
+        test: its signals and timers then start the ACTIVE version on real records;
+      - one with no Simple start (a signal, a timer or a message only): its trigger starts the active version, never the new one.
+    Offer the user a separate test process with a Simple start and the changed step with the same page, buttons and values, and build it
+    on their yes. Say that the rest of the version was not run.
   * To make the new version of each process run: `process-version-writes`.
