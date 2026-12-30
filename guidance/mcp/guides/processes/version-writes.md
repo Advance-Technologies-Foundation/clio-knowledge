@@ -130,7 +130,8 @@ out afresh, so "look at it before making it actual" is the whole point of asking
 to keep the diagram - Q1 still decides where it goes. `process-diagram-layout` owns what counts as a
 re-draw and which operations are structural.
 
-That policy is YOUR behaviour, not a field on any request: every call states its own destination. So "the user said new versions from now on" changes which tool you
+That policy is YOUR behaviour, not a field on any request: every call states its own destination. So
+"the user said new versions from now on" changes which tool you
 reach for -- it never changes what a call means.
 
 Never activate on your own initiative. After creating a version the product ASKS, in its own prompt,

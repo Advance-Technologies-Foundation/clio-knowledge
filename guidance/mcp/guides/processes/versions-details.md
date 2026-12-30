@@ -70,7 +70,8 @@ In the end-to-end run that `process-version-writes` cites, the numbers came out 
 inactive, and activation warned about the re-save of the whole family before doing it.
 That article also says that the package of a version must depend on the packages of the source and of the family root.
 A source that is itself a version saved without the dependency is in the wrong package already, so its own package
-proves nothing: the root's does. The Process Designer adds the packages a process needs when it saves; `modify-business-process-as-new-version` does not. Measured on Creatio 10.2.437
+proves nothing: the root's does. The Process Designer adds the packages a process needs when it saves;
+`modify-business-process-as-new-version` does not. Measured on Creatio 10.2.437
 (.NET Framework), 2026-12-29: a version of `LeadManagementDistribution` (package `CoreLead`) saved into `Custom`, which
 does not depend on `CoreLead`, saved and compiled with no warning, and its Modify data step failed with
 `ItemNotFoundException` because a column of Lead was not found. After `add-package-dependency` the same version ran and
