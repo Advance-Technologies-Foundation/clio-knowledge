@@ -143,6 +143,8 @@ applies here too: a backticked sibling guide name is a get-guidance topic to fet
   - the evidence or reasoning behind a rule, after the article itself: record trigger and Modify data ->
     name=process-data-elements-details; Perform task -> name=process-perform-task-details; the version
     model -> name=process-versions-details; ScriptTask -> name=process-script-task-details
+  - CODE that several processes will use (a check, a calculation, a conversion), or a change of such a step ->
+    name=process-custom-user-task
   - add a process ScriptTask, or write or repair its C# -> name=process-script-task; add name=esq-filters-backend when the code builds an EntitySchemaQuery
   - a process run failed or returned a wrong value and you need the VALUES its elements saw, or switch process
     tracing on or off -> name=process-tracing
