@@ -8,7 +8,7 @@ Scope
 Needs
 - Creatio Mobile 10.3 or later on every device that opens the page, and the `EnableMobileSDK` feature on the site (on by default). An older app draws a placeholder instead of the component.
 - `@creatio/mobile-common` 0.1030.1 or later: the first version whose build writes `module-manifest.json`.
-- clio <CLIO-TBD> or later for `workspace-path` and `confirm-custom-components`. An older clio has neither argument in `get-tool-contract` and does not check custom components; the steps below stay the same without them.
+- clio <CLIO-TBD> or later for `workspace-path` and `confirm-custom-components`. An older clio has neither argument in `get-tool-contract` and does not check custom components: there, skip the `customComponents` check of step 4 and the `workspace-path` rule of step 5, and do the rest as written.
 
 1. Built-in components first
 - Call `get-component-info schema-type: "mobile"` and look for a component, or a combination of components, that meets the requirement. If one does, MUST use it and MUST NOT create a view element, also when a view element would look closer to a mockup or to the web page.

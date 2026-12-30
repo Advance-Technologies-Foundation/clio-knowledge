@@ -26,9 +26,11 @@ export function findMissingNames(article, { files, headings, names }) {
 		if (/^(catalog\/[\w-]+\.json|[A-Z_]+\.md|index\.d\.ts)$/.test(file) && !files.has(file)) {
 			missing.push(`file ${file}`);
 		}
-		const name = text.replace(/^@|: \S+$/g, '');
-		if (/^([A-Z]\w*[a-z]\w*|[a-z]+[A-Z]\w*)$/.test(name) && !NOT_SDK_NAMES.has(name) && !names.has(name)) {
-			missing.push(`name ${name}`);
+		const quotedName = text.replace(/^@|: \S+$|\(\)$/g, '');
+		for (const name of /^[A-Z]\w*\.\w+$/.test(quotedName) ? quotedName.split('.') : [quotedName]) {
+			if (/^([A-Z]\w*[a-z]\w*|[a-z]+[A-Z]\w*)$/.test(name) && !NOT_SDK_NAMES.has(name) && !names.has(name)) {
+				missing.push(`name ${name}`);
+			}
 		}
 	}
 	for (const [, heading] of prose.matchAll(/`README\.md`[^.\n]*?\("([^"]+)"\)/g)) {
@@ -52,6 +54,10 @@ export function findPageMismatches(page, manifest) {
 	return Object.keys(values).filter((key) => !declared.has(key)).map((key) => `${type} has no input or output ${key}`);
 }
 
+export function readDeclaredNames(declarations) {
+	return declarations.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').match(/\b\w+\b/g) ?? [];
+}
+
 function describePackage(directory) {
 	const read = (file) => readFileSync(path.join(directory, file), 'utf8');
 	const catalogFiles = readdirSync(path.join(directory, 'catalog')).map((file) => `catalog/${file}`);
@@ -60,7 +66,7 @@ function describePackage(directory) {
 		files: new Set([...readdirSync(directory), ...catalogFiles]),
 		headings: new Set([...read('README.md').matchAll(/^#+ (.+)$/gm)].map(([, text]) => text.trim())),
 		names: new Set([
-			...read('index.d.ts').match(/\b\w+\b/g),
+			...readDeclaredNames(read('index.d.ts')),
 			...catalogs.flatMap(({ primitives = {}, classes = {}, enums = {} }) => [primitives, classes, enums].flatMap(Object.keys)),
 			...catalogs.flatMap(({ primitives = {} }) => Object.values(primitives).flatMap(({ props = {} }) => Object.keys(props))),
 		]),

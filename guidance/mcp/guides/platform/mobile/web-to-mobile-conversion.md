@@ -433,10 +433,10 @@ HARD MOBILE RULES (see also get-guidance `mobile-page-modification`)
 - USE ONLY MOBILE-REGISTERED COMPONENT TYPES (get-component-info schema-type "mobile"). The converter
   never hands you one that is not: a source component whose type is absent from the mobile registry is
   DROPPED with reason code `drop-type-not-in-mobile-registry`. So this rule only ever binds a
-  type YOU introduce. validate-page reports a deviation rather than blocking it: a type that exists in
-  the WEB registry but not the mobile one almost always has a mobile alternative to look up instead, a
-  type in NEITHER registry is misspelled or invented and will not render, and a `usr.*` type is a custom
-  component: read `mobile-view-elements` before you create or place one.
+  type YOU introduce. validate-page reports a deviation rather than blocking it: a `usr.*` type is a custom
+  component, which no registry lists: read `mobile-view-elements` before you create or place one. A type
+  that exists in the WEB registry but not the mobile one almost always has a mobile alternative to look up
+  instead, and any other type in NEITHER registry is misspelled or invented and will not render.
 - viewConfigDiff INSERTS address the slot by parentName + propertyName ONLY — never use "path" in a
   viewConfigDiff insert (e.g. NOT "path": ["tools"]; use "propertyName": "tools"). "path" is valid
   only in viewModelConfigDiff / modelConfigDiff; a viewConfigDiff insert that uses "path" is silently

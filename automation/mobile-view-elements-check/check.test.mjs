@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findMissingNames, findPageMismatches, readBlocks } from './check.mjs';
+import { findMissingNames, findPageMismatches, readBlocks, readDeclaredNames } from './check.mjs';
 
 const sdk = {
 	files: new Set(['README.md', 'catalog/base-types.json']),
@@ -23,6 +23,17 @@ test('accepts names the SDK has', () => {
 test('reports a file, a section and a name the SDK does not have', () => {
 	const article = 'Read `GUIDE.md`, `README.md` ("Styling"), use `@CrtWidget`, `onStart`, `Row`, `shrinkAll: true`.';
 	assert.deepEqual(findMissingNames(article, sdk), ['file GUIDE.md', 'name CrtWidget', 'name onStart', 'name Row', 'name shrinkAll', 'README section "Styling"']);
+});
+
+test('reports a missing name written with a member or as a call', () => {
+	assert.deepEqual(findMissingNames('Use `Column.min`, `Icons.star`, `onInit()` and `setState()`.', sdk), ['name Icons', 'name setState']);
+});
+
+test('reads declared names without the words of comments', () => {
+	const declarations = '/** Replaces OldName. */\nexport declare class NewName {\n\tonInit(): void; // was onStart\n}\n';
+	const names = readDeclaredNames(declarations);
+	assert.ok(names.includes('NewName') && names.includes('onInit'));
+	assert.ok(!names.includes('OldName') && !names.includes('onStart'));
 });
 
 test('does not read names inside code blocks', () => {
