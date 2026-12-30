@@ -285,12 +285,7 @@ bound as `sdk` in `SCHEMA_ARGS` — read `get-guidance name=page-schema-handlers
                         await linkModel.insert({ UsrProject: masterId, UsrSkill: lookupValue.value });
                     }
                 }
-                await sdk.HandlerChainService.instance.process({
-                    type: "crt.LoadDataRequest",
-                    dataSourceName: "UsrProjectSkillDS",
-                    $context: request.$context,
-                    scopes: [...request.scopes]
-                });
+                // no list reload here: the page shows the inserted links itself
             },
             $context: request.$context,
             scopes: [...request.scopes]
@@ -311,8 +306,8 @@ Rules that the runtime does NOT enforce for you:
   so the bug is silent rather than loud.
 - Nothing de-duplicates for you. Load the existing links for the open master and skip an already-linked id,
   or picking the same record twice creates a second link record and the detail shows it twice.
-- Nothing refreshes the grid either. Dispatch `crt.LoadDataRequest` with the junction `dataSourceName` at
-  the end of `afterClosed`, or the linked records appear only after the next page load.
+- Do not reload the grid after the inserts: the open page adds each linked record itself, and a reload can drop
+  rows (`page-schema-code-architecture`, rule 5).
 - The master id must come from the page context (`await request.$context["Id"]`) OUTSIDE `afterClosed` —
   read it once before opening the window and close over it.
 
@@ -329,7 +324,8 @@ not of your page. `create-page` also refuses the template outright today ("Templ
 
 Evidence (September 2026, Creatio 10.0.0.9xx, .NET Framework): a junction detail built exactly as above opened
 the modal window, linked two selected records, left the links unchanged on Cancel, created no duplicate when
-an already-linked record was picked again, and removed only the junction row on unlink.
+an already-linked record was picked again, and removed only the junction row on unlink. That handler also reloaded the
+grid after the inserts; that the rows appear without it was measured on the page classes of creatio-ui 10.2, not on a stand.
 
 Reuse, don't duplicate
 - Do NOT create a new child schema when an existing child entity + relationship already models the

@@ -58,13 +58,14 @@ rejects, or it resolves with `success: false` and an `errorInfo`; check both. Th
 with a dialog or notification whose text is a localizable string, never only the console.
 
 - A failed step after the main write (a recalculated total, a log row, a reload) is reported too: a silent one
-  leaves stale data that looks correct.
+  leaves stale data.
 - A bulk action over selected records goes on past a failed record, counts the failures and reports how many
   of how many failed.
-- Do NOT reload a list after `sdk.Model` updates of its rows: the open page re-reads each updated row itself. A
-  reload sent at the same time competes with those reads, and the list can end up with one row, with
-  `useLastLoadParameters: true` or `refreshDataConfig` too. Reload a list once only after a change the page is not
-  told about: a service call or a process.
+- Do NOT reload a list after `sdk.Model` updates or inserts of its rows: the open page re-reads each written row
+  itself. A reload competes with those reads and can leave one row in the list, whatever its parameters.
+- Reload it once after a server write (a process, a service call, direct SQL) to an object without live data update,
+  or when updated rows the list does not show yet start to match its filter.
+- Recalculate your own totals after the writes; `crt.Summaries` refreshes itself.
 
 ## 6. A catch keeps the error
 
@@ -274,8 +275,7 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         }
     }
 
-    // Rule 5: the caller tells the user how many of how many failed, then recalculates the totals. The page
-    // shows the updated lines itself, so nothing reloads the list.
+    // Rule 5: the caller tells the user how many of how many failed, then recalculates the totals; no list reload.
     async function reportClosedLines(request, outcome) {
         if (outcome.total === 0) {
             await showMessage(request, "UsrNoOpenLinesSelected");
@@ -317,6 +317,6 @@ is clio 8.1.0.161 or later; an earlier build may lack a rule.
 
 Both example bodies pass clio 8.1.0.161 `validate-page` with no warning. The aggregate attribute shape is the one
 creatio-ui's record-count converter passes to `sdk.Model.load` (`base-to-collection-items-count.converter.ts`); a
-SelectQuery with two such columns returned one row with both values under their aliases on Creatio 10.2.959.0 /
-MSSQL; PostgreSQL: unknown. The list reload in rule 5 was measured in a test that runs creatio-ui's 10.2 model and
-page classes over a list of three rows; not measured on a stand. The SDK names are from the published `@creatio-devkit/common` 0.1001.0 typings.
+SelectQuery with two such columns returned one row with both values under their aliases on Creatio 10.2.959.0 / MSSQL;
+PostgreSQL: unknown. List reload (rule 5): measured on creatio-ui 10.2 page classes (`3307c7ad529`), not on a stand.
+The SDK names are from the published `@creatio-devkit/common` 0.1001.0 typings.
