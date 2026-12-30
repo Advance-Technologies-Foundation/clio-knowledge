@@ -60,7 +60,11 @@ with a dialog or notification whose text is a localizable string, never only the
 - A failed step after the main write (a recalculated total, a log row, a reload) is reported too: a silent one
   leaves stale data that looks correct.
 - A bulk action over selected records goes on past a failed record, counts the failures and reports how many
-  of how many failed; then it reloads the list once.
+  of how many failed.
+- Do NOT reload a list after `sdk.Model` updates of its rows: the open page re-reads each updated row itself. A
+  reload sent at the same time competes with those reads, and the list can end up with one row, with
+  `useLastLoadParameters: true` or `refreshDataConfig` too. Reload a list once only after a change the page is not
+  told about: a service call or a process.
 
 ## 6. A catch keeps the error
 
@@ -270,8 +274,8 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         }
     }
 
-    // Rule 5: the caller tells the user how many of how many failed, then recalculates the totals and
-    // reloads the list once.
+    // Rule 5: the caller tells the user how many of how many failed, then recalculates the totals. The page
+    // shows the updated lines itself, so nothing reloads the list.
     async function reportClosedLines(request, outcome) {
         if (outcome.total === 0) {
             await showMessage(request, "UsrNoOpenLinesSelected");
@@ -282,17 +286,7 @@ define("UsrOrderPageModule", ["@creatio-devkit/common"], function(sdk) {
         } else if (!outcome.success) {
             await showMessage(request, "UsrLinesNotClosed", outcome.failed, outcome.total);
         }
-        await Promise.all([refreshTotals(request), reloadLines(request)]);
-    }
-
-    // Rule 5: a failed reload is reported on its own, with no claim about the writes.
-    async function reloadLines(request) {
-        try {
-            await dispatch(request, { type: "crt.LoadDataRequest", dataSourceName: "UsrOrderLineDS", config: { loadType: "reload" } });
-        } catch (error) {
-            console.error(error);
-            await showMessage(request, "UsrLineListNotReloaded");
-        }
+        await refreshTotals(request);
     }
 
     return { readRights, refreshOrder, closeOpenLines, reportClosedLines };
@@ -324,4 +318,5 @@ is clio 8.1.0.161 or later; an earlier build may lack a rule.
 Both example bodies pass clio 8.1.0.161 `validate-page` with no warning. The aggregate attribute shape is the one
 creatio-ui's record-count converter passes to `sdk.Model.load` (`base-to-collection-items-count.converter.ts`); a
 SelectQuery with two such columns returned one row with both values under their aliases on Creatio 10.2.959.0 /
-MSSQL; PostgreSQL: unknown. The SDK names are from the published `@creatio-devkit/common` 0.1001.0 typings.
+MSSQL; PostgreSQL: unknown. The list reload in rule 5 was measured in a test that runs creatio-ui's 10.2 model and
+page classes over a list of three rows; not measured on a stand. The SDK names are from the published `@creatio-devkit/common` 0.1001.0 typings.

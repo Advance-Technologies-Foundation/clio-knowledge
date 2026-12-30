@@ -91,8 +91,10 @@ public sealed class PageCodeArchitectureGuidanceTests
             ["`page-schema-handlers`", "`shared-client-logic`", "`page-modification-overview`", "`esq`",
                 "`page-schema-handlers-dispatch`", "`related-list`"],
             because: "a rule another guide owns is cited by name, never restated");
-        guide.Should().Contain("\"UsrLineListNotReloaded\"").And.NotContain("ClosedListNotReloaded",
-            because: "the reload runs after every write outcome, so its message must not claim the writes succeeded");
+        guide.Should().Contain("Do NOT reload a list after `sdk.Model` updates",
+            because: "the page re-reads each updated row itself, and a list reload that races those reads can empty the list");
+        guide.Should().NotContainAny(["crt.LoadDataRequest\"", "reloadLines"],
+            because: "the example updates its rows through sdk.Model, so it must not teach a list reload after them");
         guide.Should().ContainAll(["\"UsrOrderReadOnly\"", "?? []"],
             because: "rule 8: a denied or empty rights answer is explained to the user, not only an exception");
         guide.Should().ContainAll(["_SelectionState", "sdk.ComparisonType.Not_equal", "\"UsrNoOpenLinesSelected\""],
