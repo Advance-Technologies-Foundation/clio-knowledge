@@ -76,7 +76,8 @@ Rules of the class:
 | Type | C# property |
 |---|---|
 | `Text`, `Unlimited text` | `string` |
-| `Integer` / `Float`, `Money` | `int` / `decimal` |
+| `Integer` | `int` |
+| `Float`, `Money` | `decimal` |
 | `Boolean` | `bool` |
 | `Date`, `DateTime`, `Time` | `DateTime` |
 | `Guid`; `Lookup` with `lookup` = the object name | `Guid`; an empty one is `Guid.Empty` |
