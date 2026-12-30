@@ -30,6 +30,7 @@ public sealed class CSharpPlatformChecksGuidanceTests
         "guidance/mcp/guides/operations/record-permission-extensions.md",
         "guidance/mcp/guides/backend/virtual-entities.md",
         "guidance/mcp/guides/processes/process-custom-elements.md",
+        "guidance/mcp/guides/processes/process-custom-user-task.md",
         "guidance/mcp/guides/integration/custom-mcp-tools.md",
         "guidance/mcp/guides/esq-filters/backend.md",
         "guidance/mcp/guides/composable-app/sys-setting.md",

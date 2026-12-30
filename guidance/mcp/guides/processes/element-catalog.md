@@ -32,7 +32,7 @@ code and caption; for a build, name from the Names block of `process-digest`, it
   `endEvent`.
 - Waits and throws `timerWait` `signalWait` `signalThrow` `messageWait` `messageThrow`: `process-intermediate-events`; start
   `messageStart`: `process-intermediate-events-details`; only when the create contract names them.
-- Activities: `userTask` referencing any task from list-user-tasks via `userTaskName`
+- Activities: `userTask` referencing a task from list-user-tasks or a custom one's schema name via `userTaskName`
   (aliases `readData`->ReadDataUserTask, `changeData`->ChangeDataUserTask,
   `addData`->AddDataUserTask, `deleteData`->DeleteDataUserTask, `performTask`->ActivityUserTask,
   `changeAccessRights`->ChangeAdminRightsUserTask, owned by `process-access-rights`).
@@ -149,10 +149,10 @@ code and caption; for a build, name from the Names block of `process-digest`, it
 - NOT yet buildable: each is UNSUPPORTED through `create-business-process` and MUST NOT be put
   in a build descriptor: the INCLUSIVE and EVENT-BASED gateway elements, User dialog and Auto-generated
   page (REFUSED), custom-signal start, event sub-processes, boundary and non-interrupting events,
-  and reading one COLUMN out of a read COLLECTION's items (a first-record read's column IS a source,
+  and reading one COLUMN out of a read COLLECTION's items into a single value (a first-record read's column IS a source,
   `sourceColumn`: `process-data-elements`); all
-  four Read data modes DO build: the catalog entry in `process-element-catalog-details`. A collection IS consumed now: a multi-instance
-  Sub-process element iterates one, once per item (its `callActivity` entry in `process-element-catalog-details`).
+  four Read data modes DO build: the catalog entry in `process-element-catalog-details`. A multi-instance
+  Sub-process element iterates a collection, once per item (its `callActivity` entry there).
   Use the catalog in `process-element-catalog-details` to READ a process or plan beyond this list.
 
 == Building from a data-id ==
@@ -176,7 +176,7 @@ generic route either: it cannot carry the template or the chat column values: bu
 `ExecuteIntentUserTask`: from CrtProcessBuilder **1.6.6.268** REFUSED on create: build `callCreatioAi`. Older package:
 not at all, it cannot select a Sub-agent.)
 - Custom user-task compile rule: a CUSTOM user task is a `ProcessUserTask` SCHEMA, not a process element —
-  its own C# methods are generated into the package assembly (it has no `IsInterpretable`; that property
-  exists only on `ProcessSchema`), so CREATING or CHANGING one needs a compile before any process can use
-  it. Merely REFERENCING an already-compiled user task by `userTaskName` needs nothing. (This is a
+  its own C# methods are generated into the package assembly (no `IsInterpretable`: only
+  `ProcessSchema` has it), so CREATING or CHANGING one needs a compile before a process can RUN
+  it (`process-custom-user-task`). Merely REFERENCING an already-compiled user task by `userTaskName` needs nothing. (This is a
   user-task-schema obligation, separate from the in-process compile note under `scriptTask` above.)
