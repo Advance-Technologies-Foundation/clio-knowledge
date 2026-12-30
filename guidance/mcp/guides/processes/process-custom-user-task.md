@@ -1,12 +1,12 @@
 # Custom user task with your own C# code
 
-Use this when a business process needs a step that no standard element does and that more than one process will use: a check, a calculation, a conversion. The step becomes a **custom user task**: a reusable schema with input and output parameters and C# code inside. This guide owns when to choose it, the task's code, its parameters, the compile and how to change it. The C# inside a script task stays with `process-script-task`; a toolbox entry, an edit page of your own and icons stay with `process-custom-elements`.
+Use this when a business process needs a step that no standard element does and that more than one process will use: a check, a calculation, a conversion. The step becomes a **custom user task**: a reusable schema with input and output parameters and C# code inside. This guide owns when to choose it, how to find and read a task that somebody else wrote, the task's code, its parameters, the compile and how to change it. The C# inside a script task stays with `process-script-task`; a toolbox entry, an edit page of your own and icons stay with `process-custom-elements`.
 
-Gate: these steps need a clio whose `create-user-task` contract (`get-tool-contract`) has the argument `body`. On an older clio say so and offer a `clio` update; do not work around it.
+Gate: creating a task needs a clio whose `create-user-task` contract (`get-tool-contract`) has the argument `body`. On an older clio say so and offer a `clio` update; do not work around it.
 
 ## What a custom user task does NOT need
 - No workspace, no file system development mode. `workspace-path` is optional: it only stores the directions In and Out.
-- No toolbox registration, edit page or icon. A process uses the task by its name in `userTaskName`, registered or not. `list-user-tasks` shows only registered tasks, so a new one is absent there: that is not an error.
+- No toolbox registration, edit page or icon. A process uses the task by its name in `userTaskName`, registered or not. `list-user-tasks` without `search` shows only registered tasks, so a new one is absent there: that is not an error.
 - No separate source-code schema and no script task around it. The code goes INTO the task. Add a source-code schema (`create-schema`) only when code outside processes (a web service, a listener) needs the same logic, or the user wants unit tests for it; the task then calls that class.
 
 ## Choose the step
@@ -20,6 +20,20 @@ Gate: these steps need a clio whose `create-user-task` contract (`get-tool-contr
 | code with inputs and outputs that several processes, or several steps, will use | a custom user task: this guide |
 
 A script task in a sub-process also shares code, but every caller starts one more process. When the user says that other processes need the step, build the custom user task. Ask "will another process need this step?" only when the request does not say.
+
+## Use a task that somebody else wrote
+The user names "our step" or "a colleague's step", or the step may exist already: look before you build one. Gate: the contract of `list-user-tasks` has `search`; without it use `execute-esq` as in "Change a task that is in use".
+1. `list-user-tasks` with `search`: every word must occur in the code or the caption, so send ONE word, then a synonym, in the default language of the site when the user writes in another one. It covers all tasks, on the palette or not. Several fit: compare their signatures and name them to the user when the request does not decide. None fits: say so and offer to write it; do not take a near one or build a copy silently. An empty answer is about these words only: for the tasks of one package search its name prefix (`Usr`) and read the package in each line.
+2. `get-user-task-signature` with `user-task-name` = the code of the task (without that tool, its code from `get-schema`): map by the `name` of each parameter, never by a guess.
+   - `useInstead`: build that element type, not a `userTask`. `cannotBuildReason`: the task cannot be built here; the text says what to use.
+   - Direction `Variable` = not declared. Take it from the captions and descriptions; still unclear: read the code with `get-schema`.
+   - `isRequired` is not checked at run time: an input that the process does not set takes the task's own default, or is empty when there is none; the run does not stop, and only the save warns, about a required one. Neither this answer nor describe shows a default. Fill every input that the request gives or implies; name the others to the user instead of inventing a value.
+   - A lookup input takes a record of its `referenceSchema`. With another object at hand, read the column that leads to it first (a contact's account for an `Account` input).
+   - A list: map it AND each of its `itemProperties`.
+3. `classLoaded: false`, or a save warning that the CLASS of the task is not loaded: the process is saved but fails at that step. Was the package compiled after the task last changed (ask when you do not know)? Then do not compile again: .NET Framework, wait a few minutes; a .NET host, only its restart helps. Otherwise ask, then `compile-creatio` with `package-name` = the package the answer names and `changed-only` = true ("Compile" below). `classLoaded` absent: it cannot be told, go on.
+4. A save warning that the package of the process does not depend on the package of the task owes NO compile: the process runs here, but not where only its package is installed. Offer `add-package-dependency` and run it after a yes.
+
+"What does this step do, what does it need?" is a question: answer from the signature and the code, change nothing.
 
 ## Ask before you save the code
 It is server code. Before the save, say in plain words what the code will do and that a compile follows, which takes a few minutes and reloads the application for every user; ask whether to add it. That yes is for the code, not for the compile: ask again right before EVERY `compile-creatio`, the one after a repair included, as `core-rules` requires. A saved task whose code does not compile blocks every later compile of the environment, for everyone, so do not leave it broken: correct the code at once and ask for the next compile.
@@ -109,11 +123,11 @@ Read `process-digest` for the process itself. The task is a `userTask` element; 
 - The start is not special: a record signal (`process-data-elements`), a page button (`run-process-button`), a timer.
 
 ## Verify
-1. `describe-business-process` with `element` = the task element: its mapped inputs. An unmapped input is not shown, and an output saved as Variable (the default here) is not shown on the task and has no `isOutput`, even when it is mapped: look for it as the source of the parameter that reads it.
-2. `run-process` with `result-parameters`: one good value, one wrong value and one empty value. Compare the answers, not only `completed`.
+1. `describe-business-process` with `element` = the task element: its mapped inputs. CrtProcessBuilder 1.6.6.300 and later lists every parameter of such a task: one without `source` is not set in this process, the usual reason why a step "always answers the same". An older one does not show an unmapped input. An output saved as Variable (the default here) has no `isOutput`, even when it is mapped: look for it as the source of the parameter that reads it.
+2. `run-process` with `parameters` (the inputs) and `result-parameters`: one good value, one wrong value and one empty value. Compare the answers, not only `completed`.
 
 ## Change a task that is in use
-- Find it first: `find-entity-schema` does not list user tasks. Check a known name with `get-schema`; to search, read `SysSchema` (`Name`, `Caption`) with `ManagerName` = `ProcessUserTaskSchemaManager` through `execute-esq`; or call `describe-business-process` with `mode=full` on a process that uses it and take `userTaskName`. Read the code with `get-schema` right before EACH `update-schema`, also when you read it earlier in the conversation, and change what is there: the call replaces the whole file, so an old copy silently deletes what somebody else has added. Do not build a second task for a small change of the first. When the code has no `InternalExecute`, check with `get-schema` whether a C# source-code schema `<task name>Partial` exists: then the method is there, change it there and do not add it to the task.
+- Find it first: `list-user-tasks` with `search`. On an older clio check a known name with `get-schema`, or read `SysSchema` (`Name`, `Caption`) with `ManagerName` = `ProcessUserTaskSchemaManager` through `execute-esq`; or call `describe-business-process` with `mode=full` on a process that uses it and take `userTaskName`. Read the code with `get-schema` right before EACH `update-schema`, also when you read it earlier in the conversation, and change what is there: the call replaces the whole file, so an old copy silently deletes what somebody else has added. Do not build a second task for a small change of the first. When the code has no `InternalExecute`, check with `get-schema` whether a C# source-code schema `<task name>Partial` exists: then the method is there, change it there and do not add it to the task.
 - **Only the code:** tell the user that every process with this task gets the new behavior, and ask as above. Then `update-schema` with the whole file, ask and compile. Processes need no change.
 - **A new output or input:** `modify-user-task-parameters` with `add-parameters` (the code is kept), then `update-schema` so that the code uses it, then ONE compile. Existing processes keep their mappings; add a mapping where the new value is needed with `modify-business-process` (`process-versions` first).
 - **A new item in a list parameter** does not reach elements that already use the task: the element has to be removed and added again, and its flows and mappings are lost. Read `process-modeling` (modify safety) and `process-versions`, and ask first.
