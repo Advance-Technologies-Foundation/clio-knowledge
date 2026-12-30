@@ -119,6 +119,26 @@ public sealed class FilterValuesGuidanceTests
     }
 
     [Test]
+    [Description("On a text column isNull matches an empty string and isNotNull only a filled value. The article says so with the condition to copy, and says which of the two was measured in a process and which only in a data query, so an agent asked for 'created without a job title' neither asks what empty means nor reports an unmeasured case as measured.")]
+    public void Guide_ShouldSayThatIsNullOnATextColumnMatchesAnEmptyValue()
+    {
+        // Arrange
+        string guide = Article();
+
+        // Act
+        string[] required = [
+            "on a text column `isNull` matches an empty string, and `isNotNull` only a filled value",
+            "`{ \"column\": \"JobTitle\", \"comparison\": \"isNull\" }`",
+            "Measured in a signal filter: `isNull` on PostgreSQL",
+            "Measured in a data query only, not in a process:\n  `isNotNull` on PostgreSQL",
+        ];
+
+        // Assert
+        guide.Should().ContainAll(required,
+            because: "without the rule agents stop to ask or guess whether isNull also matches an empty string");
+    }
+
+    [Test]
     [Description("The read-back of a condition over several records is stated both ways. It reads back whole as values when clio 8.1.0.150 and its CrtProcessBuilder both carry them. The MUST keys on the marker, never on a version, because every package without values returns the FIRST record only (1.6.6.158 and 1.6.6.159 included), and re-sending it narrows an equal and WIDENS a notEqual. So the describe -> setFilter loop never silently drops records.")]
     public void Guide_ShouldStateTheReadBackOfSeveralRecords()
     {

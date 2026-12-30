@@ -37,6 +37,12 @@ is the one contract all three share, which is why it reads as its own subject.
   object's schema (so you don't supply types).
 - `comparison`: equal (default) | notEqual | greater | greaterOrEqual | less | lessOrEqual | contains |
   notContains | startWith | notStartWith | endWith | notEndWith | isNull | isNotNull.
+- EMPTY TEXT: on a text column `isNull` matches an empty string, and `isNotNull` only a filled value. "Created
+  without a job title" is ONE condition, `{ "column": "JobTitle", "comparison": "isNull" }`: add no second one,
+  and do not ask what empty means. Measured in a signal filter: `isNull` on PostgreSQL (Creatio 10.3.1119 .NET and
+  10.2.1167 .NET Framework; empty matched, filled did not). Measured in a data query only, not in a process:
+  `isNotNull` on PostgreSQL (`esq-filters-backend`), both on MSSQL (10.2.959 .NET Framework). For an
+  old stored `isNotNull` see LEGACY below.
 - The right-hand value of a condition is exactly ONE of: `value` (a constant as a string — the server
   types it by the column; for a Date/DateTime/Time column pass ISO-8601, e.g. `2026-05-01` or
   `2026-05-01T12:00:00Z`), `values` (several records of one LOOKUP column, see the next bullet),
