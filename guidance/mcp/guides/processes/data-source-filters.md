@@ -174,7 +174,7 @@ is the one contract all three share, which is why it reads as its own subject.
   0 rows. A legacy `isNull` should be unaffected by the same reasoning, but that report also saw `isNull` on
   a DateTime column never match, which is not explained; treat any legacy is-null condition as suspect.
   1.6.6.81 and later write the flag (both conditions measured correct on a .NET Framework / MSSQL stand,
-  October 2026, including DateTime columns). On 1.6.6.81 or
+  October 2026, on lookup and DateTime columns). On 1.6.6.81 or
   later such an element still reads back as `isNotNull` but with `filterDecodedCompletely: false`;
   re-sending the filter with `setFilter` rewrites the condition (follows from `setFilter` replacing the
   whole filter; not tried on a legacy process). The repair flips which records the element acts on: tell the
