@@ -9,7 +9,7 @@ PURPOSE
 - Read a package's dependency list in its descriptor (see THE PACKAGE DESCRIPTOR).
 - Lock or unlock a package with the clio CLI (see LOCKING AND UNLOCKING A PACKAGE).
 
-WHEN YOU NEED THIS (the canonical symptom)
+WHEN YOU NEED THIS (the symptoms)
 - A schema mutation (modify-entity-schema-column / update-entity-schema / create-entity /
   sync-schemas) fails with:
     "GetSchemaDesignItem returned an HTML error page instead of JSON".
@@ -20,6 +20,9 @@ WHEN YOU NEED THIS (the canonical symptom)
   Classic example: extending the Opportunity layer from a custom package (for example
   `Custom`) that depends only on `CrtCore` → the designer fails until the package also
   depends on `CrtLeadOppMgmtApp` (the app that owns the Opportunity layer).
+- `Parent schema '<X>' is not available for package '<P>'`: the package does not depend on the
+  owner of the parent schema. An app created with `EmptyApp` starts with an empty
+  dependency list: `app-modeling` owns what to add before its first schema.
 
 AUTOMATIC RESOLUTION
 clio automatically detects when GetSchemaDesignItem fails because of a missing
@@ -37,7 +40,7 @@ timeout, gateway 502/503/504) is a DIFFERENT failure class from a missing depend
 `sync-schemas` retries transient network faults per operation on its own and, on a
 mid-batch abort, returns a `resume-plan` — resubmit only `resume-plan.operations`. Do
 NOT add a package dependency in response to a DNS/timeout error; add one only for the
-"GetSchemaDesignItem returned an HTML error page" missing-dependency symptom above.
+missing-dependency symptoms above.
 
 MANUAL RECOVERY (when auto-resolution is not available)
 1) Identify the owning app/package of the object's upper layer (for Opportunity it is
