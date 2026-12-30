@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 
 const ARTICLE = 'guidance/mcp/guides/platform/mobile/view-elements.md';
 const PACKAGE = '@creatio/mobile-common';
-const PROJECT_FILES = ['package.json', 'tsconfig.json', 'webpack.config.js', 'src/index.ts'];
 const PAGE_BLOCK = 'page';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -55,9 +54,10 @@ export function findPageMismatches(page, manifest) {
 
 function describePackage(directory) {
 	const read = (file) => readFileSync(path.join(directory, file), 'utf8');
-	const catalogs = readdirSync(path.join(directory, 'catalog')).map((file) => JSON.parse(read(`catalog/${file}`)));
+	const catalogFiles = readdirSync(path.join(directory, 'catalog')).map((file) => `catalog/${file}`);
+	const catalogs = catalogFiles.map((file) => JSON.parse(read(file)));
 	return {
-		files: new Set([...readdirSync(directory), ...readdirSync(path.join(directory, 'catalog')).map((file) => `catalog/${file}`)]),
+		files: new Set([...readdirSync(directory), ...catalogFiles]),
 		headings: new Set([...read('README.md').matchAll(/^#+ (.+)$/gm)].map(([, text]) => text.trim())),
 		names: new Set([
 			...read('index.d.ts').match(/\b\w+\b/g),
@@ -73,15 +73,18 @@ function run(command, args, cwd) {
 function main(localPackage) {
 	const article = readFileSync(path.join(repositoryRoot, ARTICLE), 'utf8').replaceAll('\r\n', '\n');
 	const blocks = readBlocks(article);
-	const absent = [...PROJECT_FILES, PAGE_BLOCK].filter((name) => !blocks.has(name));
+	const absent = ['package.json', PAGE_BLOCK].filter((name) => !blocks.has(name));
 	if (absent.length > 0) {
 		throw new Error(`the article has no code block named: ${absent.join(', ')}`);
 	}
 	const project = mkdtempSync(path.join(tmpdir(), 'mobile-view-elements-'));
 	try {
-		for (const name of PROJECT_FILES) {
+		for (const [name, code] of blocks) {
+			if (name === PAGE_BLOCK) {
+				continue;
+			}
 			mkdirSync(path.dirname(path.join(project, name)), { recursive: true });
-			writeFileSync(path.join(project, name), blocks.get(name));
+			writeFileSync(path.join(project, name), code);
 		}
 		if (localPackage !== undefined) {
 			const file = path.join(project, 'package.json');

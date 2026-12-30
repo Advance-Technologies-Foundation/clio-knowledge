@@ -21,7 +21,7 @@ public sealed class MobileViewElementsGuidanceTests
     public void RelatedGuides_ShouldLinkToTheGuide()
     {
         // Act
-        string route = Read("guidance/mcp/guides/routing.md").Split('\n')
+        string route = Read(ProcessGuideSet.RoutingPath).Split('\n')
             .Single(line => line.Contains("name=" + GuideId, StringComparison.Ordinal));
 
         // Assert
@@ -104,5 +104,5 @@ public sealed class MobileViewElementsGuidanceTests
     }
 
     private static string Read(string path) =>
-        File.ReadAllText(Path.Combine(ProcessGuideSet.FindRepositoryRoot(), path)).ReplaceLineEndings("\n");
+        ProcessGuideSet.Read(ProcessGuideSet.FindRepositoryRoot(), path).ReplaceLineEndings("\n");
 }
