@@ -228,6 +228,10 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "closing the page asks about unsaved changes before the step can complete");
         article.Should().NotContain("`crt.SaveRecordRequest`, `crt.ClosePageRequest`",
             because: "a list of allowed requests that names it contradicts the rule");
+        article.Should().Contain("`crt.CancelRecordChangesRequest`\n      when it has to drop the user's changes",
+            because: "the rule must allow every request the list above it allows");
+        article.Should().Contain("make two: the completing one",
+            because: "a button that closes the page in another step needs the close request there");
     }
 
     [Test]
@@ -245,6 +249,8 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "neither the save of an older package nor the compilation reports the missing dependency");
         article.Should().Contain("`add-package-dependency`",
             because: "the agent needs the tool that removes the cause");
+        article.Should().Contain("closes a loop and is refused",
+            because: "the platform refuses the dependency when the source's package depends on the named one");
     }
 
     [TestCase("guidance/mcp/guides/processes/page-swap.md")]

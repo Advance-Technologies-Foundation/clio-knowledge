@@ -74,7 +74,9 @@ section to scroll to.
     * NO `crt.ClosePageRequest` ON A COMPLETING BUTTON of a page the user edits. The server accepts it, but closing
       asks about unsaved changes first: once the user has changed a field, the button shows that question instead of
       completing the step at once (seen on Creatio 10.2.437, on a page built only for the process). Give the button no
-      request of its own, or only `crt.SaveRecordRequest` when it has to save the record.
+      request of its own, `crt.SaveRecordRequest` when it has to save the record, or `crt.CancelRecordChangesRequest`
+      when it has to drop the user's changes to it. When a button must complete one step and only close the page in another,
+      make two: the completing one, and one with `crt.ClosePageRequest` that no step stores as completing.
     * A PAGE BUILT ONLY FOR THE PROCESS (no object behind it) has no primary data source: create it without an
       entity, declare no `PDS`, and bind its fields to the page parameters the process maps. A list on it that the
       user edits in place keeps the edits in the page until something saves them: a row Save panel

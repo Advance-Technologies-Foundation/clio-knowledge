@@ -50,9 +50,9 @@ fallback, so a package that refuses edits is refused rather than redirected. A f
 over packages is normal (V4).
 
 THE PACKAGE YOU NAME MUST DEPEND ON THE SOURCE'S PACKAGE, directly or through another one. Otherwise the
-version saves and compiles, and then a step can fail at run time (`process-versions-details`). When you do
-not know, or the save warns about it, ask the user, and after the yes call `add-package-dependency` (a repeat
-changes nothing).
+version saves and compiles, and then a step can fail at run time (`process-versions-details`). If unsure,
+or the save warns, ask the user, and after the yes call `add-package-dependency`. When the source's package
+depends on the one you name, that closes a loop and is refused: ask for another package.
 
 The new version is created INACTIVE. Creating it changes NOTHING about what the environment executes.
 
