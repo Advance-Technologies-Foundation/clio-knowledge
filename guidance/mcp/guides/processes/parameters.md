@@ -94,6 +94,8 @@ Moved to `process-parameters-reference`: a COLLECTION parameter's shape (mirror,
   is usable as a mapping source when `isOutput: true` — key on that, NOT on `isResult` or `direction`. Those are
   the stored facts it derives from, and a Read data element's non-`first` outputs carry neither
   (`process-read-data`); the same names sit in its `readData.outputs`.
+  Exception: an output of a custom user task that is saved as Variable has no `isOutput` and is still a valid source
+  (`process-custom-user-task`).
   Parameter-to-parameter mappings require COMPATIBLE TYPES (target-driven, mirroring the visual designer);
   incompatible pairs are rejected:
   * text -> text: any text source into a base-text target; Phone/Email/Web/Rich targets accept only the
@@ -115,9 +117,13 @@ Moved to `process-parameters-reference`: a COLLECTION parameter's shape (mirror,
   `processParameter` or `sourceElement` — see `process-data-elements`.
 - UNBOUND element INPUT parameters are NOT listed by `describe-business-process`: it returns only
   value-bearing parameters and outputs, so absence from describe does NOT mean the parameter does not
-  exist. A SUB-PROCESS element is the exception — its WHOLE parameter set is reported, bound or not,
-  because those parameters are the called process's own contract rather than inherited task defaults. Input parameter names come from the user task's schema (for a custom task, the parameters it
-  was created with); a wrong `elementParameter` name fails the build with a clear error and nothing is
+  exist. A SUB-PROCESS element is one exception — its WHOLE parameter set is reported, bound or not,
+  because those parameters are the called process's own contract rather than inherited task defaults. From
+  CrtProcessBuilder 1.6.6.300 a generic `userTask` element is the second one: every parameter is listed, and one
+  WITHOUT `source` is not set by a mapping here: the task's own default applies if it has one (not shown), else it
+  is empty, unless a Formula element or a script writes it. Input parameter names come from the user
+  task's schema: `get-user-task-signature`, or without that tool the code of the task (`get-schema`)
+  (`process-custom-user-task` owns lists and the compile); a wrong `elementParameter` name fails the build with a clear error and nothing is
   saved — never invent names silently.
 - To CHANGE a bound value, send `addMapping` again for the same target — it overwrites the binding in
   place (like the designer). There is NO clear/unbind operation (no removeMapping): if asked to
