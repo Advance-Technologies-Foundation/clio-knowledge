@@ -230,8 +230,27 @@ public sealed class ProcessPageUsageSearchGuidanceTests
             because: "a list of allowed requests that names it contradicts the rule");
         article.Should().Contain("`crt.CancelRecordChangesRequest`\n      when it has to drop the user's changes",
             because: "the rule must allow every request the list above it allows");
-        article.Should().Contain("make two: the completing one",
+        article.Should().Contain("closes the\n      page (code-read), so do not use it there",
+            because: "on a page that adds a record the cancel request closes the page too");
+    }
+
+    [Test]
+    [Description("The article on the Pre-configured page step makes two buttons of one that completes one step and only closes the page in another, and says what to do with the completing one where no step stores it.")]
+    public void PreconfiguredPageArticle_ShouldSplitAButtonThatOnlyClosesThePageInAnotherStep()
+    {
+        // Arrange
+        string repositoryRoot = ProcessGuideSet.FindRepositoryRoot();
+
+        // Act
+        string article = ProcessGuideSet.Read(repositoryRoot, "guidance/mcp/guides/processes/preconfigured-page.md");
+
+        // Assert
+        article.Should().Contain("ONE BUTTON THAT MUST COMPLETE ONE STEP AND ONLY CLOSE THE PAGE IN ANOTHER is two buttons",
             because: "a button that closes the page in another step needs the close request there");
+        article.Should().Contain("hide the completing one there",
+            because: "a button the step does not store does nothing for it, and the user would press it in vain");
+        article.Should().Contain("Do not use the template's `SaveButton` as the completing one",
+            because: "the runtime shows that button in every step, so it cannot be hidden");
     }
 
     [Test]

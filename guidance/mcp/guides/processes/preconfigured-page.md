@@ -75,8 +75,13 @@ section to scroll to.
       asks about unsaved changes first: once the user has changed a field, the button shows that question instead of
       completing the step at once (seen on Creatio 10.2.437, on a page built only for the process). Give the button no
       request of its own, `crt.SaveRecordRequest` when it has to save the record, or `crt.CancelRecordChangesRequest`
-      when it has to drop the user's changes to it. When a button must complete one step and only close the page in another,
-      make two: the completing one, and one with `crt.ClosePageRequest` that no step stores as completing.
+      when it has to drop the user's changes to an EXISTING record. On a page that adds a record that request closes the
+      page (code-read), so do not use it there.
+    * ONE BUTTON THAT MUST COMPLETE ONE STEP AND ONLY CLOSE THE PAGE IN ANOTHER is two buttons: the completing one, and
+      one with `crt.ClosePageRequest` that no step stores as completing (the template's `BackButton` is one). A button a
+      step does not store does nothing for that step, so hide the completing one there by a page parameter the process
+      sets. Do not use the template's `SaveButton` as the completing one: the runtime shows it on every page a step
+      opens, whatever its `visible` says. Remove it and add a button of your own.
     * A PAGE BUILT ONLY FOR THE PROCESS (no object behind it) has no primary data source: create it without an
       entity, declare no `PDS`, and bind its fields to the page parameters the process maps. A list on it that the
       user edits in place keeps the edits in the page until something saves them: a row Save panel
