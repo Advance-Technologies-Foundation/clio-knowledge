@@ -5,9 +5,9 @@ using NUnit.Framework;
 namespace Clio.Knowledge.Bundle.Tests;
 
 /// <summary>
-/// Guards the answer to "recalculate a stored total when a row of the list changes". Agents guessed that the page
-/// sees a reload of the list; it does not, and the total went stale. The guide must name the request of every user
-/// action, because the platform sends no event for three of them.
+/// Guards the answer to "recalculate a stored total when a row of the list changes". A page does
+/// not see the reload of its list, so a handler of it leaves the total stale. The guide must name the request of every
+/// user action, because the platform sends no event for three of them.
 /// </summary>
 [TestFixture]
 public sealed class ListRowChangesGuidanceTests
