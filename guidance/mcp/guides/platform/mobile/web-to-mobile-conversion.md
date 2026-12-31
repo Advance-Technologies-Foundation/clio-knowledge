@@ -357,8 +357,8 @@ against a camelCase spelling. Each says what the conversion DID, so this is a re
                            carries, so only a conversion rule can declare it.
 - Unsupported            : no operation was emitted for any instance, for a type the WEB registry
                            knows. Replace it or configure it manually.
-- RequiresManualDecision : the same for a type unknown to BOTH registries — probably custom; decide
-                           with the user.
+- RequiresManualDecision : the same for a type unknown to BOTH registries — probably custom. Offer
+                           the user a mobile view element as an option (`mobile-view-elements`).
 A type present in the mobile registry is NOT evidence that anything converted: read the category, not
 the registry.
 
@@ -433,11 +433,10 @@ HARD MOBILE RULES (see also get-guidance `mobile-page-modification`)
 - USE ONLY MOBILE-REGISTERED COMPONENT TYPES (get-component-info schema-type "mobile"). The converter
   never hands you one that is not: a source component whose type is absent from the mobile registry is
   DROPPED with reason code `drop-type-not-in-mobile-registry`. So this rule only ever binds a
-  type YOU introduce. validate-page reports a deviation rather than blocking it, because a custom mobile
-  component registered in your own package is legitimately absent from the registry — so read WHICH of
-  the two diagnostics you got: a type that exists in the WEB registry but not the mobile one almost
-  always has a mobile alternative to look up instead, while a type in NEITHER registry is either your
-  own registered custom component (ignore it) or a misspelled / invented type that will not render.
+  type YOU introduce. validate-page reports a deviation rather than blocking it: a `usr.*` type is a custom
+  component, which no registry lists: read `mobile-view-elements` before you create or place one. A type
+  that exists in the WEB registry but not the mobile one almost always has a mobile alternative to look up
+  instead, and any other type in NEITHER registry is misspelled or invented and will not render.
 - viewConfigDiff INSERTS address the slot by parentName + propertyName ONLY — never use "path" in a
   viewConfigDiff insert (e.g. NOT "path": ["tools"]; use "propertyName": "tools"). "path" is valid
   only in viewModelConfigDiff / modelConfigDiff; a viewConfigDiff insert that uses "path" is silently

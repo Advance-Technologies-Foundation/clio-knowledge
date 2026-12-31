@@ -98,6 +98,7 @@ public sealed class GuidanceMigrationTests
         "word-printable-patterns",
         "csharp-platform-checks",
         "custom-components",
+        "mobile-view-elements",
         "page-modification-layout",
         "page-modification-layout-details",
         "page-modification-design",

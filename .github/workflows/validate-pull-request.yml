@@ -143,3 +143,32 @@ jobs:
             exit 1
           fi
           echo "Published content changed and the generation moves ${base_sequence} -> ${head_sequence}."
+
+      # Not a test, because it needs Node.js and the npm registry: the example of the article has to build with
+      # the published @creatio/mobile-common version that the article names. It comes last and only when its inputs
+      # changed, so that a failure of the registry stops no other pull request and hides no other finding.
+      - name: Find changes to the mobile view element article
+        id: mobile-view-elements
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "origin/${BASE_REF}" HEAD -- \
+            guidance/mcp/guides/platform/mobile/view-elements.md \
+            automation/mobile-view-elements-check \
+            .github/workflows/validate-pull-request.yml)"
+          if [ -n "${changed}" ]; then
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Set up Node.js
+        if: steps.mobile-view-elements.outputs.changed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check the mobile view element article against its SDK
+        if: steps.mobile-view-elements.outputs.changed == 'true'
+        run: |
+          node --test automation/mobile-view-elements-check/check.test.mjs
+          node automation/mobile-view-elements-check/check.mjs

@@ -1,5 +1,17 @@
 # Automation
 
+## Mobile view element article
+
+`mobile-view-elements-check/check.mjs` builds the example of `guidance/mcp/guides/platform/mobile/view-elements.md`
+with the `@creatio/mobile-common` version that the article names, compares its page fragment with the built
+`module-manifest.json`, and fails when a file, a README section or an API that the article names is not in the
+package. It needs Node.js and the npm registry. To check against a package that is not published yet, pass its
+`.tgz`:
+
+```powershell
+node automation/mobile-view-elements-check/check.mjs C:\path\to\creatio-mobile-common.tgz
+```
+
 ## Frozen runtime oracle
 
 `Clio.Knowledge.OracleCapture` reads the compiled Clio guidance resource fields through reflection

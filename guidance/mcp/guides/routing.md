@@ -26,11 +26,12 @@ precondition kept next to the instruction it guards - names that guide as the ow
   - page-modification is the entry; after its GATE read the ONE matching sub-guide: name=page-modification-overview (save lifecycle), name=page-modification-field-contract (insert a data-bound field), name=page-modification-containers (parentName / bundle.json), name=page-modification-components (button/handler/viewConfigDiff rules)
   - a business order of a lookup's dropdown values (ranges, stages) -> name=page-modification-lookup-order
   - MOBILE pages (schemaType 10: `*_MobileListPage` / `*_MobileFormPage`, anything opened in the Mobile
-    Designer) -> name=mobile-page-modification FIRST; it overrides the web page rules, and web rules applied
-    to a mobile page can leave it unopenable. Analytics widgets on a mobile page are covered there too.
-  - convert a web Freedom UI page to a mobile page -> name=freedom-page-web-to-mobile-conversion
+    Designer) -> name=mobile-page-modification FIRST, analytics widgets included; it overrides the web page
+    rules, which can break a mobile page.
+  - MOBILE: custom component (`usr.*`) or no built-in fits -> name=mobile-view-elements
+  - convert a web page to a mobile page -> name=freedom-page-web-to-mobile-conversion
   - a stage progress bar (crt.EntityStageProgressBar) -> name=process-dynamic-case
-  - decode a reason code a conversion guide returned (drop-* / flag-* / skip-*, in droppedElements,
+  - decode a conversion reason code (drop-* / flag-* / skip-*, in droppedElements,
     requestConversions, pageBusinessRules or normalizations) -> name=freedom-page-mobile-reason-codes
   - dashboards (create a dashboard page, lay out / size / style analytics widgets, or set who can access a dashboard) -> name=dashboards (routes onward to dashboard-creation / dashboard-and-home-page-layout / widget-color-and-icon / dashboard-design / dashboard-rights)
   - create a home page, or set a workplace's home page (BaseHomePage + SysWorkplace.HomePageUId binding) -> name=home-page

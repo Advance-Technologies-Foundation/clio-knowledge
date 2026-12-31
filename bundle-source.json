@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.418",
+  "libraryVersion": "1.15.419",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -99,6 +99,7 @@
       "lookup-colors",
       "knowledge-feedback",
       "mobile-page-modification",
+      "mobile-view-elements",
       "package-dependencies",
       "schema-deletion",
       "classic-ui",
@@ -366,6 +367,7 @@
       "docs://knowledge/com.creatio.clio/lookup-colors",
       "docs://knowledge/com.creatio.clio/knowledge-feedback",
       "docs://knowledge/com.creatio.clio/mobile-page-modification",
+      "docs://knowledge/com.creatio.clio/mobile-view-elements",
       "docs://knowledge/com.creatio.clio/package-dependencies",
       "docs://knowledge/com.creatio.clio/schema-deletion",
       "docs://knowledge/com.creatio.clio/classic-ui",
@@ -1463,6 +1465,17 @@
       ],
       "sourcePath": "guidance/mcp/guides/platform/mobile/page-modification.md",
       "bundlePath": "resources/mobile-page-modification.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "mobile-view-elements",
+      "title": "Custom mobile components (view elements)",
+      "description": "Custom component of a mobile Freedom UI page (a view element, usr.*): built-in components first and the user's decision before any file is created, what a view element can do, the module project and one complete example, build and module-manifest.json, placing it on the page, the workspace-path and confirm-custom-components checks of update-page and sync-pages, delivery, typical mistakes. Needs Creatio Mobile 10.3 or later. Points to the AI guides shipped in @creatio/mobile-common for the class and template contract.",
+      "topicId": "creatio.mobile-view-elements",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/mobile-view-elements",
+      "sourcePath": "guidance/mcp/guides/platform/mobile/view-elements.md",
+      "bundlePath": "resources/mobile-view-elements.md",
       "mediaType": "text/plain"
     },
     {
