@@ -23,9 +23,8 @@ public sealed class ListRowChangesGuidanceTests
         string guide = ReadNormalized(Guide);
 
         // Act
-        string[] rows = Regex.Matches(guide, @"\| (?:saves|deletes|edits) rows? [^|]+\| [^|]+\|")
+        string[] rows = Regex.Matches(guide, @"\| (?:saves|deletes|edits) (?:a )?rows? [^|]+\| [^|]+\|")
             .Select(match => match.Value)
-            .Concat(Regex.Matches(guide, @"\| saves a row [^|]+\| [^|]+\|").Select(match => match.Value))
             .ToArray();
 
         // Assert
@@ -60,7 +59,8 @@ public sealed class ListRowChangesGuidanceTests
                 "The event of an added row also comes for rows of other orders",
                 "`undocumented-platform-api`",
                 "calculate it on the server",
-                "Not tried:"
+                "hasUnreportedRows",
+                "Not verified, so do not report them as working:"
             },
             because: "each of these cost a wrong total or an endless loop, and the guide must not claim more than was tried");
     }

@@ -20,8 +20,9 @@ client module, `page-schema-code-architecture` the shape of the code in it.
 | edits rows in the list and presses **Save all** | `crt.SaveRecordsRequest`, when `next` returned a true value | `request.itemsAttributeName` = the list's attribute |
 | edits rows in the list and saves the page | `crt.SaveRecordRequest`, when a row had unsaved values before `next` | the list's rows |
 
-The platform sends NO model event for the last three. A delete with the row's own menu runs both the first and the second:
-the total is calculated twice, with the same result. A page whose list is not edited in place needs only the first two.
+The platform sends NO model event for the last three. A delete with the row's own menu sends both the event and the
+delete request: `hasUnreportedRows` below keeps the total from being calculated twice. A page whose list is not edited in
+place needs only the first two.
 
 These do not work:
 
@@ -47,7 +48,7 @@ These do not work:
     request: "crt.DeleteRecordsRequest",
     handler: async (request, next) => {
         const deleted = await next?.handle(request);
-        if (deleted && request.dataSourceName === "OrderLinesDS") {
+        if (deleted && request.dataSourceName === "OrderLinesDS" && orderTotals.hasUnreportedRows(request)) {
             await orderTotals.recalculate(request);
         }
         return deleted;
@@ -88,16 +89,27 @@ define("UsrOrderTotals", ["@creatio-devkit/common"], function(sdk) {
     };
     const byFilter = (value) => [{ type: sdk.ModelParameterType.Filter, value }];
 
+    const deletedByEvent = new Set();
+
     // The event of an added row also comes for rows of other orders.
     async function isOwnRow(request) {
-        if (request.modelEvent.type !== "create") {
+        const { type, payload } = request.modelEvent;
+        const ids = (payload?.primaryAttributesValues || []).flat().map((key) => key.value);
+        if (type === "delete") {
+            ids.forEach((id) => deletedByEvent.add(id));
+        }
+        if (type !== "create") {
             return true;
         }
-        const added = request.modelEvent.payload.primaryAttributesValues.map(([key]) => key.value);
         const filter = linesOf(await request.$context.Id);
-        filter.addSchemaColumnInFilterWithParameters(sdk.ComparisonType.Equal, "Id", added);
+        filter.addSchemaColumnInFilterWithParameters(sdk.ComparisonType.Equal, "Id", ids);
         const lines = await sdk.Model.create(LINE);
         return (await lines.load({ attributes: ["Id"], parameters: byFilter(filter) })).length > 0;
+    }
+
+    // False when the event already reported every row of this delete, so its total is calculated.
+    function hasUnreportedRows(request) {
+        return !request.recordIds?.length || request.recordIds.some((id) => !deletedByEvent.has(id));
     }
 
     async function hasEditedRows(request) {
@@ -119,7 +131,7 @@ define("UsrOrderTotals", ["@creatio-devkit/common"], function(sdk) {
         await request.$context.set("PDS_UsrTotal", total, { silent: true });
     }
 
-    return { isOwnRow, hasEditedRows, recalculate };
+    return { isOwnRow, hasUnreportedRows, hasEditedRows, recalculate };
 });
 ```
 
@@ -128,7 +140,7 @@ define("UsrOrderTotals", ["@creatio-devkit/common"], function(sdk) {
 - `request.modelEvent.modelId` is NOT the row's `Id`. Take the `Id` from `modelEvent.payload.primaryAttributesValues`.
 - Read the total from the database, not from the list: the list holds only the loaded pages of rows.
 - `set(..., { silent: true })` shows the total without making the page unsaved.
-- Do not reload the list: the page reads the changed row again itself.
+- Do not reload the list, also not after a client-model update of its rows: the page reads the changed rows again itself.
 - Add the error handling of `page-schema-code-architecture` (check the result of `update`, tell the user).
 
 `validate-page` warns `undocumented-platform-api` for `crt.HandleModelEventRequest` and `crt.SaveRecordsRequest`: they are
@@ -144,10 +156,22 @@ proves nothing about each of them.
 
 ## Evidence boundary
 
-Tried on Creatio 10.2.959.0 (.NET Framework, MSSQL) in Chrome, 2026-12-31, with the same code inside the page's handlers:
-15 changes of a row, one per trial, each total right on the page and in the database, also after opening the record again,
-and 2 rows added to another record, which changed nothing. Both approaches under "These do not work" ran beside it: the
-reload was wrong after each change, the comparison after both edits in the list. Why the reload never arrives was read in
-creatio-ui 10.2 (commit `3307c7ad529`). Not tried: the code split into this module, a delete of all rows at once, a delete
-where the platform refuses some rows, rows changed by the server or by another user, other platform versions, mobile
-pages.
+Tried on Creatio 10.2.959.0 (.NET Framework, MSSQL) in Chrome, 2026-12-31, with this code inside the page's handlers. Each
+trial made one change and compared the total on the page and in the database with the rows, at once and after opening the
+record again. Every total was right:
+
+| Change | Trials |
+|---|---|
+| a row added | 5 |
+| a row saved on its page; on its mini page | 2; 2 |
+| one row deleted by a button of the page; with the row's menu | 2; 1 |
+| a row deleted with the list's toolbar | 1 |
+| a row edited in the list: **Save all**; saved with the page | 1; 1 |
+| a row added to another record (the total must not change) | 2 |
+
+Both approaches under "These do not work" ran beside it: the reload was wrong after each change, the comparison after both
+edits in the list. Why the reload never arrives was read in creatio-ui 10.2 (commit `3307c7ad529`).
+
+Not verified, so do not report them as working: `hasUnreportedRows` and the split into the client module (run only outside
+Creatio, against stubs), several or all rows deleted at once, a delete where the platform refuses some rows, a sorted
+list, rows changed by the server or by another user, other platform versions, mobile pages.
