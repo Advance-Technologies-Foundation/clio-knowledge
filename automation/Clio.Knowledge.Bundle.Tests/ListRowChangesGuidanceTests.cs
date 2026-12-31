@@ -56,10 +56,10 @@ public sealed class ListRowChangesGuidanceTests
                 "Do NOT compare the list with what the page remembers",
                 "Always check `modelName`",
                 "`request.modelEvent.modelId` is NOT the row's `Id`",
-                "The event of an added row also comes for rows of other orders",
+                "False for an added row of another order: its event comes too",
                 "`undocumented-platform-api`",
                 "calculate it on the server",
-                "hasUnreportedRows",
+                "isNewDelete",
                 "Not verified, so do not report them as working:"
             },
             because: "each of these cost a wrong total or an endless loop, and the guide must not claim more than was tried");
