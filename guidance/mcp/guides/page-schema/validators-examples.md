@@ -154,7 +154,7 @@ Validators on a list
           "isCollection": true,
           "caption": "#ResourceString(UsrContactsPanel_title)#",
           "validators": {
-            "required": { "type": "crt.Required" },
+            "required": { "type": "crt.Required", "disabled": true },
             "rowLimit": {
               "type": "crt.MaxLength",
               "params": { "maxLength": 1, "message": "#ResourceString(UsrContactGridLimit_Message)#" }
@@ -166,30 +166,55 @@ Validators on a list
       }
     }
   ]/**SCHEMA_VIEW_MODEL_CONFIG_DIFF*/
+- `"disabled": true` on `required` needs the handler below. `rowLimit` needs no handler.
 - When the attribute is already in the body, add `caption` and `validators` to it and keep its `modelConfig` and `viewModelConfig`.
 - Give `crt.MaxLength` on a list its own `message`: the default reads "Maximum text length exceeded (2/1)".
 
-Required by a condition
-- Declare the validator off (`"required": { "type": "crt.Required", "disabled": true }`) and switch it from a handler. The second argument is the key under `validators`, not the type:
+Required list: enable it on a saved record
+- Adding the first row to a new record saves that record first, so a validator that is already on blocks the row and the user can never add it. Enable the validator only when `PrimaryModelMode` is `"update"` (the record exists in the database). The second argument is the key under `validators`, not the type:
   {
     request: "crt.HandleViewModelAttributeChangeRequest",
     handler: async (request, next) => {
-      if (request.attributeName === "UsrType") {
-        if (request.value?.value === "<CustomerTypeId>") {
+      const result = await next?.handle(request);
+      if (request.attributeName === "PrimaryModelMode") {
+        if (request.value === "update") {
           request.$context.enableAttributeValidator("UsrContactGrid", "required");
         } else {
           request.$context.disableAttributeValidator("UsrContactGrid", "required");
         }
       }
-      return next?.handle(request);
+      return result;
+    }
+  }
+- Do not use `CardState` for this: after "New" in the list saves the record, it can still be "add", and the empty list is then saved without an error.
+- Tell the user the trade-off: "Save" on a new record passes once with the list empty. From then on the page does not save until the list has a row.
+- A button outside the list that adds a row through `crt.CreateRecordRequest` saves the page first when it has unsaved changes. On a saved record with an empty required list that save is blocked, so the button does nothing but show the error. "New" inside an editable list still works there, and so does the button when nothing is changed.
+
+Required by a condition
+- The same declaration and handler, with the condition added. Check both attributes, because either can change:
+  {
+    request: "crt.HandleViewModelAttributeChangeRequest",
+    handler: async (request, next) => {
+      const result = await next?.handle(request);
+      if (["UsrType", "PrimaryModelMode"].includes(request.attributeName)) {
+        const type = await request.$context.UsrType;
+        const mode = await request.$context.PrimaryModelMode;
+        if (mode === "update" && type?.value === "<CustomerTypeId>") {
+          request.$context.enableAttributeValidator("UsrContactGrid", "required");
+        } else {
+          request.$context.disableAttributeValidator("UsrContactGrid", "required");
+        }
+      }
+      return result;
     }
   }
 - `request.$context.setAttributePropertyValue("UsrContactGrid", "required", <boolean>)` does the same for `crt.Required` only, and works without a declared validator.
-- Verify both states in the browser, on a record opened with the condition already met as well as after changing the field.
+- Verify in the browser: a new record (add the first row, remove it, save again), a record opened with the condition already met, and the field changed on the open page.
 
 Evidence for validators on a list
 - Checked in the UI on Creatio 10.3.1522 (.NET Framework, MSSQL), December 2026, including the block, the runtime switch, the row limit and the limits `page-schema-validators` lists, except the paged list, which follows from the source (`CollectionCrtControl`, creatio-ui commit `8e7567a2417`).
-- Both examples above, saved with `update-page` on Account pages with a contacts list, were checked in the UI on Creatio 10.3.1636 (.NET Framework, MSSQL), December 2026: the required list blocked the save and named the panel title, and saved after a contact was added; `rowLimit` showed its own `message`; `"disabled": true` with the handler blocked only the Customer type, also on a record opened with that type.
+- The examples above, saved with `update-page` on Account pages with an editable contacts list, were checked in the UI on Creatio 10.3.1636 (.NET Framework, MSSQL), December 2026: the required list blocked the save and named the panel title, and saved after a contact was added; `rowLimit` showed its own `message`; the condition blocked only the Customer type, also on a record opened with that type.
+- Same stand, a new record: a handler that checks only the type blocked "New" in the list; both handlers above let the row be added, and after the row was discarded the next save on the same page was blocked. With `CardState` instead of `PrimaryModelMode` that save passed with an empty list.
 
 Frontend-source pattern
 - Ignore this section unless the task explicitly targets frontend source modules instead of runtime page bodies.

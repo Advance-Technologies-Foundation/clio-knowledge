@@ -100,19 +100,20 @@ CRITICAL — async vs sync validator
 - `async function` keyword alone does NOT require `"async": true` — if the function never awaits anything it is effectively synchronous and MUST use `"async": false`.
 
 Validators on a list (collection attribute)
-- Needs Creatio 10.3.1522 or later. Older versions ignore the validator without an error: tell the user it will have no effect.
+- Needs Creatio 10.3.1522 or later. Older versions ignore it without an error: tell the user.
 - Declare `validators` on the attribute with `"isCollection": true`, never on the list element. An invalid list blocks the page save:
   "UsrContactGrid": {
     "isCollection": true,
     "caption": "#ResourceString(<Panel>_title)#",
-    "validators": { "required": { "type": "crt.Required" } },
+    "validators": { "required": { "type": "crt.Required", "disabled": true } },
     ...existing modelConfig and viewModelConfig
   }
-- The error names the list by `caption`, then the page string named after the attribute, then the object caption, then the attribute name. Always point `caption` at the panel title: two lists over one object are otherwise named the same.
+- The error names the list by `caption`, then the page string named after the attribute, then the object caption, then the attribute name. Always point `caption` at the panel title, or two lists over one object get one name.
+- Required list: declare it `disabled` and enable it from a handler on a saved record (see the examples). On an unsaved record, a required empty list blocks adding its first row.
 - Runtime switch: `enableAttributeValidator` / `disableAttributeValidator`, or `setAttributePropertyValue(<list>, "required", <boolean>)`, from a handler. The business rule designer does not offer lists for "Make required".
-- Multiselect lookup: declare its collection attribute by hand; the component does not do it.
-- Limits, tell the user those that apply: on an unsaved record a required empty list blocks adding its first row, so keep the validator disabled until the row is added; only loaded rows count (a paged list: its loaded pages); a new row failing its own validation is not counted; deleting from the row menu is immediate and unchecked; no required mark; stepper "Next" ignores list validators, only "Finish" blocks.
-- Full example, handler, row-limit message, evidence: `page-schema-validators-examples`.
+- Multiselect lookup: declare its collection attribute by hand, the component does not.
+- Limits, tell the user those that apply: a new record can be saved once with the list empty; only loaded rows count (a paged list: its loaded pages); a new row failing its own validation is not counted; deleting from the row menu is immediate and unchecked; no required mark; stepper "Next" ignores list validators, only "Finish" blocks.
+- Examples, evidence: `page-schema-validators-examples`.
 
 Name mapping
 - Local alias example: `validators["UpperCaseValidator"]`.

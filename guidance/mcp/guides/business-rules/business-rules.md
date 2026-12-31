@@ -4,6 +4,7 @@ Scope
 - Use this guide whenever the requirement involves conditional field/element visibility, editability, required state, auto-assignment of a field value, CLEARING a field value, or lookup filtering.
 - Writing into a column or clearing a column when another field changes IS a business rule. This is the most common case for two interdependent fields (changing field A auto-fills or wipes field B). Do NOT narrow business rules to only show/hide/enable/require — value population and clearing are first-class business-rule actions (`set-values`), no handler required.
 - Business rules are SEPARATE first-class artifacts in Creatio Freedom UI. They are NOT implemented as page JavaScript code, handlers, validators, or converters.
+- Exception: a LIST that must have a row is not a business rule, see `page-schema-validators`.
 - Do NOT write JavaScript handler or validator code to implement business-rule behavior. Use the dedicated commands instead, `create-page-business-rules` / `create-entity-business-rules` through `clio-run`.
 
 What is a business rule
