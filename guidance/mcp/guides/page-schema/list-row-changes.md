@@ -9,6 +9,11 @@ client module, `page-schema-code-architecture` the shape of the code in it.
 - The total is only shown, not stored: use `crt.Summaries` above the list. It refreshes itself; write no handler.
 - The stored total must be right after every write (an import, an integration, a process, another user): calculate it on
   the server. The page code below runs only in the page the user has open.
+- Users delete more rows at once than the system setting `DefaultNumberItemsReturned` (100 by default): calculate it on
+  the server. Above that number the platform deletes in a background job, and `next` returns `true` before the rows are
+  gone, so the page stores a wrong total and nothing corrects it.
+- Record permissions hide some of the rows from some users: calculate it on the server. The page may sum only the rows
+  its user can read.
 - The stored total follows what the user does with the rows on this page: use the handlers below.
 
 ## Which request tells the page
@@ -21,8 +26,9 @@ client module, `page-schema-code-architecture` the shape of the code in it.
 | edits rows in the list and saves the page | `crt.SaveRecordRequest`, when a row had unsaved values before `next` | the list's rows |
 
 The platform sends NO model event for the last three. A delete of one row sends both the event and the delete request,
-in either order: `isNewDelete` below keeps the total from being calculated twice. A page whose list is not edited in
-place needs only the first two.
+in either order. Recalculate for both, and do not remember the deleted rows to skip one: `next` returns `true` also when
+the server refused the delete, so a later delete of that row would be skipped. A page whose list is not edited in place
+needs only the first two.
 
 These do not work:
 
@@ -48,7 +54,7 @@ These do not work:
     request: "crt.DeleteRecordsRequest",
     handler: async (request, next) => {
         const deleted = await next?.handle(request);
-        if (deleted && request.dataSourceName === "OrderLinesDS" && orderTotals.isNewDelete(request.recordIds)) {
+        if (deleted && request.dataSourceName === "OrderLinesDS") {
             await orderTotals.recalculate(request);
         }
         return deleted;
@@ -89,26 +95,13 @@ define("UsrOrderTotals", ["@creatio-devkit/common"], function(sdk) {
     };
     const byFilter = (value) => [{ type: sdk.ModelParameterType.Filter, value }];
 
-    const deletedRows = new Set();
-
-    // One deleted row sends the event and the delete request, in either order: true for the first of the two.
-    // The toolbar deletes by filter and names no rows: always true.
-    function isNewDelete(ids) {
-        const isNew = !ids?.length || ids.some((id) => !deletedRows.has(id));
-        ids?.forEach((id) => deletedRows.add(id));
-        return isNew;
-    }
-
-    // False for an added row of another order: its event comes too. False for a delete that is already calculated.
+    // False for an added row of another order: its event comes too.
     async function changesTotal(request) {
         const { type, payload } = request.modelEvent;
-        const ids = (payload?.primaryAttributesValues || []).flat().map((key) => key.value);
-        if (type === "delete") {
-            return isNewDelete(ids);
-        }
         if (type !== "create") {
             return true;
         }
+        const ids = (payload?.primaryAttributesValues || []).flat().map((key) => key.value);
         const filter = linesOf(await request.$context.Id);
         filter.addSchemaColumnInFilterWithParameters(sdk.ComparisonType.Equal, "Id", ids);
         const lines = await sdk.Model.create(LINE);
@@ -134,7 +127,7 @@ define("UsrOrderTotals", ["@creatio-devkit/common"], function(sdk) {
         await request.$context.set("PDS_UsrTotal", total, { silent: true });
     }
 
-    return { changesTotal, isNewDelete, hasEditedRows, recalculate };
+    return { changesTotal, hasEditedRows, recalculate };
 });
 ```
 
@@ -144,7 +137,8 @@ define("UsrOrderTotals", ["@creatio-devkit/common"], function(sdk) {
 - Read the total from the database, not from the list: the list holds only the loaded pages of rows.
 - `set(..., { silent: true })` shows the total without making the page unsaved.
 - Do not reload the list, also not after a client-model update of its rows: the page reads the changed rows again itself.
-- Add the error handling of `page-schema-code-architecture` (check the result of `update`, tell the user).
+- Add the error handling of `page-schema-code-architecture` (check the result of `update`, tell the user), and let no
+  error leave the `crt.HandleModelEventRequest` handler: after one the page may get no more events of the list.
 
 `validate-page` warns `undocumented-platform-api` for `crt.HandleModelEventRequest` and `crt.SaveRecordsRequest`: they are
 not in the request catalog, and the platform may change them without notice. For this use no documented request does the
@@ -160,22 +154,28 @@ proves nothing about each of them.
 ## Evidence boundary
 
 Tried on Creatio 10.2.959.0 (.NET Framework, MSSQL) in Chrome, 2026-12-31, with this code in a client module. Each trial made
-one change and compared the total on the page and in the database with the rows, at once and after opening the record
-again. Every total was right and calculated once:
+one change as the first action after opening the record, and compared the total on the page and in the database with the
+rows, at once and after opening the record again. Every total was right. One deleted row was calculated twice, every other
+change once:
 
 | Change | Trials |
 |---|---|
 | a row added | 2 |
 | a row saved on its page; on its mini page | 1; 1 |
 | one row deleted by a button of the page; with the row's menu | 2; 3 |
-| deleted with the list's toolbar: one row; two rows; all rows | 2; 2; 1 |
+| deleted with the list's toolbar: one row; two rows; all rows | 2; 3; 1 |
+| one row deleted after the server had refused it once (another record referred to it) | 1 |
 | a row edited in the list: **Save all**; saved with the page | 2; 2 |
 | a row added to another record (the total must not change) | 1 |
+
+The module kept the ids of deleted rows, to calculate once, in the trials of the other changes and in five of the toolbar.
+With it the total stayed wrong after the refused delete.
 
 Seventeen earlier trials had the same steps inside the page's handlers: every total was right there too.
 
 Both approaches under "These do not work" ran beside it: the reload was wrong after each change, the comparison after both
 edits in the list. Why the reload never arrives was read in creatio-ui 10.2 (commit `3307c7ad529`).
 
-Not verified, so do not report them as working: a delete where the platform refuses some rows, a sorted list, rows changed
+Not verified, so do not report them as working: a delete of several rows where the platform
+refuses some, a delete above `DefaultNumberItemsReturned` (read in the platform code only), a sorted list, rows changed
 by the server or by another user, other platform versions, mobile pages.

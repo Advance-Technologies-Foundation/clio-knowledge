@@ -59,10 +59,34 @@ public sealed class ListRowChangesGuidanceTests
                 "False for an added row of another order: its event comes too",
                 "`undocumented-platform-api`",
                 "calculate it on the server",
-                "isNewDelete",
+                "do not remember the deleted rows",
+                "`DefaultNumberItemsReturned`",
+                "Record permissions hide some of the rows",
                 "Not verified, so do not report them as working:"
             },
             because: "each of these cost a wrong total or an endless loop, and the guide must not claim more than was tried");
+    }
+
+    [Test]
+    [Description("The code reads the total from the database and writes it to the record and to the page without making it unsaved.")]
+    public void Guide_ShouldRecalculateFromTheDatabaseInItsCode()
+    {
+        // Arrange
+        string guide = ReadNormalized(Guide);
+
+        // Act
+        string code = string.Join(" ", Regex.Matches(guide, "```javascript (.*?)```").Select(match => match.Groups[1].Value));
+
+        // Assert
+        code.Should().ContainAll(
+            new[] {
+                "aggregation: sdk.AggregationFunction.Sum",
+                "await orders.update({ UsrTotal: total }",
+                "await request.$context.set(\"PDS_UsrTotal\", total, { silent: true })"
+            },
+            because: "a total summed from the loaded rows, or shown without being stored, is wrong");
+        Regex.Matches(code, Regex.Escape("await orderTotals.recalculate(request);")).Should().HaveCount(4,
+            because: "each of the four requests recalculates");
     }
 
     [TestCase("guidance/mcp/guides/page-schema/handlers.md")]
