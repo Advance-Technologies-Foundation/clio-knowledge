@@ -85,6 +85,14 @@ public sealed class ListRowChangesGuidanceTests
                 "await request.$context.set(\"PDS_UsrTotal\", total, { silent: true })"
             },
             because: "a total summed from the loaded rows, or shown without being stored, is wrong");
+        code.Should().ContainAll(
+            new[] {
+                "if (request.modelName === \"OrderLinesDS\" && await orderTotals.changesTotal(request))",
+                "if (deleted && request.dataSourceName === \"OrderLinesDS\")",
+                "if (request.itemsAttributeName === \"OrderLines\")",
+                "const edited = await orderTotals.hasEditedRows(request); const saved = await next?.handle(request); if (edited)"
+            },
+            because: "each handler answers only the list, and a save that failed for one row still saved the others");
         Regex.Matches(code, Regex.Escape("await orderTotals.recalculate(request);")).Should().HaveCount(4,
             because: "each of the four requests recalculates");
     }

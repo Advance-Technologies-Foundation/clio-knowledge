@@ -22,11 +22,13 @@ client module, `page-schema-code-architecture` the shape of the code in it.
 |---|---|---|
 | saves a row on its own page or mini page, adds a row, deletes one row (`crt.DeleteRecordRequest`) | `crt.HandleModelEventRequest` | `request.modelName` = the list's data source |
 | deletes rows with the list's toolbar | `crt.DeleteRecordsRequest`, when `next` returned `true` | `request.dataSourceName` = the list's data source |
-| edits rows in the list and presses **Save all** | `crt.SaveRecordsRequest`, when `next` returned a true value | `request.itemsAttributeName` = the list's attribute |
+| edits rows in the list and presses **Save all** | `crt.SaveRecordsRequest`, whatever `next` returned | `request.itemsAttributeName` = the list's attribute |
 | edits rows in the list and saves the page | `crt.SaveRecordRequest`, when a row had unsaved values before `next` | the list's rows |
 
-The platform sends NO model event for the last three. A delete of one row sends both the event and the delete request,
-in either order. Recalculate for both, and do not remember the deleted rows to skip one: `next` returns `true` also when
+The platform sends NO model event for the last three. It saves edited rows one by one, and `next` returns `false` when
+one of them failed although the others are saved: recalculate after either save also then.
+
+A delete of one row sends both the event and the delete request, in either order. Recalculate for both, and do not remember the deleted rows to skip one: `next` returns `true` also when
 the server refused the delete, so a later delete of that row would be skipped. A page whose list is not edited in place
 needs only the first two.
 
@@ -64,7 +66,7 @@ These do not work:
     request: "crt.SaveRecordsRequest",
     handler: async (request, next) => {
         const saved = await next?.handle(request);
-        if (saved && request.itemsAttributeName === "OrderLines") {
+        if (request.itemsAttributeName === "OrderLines") {
             await orderTotals.recalculate(request);
         }
         return saved;
@@ -75,7 +77,7 @@ These do not work:
     handler: async (request, next) => {
         const edited = await orderTotals.hasEditedRows(request);
         const saved = await next?.handle(request);
-        if (saved && edited) {
+        if (edited) {
             await orderTotals.recalculate(request);
         }
         return saved;
@@ -153,7 +155,7 @@ proves nothing about each of them.
 
 ## Evidence boundary
 
-Tried on Creatio 10.2.959.0 (.NET Framework, MSSQL) in Chrome, 2026-12-31, with this code in a client module. Each trial made
+Tried on Creatio 10.2.959.0 (.NET Framework, MSSQL) in Chrome, 2026-12-31, with the code in a client module. Each trial made
 one change as the first action after opening the record, and compared the total on the page and in the database with the
 rows, at once and after opening the record again. Every total was right. One deleted row was calculated twice, every other
 change once:
@@ -168,14 +170,15 @@ change once:
 | a row edited in the list: **Save all**; saved with the page | 2; 2 |
 | a row added to another record (the total must not change) | 1 |
 
-The module kept the ids of deleted rows, to calculate once, in the trials of the other changes and in five of the toolbar.
-With it the total stayed wrong after the refused delete.
+The code above ran in the six trials of one deleted row (the refused one included) and in one toolbar delete of two rows.
+The other trials ran with an earlier module that also kept the ids of deleted rows, to calculate once; with it the total
+stayed wrong after the refused delete. All trials of the two saves calculated only when `next` returned a true value.
 
 Seventeen earlier trials had the same steps inside the page's handlers: every total was right there too.
 
 Both approaches under "These do not work" ran beside it: the reload was wrong after each change, the comparison after both
 edits in the list. Why the reload never arrives was read in creatio-ui 10.2 (commit `3307c7ad529`).
 
-Not verified, so do not report them as working: a delete of several rows where the platform
-refuses some, a delete above `DefaultNumberItemsReturned` (read in the platform code only), a sorted list, rows changed
+Not verified, so do not report them as working: a save where some of the edited rows failed (read in creatio-ui only), a
+delete of several rows where the platform refuses some, a delete above `DefaultNumberItemsReturned` (read in the platform code only), a sorted list, rows changed
 by the server or by another user, other platform versions, mobile pages.
