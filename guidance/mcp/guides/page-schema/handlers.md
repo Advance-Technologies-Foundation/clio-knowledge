@@ -15,6 +15,8 @@ Split articles (each owns what it lists; this one keeps triage, non-negotiables,
   warnings, orchestration) and `crt.ShowDialogRequest` for any user-facing message.
 - `page-schema-handlers-requests` - which built-in request to wire from page config (the decision table,
   `crt.CreateRecordRequest` page resolution), selection hints, and the request and parameter catalogs.
+- `page-schema-list-row-changes` - react to a changed, added or deleted row of a list (recalculate a stored total). Read it
+  BEFORE writing such a handler: a list reload does not tell the page.
 
 Canonical runtime flow
 - Prefer `list-pages -> get-page -> sync-pages -> get-page` for deployed page-schema handler edits.

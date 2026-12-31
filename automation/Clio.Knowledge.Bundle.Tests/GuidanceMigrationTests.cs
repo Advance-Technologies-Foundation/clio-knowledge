@@ -42,6 +42,7 @@ public sealed class GuidanceMigrationTests
         "process-modeling-details",
         "process-script-task-details",
         "process-custom-user-task",
+        "page-schema-list-row-changes",
         "process-multi-start",
         "process-versions-details",
         "process-files",

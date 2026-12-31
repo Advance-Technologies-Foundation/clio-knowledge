@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.418",
+  "libraryVersion": "1.15.423",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -134,6 +134,7 @@
       "page-schema-handlers-context",
       "page-schema-handlers-dispatch",
       "page-schema-handlers-requests",
+      "page-schema-list-row-changes",
       "page-schema-resources",
       "page-schema-validators",
       "page-schema-validators-examples",
@@ -401,6 +402,7 @@
       "docs://knowledge/com.creatio.clio/page-schema-handlers-context",
       "docs://knowledge/com.creatio.clio/page-schema-handlers-dispatch",
       "docs://knowledge/com.creatio.clio/page-schema-handlers-requests",
+      "docs://knowledge/com.creatio.clio/page-schema-list-row-changes",
       "docs://knowledge/com.creatio.clio/page-schema-resources",
       "docs://knowledge/com.creatio.clio/page-schema-validators",
       "docs://knowledge/com.creatio.clio/page-schema-validators-examples",
@@ -1884,6 +1886,17 @@
       "uri": "docs://knowledge/com.creatio.clio/page-schema-handlers-requests",
       "sourcePath": "guidance/mcp/guides/page-schema/handlers-requests.md",
       "bundlePath": "resources/page-schema-handlers-requests.md",
+      "mediaType": "text/plain"
+    },
+    {
+      "itemId": "page-schema-list-row-changes",
+      "title": "React to a changed row of a list",
+      "description": "Owns how a Freedom UI record page notices that a row of its list was changed, added or deleted, for example to recalculate a stored total: which request tells it for each user action, the handlers and the client module, why a list reload and a comparison with the remembered list do not work, and the live check.",
+      "topicId": "creatio.page-schema-list-row-changes",
+      "role": "guidance",
+      "uri": "docs://knowledge/com.creatio.clio/page-schema-list-row-changes",
+      "sourcePath": "guidance/mcp/guides/page-schema/list-row-changes.md",
+      "bundlePath": "resources/page-schema-list-row-changes.md",
       "mediaType": "text/plain"
     },
     {
