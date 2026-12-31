@@ -36,14 +36,18 @@ Stopping process runs
 - Kind: missing agent tool. Creatio cancels a run from the Process log (select the runs, then Cancel), and its
   process engine service has a cancel method; clio has no tool that cancels a run you name. `run-process` (with
   `cleanup`) and `trigger-smoke` cancel only a still-running run of their own call, and only one that holds a record
-  their cleanup deletes.
+  their cleanup deletes, itself or in a sub-process. When a sub-process holds the record, they cancel its root run,
+  which stops the sub-process too: only a clio after 8.1.0.182 does, and only when the `cleanup` description of
+  `trigger-smoke` in `get-tool-contract` says `with all its sub-processes`. Any other clio leaves such a record on
+  the site, and can leave its runs Running.
 - You MUST NOT cancel runs through a raw service call (`call-service`) or through a data write: no guide covers
   it, and a cancelled run cannot be resumed.
 - Instead:
   - Before you start a run that can stay Running (it waits at an event, a timer or a user task; see
     `process-intermediate-events`), tell the user it may need to be cancelled by hand.
   - When runs must stop, list them for the user (process, start time, the element each waits on) and ask them to
-    cancel them in System designer > Process log.
+    cancel them in System designer > Process log; for a sub-process name its root run, because Creatio ignores a
+    cancel of a sub-process's own run.
 
 Evidence
 - clio 8.1.0.175, tag commit
@@ -56,6 +60,8 @@ Evidence
   and
   [`TriggerSmokeRunner.cs`](https://github.com/Advance-Technologies-Foundation/clio/blob/77d66da09919c820b4bef51946b919fb00702b42/clio/Command/RuntimeVerification/TriggerSmokeRunner.cs)
   for the runs of their own call.
+- Measured on Creatio 10.3.1314 (.NET) on 2026-12-29: a cancel of a sub-process's own run succeeds and the run stays
+  Running; a cancel of the root run moves the root and its running sub-processes to Canceled.
 - Observed in an agent session on Creatio 8.3.4 (December 2026): the agent could not stop running processes, and
   the user cancelled ten runs in System designer > Process log; the folder step was handed to an administrator,
   and quick filters covered most of it.
