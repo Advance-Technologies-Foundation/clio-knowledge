@@ -14,7 +14,8 @@ Canonical runtime flow
 
 Decision tree
 - If the requirement is field-value validation, continue here.
-- If the requirement is dynamic `required`, `visible`, or `readonly` state, stop validator authoring, read `page-schema-handlers-context`, and only then choose business rules or `setAttributePropertyValue(...)`.
+- If it is about a LIST ("at least one row", "at most N rows", a required Multiselect lookup), read "Validators on a list" below; do not write a save handler.
+- If the requirement is dynamic `required`, `visible`, or `readonly` state of a field, stop validator authoring, read `page-schema-handlers-context`, and only then choose business rules or `setAttributePropertyValue(...)`.
 - First inspect the live page body: if it uses `viewModelConfig`, edit that object directly; if it uses `viewModelConfigDiff`, edit the merge on `path: ["attributes"]`.
 - If the validator body actually `await`s I/O, use `"async": true`; otherwise use `"async": false`.
 
@@ -23,10 +24,10 @@ Standard validator decision table
 - Use this table as the first-match decision rule before creating any custom (non-`crt.`) validator.
   | Requirement pattern | Prefer | Parameters | Custom validator needed |
   | --- | --- | --- | --- |
-  | field must be filled | `crt.Required` | none | no |
+  | field must be filled; on a list: at least one row | `crt.Required` | none | no |
   | field must not be whitespace-only | `crt.EmptyOrWhiteSpace` | none | no |
   | minimum string length | `crt.MinLength` | `minLength` | no |
-  | maximum string length | `crt.MaxLength` | `maxLength` | no |
+  | maximum string length; on a list: maximum number of rows | `crt.MaxLength` | `maxLength` | no |
   | minimum numeric value | `crt.Min` | `min` | no |
   | maximum numeric value | `crt.Max` | `max` | no |
   | requirement is not covered by rows above | custom `<namespace>.*Validator` | custom | yes |
@@ -67,6 +68,7 @@ CRITICAL — UI control binding when validators are used
 - If you create a new attribute for validation on the same field, rebind the control to that new attribute. Do NOT leave the control on the old attribute while the validators live on the new one.
 - Correct: `"control": "$UsrName"` when validators are declared on `UsrName`
 - Wrong: validators are declared on `UsrNameForValidation`, but the control still uses `"control": "$UsrName"`
+- A list has no `control`: its element binds the attribute through `items` (`"items": "$UsrContactGrid"`).
 
 CRITICAL — Fix control binding in the original operation, never add a patch merge
 - When the current schema already has a local `insert` or `merge` for that control, fix that EXISTING local operation directly.
@@ -96,6 +98,22 @@ CRITICAL — async vs sync validator
 - Set `"async": false` when the validator body is a plain synchronous function: no `await`, no HTTP calls, no SDK lookups.
 - Set `"async": true` ONLY when the inner function actually `await`s something.
 - `async function` keyword alone does NOT require `"async": true` — if the function never awaits anything it is effectively synchronous and MUST use `"async": false`.
+
+Validators on a list (collection attribute)
+- Needs Creatio 10.3.1522 or later. Older versions ignore it without an error: tell the user.
+- Declare `validators` on the attribute with `"isCollection": true`, never on the list element. An invalid list blocks the page save:
+  "UsrContactGrid": {
+    "isCollection": true,
+    "caption": "#ResourceString(<Panel>_title)#",
+    "validators": { "required": { "type": "crt.Required", "disabled": true } },
+    ...existing modelConfig and viewModelConfig
+  }
+- The error names the list by `caption`, then the page string named after the attribute, then the object caption, then the attribute name. Always point `caption` at the panel title, or two lists over one object get one name.
+- Required list: declare it `disabled` and enable it from a handler on a saved record (see the examples). On an unsaved record, a required empty list blocks adding its first row.
+- Runtime switch: `enableAttributeValidator` / `disableAttributeValidator`, or `setAttributePropertyValue(<list>, "required", <boolean>)`, from a handler. The business rule designer does not offer lists for "Make required".
+- Multiselect lookup: declare its collection attribute by hand, the component does not.
+- Limits, tell the user those that apply: a new record can be saved once with the list empty; only loaded rows count (a paged list: its loaded pages); a new row failing its own validation is not counted; deleting from the row menu is immediate and unchecked; no required mark; stepper "Next" ignores list validators, only "Finish" blocks.
+- Examples, evidence: `page-schema-validators-examples`.
 
 Name mapping
 - Local alias example: `validators["UpperCaseValidator"]`.

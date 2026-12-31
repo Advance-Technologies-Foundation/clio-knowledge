@@ -165,6 +165,10 @@ Wiring rules
   `page-modification-components` for `parentName`/`propertyName`, `page-modification-containers` (*Insertion
   index*) for `index`, and `get-component-info` for `columns`, `features`, and toolbar slots.
 
+Making the list required or limiting its rows ("at least one contact", "at most N rows")
+- Declare a validator on the list's collection attribute, not a save handler: `page-schema-validators`
+  ("Validators on a list") owns the rule, the minimum version and the limits.
+
 Adding records to the detail — three mechanisms
 This guide owns only the MECHANICS of each add mechanism. WHICH ones a list gets is a design default owned by
 `page-modification-fields-and-lists` (*Related lists*). The panel / grid / toolbar STRUCTURE comes from
