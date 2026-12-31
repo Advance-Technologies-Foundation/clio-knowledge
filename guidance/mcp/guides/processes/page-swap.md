@@ -113,6 +113,9 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
         open a Classic UI page, and that cannot be switched in the step. Such a step can be REPLACED by a Pre-configured page step
         with a Freedom UI page that has the same fields and buttons (`process-preconfigured-page`): move the branches and every
         parameter that reads the old step. Do it when the user asks for a new page in that step; otherwise offer it.
+        A `value` with a `valueCulture` beside it is a text that exists only in that language: build the page with it and tell the
+        user. An empty `Buttons`, `Elements` or `Question` with the source `ConstValue` is such a text on a site with an older
+        `CrtProcessBuilder`: ask the user what the step shows, never take it for a page without buttons.
       - NOT a User dialog whose `DecisionMode` is `1`: there the user can choose SEVERAL answers and several branches run, while a
         page is completed by ONE button. Leave the step and say why. Replace it only when the user agrees to one answer.
     When no step has anything to change, say so and save no version: a copy cannot be deleted.
