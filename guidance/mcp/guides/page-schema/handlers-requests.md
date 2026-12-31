@@ -84,6 +84,7 @@ Request selection hints
 - Use `crt.HandleViewModelDestroyRequest` for cleanup when the page closes.
 - Use `crt.HandleViewModelAttributeChangeRequest` when one field should update dependent page state.
 - Use `crt.LoadDataRequest` when the handler must prepare or refresh backing collections/data.
+- To notice a changed, added or deleted row of a list (a stored total), follow `page-schema-list-row-changes`; do not handle `crt.LoadDataRequest` for it.
 - Use `crt.CancelRecordChangesRequest` when the page must discard unsaved edits and return to the clean state.
 - Use `crt.PrintablesRequest` when a button should generate a printable document for the current record or selected records from a data source.
 - Use `crt.GoToPrintablesRequest` when a button should navigate to the printables management page.
