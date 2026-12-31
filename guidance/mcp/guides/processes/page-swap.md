@@ -91,7 +91,8 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
         the step itself STAYS, empty and with NO warning: a `!=` is then always true and a `==` never.
   * A Classic UI button can send a SIGNAL when it is pressed (`describe-business-process mode=full` shows it on the button).
     A Freedom UI button does not. Add a throw signal to each branch that needs it
-    (`process-intermediate-events`; it owes a confirmation).
+    (`process-intermediate-events`; it owes a confirmation). Without that yes replace the page all the same only when the user
+    accepts what the missing signal stops; name the step that waits for it.
   * A Classic UI page opens the record of its connected object. A Freedom UI page does not: map the record id into
     the data source's `parameter`: `{"op":"addMapping","mapping":{"elementName":"CheckRequest",
     "elementParameter":"DataSource_PDS_Id","processParameter":"RequestParameter"}}`.
@@ -118,6 +119,8 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
         `CrtProcessBuilder`: ask the user what the step shows, never take it for a page without buttons.
         The answers of a User dialog become buttons in a `crt.FlexContainer` of their own (`gap: "small"`, a column for three or
         more), never directly in the page's container, whose rows have no gap. Equal answers get one `color`, `outline`.
+        Do not copy the old look, a list of answers with a Save button: its page returns the answer in a parameter, and every
+        question then needs two more steps to branch on it.
       - NOT a User dialog whose `DecisionMode` is `1`: there the user can choose SEVERAL answers and several branches run, while a
         page is completed by ONE button. Leave the step and say why. Replace it only when the user agrees to one answer.
     When no step has anything to change, say so and save no version: a copy cannot be deleted.
