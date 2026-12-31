@@ -91,12 +91,43 @@ public sealed class PageCodeArchitectureGuidanceTests
             ["`page-schema-handlers`", "`shared-client-logic`", "`page-modification-overview`", "`esq`",
                 "`page-schema-handlers-dispatch`", "`related-list`"],
             because: "a rule another guide owns is cited by name, never restated");
-        guide.Should().Contain("\"UsrLineListNotReloaded\"").And.NotContain("ClosedListNotReloaded",
-            because: "the reload runs after every write outcome, so its message must not claim the writes succeeded");
+        guide.Should().Contain("Do NOT reload a list after `sdk.Model` updates or inserts",
+            because: "the page re-reads each updated row itself, and a list reload that races those reads can empty the list");
+        guide.Should().NotContainAny(["crt.LoadDataRequest\"", "reloadLines"],
+            because: "the example updates its rows through sdk.Model, so it must not teach a list reload after them");
         guide.Should().ContainAll(["\"UsrOrderReadOnly\"", "?? []"],
             because: "rule 8: a denied or empty rights answer is explained to the user, not only an exception");
         guide.Should().ContainAll(["_SelectionState", "sdk.ComparisonType.Not_equal", "\"UsrNoOpenLinesSelected\""],
             because: "the bulk write is bounded to the user's selection, both selection types, and stops on an empty one");
+    }
+
+    [Test]
+    [Description("The guide limits the no-reload rule to writes the page is told about and says when a list reload is right.")]
+    public void CodeArchitectureGuide_ShouldSayWhenAListReloadIsRight()
+    {
+        string guide = Regex.Replace(
+            ProcessGuideSet.Read(Root.Value, Guides + "page-schema/code-architecture.md"), @"\s+", " ");
+
+        guide.Should().ContainAll(["a process, a service call, direct SQL", "without live data update"],
+            because: "nothing re-reads the rows after a server-side write the page is not told about");
+        guide.Should().Contain("rows the list does not show yet",
+            because: "the page re-reads only the rows it shows, so an updated row that starts to match stays out");
+        guide.Should().Contain("`crt.Summaries`",
+            because: "a summary element refreshes itself, unlike a total the page code computes");
+    }
+
+    [Test]
+    [Description("The add-existing example of the related list guide does not reload the list after its sdk.Model inserts.")]
+    public void RelatedListGuide_ShouldNotReloadTheListAfterItsInserts()
+    {
+        string guide = ProcessGuideSet.Read(Root.Value, Guides + "related-data/list.md");
+        int start = guide.IndexOf("usr.AddExistingSkillsRequest\",", StringComparison.Ordinal);
+        start.Should().BePositive(because: "the add-existing example must be found");
+        string example = guide[start..guide.IndexOf("Unlinking is a plain delete", start, StringComparison.Ordinal)];
+
+        example.Should().Contain("linkModel.insert(").And.NotContain("type: \"crt.LoadDataRequest\"",
+            because: "the page shows the inserted links itself, and a reload can drop the rows");
+        example.Should().Contain($"`{GuideId}`", because: "the rule has one owner and is cited here");
     }
 
     [Test]
