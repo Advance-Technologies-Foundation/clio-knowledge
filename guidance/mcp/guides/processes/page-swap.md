@@ -16,6 +16,11 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     `active-version` does not say that a process runs: one that is switched off has an active version too. Name the processes with
     `enabled: false` apart from the others (without that field, `versions[].enabled` of `describe-business-process` says it), and ask
     whether to change them.
+  * EVERY OLD PAGE OF A SITE, not one page: use `find-process-page-usages-to-file` with `active-only: true` and all the
+    `element-types`, and give every call its own `output-file`. Join and count the files with a script. A large site takes dozens of
+    calls: never copy a reply into a file by hand, that costs more than the search and loses lines. If clio does not have the command,
+    `find-process-page-usages` returns the same in the reply. Then move ONE step of each type first and let the user look at it
+    before the rest.
   * LINKS TO THE OLD PAGE are not steps, and the search does not find them: an address with the page name in the text of an email,
     in a formula or in a script. Search the `mode=full` description of each process you change for the name of the old page,
     and tell the user about each link and that email templates and other processes were not searched.
@@ -46,7 +51,8 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
       - `odata-read` the entity `EntityEditPagesUITypes` for the row of the object, one read per object, with
         `"filters":{"all":[{"field":"EntitySchemaName","op":"eq","value":"<object>"}]}`: `FreedomId` applies in the
         Freedom UI shell, `EXTId` in the Classic UI shell. `f4d757e1-2aeb-496f-b751-3d5b39708ea3` means Freedom UI pages,
-        `d823260d-75be-44ee-8e3a-669bb83a5ce4` Classic UI pages;
+        `d823260d-75be-44ee-8e3a-669bb83a5ce4` Classic UI pages. On a large site the first `odata-read` of a session can end with
+        a `transport` error, because the site builds its OData model for it: send the same call once more before you give up;
       - no row: the system settings `EditPagesUITypeForFreedomHost` and `EditPagesUITypeForEXTHost` decide, one for each shell
         (`get-sys-setting`, the same two ids);
       - Freedom UI pages are chosen but the object, or this record type of the object, has none: the Classic UI page opens.
@@ -110,6 +116,8 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
       - NOT a User dialog whose `DecisionMode` is `1`: there the user can choose SEVERAL answers and several branches run, while a
         page is completed by ONE button. Leave the step and say why. Replace it only when the user agrees to one answer.
     When no step has anything to change, say so and save no version: a copy cannot be deleted.
+  * DO NOT PROMISE that the task shows up in the "Business process tasks" panel: a site can have that list switched off. Say that the
+    page opens for the user who runs the process, and let the user check the panel if they work from it.
   * READ THE WARNINGS of the call and repair what they name before you say the step is done.
   * TEST THE NEW VERSION by its own code, before it is made active (`process-versions`, "Launching a versioned process"). Two kinds
     of process do not start that way:
@@ -117,5 +125,6 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
         test: its signals and timers then start the ACTIVE version on real records;
       - one with no Simple start (a signal, a timer or a message only): its trigger starts the active version, never the new one.
     Offer the user a separate test process with a Simple start and the changed step with the same page, buttons and values, and build it
-    on their yes. Say that the rest of the version was not run.
+    on their yes. Say that the rest of the version was not run. Before the test asks the user to pick a record, check with `odata-read`
+    that the object has records: on a copy of a site it can be empty, and a required field then stops the test on its first page.
   * To make the new version of each process run: `process-version-writes`.

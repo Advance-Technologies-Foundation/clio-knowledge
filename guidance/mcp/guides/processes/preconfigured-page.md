@@ -105,7 +105,12 @@ section to scroll to.
       parameter. They are bidirectional — a value you set pre-fills the page, and what the user entered is
       readable downstream. A page that lacks one gets it from `update-page` `page-parameters`; its fields bind
       it as `PageParameters.<name>`. A `crt.ComboBox` on a Lookup parameter gets no `items`: the platform builds
-      the list itself, and a page with its own list attribute there does not open. When the `update-page` contract
+      the list itself in `<control attribute>_List`, and a page with its own list attribute there does not open.
+      To FILTER that list, declare two attributes and nothing else (no list data source):
+      `"<control attribute>_List": {"isCollection": true, "modelConfig": {"filterAttributes": [{"name": "<X>Filter",
+      "loadOnChange": true}]}}` and `"<X>Filter": {"value": <filter group with rootSchemaName of the lookup>}`.
+      For a field "shown only when", read guide `business-rules` first: a `show-element` rule changes nothing
+      while the page itself shows the field. When the `update-page` contract
       has no such argument, the user adds the parameter in the page designer. Do it BEFORE the element is built or
       its `page` is set.
     * WHICH RECORD did the user save? Each data source gets its OWN element parameter carrying that record's
