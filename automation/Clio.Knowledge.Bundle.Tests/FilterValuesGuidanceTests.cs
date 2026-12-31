@@ -119,7 +119,7 @@ public sealed class FilterValuesGuidanceTests
     }
 
     [Test]
-    [Description("On a text column isNull matches an empty string and isNotNull only a filled value. The article says so with the condition to copy, and says which of the two was measured in a process and which only in a data query, so an agent asked for 'created without a job title' neither asks what empty means nor reports an unmeasured case as measured.")]
+    [Description("On a text column isNull matches an empty string and isNotNull only a filled value. The article says so with the condition to copy, and says on which database each was measured in a process and which only in a data query, so an agent asked for 'created without a job title' neither asks what empty means nor reports an unmeasured case as measured.")]
     public void Guide_ShouldSayThatIsNullOnATextColumnMatchesAnEmptyValue()
     {
         // Arrange
@@ -129,8 +129,8 @@ public sealed class FilterValuesGuidanceTests
         string[] required = [
             "on a text column `isNull` matches an empty string, and `isNotNull` only a filled value",
             "`{ \"column\": \"JobTitle\", \"comparison\": \"isNull\" }`: add no second one,\n  and do not ask what empty means",
-            "Measured in a signal filter: `isNull` on PostgreSQL",
-            "Measured in a data query only, not in a process:\n  `isNotNull` on PostgreSQL",
+            "Measured in signal filters: both on MSSQL",
+            "Measured in a data query only, not in a process: `isNotNull` on PostgreSQL",
         ];
 
         // Assert
