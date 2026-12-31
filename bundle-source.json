@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.418",
+  "libraryVersion": "1.15.419",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -1903,7 +1903,7 @@
     {
       "itemId": "page-schema-validators",
       "title": "Page schema validators",
-      "description": "Guides creation and editing of Freedom UI validators in raw page schema bodies: the decision tree, the standard crt.* validator table, the non-negotiables, the CRITICAL binding-location, control-binding, resource-string, async and error-return rules, the minimal canonical template and the save checklist. The worked examples (async, dynamic message, regex, static viewModelConfig, frontend source) moved to page-schema-validators-examples.",
+      "description": "Guides creation and editing of Freedom UI validators in raw page schema bodies: the decision tree, the standard crt.* validator table, the non-negotiables, the CRITICAL binding-location, control-binding, resource-string, async and error-return rules, validators on a list (collection attribute: at least one row, a row limit), the minimal canonical template and the save checklist. The worked examples (async, dynamic message, regex, static viewModelConfig, frontend source) moved to page-schema-validators-examples.",
       "topicId": "creatio.page-schema-validators",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-validators",
@@ -1917,7 +1917,7 @@
     {
       "itemId": "page-schema-validators-examples",
       "title": "Page schema validator examples",
-      "description": "Worked examples for Freedom UI page-body validators: a complete page-body example (an uppercase validator), the static viewModelConfig variant, a regex validator, the async validator template (SysSettingsService with the devkit AMD dependency), a message formatted at run time from a sys-setting (capture the template, assign the formatted text back to config.message) with its lab evidence, and the frontend-source @CrtValidator pattern. Split out of page-schema-validators; read that first.",
+      "description": "Worked examples for Freedom UI page-body validators: a complete page-body example (an uppercase validator), the static viewModelConfig variant, a regex validator, the async validator template (SysSettingsService with the devkit AMD dependency), a message formatted at run time from a sys-setting (capture the template, assign the formatted text back to config.message) with its lab evidence, validators on a list with the handler that switches them, and the frontend-source @CrtValidator pattern. Split out of page-schema-validators; read that first.",
       "topicId": "creatio.page-schema-validators-examples",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/page-schema-validators-examples",
