@@ -37,6 +37,13 @@ is the one contract all three share, which is why it reads as its own subject.
   object's schema (so you don't supply types).
 - `comparison`: equal (default) | notEqual | greater | greaterOrEqual | less | lessOrEqual | contains |
   notContains | startWith | notStartWith | endWith | notEndWith | isNull | isNotNull.
+- EMPTY TEXT: on a text column `isNull` matches an empty string, and `isNotNull` only a filled value. "Created
+  without a job title" is ONE condition, `{ "column": "JobTitle", "comparison": "isNull" }`: add no second one,
+  and do not ask what empty means. Measured in signal filters: both on MSSQL (Account.AlternativeName, Creatio
+  10.3.1540 .NET Framework: an empty or unset column started only the `isNull` process, a filled one only the
+  `isNotNull` one), `isNull` on PostgreSQL (10.3.1119 .NET, 10.2.1167 .NET Framework), all in December 2026.
+  Measured in a data query only, not in a process: `isNotNull` on PostgreSQL (version unknown,
+  `esq-filters-backend`). For an old stored `isNotNull` see LEGACY below.
 - The right-hand value of a condition is exactly ONE of: `value` (a constant as a string — the server
   types it by the column; for a Date/DateTime/Time column pass ISO-8601, e.g. `2026-05-01` or
   `2026-05-01T12:00:00Z`), `values` (several records of one LOOKUP column, see the next bullet),
@@ -168,7 +175,7 @@ is the one contract all three share, which is why it reads as its own subject.
   0 rows. A legacy `isNull` should be unaffected by the same reasoning, but that report also saw `isNull` on
   a DateTime column never match, which is not explained; treat any legacy is-null condition as suspect.
   1.6.6.81 and later write the flag (both conditions measured correct on a .NET Framework / MSSQL stand,
-  October 2026, including DateTime columns). On 1.6.6.81 or
+  October 2026, on lookup and DateTime columns). On 1.6.6.81 or
   later such an element still reads back as `isNotNull` but with `filterDecodedCompletely: false`;
   re-sending the filter with `setFilter` rewrites the condition (follows from `setFilter` replacing the
   whole filter; not tried on a legacy process). The repair flips which records the element acts on: tell the
