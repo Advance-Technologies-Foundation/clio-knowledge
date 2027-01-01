@@ -74,7 +74,7 @@ public sealed class AgentLimitsGuidanceTests
         TestName = "AgentLimits_ShouldForbidAnImprovisedCancel")]
     [TestCase("When a sub-process holds the record, they cancel its root run, which stops the sub-process too",
         TestName = "AgentLimits_ShouldSayTheRootRunIsCancelledForASubProcess")]
-    [TestCase("only a clio after 8.1.0.182 does, and only when the `cleanup` description of `trigger-smoke` in `get-tool-contract` says `with all its sub-processes`",
+    [TestCase("which stops the sub-process too (clio 8.1.0.183 or later). An older clio leaves such a record on the site",
         TestName = "AgentLimits_ShouldBoundTheRootCancelByClioVersion")]
     [TestCase("for a sub-process name its root run, because Creatio ignores a cancel of a sub-process's own run",
         TestName = "AgentLimits_ShouldHandTheRootRunToTheUser")]

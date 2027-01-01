@@ -37,9 +37,8 @@ Stopping process runs
   process engine service has a cancel method; clio has no tool that cancels a run you name. `run-process` (with
   `cleanup`) and `trigger-smoke` cancel only a still-running run of their own call, and only one that holds a record
   their cleanup deletes, itself or in a sub-process. When a sub-process holds the record, they cancel its root run,
-  which stops the sub-process too: only a clio after 8.1.0.182 does, and only when the `cleanup` description of
-  `trigger-smoke` in `get-tool-contract` says `with all its sub-processes`. Any other clio leaves such a record on
-  the site, and can leave its runs Running.
+  which stops the sub-process too (clio 8.1.0.183 or later). An older clio leaves such a record on the site, and can
+  leave its runs Running.
 - You MUST NOT cancel runs through a raw service call (`call-service`) or through a data write: no guide covers
   it, and a cancelled run cannot be resumed.
 - Instead:
