@@ -4,7 +4,8 @@ Use this guide to BIND a page to an object: configure which Freedom UI page open
 record is opened through that object's page resolver, and which page is used when a record is added. In Creatio this is the
 object's "related pages" / "page settings" configuration. It is a different task from adding a
 related/child list to a page (see `related-list`): this guide is about WHICH page represents a record
-of the object, not about a detail shown inside a page.
+of the object, not about a detail shown inside a page. The same configuration holds the record preview card, the
+page shown when a user hovers a link to a record (see "Record preview card").
 
 The commands, both called through `clio-run`: `create-related-page-addon` (write) and `get-related-page-addon` (read)
 `create-related-page-addon` binds pages by writing the object's `RelatedPage` add-on through
@@ -69,6 +70,24 @@ A page set can also be scoped to a record TYPE, on top of (or instead of) the au
 The pages list is a flat Role x type matrix: each (audience, type) cell has its own default and add
 entry. Keep an untyped set (entries with no `type-column-value`) as the fallback used when a record's
 type has no dedicated set. Omit `type-column-uid` entirely for objects without typed pages.
+
+Record preview card — clio 8.1.0.182 or later
+The preview card is one page for the whole object, stored beside `pages`, not as an entry of it. With an older clio the
+arguments below are missing from `get-tool-contract`: tell the user to update clio.
+- `preview-page-schema-name` binds the card; `preview-page-schema-uid` does the same by UId and wins when both are given.
+  Base the page on `BasePreviewPageTemplate`: clio checks only that the page exists, not its template.
+- Leave all preview arguments out to KEEP the current card; an empty `pages` list keeps it too. Only
+  `clear-preview-page: true` removes it, and it cannot be combined with the two arguments above.
+- To change ONLY the card, still read first and send the full page set back: the entries you omit are removed.
+- An object without a section needs at least one entry in `pages`: with an empty set Creatio stores the card but does not
+  show it.
+- `get-related-page-addon` returns `previewPageSchemaUId` and, when it resolves, `previewPageSchemaName`; both are absent
+  when no card is bound. If the write fails with "the environment did not store the preview page", the page set WAS
+  saved and this Creatio version has no preview card: report it, do not repeat the write.
+- Web only: with `schema-type=mobile` the preview arguments are refused.
+- A stored card is not yet a visible one. Creatio shows it only with the feature `RecordPreviewOnHover` on; on a stock
+  10.3.1650 build it was off. Do not turn it on without the user's yes: it affects every object that has a card.
+On the CLI the same arguments are `--preview-page-schema-name`, `--preview-page-schema-uid` and `--clear-preview-page`.
 
 Discovery — resolve names before binding
 - Resolve the object and its owning package with `get-app-info` (or `find-entity-schema` when you only
