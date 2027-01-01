@@ -72,6 +72,12 @@ public sealed class AgentLimitsGuidanceTests
         TestName = "AgentLimits_ShouldForbidBuildingAFolderFromRows")]
     [TestCase("You MUST NOT cancel runs through a raw service call (`call-service`) or through a data write",
         TestName = "AgentLimits_ShouldForbidAnImprovisedCancel")]
+    [TestCase("When a sub-process holds the record, they cancel its root run, which stops the sub-process too",
+        TestName = "AgentLimits_ShouldSayTheRootRunIsCancelledForASubProcess")]
+    [TestCase("which stops the sub-process too (clio 8.1.0.183 or later). An older clio leaves such a record on the site",
+        TestName = "AgentLimits_ShouldBoundTheRootCancelByClioVersion")]
+    [TestCase("for a sub-process name its root run, because Creatio ignores a cancel of a sub-process's own run",
+        TestName = "AgentLimits_ShouldHandTheRootRunToTheUser")]
     [Description("agent-limits keeps the rules that stop an agent from promising or improvising what it cannot do.")]
     public void AgentLimits_ShouldStateTheRule(string rule)
     {
