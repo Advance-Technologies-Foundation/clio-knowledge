@@ -31,9 +31,11 @@ create/sleep/read/delete loop (clio 8.1.0.141 and later; `get-tool-contract` fir
   The process inputs go in `parameters`, keyed by parameter code.
 - `trigger-smoke` for a record-triggered (signal) process, which `run-process` cannot launch: `entity`,
   `values` (the trigger record's columns), `watch` (1-5 entities, required), optionally `process` (the
-  process code or caption; only that process's runs decide success; others are reported as `unrelated`),
-  `timeout` and `cleanup`. The code of a version family's root (the original process) also matches a run of any
-  of its versions when the `process` description in `get-tool-contract` says so. On an older clio, pass the
+  process code or caption; only that process's runs and the sub-processes they start decide success; others are
+  reported as `unrelated`), `timeout` and `cleanup`. Sub-processes count on clio 8.1.0.183 or later. On an older
+  clio they are listed in `unrelated`, so `success` can be true although a sub-process failed: check their status
+  in SysProcessLog by `processId`. The code of a version family's root (the original process) also matches a run of
+  any of its versions when the `process` description in `get-tool-contract` says so. On an older clio, pass the
   active version's own code: with the root's code, that version's run is listed in `unrelated` and `success` is
   false although the process ran. It creates the
   trigger record, reports the runs it started and what they created, then, unless `cleanup=false`, deletes the

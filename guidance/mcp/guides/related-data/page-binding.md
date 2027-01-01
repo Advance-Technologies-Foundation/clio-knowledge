@@ -18,7 +18,9 @@ object may already have a configuration: it returns the current entries (raw UId
 names + flags + type-column-uid). Then modify that set and send the full set back — read → modify →
 write. Skipping the read on an already-configured object silently drops the entries you omit.
 Replaying a get result verbatim is supported: an entry may carry BOTH `role` and `role-name` (they are
-reconciled when they agree), and you should pass each entry's `page-schema-uid` back — it is used as-is,
+reconciled when they agree), clio 8.1.0.183 or later also takes the returned `pages` array as it is, with
+its camelCase keys (an older clio drops those keys silently: rename them to the kebab-case names below), and you should
+pass each entry's `page-schema-uid` back — it is used as-is,
 so a page whose name did not reverse-resolve (null `page-schema-name`) still round-trips instead of
 being silently dropped.
 
@@ -27,7 +29,7 @@ Inputs
 - `package-name` (required) — the package that owns the configuration, e.g. `Custom` or your app package.
 - `pages` (required) — the full set of page entries. This FULLY REPLACES the object's current
   related-page configuration (it is not a merge), so always send every entry you want to keep.
-  Each entry:
+  The ORDER of the entries is their priority (see "Which page opens"). Each entry:
   - `page-schema-name` — an existing Freedom UI page schema name. Required UNLESS `page-schema-uid` is
     given; when both are present `page-schema-uid` wins and the name is ignored.
   - `page-schema-uid` — optional explicit page schema UId; prefer it when replaying a get result (used
@@ -36,7 +38,9 @@ Inputs
   - `is-add` — true marks the page used when ADDING a record (the same page may be both default and add).
   - `is-ssp-default` — low-level RelatedPagesMetadata flag; leave false. This is NOT how the portal
     audience is set (see "Audiences" below — the portal audience is the role "All external users").
-  - `role` — optional audience role UId (or use `role-name`); only "All employees" and the portal "All external users" are supported, any other role is rejected (omit for all users).
+  - `role-name` — optional role: "All employees", the portal "All external users", or any other organizational
+    or functional role (see "Any other role"). Omit for all users.
+  - `role` — the role UId instead of the name; needed when several roles have the same name.
   - `type-column-value` — optional value (used with `type-column-uid`) for a type-specific page set.
 - `type-column-uid` (optional) — UId of the type column that drives type-specific page sets. Omit for a
   single page set.
@@ -45,9 +49,32 @@ The CLI verb (`create-related-page-addon`) exposes the common case via scalar op
 `--entity-schema-name`, `--package-name`, `--default-page`, `--add-page` (defaults to `--default-page`
 when omitted), `--portal-default-page`, `--portal-add-page`, and `--type-column-uid`.
 
+Which page opens
+For each record type and each action (open, add) Creatio takes the first entry, in the order of `pages`, whose role the
+user has. Entries for "All employees", for "All external users" and without a role are the FALLBACK wherever they stand:
+they are used only when no entry of another role matches. So:
+- a user with two of the bound roles gets the page of the entry that stands first: put the more specific or more
+  important role higher, and ASK THE USER for the order when two roles can belong to one person;
+- a user with none of them gets the page of "All employees" (or of "All external users" for an external user);
+- moving an entry changes who sees which page: keep the order of a get result unless the change is about priority.
+
+Any other role — clio 8.1.0.183 or later
+`role-name` (or `role`) takes any organizational or functional role, of employees or of external users; never a single
+user. An older clio refuses such an entry with "unsupported audience": tell the user to update clio.
+- The environment has to choose pages by user role: a Creatio version that has this, with the feature
+  `RelatedPagesByUserRole` on for "All employees" (for roles of employees) and for "All external users" (for external
+  roles). Otherwise the call is refused with the reason and nothing is written. Tell the user that reason; do NOT bind
+  the page to "All employees" instead, and do not turn the feature on without their yes: it changes which page opens for
+  every user.
+- The role must exist and its name must belong to exactly one role. Otherwise the call is refused and nothing is written;
+  for a repeated name the error lists the UIds: ASK THE USER which one is meant and pass it in `role`.
+- A role needs only the entries that differ: without a default or add page of its own its users get the fallback page.
+  An external role never falls back to the page of "All employees".
+- Web only: with `schema-type=mobile` such a role is refused.
+
 Audiences — internal vs portal (this is how portal pages are bound)
 The audience of a page set is the page entry's ROLE, not a separate flag (IsSspDefault is not used to
-mark the portal audience). The designer ships two out-of-the-box audiences, each a separate
+mark the portal audience). Two audiences exist on every environment, each a separate
 default+add set distinguished by role:
 - internal users -> role "All employees";
 - portal / self-service users -> role "All external users".
@@ -56,8 +83,8 @@ To bind PORTAL pages, give the entry the role "All external users". Two ways:
 - on the CLI, use `--portal-default-page` / `--portal-add-page` (the portal add page defaults to the
   portal default page). When any portal page is given on the CLI, the `--default-page` / `--add-page`
   set is scoped to the "All employees" role — the general base default — and the portal pages are layered on top as the "All external users" override.
-Only these two audiences are supported: "All employees" and "All external users". A custom role (by name or UId) is REJECTED — the designer offers no other audience, and runtime support for an arbitrary role in a related-page set is unverified, so it is not written. Within each (audience, type) cell there may be at most ONE is-default page and ONE is-add page (the same page may be both).
-Omitting the role entirely binds a single set that applies to all users. A general base default (is-default, no type-column-value, scoped to "All employees" or no role) is REQUIRED in every configuration — the page opened for a record and the fallback for any record TYPE with no dedicated set; the default page also serves record creation, so add a separate is-add page only for a DIFFERENT add page. Portal ("All external users") and type-specific sets are layered on top; the general base is the INTERNAL audience, so add an explicit "All external users" default whenever portal users open the record — the internal base is not a verified portal fallback. A portal-only (or other audience-scoped-only) binding is rejected — it would leave the general audience with no page to open.
+Within each (role, type) cell there may be at most ONE is-default page and ONE is-add page (the same page may be both).
+Omitting the role entirely binds a single set that applies to all users. A general base default (is-default, no type-column-value, scoped to "All employees" or no role) is REQUIRED in every configuration — the page opened for a record and the fallback for any record TYPE with no dedicated set; the default page also serves record creation, so add a separate is-add page only for a DIFFERENT add page. Role-, portal- and type-specific sets are layered on top; the general base is the INTERNAL audience, so add an explicit "All external users" default whenever portal users open the record — the internal base is not a verified portal fallback. A portal-only (or other audience-scoped-only) binding is rejected — it would leave the general audience with no page to open.
 
 Typed pages — a different page set per record type
 A page set can also be scoped to a record TYPE, on top of (or instead of) the audience. Two pieces:
@@ -67,7 +94,7 @@ A page set can also be scoped to a record TYPE, on top of (or instead of) the au
 - per `pages` entry, `type-column-value`: the lookup RECORD Id of the type the entry applies to (e.g.
   the CaseCategory "Incident" record Id). Read it from the column's reference lookup (e.g. odata-read
   on CaseCategory by Name).
-The pages list is a flat Role x type matrix: each (audience, type) cell has its own default and add
+The pages list is a flat Role x type matrix: each (role, type) cell has its own default and add
 entry. Keep an untyped set (entries with no `type-column-value`) as the fallback used when a record's
 type has no dedicated set. Omit `type-column-uid` entirely for objects without typed pages.
 
