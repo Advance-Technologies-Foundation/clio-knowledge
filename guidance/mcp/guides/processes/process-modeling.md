@@ -1,18 +1,17 @@
 clio MCP process-modeling guide — design Creatio business processes (BPMN)
 
-Moved to `process-modeling-details`: the evidence, version history and reasoning behind these rules,
-and the stranded-mapping-row case. Read it to rewire an existing Sub-process element, for a caller
-mapping resolving to nothing, or for evidence.
+`process-modeling-details` holds the evidence and version history behind these rules. Read it to rewire an existing
+Sub-process element, or for a caller mapping resolving to nothing.
 
 == Which process article to read ==
 A build starts at `process-digest`. This article owns the build lifecycle (tools, descriptor, recipe,
-modify safety); every other topic has its own owner -- read the one your task needs:
+modify safety); for every other topic read the owner your task needs:
   * `process-digest` - the BUILD CARD: recipe, names, buildable types, the ONE article per element.
   * `process-custom-user-task` - a reusable step with your own C#.
   * `process-custom-elements` - its toolbox entry and Classic panel.
   * `process-element-catalog` - what `create-business-process` can build TODAY; the element catalog is
     `process-element-catalog-details`.
-  * `process-diagram-layout` - how the diagram is drawn, and the re-draw refusal.
+  * `process-diagram-layout` - diagram drawing and the re-draw refusal.
   * `process-naming` - N1-N10 for every caption and code; open it only to relabel or settle a name collision.
   * `process-data-elements` - a record-event start (signalStart), and the Modify data element.
   * `process-read-data` - the Read data element: modes, outputs, columns, sort, top-N.
@@ -46,13 +45,13 @@ modify safety); every other topic has its own owner -- read the one your task ne
   * `process-versions` - the version model and which member runs. Read it BEFORE editing or launching
     ANY existing process.
   * `process-version-writes` - saving a new version, a restore point, rollback.
-Each is read WHOLE through `get-guidance`; never infer another article's rule from this one.
+Read each WHOLE through `get-guidance`; never infer another article's rule from this one.
 
 == How clio builds processes (read first) ==
 - clio makes no LLM call: you own the intent->BPMN translation. NEVER hand-author process metadata, filters,
   or column mappings.
-- The build is DECLARATIVE: describe elements + flows + parameters + mappings and clio builds + saves it in
-  one call. The diagram is drawn for you; set no positions.
+- The build is DECLARATIVE: one call builds + saves the described elements, flows, parameters and mappings.
+  Set no positions: clio draws the diagram.
 - Tools:
   * list-user-tasks - the user-task palette (name + uid); pass a name as `userTaskName`. Not here: search for it
     and read its signature (`process-custom-user-task`). It lists
@@ -96,7 +95,7 @@ Each is read WHOLE through `get-guidance`; never infer another article's rule fr
 - `name` is the local element handle used by flows (`source`/`target`) and mappings (`elementName`);
   it is `name`, not `id`. A `userTask` element auto-carries the task's parameters; map values into them
   with `mappings`. For a record trigger use `signalStart` (`process-data-elements`).
-- EVERY code and caption in these guides' examples is N1-N10 compliant (`process-naming`):
+- EVERY code and caption in these guides' examples follows N1-N10 (`process-naming`):
   copy their SHAPE, not just their fields - never a generated `Start1` / `task1` / `End1`.
 
 == Build recipe (intent -> running process) ==
@@ -169,6 +168,7 @@ change for EACH item of a set, you MUST also check the D1/D2/D4 triggers of `pro
 == Modifying an existing process — safety rules (modify-business-process) ==
 - ALWAYS `describe-business-process mode=full` first. Confirm the edit from the write's own digest (`changes`).
   It only NAMES a changed element: read its new values with `element=<name>`. No digest, no reason: re-describe.
+  If a describe reply has `warnings`, read them first: values can be old or missing; never resend them, nor a saved edit.
 - The modify path runs NO structural validation (only create validates the graph):
   `removeElement` / `removeFlow` can leave the process unreachable or with dangling paths, yet the save
   succeeds. `removeElement` also CASCADES - it deletes every flow touching the element and the
