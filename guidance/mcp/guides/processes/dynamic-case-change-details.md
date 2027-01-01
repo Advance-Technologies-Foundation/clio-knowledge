@@ -32,7 +32,8 @@ stage's move waits for completes.
   type marked "no conditions": the case designer).
 - An `openEditPage` step with `editMode: "add"` pre-fills with
   `"defaultValues":[{"column":"UsrOrder","value":"[#Record.Id#]"}]`, each a `value` (a column of the record or
-  text), never `expression`.
+  text), never `expression`. A page with several record types: `recordType` chooses one (`process-open-edit-page`). `describe-dynamic-case`
+  shows it, and the reply warns about a type you did not choose, since CrtProcessBuilder 1.6.6.323.
 - A `subProcess` step's parameter of the case's object takes the record by itself; an unknown or output input is
   refused with the inputs.
 - A step's `connections` `[{column, expression | recordId}]` sets the ones it names, one entry per column: it is not

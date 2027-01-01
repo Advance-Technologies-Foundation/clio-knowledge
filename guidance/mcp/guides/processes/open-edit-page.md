@@ -61,8 +61,8 @@ narrow and DECIDABLE without judgement: leave the gate on only when the request 
 are also writing this element's connections in the same build — otherwise turn it off. Do not keep it on because
 "a user task usually needs its connections": shipped elements mostly leave it off. Either way, say in one line what you did, rather than
 letting the user find the answer on the card.
-PICKING THE PAGE is the part to get right, because it decides everything else: the target OBJECT and — for a
-typed object — the RECORD TYPE are DERIVED from the page, never supplied. Only a page REGISTERED ON A SECTION
+PICKING THE PAGE is the part to get right, because it decides everything else: the target OBJECT is
+DERIVED from the page, never supplied, and it limits the RECORD TYPE. Only a page REGISTERED ON A SECTION
 can be opened; any other page is REFUSED. Discover valid pages with
 `list-entity-client-schemas` for the object (union its `sections[]` and `editPages[]`; for a list too long to read inline,
 `list-entity-client-schemas-to-file` - its arguments are in `process-open-edit-page-details`) and PREFER an entry
@@ -70,7 +70,7 @@ whose `kind` is `freedom`, falling back to `classic` — but state the preferenc
 environment with the platform's 8.x-pages feature off offers Classic pages ONLY, so "we will use the Freedom
 UI page" is a promise you cannot keep everywhere. Rank `kind: "unknown"` last and confirm with the user that
 it really is an edit page rather than hiding it.
-`recordType` is the id of a record type the page is registered for; any other is refused. In `add` mode the new record
+`recordType` is the id of a record type the page is registered for (`typeColumnValue` of `list-entity-client-schemas`); any other is refused. In `add` mode the new record
 gets this type, so check it with the user when the reply warns about it. Without `recordType` a step keeps its type if
 the page serves it. Before CrtProcessBuilder 1.6.6.322 the step always gets the FIRST type of the page, with no warning.
 `editMode` decides which of two MUTUALLY EXCLUSIVE payloads applies, and they are exclusive IN STORAGE, not
