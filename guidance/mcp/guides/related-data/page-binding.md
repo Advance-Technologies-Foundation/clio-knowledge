@@ -17,7 +17,7 @@ object may already have a configuration: it returns the current entries (raw UId
 names + flags + type-column-uid). Then modify that set and send the full set back — read → modify →
 write. Skipping the read on an already-configured object silently drops the entries you omit.
 Replaying a get result verbatim is supported: an entry may carry BOTH `role` and `role-name` (they are
-reconciled when they agree), clio <NEXT-CLIO-RELEASE-TBD> or later also takes the returned `pages` array as it is, with
+reconciled when they agree), clio 8.1.0.183 or later also takes the returned `pages` array as it is, with
 its camelCase keys (an older clio drops those keys silently: rename them to the kebab-case names below), and you should
 pass each entry's `page-schema-uid` back — it is used as-is,
 so a page whose name did not reverse-resolve (null `page-schema-name`) still round-trips instead of
@@ -57,7 +57,7 @@ they are used only when no entry of another role matches. So:
 - a user with none of them gets the page of "All employees" (or of "All external users" for an external user);
 - moving an entry changes who sees which page: keep the order of a get result unless the change is about priority.
 
-Any other role — clio <NEXT-CLIO-RELEASE-TBD> or later
+Any other role — clio 8.1.0.183 or later
 `role-name` (or `role`) takes any organizational or functional role, of employees or of external users; never a single
 user. An older clio refuses such an entry with "unsupported audience": tell the user to update clio.
 - The environment has to choose pages by user role: a Creatio version that has this, with the feature
