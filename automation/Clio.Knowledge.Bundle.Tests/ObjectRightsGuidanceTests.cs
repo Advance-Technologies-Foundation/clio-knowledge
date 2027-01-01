@@ -252,7 +252,7 @@ public sealed class ObjectRightsGuidanceTests
         TestName = "ObjectRights_ShouldStateHowToRepairTheBindingAfterARemoval")]
     [TestCase("MUST: that export rewrites the package folders from the database and deletes on-disk items the database lacks",
         TestName = "ObjectRights_ShouldCarryTheDestructiveExportPrecondition")]
-    [TestCase("not reproduced by an install on a clean site",
+    [TestCase("were read from the Creatio core package-install source: treat them as the expected outcome. Installs show that the order is not certain",
         TestName = "ObjectRights_ShouldStateTheEvidenceOfTheInstallRules")]
     [Description("object-rights keeps each rule of the one-object, explicit-flag contract that an agent must weigh before a write; losing one of them in an edit turns the article back into the old contract.")]
     public void ObjectRights_ShouldStateTheContractRule(string rule)
@@ -413,6 +413,60 @@ public sealed class ObjectRightsGuidanceTests
 
         // Assert
         offending.Should().BeEmpty(because: "include-connected is an argument of get-object-rights, never of set-object-rights");
+    }
+
+    // What an agent does about the row order once a package is installed elsewhere. The platform can store the rows
+    // in another order than the package carries and report success, and the highest matching row decides.
+    [TestCase("Install can store the rows in another ORDER than the package carries and still report success",
+        TestName = "ObjectRights_ShouldStateThatAnInstallCanChangeTheOrder")]
+    [TestCase("After an install on another site (every install, an update included)",
+        TestName = "ObjectRights_ShouldCheckTheOrderAfterEveryInstall")]
+    [TestCase("You MUST compare the whole ordered list, not only whether the role can open the section",
+        TestName = "ObjectRights_ShouldCompareTheWholeListAfterAnInstall")]
+    [TestCase("run get-object-rights on the source site and on the target (it only reads)",
+        TestName = "ObjectRights_ShouldReadBothSitesAfterAnInstall")]
+    [TestCase("tell the developer or the target's administrator which rows moved and which role gains or loses access, and change nothing before they decide",
+        TestName = "ObjectRights_ShouldReportAChangedOrderInsteadOfRepairingIt")]
+    [TestCase("you MUST have the administrator's yes to its preview",
+        TestName = "ObjectRights_ShouldNotRepairTheTargetWithoutTheAdministrator")]
+    [TestCase("It also binds the rows to a package of that site, even without the package argument",
+        TestName = "ObjectRights_ShouldStateThatARepairBindsTheRowsOnTheTarget")]
+    [TestCase("when the app ships object rights, your final report MUST name this check and give the expected list per object",
+        TestName = "ObjectRights_ShouldHandOverTheOrderCheck")]
+    [TestCase("6. When the rows are bound to an app's package, put the order check and the expected rows in your final report",
+        TestName = "ObjectRights_ShouldEndTheGrantFlowWithTheHandOver")]
+    [TestCase("9. When the rows are bound to an app's package, put the order check and the expected rows in your final report",
+        TestName = "ObjectRights_ShouldEndTheOneRoleRecipeWithTheHandOver")]
+    [TestCase("The site got All employees above the app's role, and a user with that role read zero records. The cause is not established.",
+        TestName = "ObjectRights_ShouldStateTheReproducedOrderChange")]
+    [Description("object-rights tells the agent to compare the row order after every install of a package that carries object rights, to report a difference instead of repairing it, and to hand the check over with the expected rows, because somebody else usually installs the package.")]
+    public void ObjectRights_ShouldStateTheOrderCheckAfterAnInstall(string rule)
+    {
+        // Arrange
+        string guide = File.ReadAllText(Path.Combine(Root(), ObjectRightsPath));
+
+        // Act
+        string normalized = Normalized(guide);
+
+        // Assert
+        normalized.Should().Contain(rule,
+            because: "an install can change the priority order silently, and the order decides who sees the records");
+    }
+
+    [Test]
+    [Description("data-bindings, which an agent reads when it installs a package's data, points to object-rights for the order check instead of restating it.")]
+    public void DataBindings_ShouldPointToTheOrderCheckAfterAnInstall()
+    {
+        // Arrange
+        string guide = File.ReadAllText(Path.Combine(Root(), "guidance/mcp/guides/pages/data-bindings.md"));
+
+        // Act
+        string normalized = Normalized(guide);
+
+        // Assert
+        normalized.Should().Contain(
+            "`get-guidance name=object-rights`, which also owns the MUST check of the rows' order after every package install that carries them",
+            because: "an agent that installs a package may never open object-rights on its own");
     }
 
     // The recipe for "only role X may use the object", as an agent follows it step by step. Each line keeps one

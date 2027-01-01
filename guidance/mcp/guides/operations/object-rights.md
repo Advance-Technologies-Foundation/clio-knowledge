@@ -2,8 +2,8 @@ clio MCP object-rights guide
 
 Owns: the row priority rule of object operation permissions; the set-object-rights rules for a grant, a
 revoke, a move or a removal of a role's row, and turning operation permissions on or off; the package
-binding set-object-rights writes so the rows ship with the app (the package argument); and the list →
-ask → grant flow for an object and its lookups.
+binding set-object-rights writes so the rows ship with the app (the package argument); the check of the row
+order after a package install; and the list → ask → grant flow for an object and its lookups.
 
 Manage OBJECT operation permissions — who may read/create/edit/delete ANY record of an entity (the
 SysEntitySchemaOperationRight / "Object permissions" layer) — for ANY role, with two tools, NOT with
@@ -335,11 +335,44 @@ Package binding (the rows ship with the app; clio 8.1.0.148 or later, see Versio
   confirm with the user first, and run it right after the write; the full rule is get-guidance
   name=data-bindings.
 
+After an install on another site (every install, an update included):
+- Install can store the rows in another ORDER than the package carries and still report success. The highest
+  matching row decides, so a wrong order can deny a role the access the app gives it, or open records to
+  people who must not see them.
+- You MUST compare the whole ordered list, not only whether the role can open the section. For every object
+  whose rights the package carries, run get-object-rights on the source site and on the target (it only
+  reads) and compare the switch and, position by position, the role id and its operations. On a clean site
+  the two lists of an object the app owns must be the same. Where the target has rows of its own (a product
+  object, a shared lookup, an app updated there), the shipped rows must keep their order among themselves;
+  name each other row that sits above one of them, because its place can differ from install to install.
+- When the order differs, tell the developer or the target's administrator which rows moved and which role
+  gains or loses access, and change nothing before they decide. An administrator moves the row on the Object
+  permissions page. set-object-rights with above or position moves it too, but that is a write on the
+  target: you MUST have the administrator's yes to its preview. It also binds the rows to a package of that
+  site, even without the package argument: the app's package, installed from an archive, is locked there, so
+  they go to the CurrentPackageId package, and the call is refused when that one is locked too. After
+  either, compare again.
+- Somebody else often installs the package, later. So when the app ships object rights, your final report
+  MUST name this check and give the expected list per object, read on the source site after the last rights
+  call: the switch and each row's position, role name and id, and operations. Say that get-object-rights or
+  the Object permissions page shows the target's list, and that a different order goes to the administrator.
+
 Evidence: the install rules above (rows are upserted by id with every column force-updated, a role
 travels by SysAdminUnit id and must be in a package, a role of the same name blocks it, uninstall removes
 it, a row missing from the binding is never deleted, the switch travels with the
-schema) were read from the Creatio core package-install source, not reproduced by an install on a clean
-site. Treat them as the expected outcome and check the target with get-object-rights after the install.
+schema) were read from the Creatio core package-install source: treat them as the expected outcome. Installs
+show that the order is not certain:
+- One install on a clean site (Creatio 10.2.1221, .NET Framework, PostgreSQL, 2026-12-31). The package held
+  System administrators, the app's own role, All employees with no operations. The site got All employees
+  above the app's role, and a user with that role read zero records. The cause is not established.
+- Another package, installed on Creatio 10.2.1199 (.NET, PostgreSQL, 2026-12-24), gave the same access as on
+  its source site.
+- Repeated installs of a rights binding alone, with test roles (December 2026). A binding that adds a role and
+  reorders the rows already there left the old order in 5 of 25 on Creatio 10.3.1405 (.NET 10, PostgreSQL)
+  and in 3 of 30 on 10.1.852 (.NET Framework, MSSQL). One that adds two roles next to a row it does not
+  carry kept its own order, and that row landed between them or below them (19 and 6 of 25 on 10.3.1405).
+  One that only adds a role or only reorders rows gave the same order in 25 of 25.
+Where a repair binds the rows on the target was read from the clio 8.1.0.182 source, not run on such a site.
 
 ## Give a role access to an object and its lookups
 1. Read: get-object-rights entity-schema-name=<Object> include-connected=true (and grantee=<role id> to
@@ -364,6 +397,8 @@ site. Treat them as the expected outcome and check the target with get-object-ri
 4. Make one set-object-rights call per approved object, each with its own operations — typically the
    scenario's operations on the object itself and read on its lookups.
 5. Verify with the same get-object-rights read.
+6. When the rows are bound to an app's package, put the order check and the expected rows in your final
+   report ("After an install on another site" under Package binding).
 
 ## Make an object usable only by one role
 Needs clio 8.1.0.172 or later (exclusive); on an older clio use the manual path under Grant.
@@ -389,6 +424,8 @@ Needs clio 8.1.0.172 or later (exclusive); on an older clio use the manual path 
 7. Holders of the "…any data" system operations still pass. External users follow only their own rows.
 8. Repeat per lookup object that must be restricted too, one call each, and test as a non-admin member and
    non-member (Verify the effect).
+9. When the rows are bound to an app's package, put the order check and the expected rows in your final
+   report ("After an install on another site" under Package binding): here a changed order can lock the role out.
 
 ## Verify the effect
 - Re-read with get-object-rights. It shows the stored rows, not what a given user can do.
