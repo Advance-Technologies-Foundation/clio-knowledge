@@ -60,7 +60,7 @@ Application modeling guardrails
 - A Lookup default to a seeded value needs separate calls (the GUID exists only after creation): (1) create and seed the lookup via `sync-schemas`; (2) resolve the row GUID via `dataforge-find-lookups` (`schema-name` = lookup entity, plus a descriptive query term); (3) apply it via `modify-entity-schema-column` or a `sync-schemas` `update-entity` with `default-value-config` source=Const, value = the GUID. Never skip step 2 — the default is the GUID, not the display name.
 - Keep semantic types `Email`, `PhoneNumber`, `WebLink` (and `Color` for a swatch/hex value), not `ShortText`; they drive validation and component selection.
 - Image/photo fields (`crt.ImageInput`): `ImageLookup` ("Image link"), NOT binary `Image`; it references `SysImage` itself — no `reference-schema-name`.
-- `Date` and `Time` are write-time aliases of `DateTime` (also in `sync-schemas` `columns` / `update-operations`); expect `DateTime` from `get-entity-schema-properties`. For a date-only field set `pickerType: "date"` on its `crt.DateTimePicker`.
+- `Date` / `Time`: read the type back. `DateTime` = an older clio wrote it: the day can move with the time zone. Tell the user; date-only: set `pickerType: "date"` on `crt.DateTimePicker`. Never `modify` between these types: values are lost.
 - Changing a schema's display column, relabeling an inherited column, creating a schema whose parent declares a lookup it must point elsewhere (for example a `BaseItemInFolder` child), or adding a `Color` column: read `app-modeling-details` first.
 
 Git-first workspace: capture DB-first schemas before pushing
