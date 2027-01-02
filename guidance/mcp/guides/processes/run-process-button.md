@@ -11,8 +11,9 @@ Did the user ask for the button?
 - No, only for a process that somebody starts by hand: that is NOT a request to change a page. It is still a no when the
   request says for which record the process starts ("for one account") or on which page people work. Do not conclude the
   button from that. Build the process, change no page, and OFFER the button in the final answer: name the page and who
-  will see it (a shared page, for example the account page: everybody who opens it). Add it only after a yes. Say that
-  until then the process starts from the process library.
+  will see it (a shared page, for example the account page: everybody who opens it). Add it only after a yes. Say
+  what works until then: the process library starts the process but passes no record and no parameter, so a process that
+  needs a record cannot be used from there.
 - Yes, but not on which page: when more than one page fits, ask which one.
 
 MANDATORY pre-write step
