@@ -26,7 +26,7 @@ The usual case is a Classic UI page replaced by a Freedom UI page.
     and tell the user about each link and that email templates and other processes were not searched.
   * KEEP THE TYPE OF THE STEP. An Open edit page step gets its new page with `setElement` and
     `"openEditPage":{"page":"<new page>"}` (`process-open-edit-page`), and keeps the rest. Compare its `pageTypeUId` before and
-    after: before CrtProcessBuilder 1.6.6.322 the record type can change with no warning, and the step then creates records of another type. Made into a Pre-configured page, it
+    after: before CrtProcessBuilder 1.6.6.322 the record type can change with no warning, and the step then creates records of another type (an `Activity` gets its type from the value for `Type` in `defaultValues`, so compare that too). Made into a Pre-configured page, it
     loses the settings of its activity and completes on a button, not on the saved record. If the new page is refused because no
     section registers it, let the user choose: register the page, or change the type of the step and lose those settings.
   * A STEP THAT IS REPLACED TAKES ITS VALUES FROM THE SAME SOURCES. Read the old step in the `mode=full` description before

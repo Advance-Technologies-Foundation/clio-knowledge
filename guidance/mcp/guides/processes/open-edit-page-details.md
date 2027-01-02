@@ -28,6 +28,12 @@ met, suspect this flag before anything else.
 One page can be registered for several record types. The designer lists it once per type when the feature
 `OpenEditPageUserTask.UseEntityStructurePageList` is on. With the feature off it lists the page once, with the first
 type, and puts that type back when a user saves the properties of the step: say so when you store another one.
+Before CrtProcessBuilder 1.6.6.322 the step always gets the FIRST type of the page, with no warning.
+
+A step that adds an `Activity` creates the record itself, always as a Task, then writes `defaultValues` to it and opens the
+page; `recordType` only goes to the page. Measured: a step with the type Call and no value for `Type` created a Task, and with
+the value it created a Call. So for an `Activity` the value for `Type` decides what is created, and `pageTypeUId` in a
+description does not prove it: read `defaultValues` too. CrtProcessBuilder 1.6.6.327 and later warn when the value is missing.
 
 Per-entry value sources map onto the designer's own menu, whose contents depend on the COLUMN's type: on a text
 column it offers "Process parameter", "System setting" and "Formula"; on a lookup column it adds "Lookup value".
