@@ -7,6 +7,12 @@ Creating a process for this button (rather than reusing one)? Its code and capti
 parameter code are governed by N1-N10, owned by `process-naming`; for a build, name from the Names block
 of `process-digest`, its summary.
 
+Did the user ask for the button?
+- No, only for a process that somebody starts by hand: that is NOT a request to change a page. Build the process,
+  change no page, and OFFER the button: name the page and who will see it (a shared page, for example the account page:
+  everybody who opens it). Add it only after a yes. Say that until then the process starts from the process library.
+- Yes, but not on which page: when more than one page fits, ask which one.
+
 MANDATORY pre-write step
 - Call `get-process-signature process-name=<code-or-caption> environment-name=<env>` FIRST.
 - You may pass the name the user gave (the display caption, e.g. "Business process 1") OR the
