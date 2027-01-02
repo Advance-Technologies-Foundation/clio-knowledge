@@ -3409,7 +3409,7 @@
     {
       "itemId": "related-page-binding",
       "title": "Page-to-object binding",
-      "description": "Canonical MCP guidance for binding Freedom UI pages to an object via create-related-page-addon: choosing the default record page and the add-record page (optionally per user role and record type), which page opens for a user with several roles, name discovery, the replace-not-merge semantics, and error handling.",
+      "description": "Canonical MCP guidance for binding Freedom UI pages to an object via create-related-page-addon: choosing the default record page and the add-record page (optionally per user role and record type), which page opens for a user with several roles, the record preview card shown on hover, name discovery, the replace-not-merge semantics, and error handling.",
       "topicId": "creatio.related-page-binding",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/related-page-binding",
