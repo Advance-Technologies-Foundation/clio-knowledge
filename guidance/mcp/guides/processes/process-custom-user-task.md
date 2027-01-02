@@ -36,6 +36,8 @@ The user names "our step" or "a colleague's step", or the step may exist already
 "What does this step do, what does it need?" is a question: answer from the signature and the code, change nothing.
 
 ## Ask before you save the code
+First, when the task reads a column that people fill in, or its answer goes to a record: check that the page shows these columns (`process-data-elements`, "Can the user see the column?"). Another column can change the parameters and cost a second compile.
+
 It is server code. Before the save, say in plain words what the code will do and that a compile follows, which takes a few minutes and reloads the application for every user; ask whether to add it. That yes is for the code, not for the compile: ask again right before EVERY `compile-creatio`, the one after a repair included, as `core-rules` requires. A saved task whose code does not compile blocks every later compile of the environment, for everyone, so do not leave it broken: correct the code at once and ask for the next compile.
 
 ## Create the task
@@ -103,7 +105,7 @@ Rules of the class:
 - Leave `resulting` out. It does not mean "output": it marks THE ONE result of an element. With two, a process that has a condition or a gateway after the task cannot be saved ("contains more than one resulting parameter"). An output is mapped and used in a condition without it. Set it on one output only when a `[[element:...]]` macro in an email body has to show that output.
 
 ## Compile
-The answer of `create-user-task` names the `compile-creatio` call: `package-name` with `changed-only` = true (NOT `process-name`: that is for script tasks). Without `changed-only` the site rebuilds all its client content first, and the new code can come 15 minutes later or more. Run it after the user's yes, then follow `compile-status`; the build error, with file and line, comes from there, never from the save. After a success a .NET Framework site reloads by itself, with no message, usually within a few minutes. No restart there, this is an exception to the restart rule of `core-rules`. On a .NET host the task runs only after `restart-by-environment-name`: ask the user first. A core older than 10.2.261 does not compile a user task by package: there a full `compile-creatio` is needed (no `package-name`, no `changed-only`), about 20 minutes.
+The answer of `create-user-task` names the `compile-creatio` call: `package-name` with `changed-only` = true (NOT `process-name`: that is for script tasks). Without `changed-only` the site rebuilds all its client content first, and the new code can come 15 minutes later or more. Run it after the user's yes, then poll `compile-status` every 30 seconds in the same turn until it is not `running`. Do not end your turn to wait: `running` stays for a minute or more after the last project is built. The build error, with file and line, comes from there, never from the save. After a success a .NET Framework site reloads by itself, with no message, usually within a few minutes. No restart there, this is an exception to the restart rule of `core-rules`. On a .NET host the task runs only after `restart-by-environment-name`: ask the user first. A core older than 10.2.261 does not compile a user task by package: there a full `compile-creatio` is needed (no `package-name`, no `changed-only`), about 20 minutes.
 
 A build error: correct the code with `update-schema` (`schema-name` = the task, the WHOLE file in `body`), then ask and compile again.
 

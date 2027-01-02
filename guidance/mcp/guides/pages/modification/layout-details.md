@@ -36,9 +36,10 @@ Section names in this list are sections of `page-modification-layout`.
   8 px radius, and a `borderRadius` keyword on the panel adds a 1 px border inside that card; measured on Creatio
   10.3.1338 (December 2026).
 - Profile components (*Balance the page*): `crt.ContactCompactProfile` and `crt.AccountCompactProfile` show the
-  photo, name, country, city and time zone, no phone, email or job title, and need `CrtCustomer360App`: the component
-  registry (`get-component-info search='profile'`), read on 2026-12-11 from the catalog that is not tied to a version;
-  confirm on the target with `environment-name`.
+  photo, name, country and the local time in the city, no phone, email, city or job title, and need
+  `CrtCustomer360App`: the component registry (`get-component-info search='profile'`), read on 2026-12-11 from the catalog that is not tied to a version;
+  confirm on the target with `environment-name`. Except the city: the registry describes it as shown, but the templates
+  of both components (read on 2027-01-02) use it only for the local time.
 - Contrast thresholds: WCAG 2.2, success criteria 1.4.3 (text) and 1.4.11 (non-text marks).
 - Tab colour inputs and their tokens, and the stage colour carried by each stage: the component registry
   (`get-component-info crt.TabPanel`, `crt.EntityStageProgressBar`), read on 2026-12-10 from the catalog that is not
