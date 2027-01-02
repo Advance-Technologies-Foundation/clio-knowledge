@@ -89,7 +89,7 @@ ends above the main area's middle. Judge the rendered height, not the schema.
   the lookup (`page-schema-converters`), or, when the user asked for no code, hide it while the lookup is empty with
   a page business rule (`business-rules`).
   - The profile component: `crt.ContactCompactProfile` or `crt.AccountCompactProfile` (contract:
-    `get-component-info search='profile'`), which shows the photo, name, country, city and time zone, no phone, email
+    `get-component-info search='profile'`), which shows the photo, name, country and local time, no phone, email, city
     or job title. The registry does not show what the stand has installed: before choosing, check `CrtCustomer360App`
     on the target with `list-packages`.
   - **Under it, three or more key fields of the linked record, read-only (default):** for a contact, mobile phone,
