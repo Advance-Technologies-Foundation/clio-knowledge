@@ -36,6 +36,8 @@ The user names "our step" or "a colleague's step", or the step may exist already
 "What does this step do, what does it need?" is a question: answer from the signature and the code, change nothing.
 
 ## Ask before you save the code
+First, when the task reads a column that people fill in, or its answer goes to a record: check that the page shows these columns (`process-data-elements`, "Can the user see the column?"). Another column can change the parameters and cost a second compile.
+
 It is server code. Before the save, say in plain words what the code will do and that a compile follows, which takes a few minutes and reloads the application for every user; ask whether to add it. That yes is for the code, not for the compile: ask again right before EVERY `compile-creatio`, the one after a repair included, as `core-rules` requires. A saved task whose code does not compile blocks every later compile of the environment, for everyone, so do not leave it broken: correct the code at once and ask for the next compile.
 
 ## Create the task
@@ -120,7 +122,6 @@ Read `process-digest` for the process itself. The task is a `userTask` element; 
 ```
 
 - **Map a list AND each of its items.** The list alone gives the right number of rows with DEFAULT values (0, `false`, an empty text), and the code sees no null: map `Lines`, then `Lines.Amount` from `ResultCompositeObjectList.<Column>` of the Read data element, or from `<List>.<Item>` of another task.
-- The task reads a column that people fill in, or its answer goes to a record: check that the page shows these columns, `process-data-elements` ("Can the user see the column?").
 - The start is not special: a record signal (`process-data-elements`), a page button (`run-process-button`), a timer.
 
 ## Verify

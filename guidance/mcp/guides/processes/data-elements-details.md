@@ -4,7 +4,7 @@ A details article of the process guide set, reached through `process-data-elemen
 This article is the authoritative owner of the RUN-TIME EVIDENCE behind a column of a Read data record
 used as a value source (the end-to-end run, the UId token measured in an `expression` mapping and a
 Formula body, and the modify-path condition run), of HOW the server resolves such a source, of why a
-record trigger is a signal start, and of how
+record trigger is a signal start, of how to check that a page shows a column, and of how
 `describe-business-process mode=full` reads back a column source and a Modify data value the write path would
 refuse. Split out of `process-data-elements`, which keeps the record triggers, the Modify data block,
 every form, refusal, version gate and MUST, and the read-back-proves-authoring-not-routing rule; read
@@ -14,11 +14,22 @@ that first. Nothing here relaxes a rule stated there.
 `process-data-elements` makes a record-event process START with a Signal start element, not a page
 save handler. The signal start is the platform-native, declarative trigger.
 
-== Can the user see the column? — evidence ==
-Measured on Creatio 10.2.1214: `get-related-page-addon` of `Account` returned the same four pages for the packages
-`Custom` and `CrtCustomer360App`, and `get-page` of `Accounts_FormPage` has attributes such as `PDS.AlternativeName`
-but none for `Code` or `Notes`, although both are columns of the object. On a Creatio 10.3 site without the Freedom UI
-account page the same read returned no page.
+== Can the user see the column? — how to check ==
+1. The page. `get-related-page-addon` of the object (`package-name`: the package of the process) returns a set. For a value
+   that a process started by `added` reads: the entry with `isAdd`, or the `isDefault` one when there is none. For
+   `modified`, and for a column that gets the answer: the `isDefault` entry. Several roles or types: the one the request is
+   about. No entries: take the record page from `list-pages`. Records edited in a list (order lines): also that list on the
+   page of the parent record.
+2. Where to look. `get-page`, then its `bundle.json` (`files.bundleFile`), not `body.js`, which holds one layer only. The
+   column is shown when an attribute has the path `<data source>.<Column>` and a control is bound to it. The data source
+   of the page is mostly `PDS`, but not always (`primaryDataSourceName` in `modelConfig`); a list has its own.
+3. Shown without such a path. The name, e-mail, phones, web and addresses of a contact or an account are in
+   `crt.ContactCompactProfile`, `crt.AccountCompactProfile`, `crt.CommunicationOptions` and the list of addresses: with that
+   component on the page they count as shown. Do not offer a second field for them.
+4. A Classic page, or still in doubt: ask the user whether the field is there. Do not say that it is missing.
+Measured on 2 January 2027, Creatio 10.2.1214 (.NET Framework): `get-related-page-addon` of `Account` returned the same four
+pages for the packages `Custom` and `CrtCustomer360App`; `Accounts_FormPage` has `PDS.AlternativeName` but no `Code` and no
+`Notes`, both columns of the object, and no `PDS.Name`, which its profile component shows.
 
 == A column of a Read data record as a source — how it resolves ==
 The server resolves a column source (`sourceElement` + `sourceColumn`) on the read object, type-checks it

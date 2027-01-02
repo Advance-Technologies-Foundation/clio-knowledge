@@ -2017,7 +2017,7 @@
     {
       "itemId": "process-data-elements-details",
       "title": "Process data elements details",
-      "description": "The run-time evidence behind using a column of a Read data record as a value source (the end-to-end signal-to-Perform-task run, the UId token measured in an expression mapping and a Formula body, and the modify-path condition run), how the server resolves such a source, why a record trigger is a signal start, and how describe-business-process reads back a column source and a Modify data value the write path would refuse. Split out of process-data-elements, which keeps every rule and is read first.",
+      "description": "The run-time evidence behind using a column of a Read data record as a value source (the end-to-end signal-to-Perform-task run, the UId token measured in an expression mapping and a Formula body, and the modify-path condition run), how the server resolves such a source, why a record trigger is a signal start, how to check that a page shows a column a process reads or fills, and how describe-business-process reads back a column source and a Modify data value the write path would refuse. Split out of process-data-elements, which keeps every rule and is read first.",
       "topicId": "creatio.process-data-elements-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-data-elements-details",
