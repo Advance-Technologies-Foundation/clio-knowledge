@@ -70,9 +70,9 @@ whose `kind` is `freedom`, falling back to `classic` — but state the preferenc
 environment with the platform's 8.x-pages feature off offers Classic pages ONLY, so "we will use the Freedom
 UI page" is a promise you cannot keep everywhere. Rank `kind: "unknown"` last and confirm with the user that
 it really is an edit page rather than hiding it.
-`recordType` is the id of a record type the page is registered for (its `typeColumnValue` in that list); any other is
-refused. An added record gets this type: check it with the user when the reply warns about it. An added `Activity` is a Task anyway: for another type
-also set its column `Type` in `defaultValues` (`expression` `[#Lookup.ActivityType.<id>#]`). Without `recordType` a step keeps
+`recordType` is the id of a record type the page is registered for (`typeColumnValue` in that list); any other is
+refused. An added record gets this type: check it with the user if the reply warns. An added `Activity` is a Task anyway: for another type
+also set `Type` in `defaultValues` (`expression` `[#Lookup.75b4d39b-55dc-4bd6-8d10-3f49a58d96c7.<id>#]`). Without `recordType` a step keeps
 its type if the page serves it.
 `editMode` decides which of two MUTUALLY EXCLUSIVE payloads applies, and they are exclusive IN STORAGE, not
 only in the UI: `add` (the user creates a record) takes `defaultValues`, `edit` (the user edits an existing
