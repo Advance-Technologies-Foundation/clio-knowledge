@@ -61,8 +61,8 @@ narrow and DECIDABLE without judgement: leave the gate on only when the request 
 are also writing this element's connections in the same build — otherwise turn it off. Do not keep it on because
 "a user task usually needs its connections": shipped elements mostly leave it off. Either way, say in one line what you did, rather than
 letting the user find the answer on the card.
-PICKING THE PAGE is the part to get right, because it decides everything else: the target OBJECT and — for a
-typed object — the RECORD TYPE are DERIVED from the page, never supplied. Only a page REGISTERED ON A SECTION
+PICKING THE PAGE is the part to get right, because it decides everything else: the target OBJECT is
+DERIVED from the page, never supplied, and it limits the RECORD TYPE. Only a page REGISTERED ON A SECTION
 can be opened; any other page is REFUSED. Discover valid pages with
 `list-entity-client-schemas` for the object (union its `sections[]` and `editPages[]`; for a list too long to read inline,
 `list-entity-client-schemas-to-file` - its arguments are in `process-open-edit-page-details`) and PREFER an entry
@@ -70,8 +70,10 @@ whose `kind` is `freedom`, falling back to `classic` — but state the preferenc
 environment with the platform's 8.x-pages feature off offers Classic pages ONLY, so "we will use the Freedom
 UI page" is a promise you cannot keep everywhere. Rank `kind: "unknown"` last and confirm with the user that
 it really is an edit page rather than hiding it.
-`recordType` is an optional CHECK, not a selector. Pass `recordType` to assert which
-registration you expect: a mismatch is refused naming the type the environment actually registers.
+`recordType` is the id of a record type the page is registered for (`typeColumnValue` in that list); any other is
+refused. An added record gets this type: check it with the user if the reply warns. An added `Activity` is a Task anyway: for another type
+also set `Type` in `defaultValues` (`expression` `[#Lookup.75b4d39b-55dc-4bd6-8d10-3f49a58d96c7.<id>#]`). Without `recordType` a step keeps
+its type if the page serves it.
 `editMode` decides which of two MUTUALLY EXCLUSIVE payloads applies, and they are exclusive IN STORAGE, not
 only in the UI: `add` (the user creates a record) takes `defaultValues`, `edit` (the user edits an existing
 one) REQUIRES `recordId`. Supplying the other mode's field is refused. On a `setElement` update, changing

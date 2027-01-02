@@ -3,7 +3,7 @@
   "contractVersion": "1.0.0",
   "bundleSchemaVersion": "1.0.0",
   "libraryId": "com.creatio.clio",
-  "libraryVersion": "1.15.427",
+  "libraryVersion": "1.15.428",
   "compatibility": {
     "clio": {
       "min": "8.1.0",
@@ -2270,7 +2270,7 @@
     {
       "itemId": "process-open-edit-page-details",
       "title": "Open edit page details",
-      "description": "Authoritative owner of useBackgroundMode on the Open edit page element, the measured evidence behind its Log activity default, why its record type follows the page, the designer's value-source menu, the showPage value written at create, reading an existing element back with describe-business-process, the evidence and reasoning behind the core's field rules (Log activity gate probe and corpus count, the unlisted-page refusal, clearing stale pre-filled values, the filter/completion-mode coupling, the unassigned performer, the interval unit, the page-retarget refusal, the priority default, not asking the user which element to use), and the list-entity-client-schemas-to-file arguments. Split out of process-open-edit-page, which keeps every rule and is read first.",
+      "description": "Authoritative owner of useBackgroundMode on the Open edit page element, the measured evidence behind its Log activity default, which record type it gets, the designer's value-source menu, the showPage value written at create, reading an existing element back with describe-business-process, the evidence and reasoning behind the core's field rules (Log activity gate probe and corpus count, the unlisted-page refusal, clearing stale pre-filled values, the filter/completion-mode coupling, the unassigned performer, the interval unit, the page-retarget refusal, the priority default, not asking the user which element to use), and the list-entity-client-schemas-to-file arguments. Split out of process-open-edit-page, which keeps every rule and is read first.",
       "topicId": "creatio.process-open-edit-page-details",
       "role": "guidance",
       "uri": "docs://knowledge/com.creatio.clio/process-open-edit-page-details",

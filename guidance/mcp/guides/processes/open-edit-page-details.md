@@ -2,7 +2,7 @@ clio MCP process-open-edit-page-details guide — the Open edit page element's e
 
 A details article of the process guide set, reached through `process-open-edit-page`, which points here; a build starts at `process-digest`.
 This article is the authoritative owner of `useBackgroundMode` on the Open edit page element, the measured
-evidence behind its Log activity default, why its record type follows the page, the designer's value-source
+evidence behind its Log activity default, which record type it gets, the designer's value-source
 menu for its fields, the `showPage` value written at create, and reading an existing element back; and, since a second split, the evidence and reasoning behind the core's field
 rules (the Log activity gate probe and corpus count, why an unlisted page is refused, why stale pre-filled
 values are cleared, the filter/completion-mode coupling, the unassigned performer, the interval unit, the
@@ -25,8 +25,15 @@ log entry, the instance simply sits in `Running` and the performer's task never 
 completed it. So do not set it here unless asked — and when a step will not complete although its condition is
 met, suspect this flag before anything else.
 
-The designer's page list carries ONE entry per page (`_fillPageSchemaList` merges a repeat row instead of adding a
-second), so a page registered for several record types is offered once and the type FOLLOWS the page.
+One page can be registered for several record types. The designer lists it once per type when the feature
+`OpenEditPageUserTask.UseEntityStructurePageList` is on. With the feature off it lists the page once, with the first
+type, and puts that type back when a user saves the properties of the step: say so when you store another one.
+Before CrtProcessBuilder 1.6.6.322 the step always gets the FIRST type of the page, with no warning.
+
+A step that adds an `Activity` creates the record itself, always as a Task, then writes `defaultValues` to it and opens the
+page; `recordType` only goes to the page. Measured: a step with the type Call and no value for `Type` created a Task, and with
+the value it created a Call. So for an `Activity` the value for `Type` decides what is created, and `pageTypeUId` in a
+description does not prove it: read `defaultValues` too. CrtProcessBuilder 1.6.6.327 and later warn when the value is missing.
 
 Per-entry value sources map onto the designer's own menu, whose contents depend on the COLUMN's type: on a text
 column it offers "Process parameter", "System setting" and "Formula"; on a lookup column it adds "Lookup value".
@@ -52,7 +59,8 @@ the column), so supply a column or `enabled: false` when re-applying.
 `describe-business-process mode=full` reads the configuration back as the element's `openEditPage` block, round-trippable
 into a build/modify block with ONE asymmetry — the read reports pre-filled values AND a record when the schema
 carries both (the write path refuses that pair), so drop the one that does not belong to the reported `editMode`
-before re-applying, and feed `pageTypeUId` back as `recordType`. A `performer` of `null` in the read-back means
+before re-applying, and send `pageTypeUId` back as `recordType` (before CrtProcessBuilder 1.6.6.322 leave it out: only the
+first type of the page is accepted). A `performer` of `null` in the read-back means
 UNASSIGNED, never unsupported.
 
 == The element and its block — evidence and reasoning ==

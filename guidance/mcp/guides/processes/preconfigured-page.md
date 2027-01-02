@@ -44,8 +44,9 @@ section to scroll to.
     * A PAGE BUILT FOR THE STEP must look like a page. `BlankPageTemplate` has no heading and no margins: put
       everything into one `crt.FlexContainer` with
       `"padding":{"top":"large","right":"large","bottom":"large","left":"large"}` and begin it with a heading. In a
-      template with a content area, put the fields INTO that container (`TopAreaProfileContainer` of
-      `PageWithAreaFreedomTemplate`): left empty, it stays on the page as a large white block.
+      template with a content area, put the fields INTO that container: left empty, it stays on the page as a large
+      white block. `TopAreaProfileContainer` of `PageWithAreaFreedomTemplate` is a grid of 10 narrow columns: give each
+      text `"colSpan":10` and each field at least 5 in its `layoutConfig`, or the text breaks after every word.
     * AT LEAST ONE completing button is REQUIRED on a BUILD and is not defaulted for you — the server now
       REFUSES a new Freedom UI element whose `buttons` is missing or empty, naming the field. The visual
       designer leaves a newly discovered button unselected, so an element built without one would pass
@@ -105,7 +106,12 @@ section to scroll to.
       parameter. They are bidirectional — a value you set pre-fills the page, and what the user entered is
       readable downstream. A page that lacks one gets it from `update-page` `page-parameters`; its fields bind
       it as `PageParameters.<name>`. A `crt.ComboBox` on a Lookup parameter gets no `items`: the platform builds
-      the list itself, and a page with its own list attribute there does not open. When the `update-page` contract
+      the list itself in `<control attribute>_List`, and a page with its own list attribute there does not open.
+      To FILTER that list, declare two attributes and nothing else (no list data source):
+      `"<control attribute>_List": {"isCollection": true, "modelConfig": {"filterAttributes": [{"name": "<X>Filter",
+      "loadOnChange": true}]}}` and `"<X>Filter": {"value": <filter group with rootSchemaName of the lookup>}`.
+      For a field "shown only when", read guide `business-rules` first: a `show-element` rule changes nothing
+      while the page itself shows the field. When the `update-page` contract
       has no such argument, the user adds the parameter in the page designer. Do it BEFORE the element is built or
       its `page` is set.
     * WHICH RECORD did the user save? Each data source gets its OWN element parameter carrying that record's
