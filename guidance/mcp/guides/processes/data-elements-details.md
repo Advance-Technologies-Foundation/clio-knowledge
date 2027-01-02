@@ -23,15 +23,18 @@ save handler. The signal start is the platform-native, declarative trigger.
 2. Where to look. `get-page`, then its `bundle.json` (`files.bundleFile`), not `body.js`, which holds one layer only. The
    column is shown when an attribute has the path `<data source>.<Column>` and a control is bound to it. The data source
    of the page is mostly `PDS`, but not always (`primaryDataSourceName` in `modelConfig`); a list has its own.
-3. Shown without such a path. A component below shows its columns itself, so with that component on the page they count as
-   shown. Do not offer a second field for them. A component says nothing about the columns of another one.
-   - `crt.ContactCompactProfile`: people fill in the parts of the name and the birth date; they only see the full name, the
-     country and the city.
-   - `crt.AccountCompactProfile`: people fill in the name and the alternative name; they only see the country and the city.
+3. Shown without such a path. These components show columns themselves. They show ONE record, the one in `referenceColumn`
+   (`crt.CommunicationOptions`: `masterRecordColumnValue`). When it is the record of the page (an attribute with the path
+   `<data source>.Id`, mostly `$Id`), its columns below count as shown: do not offer a second field. When it is a lookup,
+   the component shows the linked contact or account, read-only, and says nothing about the columns of this object: the
+   contact profile on a lead page does not show `Email` or `Country` of the lead.
+   - `crt.ContactCompactProfile`: the full name, country, city; people fill in the parts of the name and the birth date.
+   - `crt.AccountCompactProfile`: country, city; people fill in the name and the alternative name.
    - `crt.CommunicationOptions`: e-mail, phones, web.
-   - The list of addresses: the address.
-   - `crt.EntityStageProgressBar`: the stage column of the object, for example `Status` of `Order` and of `Case`, `Stage` of
-     `Opportunity`, `QualifyStatus` of `Lead`.
+   - The list of addresses of this record: the address.
+   With `readonly: true` people see the values and cannot fill them in.
+   `crt.EntityStageProgressBar` is different: it shows and changes the stage column of the object of the page, for example
+   `Status` of `Order` and of `Case`, `Stage` of `Opportunity`, `QualifyStatus` of `Lead`.
 4. A Classic page, or still in doubt: ask the user whether the field is there. Do not say that it is missing.
 Measured on 2 January 2027, Creatio 10.2.1214 (.NET Framework): `get-related-page-addon` of `Account` returned the same four
 pages for the packages `Custom` and `CrtCustomer360App`; `Accounts_FormPage` has `PDS.AlternativeName` but no `Code` and no

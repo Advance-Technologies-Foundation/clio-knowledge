@@ -89,8 +89,8 @@ Field guidance
 Special and choice controls
 - **An ordered process state is the stage progress bar (default)** (`crt.EntityStageProgressBar`), not a status
   combo box. Its template is chosen before the page is created (`page-creation`); the stages: `process-dynamic-case`.
-- **A value with no time of day (a birthday, a due date, a contract start) gets a date-only picker (pass/fail):** a
-  date column is stored as `DateTime`, so without it the field asks for and shows a time nobody needs. How:
+- **A value with no time of day (a birthday, a due date, a contract start) gets a date-only picker (pass/fail):** the
+  picker takes a time by default, so without it the field asks for and shows a time nobody needs. How:
   `app-modeling` (date-only field).
 - **A deadline field gets a timer beside it (default):** without it the user does date math the page should do. A
   deadline is a point in time the user must act before within the page's working horizon, the span in which users act
