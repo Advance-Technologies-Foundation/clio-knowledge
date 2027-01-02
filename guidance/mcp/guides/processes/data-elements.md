@@ -8,9 +8,8 @@ has `process-delete-data`. The `filter` these elements
 carry is owned by `process-data-source-filters`: every element here says WHETHER it takes one and what
 that means for it, and that article says what a filter may contain. The Change access rights element consumes the same
 filter; see `process-access-rights`.
-Moved to `process-data-elements-details`: run-time evidence for a Read data column source, and how
-describe reads back column sources and unwritable values. Read it to weigh that evidence or when a
-described value reads back raw.
+Moved to `process-data-elements-details`: run-time evidence, and how describe reads back column sources and
+unwritable values. Read it when a described value reads back raw.
 
 == Trigger a process on a record event ("run on save" of a page/record) — READ THIS ==
 - When the goal is "run a process when a record is saved / added / changed / deleted" (e.g. on a page
@@ -69,12 +68,13 @@ described value reads back raw.
   retarget -- `process-data-source-filters` owns `setFilter`, and that op REPLACES the whole filter, so
   read the current one back first.
 
-== Read data element (readData) — MOVED ==
-- Read `process-read-data`: the block, all four modes and their outputs, the column selection and sort,
-  the collection shape and its top-N, and what a mode conversion clears.
-
-== Add data element (addData) — MOVED ==
-- Read `process-add-data`: the block, both modes, the value sources and the refused transitions.
+== Can the user see the column? ==
+- A column that people fill in, or that gets the answer of the process, can be on no page: then the input stays empty or
+  nobody sees the answer, with no error. So BEFORE you build, find the record page (`get-related-page-addon` of the
+  object, else `list-pages`) and read it with `get-page`: an attribute has the path `PDS.<Column>` and a control uses it.
+  A Classic page: ask the user.
+- Not there: TELL THE USER which column and what follows, and offer to add the field or use another column. Change no
+  page without a yes. Repeat it in the final answer.
 
 == A column of a Read data record as a source ==
 - Use it ONLY when the clio you are calling advertises it: the `get-tool-contract` entry for
@@ -188,7 +188,5 @@ described value reads back raw.
   How a stored value the write path would refuse reads back: `process-data-elements-details`).
 
 == Delete data element (deleteData) ==
-- Owned by its own article: `process-delete-data`. A `deleteData` element permanently deletes every record
-  its `filter` matches, every time the process runs, and the block that configures it has ONE field. Fetch
-  that article before you plan one in — it carries the count-first rule and the confirmation message you owe
-  the user, and neither is optional.
+- Permanently deletes every record its `filter` matches, on every run. Read `process-delete-data` before you plan one:
+  its count and its confirmation by the user are not optional.

@@ -14,6 +14,12 @@ that first. Nothing here relaxes a rule stated there.
 `process-data-elements` makes a record-event process START with a Signal start element, not a page
 save handler. The signal start is the platform-native, declarative trigger.
 
+== Can the user see the column? — evidence ==
+Measured on Creatio 10.2.1214: `get-related-page-addon` of `Account` returned the same four pages for the packages
+`Custom` and `CrtCustomer360App`, and `get-page` of `Accounts_FormPage` has attributes such as `PDS.AlternativeName`
+but none for `Code` or `Notes`, although both are columns of the object. On a Creatio 10.3 site without the Freedom UI
+account page the same read returned no page.
+
 == A column of a Read data record as a source — how it resolves ==
 The server resolves a column source (`sourceElement` + `sourceColumn`) on the read object, type-checks it
 against the target and writes the platform's three-segment meta path, so there are no UIds to find.
