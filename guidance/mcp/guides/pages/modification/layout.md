@@ -90,8 +90,8 @@ ends above the main area's middle. Judge the rendered height, not the schema.
   a page business rule (`business-rules`).
   - The profile component: `crt.ContactCompactProfile` or `crt.AccountCompactProfile` (contract:
     `get-component-info search='profile'`), which shows the photo, name, country and local time, no phone, email, city
-    or job title. The registry does not show what the stand has installed: before choosing, check `CrtCustomer360App`
-    on the target with `list-packages`.
+    or job title (the contract names the city, the card does not print it). The registry does not show what the stand has
+    installed: before choosing, check `CrtCustomer360App` on the target with `list-packages`.
   - **Under it, three or more key fields of the linked record, read-only (default):** for a contact, mobile phone,
     email, account and job title; for an account, phone, web, type and primary contact. One field or none fails
     (pass/fail); two may stay if you tell the user why.

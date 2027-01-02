@@ -8,13 +8,17 @@ parameter code are governed by N1-N10, owned by `process-naming`; for a build, n
 of `process-digest`, its summary.
 
 Did the user ask for the button?
-- No, only for a process that somebody starts by hand: that is NOT a request to change a page. It is still a no when the
-  request says for which record the process starts ("for one account") or on which page people work. Do not conclude the
-  button from that. Build the process, change no page, and OFFER the button in the final answer: name the page and who
-  will see it (a shared page, for example the account page: everybody who opens it). Add it only after a yes. Say
-  what works until then: the process library starts the process but passes no record and no parameter, so a process that
-  needs a record cannot be used from there.
-- Yes, but not on which page: when more than one page fits, ask which one.
+- Yes: the request names a button or another action on a page, or says that people start the process FROM a page ("start
+  it from the account page"). Add it there. When the page is not named and more than one fits, ask which one.
+- No: the request only says that somebody starts the process by hand, for which record ("for one account"), or on which
+  page people work. That is NOT a request to change a page; do not conclude the button from it. Build the process, change
+  no page, and OFFER the button in the final answer: name the page and who will see it (a shared page, for example the
+  account page: everybody who opens it). Add it only after a yes. Say also what works until then:
+  * A process that needs a record: nobody can use it yet. The process library and the *Run process* menu start a process
+    but pass no record and no parameter.
+  * A process that needs none: the process library starts it, but by default only administrators can open the library. For
+    other people an administrator selects *Display in run process button list* on the library page of the process; it is
+    then in the *Run process* menu at the top of the application.
 
 MANDATORY pre-write step
 - Call `get-process-signature process-name=<code-or-caption> environment-name=<env>` FIRST.

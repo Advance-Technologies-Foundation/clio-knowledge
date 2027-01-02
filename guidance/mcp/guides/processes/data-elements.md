@@ -70,10 +70,10 @@ unwritable values. Read it when a described value reads back raw.
 
 == Can the user see the column? ==
 - A column that people fill in, or that gets the answer of the process, can be on no page: then the input stays empty or
-  nobody sees the answer, with no error. So BEFORE you build the process or a task for it, check the page that people use:
+  nobody sees the answer, with no error. BEFORE you build the process or its task, check the page that people use:
   `process-data-elements-details`, "Can the user see the column?" (which page, where to look, what counts as shown).
-- Not there: TELL THE USER which column and what follows, and offer to add the field or use another column. Change no
-  page without a yes. Repeat it in the final answer.
+- Not there: TELL THE USER which column and what follows; offer to add the field or use another column. Change no
+  page without a yes, except a page you build now or a field asked for ON the page. Repeat it in the final answer.
 
 == A column of a Read data record as a source ==
 - Use it ONLY when the clio you are calling advertises it: the `get-tool-contract` entry for
